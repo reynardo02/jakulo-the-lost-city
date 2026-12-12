@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Erzeugt ein Level-3-Modell mit Meshy: Referenzbild (text-to-image) -> image-to-3d mit
 # Smart Topology (Meshy T2), texturiert -> GLB nach assets/level3/<name>_t2.glb.
+# assets/meshy_output/ ist nur Scratch. Vor dem Merge den Projektordner loeschen und
+# Prompt, task_id, Modell und Credits in docs/meshy-assets.md eintragen (AGENTS.md).
 # Aufruf aus dem Projektordner: tools/meshy/gen_l3_t2.sh NAME POLYCOUNT "PROMPT"
 set -u
 NAME="$1"; POLY="$2"; PROMPT="$3"
@@ -37,3 +39,4 @@ $M download --task-json "$PROJ/task_$TASK.json" --asset thumbnail.primary --outp
 	--project "$PROJ" --stage preview --workspace "$WS" $FLAGS >>"$LOG" 2>&1
 CR=$(python -c "import json;d=json.load(open('$PROJ/task_$IMG.json',encoding='utf-8'));e=json.load(open('$PROJ/task_$TASK.json',encoding='utf-8'));g=lambda x:(x.get('result',x)).get('consumed_credits');print(g(d),g(e))")
 step "FERTIG $PROJ  Credits(Bild,3D)=$CR"
+step "Vor dem Merge $PROJ loeschen und Prompt/task_id in docs/meshy-assets.md eintragen."

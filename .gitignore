@@ -1,6 +1,8 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
-/addons/
+
+# Terrain3D sample project. Not part of the game.
+# Used addons stay tracked: addons/terrain_3d, addons/GDQuest_GDScript_formatter.
+# Do not ignore /addons/ or /blender/: a blanket ignore hides new files inside them.
 /demo/
-/blender/

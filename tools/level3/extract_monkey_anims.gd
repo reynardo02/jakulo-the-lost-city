@@ -1,13 +1,15 @@
 extends SceneTree
-## Übernimmt den geriggten Affen aus Meshy (Rigging + Animationen, siehe
-## assets/meshy_output/20261116_231811_l3-monkey-rig_01a1e670) ins Spiel:
-##   assets/level3/monkey/monkey_rigged.glb   das geriggte Modell (Kopie)
-##   assets/level3/monkey/anim_<name>.res      je eine Animation (Spuren relativ zum Modell)
+## Baut die Affen-Animationen neu aus den Quell-GLBs.
+## Das geriggte Modell liegt fertig unter assets/level3/monkey/monkey_rigged.glb
+## (bytegleich mit dem früheren Meshy-Export, deshalb keine zweite Kopie).
+## Die Animations-GLBs liegen unter assets/level3/monkey/source/<name>.glb.
+## Ausgabe: assets/level3/monkey/anim_<name>.res
 ## scripts/monkey_animator.gd hängt die Animationen zur Laufzeit an das Modell.
 ## Aufruf: godot --headless --path . -s res://tools/level3/extract_monkey_anims.gd
 
-const SRC := "res://assets/meshy_output/20261116_231811_l3-monkey-rig_01a1e670/anims/"
+const SRC := "res://assets/level3/monkey/source/"
 const OUT := "res://assets/level3/monkey/"
+const RIG := "res://assets/level3/monkey/monkey_rigged.glb"
 const ANIMS := {
 	"sleep": Animation.LOOP_LINEAR,
 	"idle": Animation.LOOP_LINEAR,
@@ -20,9 +22,11 @@ const ANIMS := {
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	var err := DirAccess.copy_absolute(ProjectSettings.globalize_path(SRC + "rigged.glb"),
-		ProjectSettings.globalize_path(OUT + "monkey_rigged.glb"))
-	print("monkey_rigged.glb: ", "kopiert" if err == OK else "Fehler %d" % err)
+	if not FileAccess.file_exists(RIG):
+		push_error("monkey_rigged.glb fehlt: " + RIG)
+		quit()
+		return
+	print("monkey_rigged.glb: vorhanden")
 	for anim_name in ANIMS:
 		var scene := (load(SRC + anim_name + ".glb") as PackedScene).instantiate()
 		var player: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
