@@ -1,0 +1,443 @@
+# Meshy-Assets
+
+Rohdaten aus `assets/meshy_output/` (Vorschauen, task-JSON, raw GLBs, `history.json`) sind nicht mehr im Repo. Diese Datei haelt Prompt, task_id, Modell und Credits fest.
+
+Der bereinigte GLB gehoert nach `assets/<kategorie>/`. Die Affen-Animations-GLBs, die `tools/level3/extract_monkey_anims.gd` noch laedt, liegen unter `assets/level3/monkey/source/`. Das Rig ist `assets/level3/monkey/monkey_rigged.glb` und ist bytegleich mit dem frueheren Roh-Export, deshalb liegt davon keine zweite Kopie im Repo.
+
+Neue Laeufe: `assets/meshy_output/` ist nur Scratch waehrend des Asset-Branches. Vor dem Merge loeschen und hier einen Abschnitt ergaenzen. Siehe AGENTS.md.
+
+27 Generierungen, sortiert nach Datum.
+
+`history.json` (Version 1) fuehrte 27 Projekte.
+
+## old_book
+
+- Ordner (entfernt): `20261101_123321_old-book_01a196e2`
+- root_task_id: `01a196e2-8cfa-72bd-aa91-8ea98caf5ee2`
+- Angelegt: 2026-11-01T11:33:21.241Z
+- `01a196e2-8cfa-72bd-aa91-8ea98caf5ee2`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: Low poly old ancient book, closed, thick worn leather cover with brass corner fittings and a clasp, aged yellowed page edges, stylized game prop for a jungle lost city adventure game
+- `01a196e3-ddb0-7712-92e2-651f21c814cc`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: Low poly old ancient book, closed, thick worn leather cover with brass corner fittings and a clasp, aged yellowed page edges, stylized game prop for a jungle lost city adventure game
+  - Textur-Prompt: weathered dark brown leather cover, tarnished brass corners and clasp, yellowed old parchment page edges, hand-painted stylized look
+- `01a196e3-ddb0-7712-92e2-651f21c814cc`, text-to-3d-refine, delivered, k. A. Credits, SUCCEEDED
+- `01a196e3-ddb0-7712-92e2-651f21c814cc`, text-to-3d-refine, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+
+## round_pit
+
+- Ordner (entfernt): `20261101_125203_round-pit_01a196f3`
+- root_task_id: `01a196f3-afca-7357-aeb9-1ce6ef9d77aa`
+- Angelegt: 2026-11-01T11:52:03.175Z
+- `01a196f3-afca-7357-aeb9-1ce6ef9d77aa`, image-to-image, concept, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Redesign this game asset in a realistic, beautiful style while keeping exactly the same shape and composition: a square block of jungle ground with a large round pit hole in the center. Top: realistic lush grass and small jungle plants, moss and fallen leaves around the rim. Inside the pit: dark earthy soil walls with roots, a ring of sharp sharpened wooden stakes pointing inward along the rim instead of the blue crystals. Sides of the block: layered dirt cross-section with embedded stones and roots. Single isolated object, 3/4 elevated view, plain white background, soft even lighting, no shadows on background.
+  - Dateien (entfernt): `concept/image_0.png`
+- `01a196f4-89ed-744b-aba2-f47f8219099f`, image-to-3d, geometry, 15 Credits, SUCCEEDED
+  - Textur-Prompt: realistic jungle ground: lush grass, ferns and moss on top, dark moist soil with roots inside the pit, weathered sharpened wooden stakes, layered dirt with stones on the sides
+- `01a196f4-89ed-744b-aba2-f47f8219099f`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a196f4-89ed-744b-aba2-f47f8219099f`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+- `01a196f8-462f-76f4-95ab-2af836767afa`, image-to-image, cover-texture, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Create a seamless tileable texture, viewed straight from above (orthographic top-down, no perspective, no horizon), of the jungle ground surface shown in this image: dense green grass, moss patches, small fern leaves, scattered brown fallen leaves and a few thin twigs lying flat, like a camouflaged trap cover. Same colors and realism as the reference. Even flat lighting, no shadows from a light source, no stakes, no hole, no dirt sides, fills the whole frame edge to edge.
+  - Dateien (entfernt): `cover/image_0.png`
+
+## ground_grass
+
+- Ordner (entfernt): `20261101_130456_ground-grass_01a196ff`
+- root_task_id: `01a196ff-830f-7560-8d22-ca7cb272fe4e`
+- Angelegt: 2026-11-01T12:04:56.446Z
+- `01a196ff-830f-7560-8d22-ca7cb272fe4e`, text-to-image, texture, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Seamless tileable texture of a natural lush jungle meadow grass ground, viewed straight from above, orthographic top-down, no perspective. Dense short green grass blades with subtle color variation, a few tiny clover leaves and small bits of moss, very few small fallen leaves. Uniform density across the whole image with no large distinctive features, no rocks, no paths, no flowers, even diffuse lighting, no cast shadows, photorealistic PBR albedo, fills the frame edge to edge.
+  - Dateien (entfernt): `texture/image_0.png`
+
+## gold_coin
+
+- Ordner (entfernt): `20261101_155517_gold-coin_01a1979b`
+- root_task_id: `01a1979b-6f7d-77e5-be51-3288cae363e4`
+- Angelegt: 2026-11-01T14:55:17.329Z
+- `01a1979b-6f7d-77e5-be51-3288cae363e4`, text-to-image, concept, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: A single realistic ancient gold coin from a lost jungle temple civilization, thick coin with a raised rim, embossed relief of a stylized sun flower blossom in the center surrounded by small carved glyphs, polished gold with slightly worn edges and darker patina in the recesses. Shown at a three-quarter angle so both the face and the thickness of the edge are visible, isolated on a plain white background, soft studio lighting, photorealistic product shot.
+  - Dateien (entfernt): `concept/image_0.png`
+- `01a1979c-c7f8-747c-b262-1ce091874131`, image-to-3d, geometry, 15 Credits, SUCCEEDED
+  - Textur-Prompt: polished worn gold coin, metallic gold, darker patina in the recessed relief, embossed sunflower and glyphs, same design on both faces
+  - Dateien (entfernt): `coin_realistic_raw.glb`
+- `01a1979c-c7f8-747c-b262-1ce091874131`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+
+## temple_gate
+
+- Ordner (entfernt): `20261101_210540_temple-gate_01a198b7`
+- root_task_id: `01a198b7-9d8b-72f4-880f-78ff4bed2004`
+- Angelegt: 2026-11-01T20:05:40.392Z
+- `01a198b7-9d8b-72f4-880f-78ff4bed2004`, image-to-image, concept, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Redesign this simple game asset into a realistic, beautiful ancient jungle temple gate while keeping exactly the same overall shape and proportions: two thick square stone pillars standing apart with a wide open walkway between them, and a heavy stone lintel resting on top with a second slightly narrower stone block above it. Weathered, cracked grey-beige limestone blocks with visible masonry joints, carved Mayan-style glyph reliefs on the lintel and pillar faces, patches of green moss, a few hanging jungle vines and leaves draping from the lintel along the front. The passage must stay fully open and unobstructed. Single isolated object, three-quarter front view, plain white background, soft even lighting.
+  - Dateien (entfernt): `concept/image_0.png`
+- `01a198b8-9f49-73e2-8f9d-3170ad4f99a1`, image-to-image, concept-fix, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Edit this image: remove the dark back wall and the inner side walls inside the doorway. The gate must be only two separate free-standing stone pillars with the lintel on top, and the opening between the pillars must be completely open so the plain white background is visible through it, like a free-standing gateway with nothing behind it. Keep everything else identical: the stones, carvings, moss, vines, camera angle and white background.
+  - Dateien (entfernt): `concept_fix/image_0.png`
+- `01a198b9-f32d-7050-aba0-52e690fe1328`, image-to-3d, geometry, 15 Credits, SUCCEEDED
+  - Textur-Prompt: weathered grey limestone blocks with carved Mayan glyph reliefs, cracks, green moss patches, darker carved lintel, hanging green jungle vines
+  - Dateien (entfernt): `gate_realistic_raw.glb`
+- `01a198b9-f32d-7050-aba0-52e690fe1328`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+
+## stone_wall_floor
+
+- Ordner (entfernt): `20261101_211932_stone-wall-floor_01a198c4`
+- root_task_id: `01a198c4-0c30-7284-9c4a-3a7f42fd805a`
+- Angelegt: 2026-11-01T20:19:32.672Z
+- `01a198c4-0c30-7284-9c4a-3a7f42fd805a`, image-to-image, concept, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Using exactly the same stone material, colors and style as the gate in this image (weathered grey-beige limestone blocks with masonry joints, cracks, carved Mayan glyph reliefs, green moss patches), create a straight free-standing temple wall segment: a rectangular wall about 4 times wider than it is thick and slightly wider than tall, built from staggered stacked stone blocks, flat straight vertical ends on left and right so segments can be placed side by side, flat top with a little moss, a few carved glyph blocks on the front face. No vines, no doorway, no openings. Single isolated object, three-quarter front view showing the front face and one end, plain white background, soft even lighting.
+  - Dateien (entfernt): `img_01a198c4-0c30-7284-9c4a-3a7f42fd805a/image_0.png`
+- `01a198c4-3ae3-7238-ba11-299c794e1db8`, image-to-image, concept, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Create a seamless tileable texture of an ancient temple stone floor viewed straight from above (orthographic top-down, no perspective), using exactly the same weathered grey-beige limestone color and surface as the stones in this image. Irregular rectangular flagstones of varying sizes laid in a staggered pattern, worn edges, fine cracks, dark dirt in the joints, a little green moss in some joints. Uniform distribution with no large distinctive features, no carvings, no vines, even diffuse lighting, no cast shadows, fills the frame edge to edge, photorealistic PBR albedo.
+  - Dateien (entfernt): `img_01a198c4-3ae3-7238-ba11-299c794e1db8/image_0.png`
+- `01a198c5-8339-70af-9907-cad9266c0649`, image-to-3d, wall-geometry, 15 Credits, SUCCEEDED
+  - Textur-Prompt: weathered grey-beige limestone blocks with masonry joints, cracks, carved Mayan glyph reliefs, green moss on top, same stone on the back side
+- `01a198c5-8339-70af-9907-cad9266c0649`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a198c5-8339-70af-9907-cad9266c0649`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `wall_preview.png`
+
+## ruin_set
+
+- Ordner (entfernt): `20261101_214216_ruin-set_01a198d8`
+- root_task_id: `01a198d8-8d40-703c-a649-9cf7e3c67de3`
+- Angelegt: 2026-11-01T20:42:16.251Z
+- `01a198d8-8d40-703c-a649-9cf7e3c67de3`, image-to-image, concept-pedestal, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Using exactly the same stone material, colors and style as the wall in this image (weathered grey-beige limestone with masonry joints, cracks, carved Mayan glyph reliefs, patches of green moss), create an ancient temple pedestal / altar: a square stepped stone podium with three receding tiers, a flat square top surface to place an object on, carved glyph band around the middle tier, worn chipped corners. Single isolated object, three-quarter view, plain white background, soft even lighting, no vines.
+  - Dateien (entfernt): `concept_pedestal/image_0.png`
+- `01a198d8-ace4-72d3-923d-22b497c42bab`, image-to-image, concept-pillar_broken, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Using exactly the same stone material, colors and style as the wall in this image (weathered grey-beige limestone with masonry joints, cracks, carved Mayan glyph reliefs, patches of green moss), create a broken standing square temple pillar built from stacked carved stone blocks, the top is jagged and broken off, a few small fallen fragments lying at its base, glyph carvings on its faces. Single isolated object, three-quarter view, plain white background, soft even lighting, no vines.
+  - Dateien (entfernt): `concept_pillar_broken/image_0.png`
+- `01a198d8-c9ef-72a8-9a76-f60db8607001`, image-to-image, concept-column_fallen, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Using exactly the same stone material, colors and style as the wall in this image (weathered grey-beige limestone with masonry joints, cracks, carved Mayan glyph reliefs, patches of green moss), create a fallen round stone temple column lying on the ground, broken into three cylindrical drums that lie slightly offset in a row, carved glyph band on one drum, cracked and chipped. Single isolated object, three-quarter view, plain white background, soft even lighting, no vines.
+  - Dateien (entfernt): `concept_column_fallen/image_0.png`
+- `01a198d8-e6e4-715b-b689-1cb49679724f`, image-to-image, concept-rubble, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Using exactly the same stone material, colors and style as the wall in this image (weathered grey-beige limestone with masonry joints, cracks, carved Mayan glyph reliefs, patches of green moss), create a low pile of collapsed temple rubble: broken rectangular stone blocks, a cracked carved glyph block and smaller fragments heaped together, roughly twice as wide as tall. Single isolated object, three-quarter view, plain white background, soft even lighting, no vines.
+  - Dateien (entfernt): `concept_rubble/image_0.png`
+- `01a198d9-0519-7138-8dbc-e355393517ef`, image-to-image, concept-wall_corner_ruin, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Using exactly the same stone material, colors and style as the wall in this image (weathered grey-beige limestone with masonry joints, cracks, carved Mayan glyph reliefs, patches of green moss), create a ruined L-shaped corner of a temple wall: two short wall sections meeting at a right angle, partly collapsed with jagged stepped broken tops, a few fallen blocks at the base, one carved glyph block. Single isolated object, three-quarter view, plain white background, soft even lighting, no vines.
+  - Dateien (entfernt): `concept_wall_corner_ruin/image_0.png`
+- `01a198da-1241-77d0-b050-d71e2991c563`, image-to-3d, model-pedestal, 15 Credits, SUCCEEDED
+  - Textur-Prompt: weathered grey-beige limestone with masonry joints, cracks, carved Mayan glyph reliefs, patches of green moss
+- `01a198da-28ce-7381-8eeb-fbaa41776869`, image-to-3d, model-pillar_broken, 15 Credits, SUCCEEDED
+  - Textur-Prompt: weathered grey-beige limestone with masonry joints, cracks, carved Mayan glyph reliefs, patches of green moss
+- `01a198da-3ca5-7439-ba62-4ca31f1c05ec`, image-to-3d, model-column_fallen, 15 Credits, SUCCEEDED
+  - Textur-Prompt: weathered grey-beige limestone with masonry joints, cracks, carved Mayan glyph reliefs, patches of green moss
+- `01a198da-504b-7332-836d-78b41c83691f`, image-to-3d, model-rubble, 15 Credits, SUCCEEDED
+  - Textur-Prompt: weathered grey-beige limestone with masonry joints, cracks, carved Mayan glyph reliefs, patches of green moss
+- `01a198da-63cd-74ff-afc5-abb6ba650a8d`, image-to-3d, model-wall_corner_ruin, 15 Credits, SUCCEEDED
+  - Textur-Prompt: weathered grey-beige limestone with masonry joints, cracks, carved Mayan glyph reliefs, patches of green moss
+- `01a198da-1241-77d0-b050-d71e2991c563`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a198da-28ce-7381-8eeb-fbaa41776869`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a198da-3ca5-7439-ba62-4ca31f1c05ec`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a198da-504b-7332-836d-78b41c83691f`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a198da-63cd-74ff-afc5-abb6ba650a8d`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+
+## magic_portal
+
+- Ordner (entfernt): `20261101_220402_magic-portal_01a198ec`
+- root_task_id: `01a198ec-f987-72f6-a0d3-46e9062f2ba0`
+- Angelegt: 2026-11-01T21:04:02.267Z
+- `01a198ec-f987-72f6-a0d3-46e9062f2ba0`, image-to-image, concept, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Turn this temple gate into an ancient magical portal frame while keeping the same stone material, colors, proportions and overall shape: two thick pillars of weathered grey-beige limestone blocks with a heavy carved lintel on top. Add a stepped stone threshold slab at the base between the pillars, make the lintel slightly arched in the middle with a large carved keystone, and replace some glyph carvings with deeply engraved rune symbols that glow with a faint cyan-turquoise magical light. Thin glowing rune lines run up the inner faces of the pillars. A little moss, no vines. The opening between the pillars must stay completely empty so the plain white background is visible through it. Single isolated object, three-quarter front view, plain white background, soft even lighting.
+  - Dateien (entfernt): `concept/image_0.png`
+- `01a198ed-e17d-75fb-9414-c3d7aa74dfcc`, image-to-3d, geometry, 15 Credits, SUCCEEDED
+  - Textur-Prompt: weathered grey-beige limestone blocks, carved rune and glyph reliefs glowing cyan-turquoise, darker carved lintel, a little moss
+- `01a198ed-e17d-75fb-9414-c3d7aa74dfcc`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a198ed-e17d-75fb-9414-c3d7aa74dfcc`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+
+## lily-pad-realistic
+
+- Ordner (entfernt): `20261114_234343_lily-pad-realistic_01a1dc3a`
+- root_task_id: `01a1dc3a-d5d2-73ea-90c5-cebb9b4a0b39`
+- Angelegt: 2026-11-14T22:43:43.075Z
+- `01a1dc3a-d5d2-73ea-90c5-cebb9b4a0b39`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: A single large realistic giant water lily pad (Victoria amazonica), flat round floating leaf lying horizontally, thick slightly upturned rim, small V-shaped notch, glossy deep green top surface with fine radial veins and water droplets, reddish underside rim, one small pink-white lotus blossom near the edge, photorealistic game asset, isolated object, no water, no base
+  - Dateien (entfernt): `preview_geometry.png`
+- `01a1dc3b-8c2a-72f6-a20e-64dd59865228`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: A single large realistic giant water lily pad (Victoria amazonica), flat round floating leaf lying horizontally, thick slightly upturned rim, small V-shaped notch, glossy deep green top surface with fine radial veins and water droplets, reddish underside rim, one small pink-white lotus blossom near the edge, photorealistic game asset, isolated object, no water, no base
+- `01a1dc3b-8c2a-72f6-a20e-64dd59865228`, text-to-3d-refine, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+- `01a1dc3b-8c2a-72f6-a20e-64dd59865228`, text-to-3d-refine, delivered, k. A. Credits, SUCCEEDED
+
+## village-set
+
+- Ordner (entfernt): `20261115_165048_village-set_01a1dfe6`
+- root_task_id: `01a1dfe6-d4ab-7527-8327-cbe31f7e0c23`
+- Angelegt: 2026-11-15T15:50:48.594Z
+- `01a1dfe6-d4ab-7527-8327-cbe31f7e0c23`, text-to-3d-preview, preview-hut, standard, 20 Credits, SUCCEEDED
+  - Prompt: Round jungle village hut, walls of bamboo and wooden poles lashed with rope, thick conical thatched palm leaf roof, one small dark doorway, weathered natural materials, realistic game asset, single building, no ground, no people
+- `01a1dfe6-d4ab-7527-8327-cbe31f7e0c23`, text-to-3d-preview, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview_geo_hut.png`
+- `01a1dfe6-e9bf-725d-b049-8322c36f6bea`, text-to-3d-preview, preview-cage, standard, 20 Credits, SUCCEEDED
+  - Prompt: Large square prisoner cage built from thick bamboo poles lashed together with rope, sturdy corner posts, barred door with rope lock, flat bamboo roof, completely empty inside, tall enough for a standing person, realistic game asset, no ground
+- `01a1dfe6-e9bf-725d-b049-8322c36f6bea`, text-to-3d-preview, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview_geo_cage.png`
+- `01a1dfe6-fc5e-76eb-93a7-d2b3299277a6`, text-to-3d-preview, preview-guard, standard, 20 Credits, SUCCEEDED
+  - Prompt: Jungle tribe warrior guard, athletic adult man standing upright, feather headdress, white face paint stripes, bone necklace, woven leaf and cloth skirt, leather arm bands, barefoot, empty hands, stylized realistic game character, full body
+- `01a1dfe6-fc5e-76eb-93a7-d2b3299277a6`, text-to-3d-preview, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview_geo_guard.png`
+- `01a1dfe7-108d-70c1-a40c-aacf58aeef13`, text-to-3d-preview, preview-villager, standard, 20 Credits, SUCCEEDED
+  - Prompt: Friendly old jungle villager man, thin, grey hair and short beard, simple woven cloth tunic and shorts, bead necklace, barefoot, kind face, empty hands, stylized realistic game character, full body, standing upright
+- `01a1dfe7-108d-70c1-a40c-aacf58aeef13`, text-to-3d-preview, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview_geo_villager.png`
+- `01a1dfea-a44a-7263-8edc-52fec1d9afc0`, text-to-3d-refine, refine-hut, standard, 10 Credits, SUCCEEDED
+  - Prompt: Round jungle village hut, walls of bamboo and wooden poles lashed with rope, thick conical thatched palm leaf roof, one small dark doorway, weathered natural materials, realistic game asset, single building, no ground, no people
+- `01a1dfea-b192-729e-9800-7f42b2d069e5`, text-to-3d-refine, refine-cage, standard, 10 Credits, SUCCEEDED
+  - Prompt: Large square prisoner cage built from thick bamboo poles lashed together with rope, sturdy corner posts, barred door with rope lock, flat bamboo roof, completely empty inside, tall enough for a standing person, realistic game asset, no ground
+- `01a1dfea-bd9b-73dd-964b-921aa2dc23fe`, text-to-3d-refine, refine-guard, standard, 10 Credits, SUCCEEDED
+  - Prompt: Jungle tribe warrior guard, athletic adult man standing upright, feather headdress, white face paint stripes, bone necklace, woven leaf and cloth skirt, leather arm bands, barefoot, empty hands, stylized realistic game character, full body
+- `01a1dfea-c9dc-7357-a318-92231797cc81`, text-to-3d-refine, refine-villager, standard, 10 Credits, SUCCEEDED
+  - Prompt: Friendly old jungle villager man, thin, grey hair and short beard, simple woven cloth tunic and shorts, bead necklace, barefoot, kind face, empty hands, stylized realistic game character, full body, standing upright
+- `01a1dfea-a44a-7263-8edc-52fec1d9afc0`, text-to-3d-refine, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview_hut.png`
+- `01a1dfea-b192-729e-9800-7f42b2d069e5`, text-to-3d-refine, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview_cage.png`
+- `01a1dfea-bd9b-73dd-964b-921aa2dc23fe`, text-to-3d-refine, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview_guard.png`
+- `01a1dfea-c9dc-7357-a318-92231797cc81`, text-to-3d-refine, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview_villager.png`
+- `01a1dfea-a44a-7263-8edc-52fec1d9afc0`, text-to-3d-refine, delivered, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `hut_raw.glb`
+- `01a1dfea-b192-729e-9800-7f42b2d069e5`, text-to-3d-refine, delivered, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `cage_raw.glb`
+- `01a1dfeb-e514-7592-b594-131c59924610`, rig, rigging-guard, 5 Credits, SUCCEEDED
+  - Dateien (entfernt): `guard_walking.glb`
+- `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`, rig, rigging-villager, 5 Credits, SUCCEEDED
+  - Dateien (entfernt): `villager_walking.glb`
+- `01a1dfec-6634-7079-9f92-b2d82845b19c`, animate, idle-guard, 3 Credits, SUCCEEDED
+  - Dateien (entfernt): `guard_idle.glb`
+- `01a1dfec-8bfd-7153-875e-89b7177cef0d`, animate, idle-villager, 3 Credits, SUCCEEDED
+  - Dateien (entfernt): `villager_idle.glb`
+
+## prolog-ship
+
+- Ordner (entfernt): `20261115_212428_prolog-ship_01a1e0e1`
+- root_task_id: `01a1e0e1-8696-76f3-bc6a-7deb4902cacb`
+- Angelegt: 2026-11-15T20:24:28.839Z
+- `01a1e0e1-8696-76f3-bc6a-7deb4902cacb`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly stylized wooden sailing ship, 16th century explorer galleon, three masts with white square sails, flat shaded game asset, simple shapes, whole ship
+  - Dateien (entfernt): `preview.png`
+- `01a1e0e2-f38b-7611-8479-b3ba37fc596b`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly stylized wooden sailing ship, 16th century explorer galleon, three masts with white square sails, flat shaded game asset, simple shapes, whole ship
+  - Textur-Prompt: stylized low poly colors, warm brown wooden hull, cream white sails, red flag, simple hand painted look
+  - Dateien (entfernt): `refined.png`
+
+## prolog-wreck
+
+- Ordner (entfernt): `20261115_212430_prolog-wreck_01a1e0e1`
+- root_task_id: `01a1e0e1-9b1b-72a2-b174-30b0237a5b65`
+- Angelegt: 2026-11-15T20:24:30.929Z
+- `01a1e0e1-9b1b-72a2-b174-30b0237a5b65`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly stylized shipwreck, broken wooden ship hull lying tilted on a sandy beach, snapped mast, torn sail, flat shaded game asset
+  - Dateien (entfernt): `preview.png`
+- `01a1e0e3-0881-72cd-99c3-7b1fac16cd55`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly stylized shipwreck, broken wooden ship hull lying tilted on a sandy beach, snapped mast, torn sail, flat shaded game asset
+  - Textur-Prompt: stylized low poly, weathered dark wet wood, torn grey sail, moss and seaweed spots
+  - Dateien (entfernt): `refined.png`
+
+## prolog-map
+
+- Ordner (entfernt): `20261115_212432_prolog-map_01a1e0e1`
+- root_task_id: `01a1e0e1-af76-71ca-a9a8-a73dc99b32aa`
+- Angelegt: 2026-11-15T20:24:32.923Z
+- `01a1e0e1-af76-71ca-a9a8-a73dc99b32aa`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly old treasure map, slightly curled parchment sheet lying flat, game prop
+  - Dateien (entfernt): `preview.png`
+- `01a1e0e3-1b2e-7440-a010-c4a8775792d8`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly old treasure map, slightly curled parchment sheet lying flat, game prop
+  - Textur-Prompt: old yellowed parchment treasure map with ink drawn coastline, jungle and a red X
+  - Dateien (entfernt): `refined.png`
+
+## prolog-sailor
+
+- Ordner (entfernt): `20261115_214227_prolog-sailor_01a1e0f1`
+- root_task_id: `01a1e0f1-b7b1-7419-9a02-c27a5c40e56c`
+- Angelegt: 2026-11-15T20:42:27.803Z
+- `01a1e0f1-b7b1-7419-9a02-c27a5c40e56c`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly stylized sailor man, blue and white striped shirt, red bandana, dark trousers, barefoot, standing upright, arms relaxed at sides, full body, simple game character
+  - Dateien (entfernt): `preview.png`
+- `01a1e0f2-e7b9-7535-9b54-b09edc6a3de3`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly stylized sailor man, blue and white striped shirt, red bandana, dark trousers, barefoot, standing upright, arms relaxed at sides, full body, simple game character
+  - Textur-Prompt: stylized low poly colors, blue and white striped shirts, red bandana, dark brown trousers, tanned skin
+  - Dateien (entfernt): `refined.png`
+
+## prolog-captain
+
+- Ordner (entfernt): `20261115_214242_prolog-captain_01a1e0f1`
+- root_task_id: `01a1e0f1-cbd0-72d8-902c-b8c9b7189588`
+- Angelegt: 2026-11-15T20:42:42.289Z
+- `01a1e0f1-cbd0-72d8-902c-b8c9b7189588`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly stylized old ship captain, long dark blue coat, tricorn hat, grey beard, boots, standing upright, arms relaxed at sides, full body, simple game character
+  - Dateien (entfernt): `preview.png`
+- `01a1e0f2-e769-7141-8f1a-6f9c0558366a`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly stylized old ship captain, long dark blue coat, tricorn hat, grey beard, boots, standing upright, arms relaxed at sides, full body, simple game character
+  - Textur-Prompt: stylized low poly colors, dark navy blue coat with gold buttons, black tricorn hat, grey beard, brown boots
+  - Dateien (entfernt): `refined.png`
+
+## l3-platform
+
+- Ordner (entfernt): `20261115_230246_l3-platform_01a1e13b`
+- root_task_id: `01a1e13b-6f97-713e-b83f-439c907fe4f4`
+- Angelegt: 2026-11-15T22:02:46.986Z
+- `01a1e13b-6f97-713e-b83f-439c907fe4f4`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly stylized wooden plank platform with rope railing, tree house ledge, flat walkable top, game asset
+  - Dateien (entfernt): `preview.png`
+- `01a1e13c-3346-723d-93f7-71790811627f`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly stylized wooden plank platform with rope railing, tree house ledge, flat walkable top, game asset
+  - Textur-Prompt: weathered brown wooden planks, beige rope, stylized hand painted
+  - Dateien (entfernt): `refined.png`
+
+## l3-wasp_nest
+
+- Ordner (entfernt): `20261115_230246_l3-wasp-nest_01a1e13b`
+- root_task_id: `01a1e13b-39b1-75f4-b852-d0aa447953d9`
+- Angelegt: 2026-11-15T22:02:46.998Z
+- `01a1e13b-39b1-75f4-b852-d0aa447953d9`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly stylized paper wasp nest hanging from a short branch, grey brown layered paper texture, game prop
+  - Dateien (entfernt): `preview.png`
+- `01a1e13c-1816-774a-9845-4685028e82b1`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly stylized paper wasp nest hanging from a short branch, grey brown layered paper texture, game prop
+  - Textur-Prompt: grey beige papery wasp nest with layered stripes, brown branch, stylized
+  - Dateien (entfernt): `refined.png`
+
+## l3-mangrove
+
+- Ordner (entfernt): `20261115_230247_l3-mangrove_01a1e13b`
+- root_task_id: `01a1e13b-4b4d-70b0-a8e2-6cf79e4e7a51`
+- Angelegt: 2026-11-15T22:02:47.010Z
+- `01a1e13b-4b4d-70b0-a8e2-6cf79e4e7a51`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly stylized swamp mangrove tree with tall arching stilt roots above water, twisted trunk, dark green leafy crown, game asset
+  - Dateien (entfernt): `preview.png`
+- `01a1e13e-2a38-770e-8f76-321b85933285`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly stylized swamp mangrove tree with tall arching stilt roots above water, twisted trunk, dark green leafy crown, game asset
+  - Textur-Prompt: dark brown wet bark roots and trunk, lush dark green leaves, stylized swamp colors
+  - Dateien (entfernt): `refined.png`
+
+## l3-cliff
+
+- Ordner (entfernt): `20261115_230247_l3-cliff_01a1e13b`
+- root_task_id: `01a1e13b-8631-71fe-a638-5e7e3745a742`
+- Angelegt: 2026-11-15T22:02:47.068Z
+- `01a1e13b-8631-71fe-a638-5e7e3745a742`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly stylized tall mossy rock cliff wall, stacked grey stone layers with moss on top, game environment asset
+  - Dateien (entfernt): `preview.png`
+- `01a1e13c-9994-77cd-98d2-d29d63647c7d`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly stylized tall mossy rock cliff wall, stacked grey stone layers with moss on top, game environment asset
+  - Textur-Prompt: grey wet stone layers, green moss on top and ledges, stylized
+  - Dateien (entfernt): `refined.png`
+
+## l3-reeds
+
+- Ordner (entfernt): `20261115_230247_l3-reeds_01a1e13b`
+- root_task_id: `01a1e13b-5d18-740f-b975-0bac871b188b`
+- Angelegt: 2026-11-15T22:02:47.151Z
+- `01a1e13b-5d18-740f-b975-0bac871b188b`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly stylized clump of swamp reeds and cattails, green blades with brown cattail heads, game foliage asset
+  - Dateien (entfernt): `preview.png`
+- `01a1e13d-daa2-71b3-b3af-dc5bb73a2a45`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly stylized clump of swamp reeds and cattails, green blades with brown cattail heads, game foliage asset
+  - Textur-Prompt: fresh green reed blades, brown velvety cattail heads, stylized
+  - Dateien (entfernt): `refined.png`
+
+## l3-sling
+
+- Ordner (entfernt): `20261115_230247_l3-sling_01a1e13b`
+- root_task_id: `01a1e13b-25b3-74cf-a40a-55b1e5fd2659`
+- Angelegt: 2026-11-15T22:02:47.425Z
+- `01a1e13b-25b3-74cf-a40a-55b1e5fd2659`, text-to-3d-preview, preview, standard, 20 Credits, SUCCEEDED
+  - Prompt: low poly stylized hunting slingshot sling, Y-shaped wooden fork with leather pouch and rubber band, game item prop, simple shapes
+  - Dateien (entfernt): `preview.png`
+- `01a1e13b-f879-763d-b9f8-40136b502442`, text-to-3d-refine, refine, standard, 10 Credits, SUCCEEDED
+  - Prompt: low poly stylized hunting slingshot sling, Y-shaped wooden fork with leather pouch and rubber band, game item prop, simple shapes
+  - Textur-Prompt: warm brown polished wood fork, dark leather pouch, tan rubber band, stylized hand painted
+  - Dateien (entfernt): `refined.png`
+
+## l3-t2-monkey
+
+- Ordner (entfernt): `20261116_223342_l3-t2-monkey_01a1e647`
+- root_task_id: `01a1e647-8cad-733f-bd47-5dba03e34b87`
+- Angelegt: 2026-11-16T21:33:42.613Z
+- `01a1e647-8cad-733f-bd47-5dba03e34b87`, text-to-image, reference, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Photorealistic jungle monkey (capuchin) sitting upright on its haunches, dark brown fur with lighter tan face and chest, long tail curled beside it, arms resting on knees, whole body visible, three-quarter front view, neutral studio lighting, plain white background, single isolated object, 3D game asset reference
+  - Dateien (entfernt): `reference/image_0.png`
+- `01a1e647-f689-712d-930e-3b11fae03e2a`, image-to-3d, model, 15 Credits, SUCCEEDED
+- `01a1e647-f689-712d-930e-3b11fae03e2a`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a1e647-f689-712d-930e-3b11fae03e2a`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+
+## l3-t2-target
+
+- Ordner (entfernt): `20261116_223528_l3-t2-target_01a1e649`
+- root_task_id: `01a1e649-25cb-762f-aaf5-13ec5aa96bc5`
+- Angelegt: 2026-11-16T21:35:28.285Z
+- `01a1e649-25cb-762f-aaf5-13ec5aa96bc5`, text-to-image, reference, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Round archery target made of tightly bound straw, painted with bold red and white concentric rings and a red bullseye, mounted on a square wooden backboard of rough planks, front view slightly from the side, neutral studio lighting, plain white background, single isolated object, 3D game asset reference
+  - Dateien (entfernt): `reference/image_0.png`
+- `01a1e649-a0f2-729a-a19d-0d11b0b6bf07`, image-to-3d, model, 15 Credits, SUCCEEDED
+- `01a1e649-a0f2-729a-a19d-0d11b0b6bf07`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a1e649-a0f2-729a-a19d-0d11b0b6bf07`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+
+## l3-t2-jewel
+
+- Ordner (entfernt): `20261116_223528_l3-t2-jewel_01a1e649`
+- root_task_id: `01a1e649-25f9-77ed-b33a-c58f99c9f45c`
+- Angelegt: 2026-11-16T21:35:28.312Z
+- `01a1e649-25f9-77ed-b33a-c58f99c9f45c`, text-to-image, reference, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Single loose brilliant-cut ruby gemstone, deep blood red, many sharp facets, flat table on top and pointed pavilion below, realistic glossy gem, three-quarter view, neutral studio lighting, plain white background, single isolated object, 3D game asset reference
+  - Dateien (entfernt): `reference/image_0.png`
+- `01a1e649-a1a5-743a-9f2d-e73067ec59e0`, image-to-3d, model, 15 Credits, SUCCEEDED
+- `01a1e649-a1a5-743a-9f2d-e73067ec59e0`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a1e649-a1a5-743a-9f2d-e73067ec59e0`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+
+## l3-t2-platform
+
+- Ordner (entfernt): `20261116_223528_l3-t2-platform_01a1e649`
+- root_task_id: `01a1e649-25a0-7008-87bd-5799ea489aee`
+- Angelegt: 2026-11-16T21:35:28.380Z
+- `01a1e649-25a0-7008-87bd-5799ea489aee`, text-to-image, reference, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Round wooden treehouse platform seen from slightly above: a flat circular deck of weathered, slightly irregular wooden planks resting on a round log frame with crossing support beams underneath. Open flat walkable top with NO railing, NO posts, NO ropes on top. Realistic aged wood with moss in the cracks, neutral studio lighting, plain white background, single isolated object, 3D game asset reference
+  - Dateien (entfernt): `reference/image_0.png`
+- `01a1e649-8006-75a9-a7df-9eda0adffa35`, image-to-3d, model, 15 Credits, SUCCEEDED
+- `01a1e649-8006-75a9-a7df-9eda0adffa35`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a1e649-8006-75a9-a7df-9eda0adffa35`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+
+## l3-t2-wasp_nest
+
+- Ordner (entfernt): `20261116_223528_l3-t2-wasp-nest_01a1e649`
+- root_task_id: `01a1e649-26b0-73e3-93b5-b41a7496ac3f`
+- Angelegt: 2026-11-16T21:35:28.503Z
+- `01a1e649-26b0-73e3-93b5-b41a7496ac3f`, text-to-image, reference, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Realistic paper wasp nest hanging from a short broken tree branch, rounded teardrop shape, layered grey-brown papery shell with visible swirl texture, small entrance hole at the bottom, neutral studio lighting, plain white background, single isolated object, 3D game asset reference
+  - Dateien (entfernt): `reference/image_0.png`
+- `01a1e649-a235-72d5-950d-b9206a256bc3`, image-to-3d, model, 15 Credits, SUCCEEDED
+- `01a1e649-a235-72d5-950d-b9206a256bc3`, image-to-3d, delivered, k. A. Credits, SUCCEEDED
+- `01a1e649-a235-72d5-950d-b9206a256bc3`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+
+## l3-monkey-rig
+
+- Ordner (entfernt): `20261116_231811_l3-monkey-rig_01a1e670`
+- root_task_id: `01a1e670-4432-740a-b4a6-87aa1750c668`
+- Angelegt: 2026-11-16T22:18:11.031Z
+- `01a1e670-4432-740a-b4a6-87aa1750c668`, text-to-image, reference, nano-banana-pro, 9 Credits, SUCCEEDED
+  - Prompt: Photorealistic capuchin jungle monkey standing upright on two legs in a neutral A-pose, arms slightly away from the body, dark brown fur, light tan face and chest, long tail hanging down behind, full body visible from head to feet, front view, neutral studio lighting, plain white background, single isolated character, 3D game character reference
+  - Dateien (entfernt): `reference/image_0.png`
+- `01a1e670-ce84-7051-9ca8-8d212a5f2810`, image-to-3d, model, 15 Credits, SUCCEEDED
+- `01a1e670-ce84-7051-9ca8-8d212a5f2810`, image-to-3d, preview, k. A. Credits, SUCCEEDED
+  - Dateien (entfernt): `preview.png`
+- `01a1e672-0260-740d-be24-fd114282571e`, rig, rigging, 5 Credits, SUCCEEDED
+  - Dateien (entfernt): `anims/rigged.glb`, `anims/walking.glb`, `anims/running.glb`
+- `01a1e672-c366-7330-92f3-902aa515ea99`, animate, anim-sleep, 3 Credits, SUCCEEDED
+  - Dateien (entfernt): `anims/sleep.glb`
+- `01a1e672-c377-77cf-a076-5c7f59623f99`, animate, anim-angry, 3 Credits, SUCCEEDED
+  - Dateien (entfernt): `anims/angry.glb`
+- `01a1e672-c2fe-7227-a9d0-7f56dd5af20a`, animate, anim-throw, 3 Credits, SUCCEEDED
+  - Dateien (entfernt): `anims/throw.glb`
+- `01a1e672-c2fc-70c7-b266-2d337c5dce19`, animate, anim-idle, 3 Credits, SUCCEEDED
+  - Dateien (entfernt): `anims/idle.glb`
