@@ -1,0 +1,59 @@
+name: Asset
+description: Neues 3D-Asset an den Cloud-Bot geben.
+title: "Asset: "
+labels:
+  - bot-task
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Auftrag fuer den Cloud-Bot. Ablauf und Regeln stehen in AGENTS.md.
+  - type: textarea
+    id: description
+    attributes:
+      label: Beschreibung / Stil
+      description: Was soll es sein?
+      placeholder: stylized game asset, jungle ruins
+    validations:
+      required: true
+  - type: input
+    id: height
+    attributes:
+      label: Hoehe in Metern
+      placeholder: "1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: variant
+    attributes:
+      label: Variante
+      description: Text-Prompt oder Referenzbild.
+      options:
+        - text
+        - bild
+    validations:
+      required: true
+  - type: input
+    id: image_url
+    attributes:
+      label: Bild-URL
+      description: Nur bei Variante "bild".
+      placeholder: https://...
+    validations:
+      required: false
+  - type: input
+    id: target
+    attributes:
+      label: Zielszene / Knoten
+      description: Szene und Knoten, in die das Asset gehoert.
+      placeholder: "scenes/<level>.tscn, Knoten <...>"
+    validations:
+      required: true
+  - type: input
+    id: budget
+    attributes:
+      label: Credit-Budget
+      description: Obergrenze in Credits (Richtwert Preview 20 + Refine 10).
+      value: "max. 30"
+    validations:
+      required: true
