@@ -436,12 +436,16 @@ func setup_arm_ik() -> void:
 		arm_ik.set_target_node(i, arm_ik.get_path_to(target))
 		arm_ik.set_pole_node(i, arm_ik.get_path_to(pole))
 
-## Arm-IK weich ein- oder ausblenden.
-func blend_arm_ik(on: bool) -> void:
+## Arm-IK weich ein- oder ausblenden (instant: sofort, z. B. wenn die Hände sofort greifen).
+func blend_arm_ik(on: bool, instant := false) -> void:
 	if arm_ik_tween:
 		arm_ik_tween.kill()
 	if on:
 		arm_ik.active = true
+	if instant:
+		arm_ik.influence = 1.0 if on else 0.0
+		arm_ik.active = on
+		return
 	arm_ik_tween = create_tween()
 	arm_ik_tween.tween_property(arm_ik, "influence", 1.0 if on else 0.0, CROC_IK_BLEND_TIME)
 	if not on:

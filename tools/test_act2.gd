@@ -354,7 +354,8 @@ func _test_level6() -> void:
 		if node.is_in_group("wind_gust"):
 			gusts += 1
 	check(walls == 3, "Level 6 hat drei Eiswände (%d)" % walls)
-	check(bridges == 1, "Level 6 hat eine Eisbrücke")
+	check(bridges == 0, "Level 6: Eisbrücke ersetzt durch festen Schneehang (%d)" % bridges)
+	check(level6.get_node_or_null("Schneehang") != null, "Level 6 hat den Schneehang zum Grat")
 	check(gusts == 2, "Level 6 hat zwei Windzonen (%d)" % gusts)
 	await _test_ice_climb(level6)
 	level6.queue_free()
