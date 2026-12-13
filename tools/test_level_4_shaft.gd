@@ -22,6 +22,10 @@ func _run() -> void:
 	root.add_child(scene)
 	current_scene = scene
 	var player := scene.get_node("Player") as CharacterBody3D
+	# Hier zählt nur der Weg: Skorpione würden den Spieler zurückstoßen.
+	for node in scene.get_children():
+		if node.get_script() == load("res://scripts/giant_scorpion.gd"):
+			node.free()
 	for i in 3:
 		await physics_frame
 	player.global_position = Vector3(0, 0.3, -84)
