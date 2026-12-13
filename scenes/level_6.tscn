@@ -296,16 +296,9 @@ size = Vector3(4, 0.45, 6.1846585)
 [sub_resource type="BoxShape3D" id="BoxShape3D_8hq7w"]
 size = Vector3(4, 3, 6)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_07qrx"]
-size = Vector3(2.6, 2.4, 6)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uhgip"]
 albedo_color = Color(0.28, 0.26, 0.24, 1)
 roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_4lxw5"]
-material = SubResource("StandardMaterial3D_uhgip")
-size = Vector3(2.6, 2.4, 6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_f1b0a"]
 size = Vector3(2, 0.28, 8)
@@ -876,17 +869,6 @@ push = Vector3(7, 0, 0)
 
 [node name="@CollisionShape3D@350" type="CollisionShape3D" parent="Wind2" unique_id=406086468]
 shape = SubResource("BoxShape3D_8hq7w")
-
-[node name="Windfels2" type="StaticBody3D" parent="." unique_id=1457984139]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 8.4, -43.0)
-
-[node name="@CollisionShape3D@351" type="CollisionShape3D" parent="Windfels2" unique_id=397196739]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0, 0)
-shape = SubResource("BoxShape3D_07qrx")
-
-[node name="@MeshInstance3D@352" type="MeshInstance3D" parent="Windfels2" unique_id=1671259766]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0, 0)
-mesh = SubResource("BoxMesh_4lxw5")
 
 [node name="Eisbruecke" type="AnimatableBody3D" parent="." unique_id=382272466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.5, -52.0)

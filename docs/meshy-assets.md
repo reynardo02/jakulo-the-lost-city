@@ -474,3 +474,9 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
   - Prompt: Cluster of three snow-covered grey granite boulders, rounded and angular rocks with thick snow caps and icy patches, single isolated object, game asset, realistic
 - eisbaum: Vorschau `01a27057-22eb-70eb-b75e-f5a1c870c239`, Refine `01a2706c-f229-72ce-97da-24a11343fa23`
   - Prompt: Dead frozen mountain pine tree, bare twisted trunk and branches covered in snow and hoarfrost, small icicles hanging from branches, single isolated object, game asset, realistic
+
+## Eispickel-Klettern (Animation)
+
+- 2026-12-13, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`, je 3 Credits.
+- `01a27128-aca5-74e5-b70b-066b4f3c24ce`, animate, action 444 "Climbing Up Wall", 3 Credits, SUCCEEDED. Mit `tools/ice_climb_anim/retarget.gd` aufs Spielerskelett (mixamorig) übertragen → `assets/character/anims/ice_climb.res`, genutzt von `scripts/ice_wall.gd`.
+- `01a27128-b0cd-70dc-98c5-b9f27e5c70f7`, animate, action 482 "Grab Wall Midair Idle", 3 Credits, SUCCEEDED. Nicht verwendet (Sprung an die Wand, kein Hängen).

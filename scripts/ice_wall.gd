@@ -63,6 +63,11 @@ const FOOT_SPREAD := 0.13
 const KICK_TIME := 0.14
 const KICK_OUT := 0.22
 const CROUCH_ANIM := "Crouch_Idle"
+## Kletterbewegung des ganzen Körpers: Meshy "Climbing Up Wall", auf das Spielerskelett
+## übertragen (tools/ice_climb_anim/retarget.gd). Eine Schleife = zwei Züge (links, rechts).
+## Hände (Pickel) und Füße (Steigeisen) setzt danach die IK auf die echten Punkte an der Wand.
+const CLIMB_ANIM := "Ice_Climb"
+const CLIMB_ANIM_RES := "res://assets/character/anims/ice_climb.res"
 
 var _near := false
 var _climbing := false
@@ -85,6 +90,10 @@ var _leg_targets: Array[Marker3D] = []
 var _knee_poles: Array[Marker3D] = []
 var _leg_tween: Tween
 var _x_offset := 0.0
+var _anim_player: AnimationPlayer
+var _anim_on := false
+var _anim_t := 0.0
+var _anim_tween: Tween
 var _facade_ready := false
 var _facade_mesh: TriangleMesh
 var _facade_xf := Transform3D.IDENTITY
@@ -126,6 +135,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _anim_on and is_instance_valid(_anim_player):
+		_anim_player.seek(_anim_t, true)
 	if _climbing:
 		_pose_axes()
 
@@ -151,6 +162,7 @@ func climb_step() -> void:
 		# Die untere Hand schwingt ihren Pickel über den anderen, die Füße treten höher,
 		# dann zieht der Körper nach (die Beine strecken sich).
 		var hand := _lower_hand()
+		_advance_anim(swing_time + KICK_TIME * 2.0 + step_time)
 		_queue_swing(tween, hand, _anchor_for(target, hand))
 		for foot in 2:
 			_queue_kick(tween, foot, _foot_for(to_local(_player.global_position), foot, FOOT_HIGH - (0.12 if foot == hand else 0.0)) )
@@ -206,6 +218,7 @@ func _mantle(tween: Tween, target: Vector3) -> void:
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(func() -> void:
 		_stow_axes()
+		_climb_anim(false)
 		_play(CROUCH_ANIM))
 	var kneel := Vector3(feet.x, top, ice_face - 0.45)
 	tween.tween_property(_player, "global_position", to_global(kneel), step_time * 1.1) \
@@ -262,7 +275,8 @@ func _grab() -> bool:
 	_player.global_position = to_global(start)
 	if _player.has_method("set_visual_orientation"):
 		_player.set_visual_orientation(Vector3.UP, -global_basis.z.normalized())
-	_hang_pose(true)
+	if not _climb_anim(true):
+		_hang_pose(true)
 	# Beide Pickel stecken schon: rechts höher, links etwas tiefer
 	_anchor[1] = _anchor_for(start, 1)
 	_anchor[0] = _anchor_for(start, 0) + Vector3(0, -step_height * 0.5, 0)
@@ -406,6 +420,7 @@ func _release() -> void:
 	_step = 0
 	_stow_axes()
 	if is_instance_valid(_player):
+		_climb_anim(false)
 		_hang_pose(false)
 		_player.set_physics_process(true)
 	if not _near:
@@ -476,6 +491,59 @@ func _build_leg_ik() -> void:
 
 
 ## Arme über dem Kopf wie an der Liane, solange er hängt. Die IK legt die Hände an die Griffe.
+## Kletteranimation an/aus. Solange sie läuft, ist der AnimationTree des Spielers aus und
+## _process stellt den AnimationPlayer auf _anim_t (jeder Zug spielt eine halbe Schleife).
+func _climb_anim(on: bool) -> bool:
+	if not is_instance_valid(_player):
+		return false
+	var tree := _player.get("animation_tree") as AnimationTree
+	if tree == null:
+		return false
+	var anim_player := tree.get_node_or_null(tree.anim_player) as AnimationPlayer
+	if anim_player == null:
+		return false
+	if not on:
+		if _anim_on:
+			_anim_on = false
+			if _anim_tween:
+				_anim_tween.kill()
+			anim_player.stop()
+			tree.active = true
+		return true
+	if not ResourceLoader.exists(CLIMB_ANIM_RES):
+		return false
+	var library := anim_player.get_animation_library(&"extra")
+	if library == null:
+		library = AnimationLibrary.new()
+		anim_player.add_animation_library(&"extra", library)
+	if not library.has_animation(CLIMB_ANIM):
+		library.add_animation(CLIMB_ANIM, load(CLIMB_ANIM_RES))
+	_anim_player = anim_player
+	tree.active = false
+	_anim_t = 0.0
+	anim_player.play("extra/" + CLIMB_ANIM)
+	anim_player.pause()
+	anim_player.seek(_anim_t, true)
+	_anim_on = true
+	return true
+
+
+## Spielt eine halbe Kletterschleife über "duration" Sekunden.
+func _advance_anim(duration: float) -> void:
+	if not _anim_on or not is_instance_valid(_anim_player):
+		return
+	var anim := _anim_player.get_animation("extra/" + CLIMB_ANIM)
+	if anim == null:
+		return
+	if _anim_tween:
+		_anim_tween.kill()
+	var from := _anim_t
+	var to := from + anim.length * 0.5
+	_anim_tween = create_tween()
+	_anim_tween.tween_method(func(t: float) -> void: _anim_t = fmod(t, anim.length), from, to, duration) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 func _hang_pose(on: bool) -> void:
 	var playback = _player.get("playback")
 	if playback == null:

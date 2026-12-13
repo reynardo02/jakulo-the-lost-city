@@ -179,7 +179,7 @@ func _blast_plug() -> void:
 
 func _level_6() -> Node3D:
 	_prefix = "l6"
-	var root := _root("PassFels", ["Windfels1", "Windfels2"])
+	var root := _root("PassFels", ["Windfels1"])
 	root.set("solid_shells", true)
 	var shells := Node3D.new()
 	shells.name = "Schalen"
@@ -193,7 +193,6 @@ func _level_6() -> Node3D:
 	# Die Windfelsen reichen bis in die Passwand und über Kopfhöhe (früher dünne Finnen mit Spalt
 	# dahinter und flacher Moosplatte oben).
 	_crag(shells, "Windfels1", _aabb(2.7, 1.05, -19.7, 4.6, 6.5, -14.3))
-	_crag(shells, "Windfels2", _aabb(2.15, 7.1, -46.2, 5.0, 13.5, -39.8))
 	_props_level_6(root)
 	return root
 

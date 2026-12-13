@@ -1101,8 +1101,6 @@ func _level_6() -> Node3D:
 	_ramp(root, "ZumGrat", -46, -40, 8.5, 7.0, -2, 2, "stone", SNOW)
 	var wind2 := _area_box(root, "Wind2", Vector3(0, 9, -43), Vector3(4, 3, 6), "res://scripts/wind_gust.gd")
 	wind2.set("push", Vector3(7, 0, 0))
-	# Breiter Windfels bis in die Passwand (keine dünne Finne mit Spalt dahinter)
-	_slab(root, "Windfels2", Vector3(3.55, 8.4, -43), Vector3(2.6, 2.4, 6), "", STONE)
 	_ice_bridge(root)
 	_slab(root, "Schneebrett", Vector3(0, 3.8, -52), Vector3(6, 0.4, 10), "stone", SNOW)
 	_ramp(root, "ZurueckVomEis", -46, -52, 8.5, 4.0, 2.2, 3.4, "stone", SNOW)
