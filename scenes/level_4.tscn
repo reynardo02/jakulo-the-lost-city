@@ -25,8 +25,7 @@
 [ext_resource type="Script" path="res://scripts/giant_scorpion.gd" id="26_cfsfs"]
 [ext_resource type="PackedScene" path="res://scenes/props/scorpion.tscn" id="27_tgy2a"]
 [ext_resource type="Script" path="res://scripts/kill_zone.gd" id="28_mahq0"]
-[ext_resource type="PackedScene" path="res://scenes/act2/portal_gate.tscn" id="29_r0cbp"]
-[ext_resource type="Script" path="res://scripts/magic_portal.gd" id="30_rb70g"]
+[ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="29_r0cbp"]
 [ext_resource type="PackedScene" path="res://scenes/level4/cave_dressing.tscn" id="31_fels"]
 [ext_resource type="Material" path="res://assets/cave/cave_rock.tres" id="90_caverock"]
 
@@ -1825,9 +1824,8 @@ shape = SubResource("SphereShape3D_oplim")
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 mesh = SubResource("CylinderMesh_48cwu")
 
-[node name="MagicPortal" type="Node3D" parent="." unique_id=678326648 instance=ExtResource("29_r0cbp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -131)
-script = ExtResource("30_rb70g")
+[node name="MagicPortal" parent="." unique_id=678326648 instance=ExtResource("29_r0cbp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, -131)
 next_scene = "res://scenes/level_5.tscn"
 
 [node name="Abgrund" type="Area3D" parent="." unique_id=1555806602]

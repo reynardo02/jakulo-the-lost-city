@@ -532,7 +532,8 @@ func _level_4() -> Node3D:
 	_coin(root, Vector3(-2, 0.6, -20))
 	_coin(root, Vector3(0, -5.4, -92))
 	_coin(root, Vector3(1, -5.4, -108))
-	_portal(root, Vector3(0, 0, -131), "res://scenes/level_5.tscn")
+	# Dasselbe Portal wie in Level 1–3 (Stollen ist dafür 6,5 m hoch).
+	_portal(root, Vector3(0, 0, -131), "res://scenes/level_5.tscn", "res://scenes/ruins/magic_portal.tscn", Vector3(1.15, 1.15, 1.15))
 	# Brennende Wandfackeln entlang des Wegs (Pauls Wunsch: Level heller)
 	for torch_spec in [["FackelLehre", Vector3(-1.5, 0, -27)], ["FackelQuelle1", Vector3(-7.5, 0, -40)],
 			["FackelQuelle2", Vector3(7.5, 0, -50)], ["FackelVorSchacht", Vector3(1.6, 0, -79)],
@@ -739,10 +740,11 @@ func _dressing(parent: Node, path: String, node_name: String) -> void:
 	parent.add_child(node)
 
 
-func _portal(parent: Node, pos: Vector3, next_scene: String) -> void:
-	var gate := (load("res://scenes/act2/portal_gate.tscn") as PackedScene).instantiate()
+func _portal(parent: Node, pos: Vector3, next_scene: String, scene_path := "res://scenes/act2/portal_gate.tscn", scale := Vector3.ONE) -> void:
+	var gate := (load(scene_path) as PackedScene).instantiate()
 	gate.name = "MagicPortal"
 	gate.position = pos
+	gate.scale = scale
 	gate.set("next_scene", next_scene)
 	parent.add_child(gate)
 

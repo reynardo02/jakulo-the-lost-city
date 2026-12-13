@@ -17,6 +17,9 @@ var _tris := 0
 var _vertex_cursor := 0
 var _outward := Vector3.ZERO
 var _prefix := "l4"
+## Nur Level 4: Decke breiter als der Gang, Rampenboden breiter, Rampenwände tiefer
+## (deckt die nach außen gewölbten Wände ab). Level 5/6 bleiben unverändert.
+var _ceil_pad := 0.0
 
 
 func _initialize() -> void:
@@ -38,34 +41,48 @@ func _build() -> void:
 
 func _level_4() -> Node3D:
 	_prefix = "l4"
+	_ceil_pad = 0.45
 	var root := _root("HoehlenFels", [
 		"Mund", "LehreVorne", "LehreHinten", "LehreLinks", "LehreRechts", "LehreWaende",
 		"Quelle", "Dunkelgang", "VorSchacht", "NachSchacht", "SchachtWaendeOben",
 		"SchachtPflicht", "Geruell", "UntereSohle", "Rampe", "Stollenmund",
+		"Stirnwaende", "SchachtPflichtBoden", "SchachtPflichtWangen",
 	])
 	var shells := Node3D.new()
 	shells.name = "Schalen"
 	root.add_child(shells)
 	# Übungsschacht bei z=-32 ist von LehreVorne überdeckt. Boden bleibt geschlossen.
-	_tunnel(shells, "Mund", -3.0, 3.0, 8.0, -14.0, 0.0, 4.0, false, false)
-	_cap(shells, "MundBlend", -14.0, 1, -3.0, 3.0, 0.0, 4.0, _aabb(-1.8, 0.0, -14.4, 1.8, 3.3, -13.6))
+	# Stirnseiten (_cap) zeigen zum Spieler (+1: Spieler bei größerem z) und lassen nur eine
+	# Tür frei, die etwas kleiner ist als der anschließende Gang: so überdecken sie dessen Rand.
+	# Hallen ragen hinter ihre Stirnseiten in den Fels (ext), damit an den Ecken keine Fuge bleibt.
+	_tunnel(shells, "Mund", -3.0, 3.0, 8.0, -14.0, 0.0, 4.0, false, false, 9999.0, 9999.0, [], 0.6, 0.6)
+	_cap(shells, "MundAnfang", 8.0, -1, -3.0, 3.0, -0.4, 4.3, AABB(), 0.0)
+	_cap(shells, "MundBlend", -14.0, 1, -3.0, 3.0, -0.4, 4.3, _door(1.68, 0.0, 2.4), 0.0)
 	_tunnel(shells, "Lehre", -2.0, 2.0, -14.0, -36.0, 0.0, 3.4, false, false)
-	_tunnel(shells, "Quelle", -8.0, 8.0, -36.0, -52.0, 0.0, 6.0, false, false)
-	_cap(shells, "QuelleNord", -36.0, 1, -8.0, 8.0, 0.0, 6.0, _aabb(-2.05, 0.0, -36.4, 2.05, 3.5, -35.6))
-	_cap(shells, "QuelleSued", -52.0, -1, -8.0, 8.0, 0.0, 6.0, _aabb(-1.8, 0.0, -52.4, 1.8, 3.15, -51.6))
+	_tunnel(shells, "Quelle", -8.0, 8.0, -36.0, -52.0, 0.0, 6.0, false, false, 9999.0, 9999.0, [], 0.6, 0.6)
+	_cap(shells, "QuelleNord", -36.0, -1, -8.0, 8.0, -0.4, 6.3, _door(1.68, 0.0, 2.4), 0.0)
+	_cap(shells, "QuelleSued", -52.0, 1, -8.0, 8.0, -0.4, 6.3, _door(1.43, 0.0, 2.4), 0.0)
 	_tunnel(shells, "Dunkelgang", -1.75, 1.75, -52.0, -78.0, 0.0, 3.2, false, false, -63.0, -65.0)
 	# Pflichtschacht ist offen (Strahl bei z=-84 trifft nichts).
 	# Ein Stück über den Schacht hinweg, mit Loch im Boden: sonst klafften neben der
-	# schmaleren Schachtöffnung zwei schwarze Spalten.
+	# schmaleren Schachtöffnung zwei schwarze Spalten. Das Loch ist kleiner als der Schacht,
+	# der Boden ragt ein wenig über den Rand (sonst sah man neben den Schachtwänden hinab).
 	_tunnel(shells, "VorSchacht", -2.0, 2.0, -78.0, -90.0, 0.0, 3.4, false, false, 9999.0, 9999.0,
-		[_aabb(-1.12, -1.0, -85.12, 1.12, 1.0, -82.88)])
+		[_aabb(-0.8, -1.0, -84.8, 0.8, 1.0, -83.2)], 0.4, 0.0)
+	_cap(shells, "DunkelEnde", -78.0, -1, -2.0, 2.0, -0.4, 3.7, _door(1.43, 0.0, 2.4), 0.0)
 	_shaft(shells, "SchachtPflicht", 0.0, -84.0, 0.0, -6.0, 1.12, 3.2)
 	_rockfall(shells, "Geruell", _aabb(-2.1, 0.0, -89.8, 2.1, 3.35, -88.2))
-	_tunnel(shells, "UntereSohle", -2.0, 2.0, -85.0, -108.8, -6.0, 3.2, true, false)
+	# Boden läuft unter den Rampenanfang (unter der Rampenkante sah man sonst durch).
+	_tunnel(shells, "UntereSohle", -2.0, 2.0, -85.0, -108.8, -6.0, 3.2, true, false, 9999.0, 9999.0, [], 0.5, 0.0, 0.0, 1.5)
+	# Wand am Schachtfuß um die Öffnung herum (von der Sohle aus sah man dort ins Leere).
+	_cap(shells, "SohleNord", -85.0, -1, -2.0, 2.0, -6.4, -2.5, _door(1.0, -6.4, -2.95))
 	_ramp(shells, "Rampe", -2.0, 2.0, -108.0, -6.0, -120.0, 0.0, 3.2, 5.0, true)
-	_tunnel(shells, "Stollenmund", -6.0, 6.0, -120.0, -134.0, 0.0, 5.0, false, false)
+	# Stollen höher als früher: Platz für das große Portal aus Level 1–3.
+	# Der Boden reicht unter die Rampenkante (sonst klaffte dort ein Spalt).
+	_tunnel(shells, "Stollenmund", -6.0, 6.0, -120.0, -134.0, 0.0, 6.5, false, false, 9999.0, 9999.0, [], 0.6, 0.6, 0.7)
 	# Stirnseite zur Rampe: sonst sah man neben der Rampenöffnung ins Schwarze.
-	_cap(shells, "StollenNord", -120.0, 1, -6.0, 6.0, 0.0, 5.0, _aabb(-1.8, -0.5, -120.4, 1.8, 3.3, -119.6))
+	_cap(shells, "StollenNord", -120.0, -1, -6.0, 6.0, -0.6, 6.8, _door(1.85, -0.6, 4.55))
+	_cap(shells, "StollenEnde", -134.0, 1, -6.0, 6.0, -0.4, 6.8, AABB(), 0.0)
 	_puddles(root)
 	_drips(root, Vector3(0.2, 3.05, -64.0))
 	_drips(root, Vector3(-1.4, 5.4, -46.0))
@@ -75,6 +92,7 @@ func _level_4() -> Node3D:
 
 
 func _level_5() -> Node3D:
+	_ceil_pad = 0.0
 	_prefix = "l5"
 	var root := _root("MinenFels", [
 		"Einfahrt", "Kreuzung", "Abkuerzung", "RampeRunter", "QuerschlagVorne",
@@ -128,7 +146,7 @@ func _root(node_name: String, hide: Array) -> Node3D:
 
 
 ## floor_holes: Löcher im Boden (AABB), z. B. die Schachtöffnung.
-func _tunnel(parent: Node, node_name: String, x0: float, x1: float, z_pos: float, z_neg: float, floor_y: float, ceiling: float, wet: bool, timber: bool, wet_hi: float = 9999.0, wet_lo: float = 9999.0, floor_holes: Array = []) -> void:
+func _tunnel(parent: Node, node_name: String, x0: float, x1: float, z_pos: float, z_neg: float, floor_y: float, ceiling: float, wet: bool, timber: bool, wet_hi: float = 9999.0, wet_lo: float = 9999.0, floor_holes: Array = [], ext_pos: float = 0.0, ext_neg: float = 0.0, floor_ext_pos: float = 0.0, floor_ext_neg: float = 0.0) -> void:
 	_spec = {
 		"wet": wet, "timber": timber, "wet_hi": wet_hi, "wet_lo": wet_lo,
 		"floor_y": floor_y, "ceil_y": floor_y + ceiling - 0.12, "amp": 1.0,
@@ -144,27 +162,60 @@ func _tunnel(parent: Node, node_name: String, x0: float, x1: float, z_pos: float
 	# Der Boden reicht unter die Wände: die Wände sind nach außen versetzt, sonst bleibt
 	# an der Fuge ein Spalt, durch den man ins Schwarze sieht.
 	var skirt := 0.0 if ceiling < 1.2 else FLOOR_SKIRT
-	_grid(st, Vector3(ix0 - skirt, y0, z0), Vector3(ix1 - ix0 + 2.0 * skirt, 0, 0), Vector3(0, 0, z1 - z0), "floor", floor_holes, Vector3.UP)
+	_grid(st, Vector3(ix0 - skirt, y0, z0 - floor_ext_neg), Vector3(ix1 - ix0 + 2.0 * skirt, 0, 0), Vector3(0, 0, z1 + floor_ext_pos - z0 + floor_ext_neg), "floor", floor_holes, Vector3.UP)
 	if ceiling < 1.2:
 		_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
 		return
-	_grid(st, Vector3(ix0, y0 - 0.18, z0), Vector3(0, 0, z1 - z0), Vector3(0, y1 - y0 + 0.36, 0), "wall", [], Vector3(-1, 0, 0))
-	_grid(st, Vector3(ix1, y0 - 0.18, z1), Vector3(0, 0, z0 - z1), Vector3(0, y1 - y0 + 0.36, 0), "wall", [], Vector3(1, 0, 0))
-	# U = +X, V = -Z, Normale -Y: die Decke zeigt zum Spieler.
-	_grid(st, Vector3(ix0, y1, z1), Vector3(ix1 - ix0, 0, 0), Vector3(0, 0, z0 - z1), "ceil", [], Vector3.DOWN)
+	# Wände und Decke dürfen über die Enden hinaus in den Fels hinter einer Stirnseite reichen.
+	var wz0 := z0 - ext_neg
+	var wz1 := z1 + ext_pos
+	_grid(st, Vector3(ix0, y0 - 0.18, wz0), Vector3(0, 0, wz1 - wz0), Vector3(0, y1 - y0 + 0.36, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(ix1, y0 - 0.18, wz1), Vector3(0, 0, wz0 - wz1), Vector3(0, y1 - y0 + 0.36, 0), "wall", [], Vector3(1, 0, 0))
+	# U = +X, V = -Z, Normale -Y: die Decke zeigt zum Spieler. Etwas breiter als der Gang,
+	# damit sie über die nach außen gewölbten Wände reicht.
+	var pad := _ceil_pad
+	_grid(st, Vector3(ix0 - pad, y1, wz1), Vector3(ix1 - ix0 + 2.0 * pad, 0, 0), Vector3(0, 0, wz0 - wz1), "ceil", [], Vector3.DOWN)
 	_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
 
 
-func _cap(parent: Node, node_name: String, z: float, facing: float, x0: float, x1: float, y0: float, y1: float, door: AABB) -> void:
+## Tür in einer Stirnseite: halbe Breite, Unterkante, Oberkante (x um 0).
+func _door(half: float, y_bottom: float, y_top: float) -> AABB:
+	return _aabb(-half, y_bottom, -1.0, half, y_top, 1.0)
+
+
+## Stirnseite bei z. facing +1: der Spieler steht bei größerem z (Fläche zeigt nach +z),
+## -1: bei kleinerem z. Sie reicht 0.5 m über x0/x1 hinaus in die Seitenwände.
+## Mit Tür besteht sie aus drei Platten (links, rechts, darüber) mit genauen Türkanten;
+## ein Loch im Raster wäre auf 0.5 m genau gerundet und ließe Fugen offen.
+## sill_y: Boden der Halle. Darunter liegt ein schmaler Streifen über die Fuge zwischen den
+## Böden der Halle und des Gangs (dort blieb ein feiner Schlitz).
+func _cap(parent: Node, node_name: String, z: float, facing: float, x0: float, x1: float, y0: float, y1: float, door: AABB, sill_y: float = NAN) -> void:
 	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": y0, "ceil_y": y1, "amp": 1.0, "x0": x0, "x1": x1}
 	var st := _new_tool()
-	var holes: Array = [door] if door.size != Vector3.ZERO else []
-	if facing > 0.0:
-		# Spieler steht bei größerem z, Normale +Z, Fels dahinter nach -Z.
-		_grid(st, Vector3(x1, y0, z), Vector3(x0 - x1, 0, 0), Vector3(0, y1 - y0, 0), "wall", holes, Vector3(0, 0, -1))
+	var ax0 := x0 - 0.5
+	var ax1 := x1 + 0.5
+	if door.size == Vector3.ZERO:
+		_cap_panel(st, z, facing, ax0, ax1, y0, y1)
 	else:
-		_grid(st, Vector3(x0, y0, z), Vector3(x1 - x0, 0, 0), Vector3(0, y1 - y0, 0), "wall", holes, Vector3(0, 0, 1))
+		var dx0 := door.position.x
+		var dx1 := door.position.x + door.size.x
+		var dy1 := door.position.y + door.size.y
+		_cap_panel(st, z, facing, ax0, dx0, y0, dy1 + 0.05)
+		_cap_panel(st, z, facing, dx1, ax1, y0, dy1 + 0.05)
+		_cap_panel(st, z, facing, ax0, ax1, dy1, y1)
+	if not is_nan(sill_y):
+		_grid(st, Vector3(ax0, sill_y - 0.1, z - 0.6), Vector3(ax1 - ax0, 0, 0), Vector3(0, 0, 1.2), "floor", [], Vector3.UP)
 	_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
+
+
+func _cap_panel(st: SurfaceTool, z: float, facing: float, xa: float, xb: float, ya: float, yb: float) -> void:
+	if xb - xa < 0.01 or yb - ya < 0.01:
+		return
+	if facing > 0.0:
+		# Fläche zeigt nach +Z, Fels dahinter nach -Z.
+		_grid(st, Vector3(xb, ya, z), Vector3(xa - xb, 0, 0), Vector3(0, yb - ya, 0), "wall", [], Vector3(0, 0, -1))
+	else:
+		_grid(st, Vector3(xa, ya, z), Vector3(xb - xa, 0, 0), Vector3(0, yb - ya, 0), "wall", [], Vector3(0, 0, 1))
 
 
 ## exit_height > 0: die Wand nach -z bleibt unten so hoch offen (Ausgang zur unteren Ebene).
@@ -177,11 +228,18 @@ func _shaft(parent: Node, node_name: String, x: float, z: float, y_top: float, y
 	var x1 := x + half
 	var z0 := z - half
 	var z1 := z + half
-	_grid(st, Vector3(x0, y0, z0), Vector3(0, 0, z1 - z0), Vector3(0, y1 - y0, 0), "wall", [], Vector3(-1, 0, 0))
-	_grid(st, Vector3(x1, y0, z1), Vector3(0, 0, z0 - z1), Vector3(0, y1 - y0, 0), "wall", [], Vector3(1, 0, 0))
-	_grid(st, Vector3(x0, y0, z1), Vector3(x1 - x0, 0, 0), Vector3(0, y1 - y0, 0), "wall", [], Vector3(0, 0, 1))
+	# Wände etwas über Ober- und Unterkante hinaus, Boden unten (vorher eine flache Kiste).
+	var wy0 := y0 - 0.25
+	var wy1 := y1 + 0.25
+	# Jede Wand wölbt sich in ihre eigene Richtung nach außen: an den Ecken klafften
+	# senkrechte Schlitze. Darum reicht jede Wand 0.4 m über die Ecke hinaus.
+	var o := 0.4
+	_grid(st, Vector3(x0, wy0, z0 - o), Vector3(0, 0, z1 - z0 + 2.0 * o), Vector3(0, wy1 - wy0, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(x1, wy0, z1 + o), Vector3(0, 0, z0 - z1 - 2.0 * o), Vector3(0, wy1 - wy0, 0), "wall", [], Vector3(1, 0, 0))
+	_grid(st, Vector3(x0 - o, wy0, z1), Vector3(x1 - x0 + 2.0 * o, 0, 0), Vector3(0, wy1 - wy0, 0), "wall", [], Vector3(0, 0, 1))
 	var back_y0 := y0 + exit_height
-	_grid(st, Vector3(x1, back_y0, z0), Vector3(x0 - x1, 0, 0), Vector3(0, y1 - back_y0, 0), "wall", [], Vector3(0, 0, -1))
+	_grid(st, Vector3(x1 + o, back_y0, z0), Vector3(x0 - x1 - 2.0 * o, 0, 0), Vector3(0, wy1 - back_y0, 0), "wall", [], Vector3(0, 0, -1))
+	_grid(st, Vector3(x0 - 0.35, y0, z0 + 0.1), Vector3(x1 - x0 + 0.7, 0, 0), Vector3(0, 0, z1 - z0 + 0.25), "floor", [], Vector3.UP)
 	_add_mesh(parent, node_name, st, CAVE_MAT, 40.0, false)
 
 
@@ -221,7 +279,8 @@ func _ramp(parent: Node, node_name: String, x0: float, x1: float, z_low: float, 
 		var ceil := lerpf(y_low + ceil_low, y_high + ceil_high, t)
 		for i in nu + 1:
 			var u := float(i) / float(nu)
-			var x := lerpf(x0, x1, u)
+			# Etwas breiter als der Gang: reicht unter die nach außen gewölbten Wände.
+			var x := lerpf(x0 - 0.3, x1 + 0.3, u) if _ceil_pad > 0.0 else lerpf(x0, x1, u)
 			var base := Vector3(x, y, z) + normal * 0.225
 			var edge := clampf(minf(u, 1.0 - u) / 0.28, 0.0, 1.0)
 			var n := _n(base)
@@ -274,7 +333,7 @@ func _ramp(parent: Node, node_name: String, x0: float, x1: float, z_low: float, 
 		for j in rows:
 			var t := float(j) / float(maxi(nv, 1))
 			var z := lerpf(z_low, z_high, t)
-			var y := lerpf(y_low, y_high, t) + 0.05
+			var y := lerpf(y_low, y_high, t) + (-0.2 if _ceil_pad > 0.0 else 0.05)
 			var top := lerpf(y_low + ceil_low, y_high + ceil_high, t)
 			for k in wall_nv + 1:
 				var v := float(k) / float(wall_nv)
