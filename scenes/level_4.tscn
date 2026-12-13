@@ -816,7 +816,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("12_y83ap")
-hint = "Deine Fackel reicht nur wenige Meter."
+hint = "Dahinter wird es dunkel. Nimm die Fackel von der Wand mit."
 
 [node name="FackelMund" type="Node3D" parent="." unique_id=1036692619]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0, -4)

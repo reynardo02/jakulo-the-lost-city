@@ -454,7 +454,7 @@ func _level_4() -> Node3D:
 	_checkpoint(root, "l4_mund", Vector3(0, 0, -8))
 	_coin(root, Vector3(-1, 0.6, -6))
 	_coin(root, Vector3(1, 0.6, -12))
-	_hint(root, Vector3(0, 0, -4), "Deine Fackel reicht nur wenige Meter.", "")
+	_hint(root, Vector3(0, 0, -4), "Dahinter wird es dunkel. Nimm die Fackel von der Wand mit.", "")
 	_wall_torch(root, "FackelMund", Vector3(-1.6, 0, -4), true)
 	# Lehre mit Übungsschacht
 	_slab(root, "LehreVorne", Vector3(0, -0.5, -23.55), Vector3(4, 1, 18.9), "stone", STONE)

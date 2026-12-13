@@ -133,8 +133,43 @@ func _test_player_torch() -> void:
 		if node.get_script() == load("res://scripts/wall_torch.gd"):
 			for light in node.find_children("*", "OmniLight3D", false, false):
 				check(not (light as OmniLight3D).shadow_enabled, "Level 4: %s ohne Schatten" % node.name)
+	# Fackel als Ausrüstung wie die Trinkflasche
+	var state = root.get_node("GameState")
+	state.reset()
+	await process_frame
+	check(not state.has_torch and not flame.visible, "Fackel: ohne Fund kein Licht")
+	check(not state.toggle_torch(), "Fackel: ohne Fackel lässt sich nichts schalten")
+	var mouth := level.get_node("FackelMund")
+	mouth._take_torch()
+	await process_frame
+	check(state.has_torch and state.is_torch_lit() and flame.visible, "Fackel: an der Wandfackel genommen, brennt")
+	check(not state.grant_torch(), "Fackel: zweiter Fund stapelt nicht")
+	check(state.toggle_torch() and not flame.visible, "Fackel: Taste schaltet aus")
+	check(state.toggle_torch() and flame.visible, "Fackel: Taste schaltet an")
+	torch.extinguish()
+	check(state.torch_wet and not flame.visible, "Fackel: Tropfwasser löscht")
+	check(not state.toggle_torch() and not flame.visible, "Fackel: nass geht sie per Taste nicht an")
+	torch.relight()
+	state.toggle_torch()
+	state.douse_torch()
+	check(state.torch_wet and not state.torch_on, "Fackel: auch ausgeschaltet wird sie nass")
+	torch.relight()
+	check(state.is_torch_lit() and flame.visible, "Fackel: Wandfackel zündet die nasse wieder an")
+	state.toggle_torch()
+	torch.relight()
+	check(not state.is_torch_lit(), "Fackel: Wandfackel zündet eine ausgeschaltete nicht ungefragt an")
+	state.toggle_torch()
+	state.douse_torch()
 	current_scene = null
 	level.free()
+	await process_frame
+	var again: Node3D = (load("res://scenes/level_4.tscn") as PackedScene).instantiate()
+	root.add_child(again)
+	current_scene = again
+	await process_frame
+	check(state.has_torch and state.is_torch_lit(), "Fackel: nach neuem Laden trocken, Besitz bleibt")
+	current_scene = null
+	again.free()
 	await process_frame
 
 

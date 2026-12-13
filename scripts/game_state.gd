@@ -6,6 +6,7 @@ extends Node
 
 signal lives_changed(lives: int)
 signal bottle_changed(is_full: bool)
+signal torch_changed(is_lit: bool)
 signal coins_changed(coins: int)
 signal score_changed(score: int)
 signal items_changed(items: Dictionary)
@@ -124,7 +125,7 @@ const NOTES := {
 	},
 	"torch": {
 		"title": "Fackeln",
-		"text": "Die eigene Flamme reicht nur wenige Meter. Wandfackeln bleiben an, wenn man sie anzündet. Tropfwasser löscht die getragene Fackel. An einer brennenden Fackel fängt sie wieder.",
+		"text": "Die eigene Flamme reicht nur wenige Meter und lässt sich an- und ausmachen. Wandfackeln bleiben an, wenn man sie anzündet. Tropfwasser macht die getragene Fackel nass, auch wenn sie aus ist. An einer brennenden Fackel fängt sie wieder.",
 	},
 	"scorpion": {
 		"title": "Skorpione",
@@ -171,6 +172,13 @@ var has_bottle := false
 var bottle_full := false
 ## Portal nach Level 2 ohne Flasche: kein stilles Nachreichen beim direkten Laden von Level 3.
 var _skip_debug_bottle := false
+## Fackel: Ausrüstung wie die Flasche, Fund an der brennenden Wandfackel im Mund von Level 4.
+## torch_on ist der Schalter des Spielers, torch_wet setzt Tropfwasser (an einer brennenden
+## Wandfackel trocknet und brennt sie wieder). Leuchten tut sie nur, wenn beides passt.
+## Besitz und Schalter bleiben über Tod und Levelwechsel, nass nur bis zum nächsten Laden.
+var has_torch := false
+var torch_on := false
+var torch_wet := false
 var coins: int = 0
 var score: int = 0
 var items: Dictionary = {}           # Item-ID -> Anzahl
@@ -200,6 +208,7 @@ const ACTION_LABELS := {
 	"close": ["E", "KREIS"],
 	"crouch": ["STRG", "KREIS"],
 	"use_item": ["Q", "L2"],
+	"torch": ["T", "L3"],
 	"pages": ["A / D", "L1 / R1"],
 	"sling": ["F", "R2"],
 }
@@ -213,6 +222,9 @@ var _message_label: Label
 var _bottle_box: HBoxContainer
 var _bottle_icon: BottleIcon
 var _bottle_label: Label
+var _torch_box: HBoxContainer
+var _torch_icon: TorchIcon
+var _torch_label: Label
 var _flash_id := 0
 
 
@@ -227,17 +239,21 @@ func _ready() -> void:
 	add_child(_ui_sound)
 	_build_hud()
 	_update_hud()
-	input_device_changed.connect(func(_gamepad: bool) -> void: _update_bottle_hud())
+	input_device_changed.connect(func(_gamepad: bool) -> void:
+		_update_bottle_hud()
+		_update_torch_hud())
 	get_tree().node_added.connect(_on_node_added)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("use_item"):
-		return
 	if get_tree().paused:
 		return
-	drink()
-	get_viewport().set_input_as_handled()
+	if event.is_action_pressed("use_item"):
+		drink()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("torch"):
+		toggle_torch()
+		get_viewport().set_input_as_handled()
 
 
 # ---------- Eingabegerät ----------
@@ -332,6 +348,78 @@ func refill_bottle() -> bool:
 	return true
 
 
+# ---------- Fackel ----------
+
+func is_torch_lit() -> bool:
+	return has_torch and torch_on and not torch_wet
+
+
+## Einmaliger Fund (brennende Wandfackel in Level 4). Brennt sofort. false, wenn schon da.
+func grant_torch() -> bool:
+	if has_torch:
+		return false
+	has_torch = true
+	torch_on = true
+	torch_wet = false
+	_emit_torch()
+	return true
+
+
+## Taste "torch": an oder aus. Nass geht sie nicht an, dafür braucht es eine brennende Wandfackel.
+func toggle_torch() -> bool:
+	if _transitioning or get_tree().paused:
+		return false
+	if not has_torch:
+		flash_message("Du hast keine Fackel.", 1.2)
+		return false
+	if get_tree().get_nodes_in_group("player_torch").is_empty():
+		flash_message("Hier ist es hell genug.", 1.2)
+		return false
+	if not torch_on and torch_wet:
+		flash_message("Die Fackel ist nass. An einer brennenden Fackel fängt sie wieder.", 2.0)
+		_play_cue(DENY_SOUND, 1.0)
+		return false
+	torch_on = not torch_on
+	_emit_torch()
+	flash_message("Fackel an." if torch_on else "Fackel aus.", 1.0)
+	return true
+
+
+## Tropfwasser. true, wenn sie dadurch ausging (oder nass wurde).
+func douse_torch() -> bool:
+	if not has_torch or torch_wet:
+		return false
+	var was_lit := is_torch_lit()
+	torch_wet = true
+	torch_on = false
+	_emit_torch()
+	return was_lit
+
+
+## Brennende Wandfackel: trocknet und zündet die getragene wieder an.
+## Nur eine nasse Fackel wird angezündet, eine bewusst ausgeschaltete bleibt aus.
+func relight_torch() -> bool:
+	if not has_torch or not torch_wet:
+		return false
+	torch_wet = false
+	torch_on = true
+	_emit_torch()
+	return true
+
+
+## Neues Laden eines Levels: Nässe ist vergessen, der Schalter bleibt.
+func dry_torch() -> void:
+	if torch_wet:
+		torch_wet = false
+		torch_on = true
+		_emit_torch()
+
+
+func _emit_torch() -> void:
+	torch_changed.emit(is_torch_lit())
+	_update_torch_hud()
+
+
 func _play_cue(stream: AudioStream, pitch: float) -> void:
 	if _ui_sound == null or stream == null:
 		return
@@ -346,6 +434,10 @@ func reset() -> void:
 	bottle_full = false
 	_skip_debug_bottle = false
 	bottle_changed.emit(false)
+	has_torch = false
+	torch_on = false
+	torch_wet = false
+	_emit_torch()
 	coins = 0
 	score = 0
 	items.clear()
@@ -700,11 +792,34 @@ func _build_hud() -> void:
 	_bottle_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	corner.add_child(_bottle_label)
 
+	_torch_box = HBoxContainer.new()
+	_torch_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_torch_box.offset_left = -210
+	_torch_box.offset_top = 78
+	_torch_box.offset_right = -18
+	_torch_box.offset_bottom = 136
+	_torch_box.alignment = BoxContainer.ALIGNMENT_END
+	_torch_box.add_theme_constant_override("separation", 8)
+	_torch_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_torch_box)
+	_torch_icon = TorchIcon.new()
+	_torch_icon.custom_minimum_size = Vector2(26, 44)
+	_torch_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_torch_box.add_child(_torch_icon)
+	_torch_label = Label.new()
+	_torch_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_torch_label.add_theme_font_size_override("font_size", 18)
+	_torch_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_torch_label.add_theme_constant_override("outline_size", 6)
+	_torch_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_torch_box.add_child(_torch_label)
+
 
 func _update_hud() -> void:
 	if _hud_label:
 		_hud_label.text = "Leben: %d    Münzen: %d    Punkte: %d" % [maxi(lives, 0), coins, score]
 	_update_bottle_hud()
+	_update_torch_hud()
 
 
 func _on_node_added(node: Node) -> void:
@@ -715,9 +830,8 @@ func _on_node_added(node: Node) -> void:
 
 ## Level 3 und später direkt öffnen (Editor, ohne Portal): Flasche geben, damit der Rest
 ## spielbar bleibt. Nach einem echten Levelabschluss ohne Fund bleibt sie weg.
+## Level 5 direkt öffnen: ebenso die Fackel aus Level 4.
 func _consider_debug_bottle() -> void:
-	if has_bottle or _skip_debug_bottle:
-		return
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
@@ -726,8 +840,10 @@ func _consider_debug_bottle() -> void:
 		if LEVELS[i].scene == scene.scene_file_path:
 			index = i
 			break
-	if index >= 2:
+	if index >= 2 and not has_bottle and not _skip_debug_bottle:
 		grant_bottle()
+	if index == 4 and not has_torch:
+		grant_torch()
 
 
 func _update_bottle_hud() -> void:
@@ -743,6 +859,22 @@ func _update_bottle_hud() -> void:
 			"voll" if bottle_full else "leer", action_label("use_item")]
 		_bottle_label.add_theme_color_override(
 			"font_color", Color(0.65, 0.88, 1.0) if bottle_full else Color(0.82, 0.82, 0.82))
+
+
+func _update_torch_hud() -> void:
+	if _torch_box:
+		_torch_box.visible = has_torch
+	if not has_torch:
+		return
+	var lit := is_torch_lit()
+	if _torch_icon:
+		_torch_icon.lit = lit
+		_torch_icon.queue_redraw()
+	if _torch_label:
+		var state := "an" if lit else ("nass" if torch_wet else "aus")
+		_torch_label.text = "Fackel: %s\n%s" % [state, action_label("torch")]
+		_torch_label.add_theme_color_override(
+			"font_color", Color(1.0, 0.72, 0.35) if lit else Color(0.82, 0.82, 0.82))
 
 
 ## Zeigt einen Hinweis in der Bildschirmmitte ("" blendet ihn aus).
@@ -782,3 +914,19 @@ class BottleIcon extends Control:
 			draw_rect(Rect2(7, 24, 12, 14), water)
 		else:
 			draw_rect(Rect2(7, 32, 12, 6), Color(0.25, 0.25, 0.25, 0.55))
+
+
+## Kleine Fackel unter der Flasche: Holzstiel, Flamme nur wenn sie brennt.
+class TorchIcon extends Control:
+	var lit := true
+
+	func _draw() -> void:
+		var wood := Color(0.45, 0.27, 0.13)
+		var wrap := Color(0.3, 0.22, 0.15)
+		draw_rect(Rect2(10, 18, 6, 24), wood)
+		draw_rect(Rect2(8, 14, 10, 7), wrap)
+		if lit:
+			draw_colored_polygon(PackedVector2Array([Vector2(13, 1), Vector2(20, 11), Vector2(17, 15), Vector2(9, 15), Vector2(6, 11)]), Color(1.0, 0.55, 0.15))
+			draw_colored_polygon(PackedVector2Array([Vector2(13, 6), Vector2(16, 12), Vector2(13, 15), Vector2(10, 12)]), Color(1.0, 0.88, 0.45))
+		else:
+			draw_rect(Rect2(9, 11, 8, 3), Color(0.25, 0.25, 0.25, 0.7))
