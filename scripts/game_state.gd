@@ -46,19 +46,19 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"id": "level_4",
 		"name": "Die Höhlen",
-		"scene": "",
+		"scene": "res://scenes/level_4.tscn",
 		"description": "Unterirdische Tunnel in völliger Dunkelheit. Eine Fackel wäre hilfreich.",
 	},
 	{
 		"id": "level_5",
 		"name": "Die verlassene Mine",
-		"scene": "",
+		"scene": "res://scenes/level_5.tscn",
 		"description": "Verschüttete Gänge, die sich nur freisprengen lassen.",
 	},
 	{
 		"id": "level_6",
 		"name": "Der Bergpass",
-		"scene": "",
+		"scene": "res://scenes/level_6.tscn",
 		"description": "Eiswände und Gletscher – dahinter der erste Blick auf die Lost City.",
 	},
 	{
@@ -117,6 +117,50 @@ const NOTES := {
 	"driftwood": {
 		"title": "Treibholz",
 		"text": "Treibt auf dem Wasser hin und her und trägt einen Menschen. Am besten aufspringen, wenn es gerade am nächsten ist, und mitfahren.",
+	},
+	"cave": {
+		"title": "Die Höhlen",
+		"text": "Unter dem großen Baum liegt älteres Mauerwerk, derselbe Stein wie in der Ruine. Die verlorene Stadt steht auf dieser Unterwelt. Am Brunnen lässt sich die Trinkflasche wieder füllen.",
+	},
+	"torch": {
+		"title": "Fackeln",
+		"text": "Die eigene Flamme reicht nur wenige Meter. Wandfackeln bleiben an, wenn man sie anzündet. Tropfwasser löscht die getragene Fackel. An einer brennenden Fackel fängt sie wieder.",
+	},
+	"scorpion": {
+		"title": "Skorpione",
+		"text": "Im Stand bemerken sie einen kaum. Wer schleicht, kommt näher heran als wer rennt. Nasser Boden ist lauter. Die Schlinge betäubt sie für einen Moment. Der Stoß kommt nach einem kurzen Heben.",
+	},
+	"spider": {
+		"title": "Spinnen",
+		"text": "Hängen über dem Weg und fallen, wenn man unter ihnen steht. Am Rand kommt man vorbei. Ein Treffer mit der Schlinge reißt den Faden.",
+	},
+	"mine": {
+		"title": "Die Mine",
+		"text": "Ein alter Stollen der anderen Expedition. Holzrahmen, Lampen, und irgendwo eine einzige Ladung Dynamit.",
+	},
+	"dynamite": {
+		"title": "Dynamit",
+		"text": "Eine Ladung, nicht mehr. Sie sprengt entweder den Verschütteten frei oder den kurzen Durchbruch. Beides zugleich geht nicht.",
+	},
+	"rival": {
+		"title": "Der Kapitän",
+		"text": "Er ist vom Schiffbruch allein bis in die Mine gekommen und unter den Balken stecken geblieben. Wer ihn befreit, hört von ihm den Weg über den Pass.",
+	},
+	"rival_left_note": {
+		"title": "Eine kalte Zeile",
+		"text": "Jemand hat ins Holz geritzt: Die Ladung hat der Durchbruch bekommen.",
+	},
+	"ice_axe": {
+		"title": "Der Eispickel",
+		"text": "Blankes Eis hält keine Liane. Mit dem Pickel klettert man an den Griffen hoch. Benutzen, solange man vor der Wand steht.",
+	},
+	"pass": {
+		"title": "Der Pass",
+		"text": "Der Wind schiebt zur Felswand. Wer sich duckt, steht fester. Die Eisbrücke trägt einen Lauf, aber kein langes Stehen.",
+	},
+	"lost_city_glimpse": {
+		"title": "Die Stadt",
+		"text": "Im Tal, hinter dem Nebel, stehen die Tore. Der Pass ist der letzte Weg von Akt 2. Hinunter führt noch kein Steg.",
 	},
 }
 

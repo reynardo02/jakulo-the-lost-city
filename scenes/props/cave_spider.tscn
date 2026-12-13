@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="1_mgjgh"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mvnhg"]
+albedo_color = Color(0.08, 0.07, 0.07, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_mgc6f"]
+material = SubResource("StandardMaterial3D_mvnhg")
+radius = 0.28
+height = 0.56
+
+[node name="cave_spider" type="Node3D" unique_id=151908006]
+script = ExtResource("1_mgjgh")
+glb_path = "res://assets/animals/cave_spider.glb"
+
+[node name="Placeholder" type="Node3D" parent="." unique_id=1232789098]
+
+[node name="@MeshInstance3D@69" type="MeshInstance3D" parent="Placeholder" unique_id=1732472294]
+mesh = SubResource("SphereMesh_mgc6f")

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="1_f2w36"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0wl0b"]
+albedo_color = Color(0.7, 0.12, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_8j86g"]
+material = SubResource("StandardMaterial3D_0wl0b")
+size = Vector3(0.12, 0.12, 0.22)
+
+[node name="dynamite" type="Node3D" unique_id=1278947933]
+script = ExtResource("1_f2w36")
+glb_path = "res://assets/props/dynamite.glb"
+
+[node name="Placeholder" type="Node3D" parent="." unique_id=1694541238]
+
+[node name="@MeshInstance3D@70" type="MeshInstance3D" parent="Placeholder" unique_id=919687021]
+mesh = SubResource("BoxMesh_8j86g")

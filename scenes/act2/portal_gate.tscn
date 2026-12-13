@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/magic_portal.gd" id="1_4hdth"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s2d82"]
+size = Vector3(0.7, 3.4, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x1s4r"]
+albedo_color = Color(0.42, 0.4, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_d2rkp"]
+material = SubResource("StandardMaterial3D_x1s4r")
+size = Vector3(0.7, 3.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j85wy"]
+size = Vector3(0.7, 3.4, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bmhxv"]
+material = SubResource("StandardMaterial3D_x1s4r")
+size = Vector3(0.7, 3.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_io64s"]
+size = Vector3(3.4, 0.7, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cjnop"]
+material = SubResource("StandardMaterial3D_x1s4r")
+size = Vector3(3.4, 0.7, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1cpxu"]
+transparency = 1
+albedo_color = Color(0.2, 0.85, 0.8, 0.45)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.3, 0.9, 0.85, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_htids"]
+material = SubResource("StandardMaterial3D_1cpxu")
+size = Vector2(2, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4xtjg"]
+size = Vector3(1.8, 2.8, 0.6)
+
+[node name="PortalGate" type="Node3D" unique_id=678326648]
+script = ExtResource("1_4hdth")
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=1936188660]
+
+[node name="@CollisionShape3D@75" type="CollisionShape3D" parent="Collision" unique_id=1733254424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 1.7, 0)
+shape = SubResource("BoxShape3D_s2d82")
+
+[node name="@MeshInstance3D@76" type="MeshInstance3D" parent="Collision" unique_id=627446916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 1.7, 0)
+mesh = SubResource("BoxMesh_d2rkp")
+
+[node name="@CollisionShape3D@77" type="CollisionShape3D" parent="Collision" unique_id=1698760396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.7, 0)
+shape = SubResource("BoxShape3D_j85wy")
+
+[node name="@MeshInstance3D@78" type="MeshInstance3D" parent="Collision" unique_id=1399013741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.7, 0)
+mesh = SubResource("BoxMesh_bmhxv")
+
+[node name="@CollisionShape3D@79" type="CollisionShape3D" parent="Collision" unique_id=2008163770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+shape = SubResource("BoxShape3D_io64s")
+
+[node name="@MeshInstance3D@80" type="MeshInstance3D" parent="Collision" unique_id=479175017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+mesh = SubResource("BoxMesh_cjnop")
+
+[node name="Void" type="MeshInstance3D" parent="." unique_id=522781019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+mesh = SubResource("QuadMesh_htids")
+
+[node name="Glow" type="OmniLight3D" parent="." unique_id=1652593147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+light_color = Color(0.3, 0.95, 0.9, 1)
+light_energy = 0.6
+omni_range = 4.5
+
+[node name="PortalArea" type="Area3D" parent="." unique_id=17856593]
+collision_layer = 0
+collision_mask = 2
+
+[node name="@CollisionShape3D@81" type="CollisionShape3D" parent="PortalArea" unique_id=1029892692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("BoxShape3D_4xtjg")

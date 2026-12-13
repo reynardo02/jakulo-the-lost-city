@@ -18,6 +18,8 @@ const ITEM_NAMES := {
 	"water_bottle": "Trinkflasche",
 	"sling": "Schlinge",
 	"jewel": "Juwel",
+	"dynamite": "Dynamit",
+	"ice_axe": "Eispickel",
 }
 
 const MISSION_TEXT := """[font_size=26][b]Die Lost City[/b][/font_size]
