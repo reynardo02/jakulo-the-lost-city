@@ -41,7 +41,7 @@ tracks/2/keys = {
 "args": ["Dorfbewohner", "Danke, Fremder! Das werde ich dir nicht vergessen."],
 "method": &"say"
 }, {
-"args": ["Dorfbewohner", "Nimm meine Trinkflasche. Das Portal steht dir jetzt offen."],
+"args": ["Dorfbewohner", "Das Portal steht dir jetzt offen. Deine Flasche füllst du am Brunnen."],
 "method": &"say"
 }, {
 "args": [],

@@ -5,6 +5,7 @@ extends Node
 ## am Checkpoint neu starten) und Levelwechsel.
 
 signal lives_changed(lives: int)
+signal bottle_changed(is_full: bool)
 signal coins_changed(coins: int)
 signal score_changed(score: int)
 signal items_changed(items: Dictionary)
@@ -15,6 +16,8 @@ signal flag_set(id: String)
 signal input_device_changed(gamepad: bool)
 
 const MAX_LIVES := 3
+const DRINK_SOUND := preload("res://assets/music/sounds/land_water.wav")
+const DENY_SOUND := preload("res://assets/music/sounds/tap.wav")
 const FIRST_LEVEL := "res://scenes/level_1.tscn"
 const COIN_SCORE := 100
 const LEVEL_SCORE := 1000
@@ -118,6 +121,9 @@ const NOTES := {
 }
 
 var lives: int = MAX_LIVES
+## Trinkflasche: eine Ladung. true = voll. Bleibt über Tod und Levelwechsel erhalten,
+## wie die Leben. Ein Neustart (reset) füllt sie wieder.
+var bottle_full := true
 var coins: int = 0
 var score: int = 0
 var items: Dictionary = {}           # Item-ID -> Anzahl
@@ -146,6 +152,7 @@ const ACTION_LABELS := {
 	"open_book": ["B", "DREIECK"],
 	"close": ["E", "KREIS"],
 	"crouch": ["STRG", "KREIS"],
+	"use_item": ["Q", "L2"],
 	"pages": ["A / D", "L1 / R1"],
 	"sling": ["F", "R2"],
 }
@@ -156,13 +163,32 @@ var _detection_bar: ProgressBar
 var _detections := {}   # Wache (Instanz-ID) -> Entdeckungsanzeige 0 .. 1
 var _player_status := ""
 var _message_label: Label
+var _bottle_icon: BottleIcon
+var _bottle_label: Label
 var _flash_id := 0
+
+
+var _ui_sound: AudioStreamPlayer
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_ui_sound = AudioStreamPlayer.new()
+	_ui_sound.bus = &"Sounds"
+	_ui_sound.volume_db = -4.0
+	add_child(_ui_sound)
 	_build_hud()
 	_update_hud()
+	input_device_changed.connect(func(_gamepad: bool) -> void: _update_bottle_hud())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("use_item"):
+		return
+	if get_tree().paused:
+		return
+	drink()
+	get_viewport().set_input_as_handled()
 
 
 # ---------- Eingabegerät ----------
@@ -205,8 +231,53 @@ func heal(amount: int = 1) -> void:
 	_update_hud()
 
 
+## Trinkt aus der Flasche: ein Leben, dann ist sie leer.
+## Bei vollem Leben oder leerer Flasche passiert nichts, nur ein kurzer Hinweis.
+func drink() -> bool:
+	if _transitioning or get_tree().paused:
+		return false
+	if not bottle_full:
+		flash_message("Die Flasche ist leer.", 1.4)
+		_play_cue(DENY_SOUND, 1.0)
+		return false
+	if lives <= 0 or lives >= MAX_LIVES:
+		flash_message("Leben ist schon voll.", 1.4)
+		_play_cue(DENY_SOUND, 1.0)
+		return false
+	bottle_full = false
+	bottle_changed.emit(false)
+	heal(1)
+	flash_message("Getrunken.", 1.4)
+	_play_cue(DRINK_SOUND, 1.15)
+	return true
+
+
+## Brunnen: füllt die eine Ladung wieder. false, wenn sie schon voll war.
+func refill_bottle() -> bool:
+	if bottle_full:
+		flash_message("Die Flasche ist schon voll.", 1.4)
+		_play_cue(DENY_SOUND, 0.9)
+		return false
+	bottle_full = true
+	bottle_changed.emit(true)
+	_update_bottle_hud()
+	flash_message("Flasche aufgefüllt.", 1.6)
+	_play_cue(DRINK_SOUND, 0.85)
+	return true
+
+
+func _play_cue(stream: AudioStream, pitch: float) -> void:
+	if _ui_sound == null or stream == null:
+		return
+	_ui_sound.stream = stream
+	_ui_sound.pitch_scale = pitch
+	_ui_sound.play()
+
+
 func reset() -> void:
 	lives = MAX_LIVES
+	bottle_full = true
+	bottle_changed.emit(true)
 	coins = 0
 	score = 0
 	items.clear()
@@ -535,10 +606,44 @@ func _build_hud() -> void:
 	_message_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_message_label)
 
+	var corner := HBoxContainer.new()
+	corner.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	corner.offset_left = -210
+	corner.offset_top = 14
+	corner.offset_right = -18
+	corner.offset_bottom = 72
+	corner.alignment = BoxContainer.ALIGNMENT_END
+	corner.add_theme_constant_override("separation", 8)
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(corner)
+	_bottle_icon = BottleIcon.new()
+	_bottle_icon.custom_minimum_size = Vector2(26, 44)
+	_bottle_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.add_child(_bottle_icon)
+	_bottle_label = Label.new()
+	_bottle_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_bottle_label.add_theme_font_size_override("font_size", 18)
+	_bottle_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_bottle_label.add_theme_constant_override("outline_size", 6)
+	_bottle_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.add_child(_bottle_label)
+
 
 func _update_hud() -> void:
 	if _hud_label:
 		_hud_label.text = "Leben: %d    Münzen: %d    Punkte: %d" % [maxi(lives, 0), coins, score]
+	_update_bottle_hud()
+
+
+func _update_bottle_hud() -> void:
+	if _bottle_icon:
+		_bottle_icon.full = bottle_full
+		_bottle_icon.queue_redraw()
+	if _bottle_label:
+		_bottle_label.text = "Flasche: %s\n%s" % [
+			"voll" if bottle_full else "leer", action_label("use_item")]
+		_bottle_label.add_theme_color_override(
+			"font_color", Color(0.65, 0.88, 1.0) if bottle_full else Color(0.82, 0.82, 0.82))
 
 
 ## Zeigt einen Hinweis in der Bildschirmmitte ("" blendet ihn aus).
@@ -561,3 +666,20 @@ func flash_message(text: String, duration: float = 2.0) -> void:
 func _show_message(text: String) -> void:
 	if _message_label:
 		_message_label.text = text
+
+
+## Kleine Flasche oben rechts: Leder und Korken wie die prozedurale Flasche, Wasser nur wenn voll.
+class BottleIcon extends Control:
+	var full := true
+
+	func _draw() -> void:
+		var leather := Color(0.45, 0.27, 0.13)
+		var cork := Color(0.78, 0.62, 0.4)
+		var water := Color(0.28, 0.62, 0.9)
+		draw_rect(Rect2(9, 2, 8, 5), cork)
+		draw_rect(Rect2(10, 6, 6, 6), leather)
+		draw_rect(Rect2(5, 12, 16, 28), leather)
+		if full:
+			draw_rect(Rect2(7, 24, 12, 14), water)
+		else:
+			draw_rect(Rect2(7, 32, 12, 6), Color(0.25, 0.25, 0.25, 0.55))

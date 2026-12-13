@@ -34,7 +34,8 @@ Springen, Liane loslassen, aus dem Maul befreien: Leertaste
 Weiter Sprung: im Laufen zweimal Leertaste
 An der Liane klettern: Pfeil runter / W
 Schleichen an/aus: Strg oder C
-Benutzen: E          Buch: B          Menü: Esc
+Trinken: Q
+Benutzen (Hebel, Käfig, Brunnen): E          Buch: B          Menü: Esc
 Schlinge: F oder linke Maustaste halten = zielen, loslassen = schießen
 
 [font_size=22][b]PS5-Controller[/b][/font_size]
@@ -44,12 +45,15 @@ Springen, Liane loslassen, aus dem Maul befreien: Kreuz
 Weiter Sprung: im Laufen zweimal Kreuz
 An der Liane klettern: linker Stick runter / hoch
 Schleichen an/aus: Kreis
-Benutzen: Quadrat          Buch: Dreieck          Menü: Options
+Trinken: L2
+Benutzen (Hebel, Käfig, Brunnen): Quadrat          Buch: Dreieck          Menü: Options
 Schlinge: R2 halten = zielen, loslassen = schießen
-Im Buch: L1 / R1 blättern, Kreis schließen
+Im Buch: L1 / R1 blättern, Kreis schließen (Kreis duckt dabei nicht)
 """
 
 var is_open := false
+## Kreis ist Schließen und Ducken. Dieser Druck soll das Buch zu machen, nicht auch noch ducken.
+var _ate_crouch_press := false
 
 var _root: Control
 var _tabs: TabContainer
@@ -75,6 +79,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("book_close") \
 				or event.is_action_pressed("open_book") \
 				or event.is_action_pressed("interact"):
+			# Dieselbe Controller-Taste ist auch "crouch". Der Spieler liest die Taste
+			# über den Input-Zustand, nicht über dieses Event – also hier merken.
+			if event.is_action("book_close"):
+				_ate_crouch_press = true
 			close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("move_left") or event.is_action_pressed("book_prev"):
@@ -99,6 +107,13 @@ func open(tab: int = -1) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 	opened.emit()
+
+
+## true genau einmal, wenn das Buch mit der Ducken-Taste geschlossen wurde.
+func take_suppressed_crouch() -> bool:
+	var ate := _ate_crouch_press
+	_ate_crouch_press = false
+	return ate
 
 
 func close() -> void:
@@ -160,6 +175,9 @@ func _inventory_bbcode() -> String:
 	var text := "[font_size=22][b]Ausrüstung[/b][/font_size]\n"
 	text += "Leben: %d / %d\nMünzen: %d\nPunkte: %d\n" % [
 		GameState.lives, GameState.MAX_LIVES, GameState.coins, GameState.score]
+	text += "Trinkflasche: %s\nTrinken: %s    Am Brunnen auffüllen: %s\n" % [
+		"voll" if GameState.bottle_full else "leer",
+		GameState.action_label("use_item"), GameState.action_label("interact")]
 	if GameState.items.is_empty():
 		text += "[i]Noch keine Gegenstände.[/i]\n"
 	else:

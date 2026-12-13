@@ -50,13 +50,13 @@ func _build() -> void:
 	var own := anim.add_track(Animation.TYPE_METHOD)
 	anim.track_set_path(own, NodePath("."))
 	anim.track_insert_key(own, 0.9, {"method": &"say", "args": ["Dorfbewohner", "Danke, Fremder! Das werde ich dir nicht vergessen."]})
-	anim.track_insert_key(own, 4.8, {"method": &"say", "args": ["Dorfbewohner", "Nimm meine Trinkflasche. Das Portal steht dir jetzt offen."]})
+	anim.track_insert_key(own, 4.8, {"method": &"say", "args": ["Dorfbewohner", "Das Portal steht dir jetzt offen. Deine Flasche füllst du am Brunnen."]})
 	anim.track_insert_key(own, 8.9, {"method": &"clear_text", "args": []})
 
 	var cage := anim.add_track(Animation.TYPE_METHOD)
 	anim.track_set_path(cage, NodePath(CAGE))
 	anim.track_insert_key(cage, 0.5, {"method": &"step_out", "args": []})
-	anim.track_insert_key(cage, 5.6, {"method": &"complete", "args": []})   # Flasche erscheint, Portal leuchtet auf
+	anim.track_insert_key(cage, 5.6, {"method": &"complete", "args": []})   # Portal wird frei
 
 	var library := AnimationLibrary.new()
 	library.add_animation(&"cutscene", anim)

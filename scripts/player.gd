@@ -233,10 +233,12 @@ func setup_sneak_animations() -> bool:
 
 
 ## Ducken an/aus mit "crouch". An der Liane und in der Luft steht die Figur immer aufrecht.
+## Kreis schließt das Buch und ist dieselbe Taste wie Ducken: dieser Druck zählt nicht noch einmal.
 func update_sneak(_delta: float) -> void:
+	var crouch_consumed := Book.take_suppressed_crouch()
 	if current_vine or not is_on_floor():
 		is_sneaking = false
-	elif Input.is_action_just_pressed("crouch"):
+	elif Input.is_action_just_pressed("crouch") and not crouch_consumed:
 		is_sneaking = not is_sneaking
 	GameState.set_player_status("Versteckt" if is_hidden() else ("Schleichen" if is_sneaking else ""))
 
