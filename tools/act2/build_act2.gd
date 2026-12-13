@@ -1,7 +1,12 @@
 extends SceneTree
 ## Erzeugt die Platzhalter-Szenen und Level 4 bis 6 plus den Akt-Abschluss.
 ## Aufruf: godot --headless --path . -s res://tools/act2/build_act2.gd
-## Ein erneuter Lauf überschreibt die drei Level. Gameplay-Knoten behalten ihre Namen.
+## Level 4 bis 6 sind handbearbeitet (Licht in Level 4, Fels-Dressing).
+## Ein normaler Lauf überschreibt sie nicht. Nur ACT2_REBUILD_LEVELS=1 schreibt sie neu
+## und hängt das Dressing wieder ein. Das Felsmesh selbst kommt aus
+## tools/act2/build_cave_shells.gd, nicht aus diesem Builder.
+## Die Höhlen-Props in scenes/props/cave_*.tscn und stalagmites.tscn sind von Hand
+## und dürfen hier nicht über _prop() laufen.
 
 const STONE := Color(0.28, 0.26, 0.24)
 const STONE_DARK := Color(0.16, 0.15, 0.14)
@@ -25,9 +30,12 @@ func _build() -> void:
 	_prop("res://scenes/props/icicles.tscn", "res://assets/props/icicles.glb", _cone(0.22, 1.4, ICE), Vector3.ZERO)
 	_prop("res://scenes/props/mine_cart.tscn", "res://assets/props/mine_cart.glb", _box_mesh(Vector3(0.7, 0.55, 1.2), WOOD), Vector3.ZERO)
 	_save(_portal_gate(), "res://scenes/act2/portal_gate.tscn")
-	_save(_level_4(), "res://scenes/level_4.tscn")
-	_save(_level_5(), "res://scenes/level_5.tscn")
-	_save(_level_6(), "res://scenes/level_6.tscn")
+	if OS.get_environment("ACT2_REBUILD_LEVELS") == "1":
+		_save(_level_4(), "res://scenes/level_4.tscn")
+		_save(_level_5(), "res://scenes/level_5.tscn")
+		_save(_level_6(), "res://scenes/level_6.tscn")
+	else:
+		print("act2: Level 4–6 nicht neu geschrieben (Licht und Fels-Dressing). ACT2_REBUILD_LEVELS=1 zum Neubau.")
 	_save(_end(), "res://scenes/act2_end.tscn")
 	print("act2: szenen geschrieben")
 	quit()
@@ -525,6 +533,7 @@ func _level_4() -> Node3D:
 	_portal(root, Vector3(0, 0, -131), "res://scenes/level_5.tscn")
 	_kill(root, "Abgrund", Vector3(0, -24, -60), Vector3(40, 2, 180))
 	_cave_mood(root)
+	_dressing(root, "res://scenes/level4/cave_dressing.tscn", "FelsDressing")
 	return root
 
 
@@ -710,6 +719,15 @@ func _stalactite(parent: Node, pos: Vector3) -> void:
 	parent.add_child(node)
 
 
+func _dressing(parent: Node, path: String, node_name: String) -> void:
+	if not ResourceLoader.exists(path):
+		push_warning("Dressing fehlt, Lauf von build_cave_shells.gd: " + path)
+		return
+	var node := (load(path) as PackedScene).instantiate()
+	node.name = node_name
+	parent.add_child(node)
+
+
 func _portal(parent: Node, pos: Vector3, next_scene: String) -> void:
 	var gate := (load("res://scenes/act2/portal_gate.tscn") as PackedScene).instantiate()
 	gate.name = "MagicPortal"
@@ -808,6 +826,7 @@ func _level_5() -> Node3D:
 	_coin(root, Vector3(-14, -3.5, -42))
 	_coin(root, Vector3(-12, -3.5, -54))
 	_kill(root, "Abgrund", Vector3(0, -20, -40), Vector3(50, 2, 120))
+	_dressing(root, "res://scenes/level5/mine_dressing.tscn", "FelsDressing")
 	return root
 
 
@@ -999,6 +1018,7 @@ func _level_6() -> Node3D:
 	icicle.position = Vector3(-2, 16, -90)
 	root.add_child(icicle)
 	_kill(root, "Abgrund", Vector3(0, -8, -50), Vector3(40, 2, 140))
+	_dressing(root, "res://scenes/level6/pass_dressing.tscn", "FelsDressing")
 	return root
 
 

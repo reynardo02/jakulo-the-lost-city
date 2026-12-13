@@ -1,0 +1,215 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cave_dressing.gd" id="1_rate3"]
+[ext_resource type="Material" path="res://assets/cave/cave_rock.tres" id="2_rc0i8"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_einfahrt.res" id="3_rqfik"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_kreuzung.res" id="4_6ntqc"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_abkuerzung.res" id="5_jbr4a"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_ramperunter.res" id="6_2owkp"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_querschlagvorne.res" id="7_5eys0"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_querschlaghinten.res" id="8_8bxb5"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_rinne.res" id="9_xbn2w"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_ramperauf.res" id="10_w5y57"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_ausgang.res" id="11_qlo3c"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_wall_rock.tscn" id="12_t5c0y"]
+[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="13_gnoya"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_boulders.tscn" id="14_4efms"]
+[ext_resource type="PackedScene" path="res://scenes/props/stalagmites.tscn" id="15_hik61"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_floor_rubble.tscn" id="16_bitoc"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fuvid"]
+size = Vector3(3.5, 2.05, 0.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qpmgc"]
+size = Vector3(3.5, 2.05, 0.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h2e60"]
+size = Vector3(3.5, 2.05, 0.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m5jjl"]
+size = Vector3(2.05, 1.45, 1.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2efdm"]
+size = Vector3(1.35, 1.8, 1.15)
+
+[node name="MinenFels" type="Node3D" unique_id=736080836]
+script = ExtResource("1_rate3")
+hide_bodies = PackedStringArray("Einfahrt", "Kreuzung", "Abkuerzung", "RampeRunter", "QuerschlagVorne", "QuerschlagHinten", "RinneBoden", "RampeRauf", "Ausgang")
+
+[node name="Schalen" type="Node3D" parent="." unique_id=1596833029]
+
+[node name="Einfahrt" type="MeshInstance3D" parent="Schalen" unique_id=589574553]
+material_override = ExtResource("2_rc0i8")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("3_rqfik")
+
+[node name="Kreuzung" type="MeshInstance3D" parent="Schalen" unique_id=570769644]
+material_override = ExtResource("2_rc0i8")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("4_6ntqc")
+
+[node name="Abkuerzung" type="MeshInstance3D" parent="Schalen" unique_id=1333512211]
+material_override = ExtResource("2_rc0i8")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("5_jbr4a")
+
+[node name="RampeRunter" type="MeshInstance3D" parent="Schalen" unique_id=2009187366]
+material_override = ExtResource("2_rc0i8")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("6_2owkp")
+
+[node name="QuerschlagVorne" type="MeshInstance3D" parent="Schalen" unique_id=1324136380]
+material_override = ExtResource("2_rc0i8")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("7_5eys0")
+
+[node name="QuerschlagHinten" type="MeshInstance3D" parent="Schalen" unique_id=344285697]
+material_override = ExtResource("2_rc0i8")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("8_8bxb5")
+
+[node name="Rinne" type="MeshInstance3D" parent="Schalen" unique_id=661031986]
+material_override = ExtResource("2_rc0i8")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("9_xbn2w")
+
+[node name="RampeRauf" type="MeshInstance3D" parent="Schalen" unique_id=844561159]
+material_override = ExtResource("2_rc0i8")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("10_w5y57")
+
+[node name="Ausgang" type="MeshInstance3D" parent="Schalen" unique_id=105052556]
+material_override = ExtResource("2_rc0i8")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("11_qlo3c")
+
+[node name="Requisiten" type="Node3D" parent="." unique_id=330562864]
+
+[node name="@StaticBody3D@121" type="StaticBody3D" parent="Requisiten" unique_id=1886724758]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.35, 0, -8)
+
+[node name="@CollisionShape3D@120" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@121" unique_id=5600670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
+shape = SubResource("BoxShape3D_fuvid")
+
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@121" unique_id=541101493 instance=ExtResource("12_t5c0y")]
+script = ExtResource("13_gnoya")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 38.0
+
+[node name="@StaticBody3D@123" type="StaticBody3D" parent="Requisiten" unique_id=282176225]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.4, 0, -12)
+
+[node name="@CollisionShape3D@122" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@123" unique_id=2086530534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
+shape = SubResource("BoxShape3D_qpmgc")
+
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@123" unique_id=758967079 instance=ExtResource("12_t5c0y")]
+script = ExtResource("13_gnoya")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 38.0
+
+[node name="@StaticBody3D@125" type="StaticBody3D" parent="Requisiten" unique_id=193483653]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.6, 0, -23)
+
+[node name="@CollisionShape3D@124" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@125" unique_id=1927770030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
+shape = SubResource("BoxShape3D_h2e60")
+
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@125" unique_id=1475382271 instance=ExtResource("12_t5c0y")]
+script = ExtResource("13_gnoya")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 38.0
+
+[node name="@StaticBody3D@127" type="StaticBody3D" parent="Requisiten" unique_id=1986465741]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 3.8, 0, -19.5)
+
+[node name="@CollisionShape3D@126" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@127" unique_id=1188987311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("BoxShape3D_m5jjl")
+
+[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@127" unique_id=1733413497 instance=ExtResource("14_4efms")]
+script = ExtResource("13_gnoya")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
+
+[node name="@StaticBody3D@129" type="StaticBody3D" parent="Requisiten" unique_id=2147416070]
+transform = Transform3D(0.90630776, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, 0.90630776, -3.6, 0, -21.5)
+
+[node name="@CollisionShape3D@128" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@129" unique_id=345029759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape3D_2efdm")
+
+[node name="stalagmites" type="Node3D" parent="Requisiten/@StaticBody3D@129" unique_id=1651403752 instance=ExtResource("15_hik61")]
+script = ExtResource("13_gnoya")
+glb_path = "res://assets/props/stalagmites.glb"
+model_scale = Vector3(1.05, 1.05, 1.05)
+model_offset = Vector3(0, 0.9996, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 32.0
+
+[node name="cave_floor_rubble" type="Node3D" parent="Requisiten" unique_id=505513322 instance=ExtResource("16_bitoc")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.7, 0, -11)
+script = ExtResource("13_gnoya")
+glb_path = "res://assets/props/cave_floor_rubble.glb"
+model_scale = Vector3(1.6, 1.6, 1.6)
+model_offset = Vector3(0, 0.121, 0)
+extra_offsets = PackedVector3Array(0.2, 0, -2.8)
+visibility_end = 26.0
+
+[node name="@Node3D@130" type="Node3D" parent="Requisiten" unique_id=1662305100 instance=ExtResource("16_bitoc")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -15.6, -4, -39)
+script = ExtResource("13_gnoya")
+glb_path = "res://assets/props/cave_floor_rubble.glb"
+model_scale = Vector3(1.6, 1.6, 1.6)
+model_offset = Vector3(0, 0.121, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 26.0

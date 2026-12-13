@@ -1,0 +1,674 @@
+extends SceneTree
+## Baut die Fels-Schalen für Level 4 bis 6 und die Dressing-Szenen.
+## Aufruf: godot --headless --path . -s res://tools/act2/build_cave_shells.gd
+## Die Level-Dateien selbst bleiben unangetastet. Ein Lauf überschreibt nur
+## assets/cave/meshes und scenes/level4|5|6/*_dressing.tscn.
+
+const STEP := 0.52
+const CAVE_MAT := "res://assets/cave/cave_rock.tres"
+const MOUNTAIN_MAT := "res://assets/cave/mountain_rock.tres"
+
+var _noise := FastNoiseLite.new()
+var _spec: Dictionary = {}
+var _tris := 0
+var _vertex_cursor := 0
+var _outward := Vector3.ZERO
+var _prefix := "l4"
+
+
+func _initialize() -> void:
+	_build.call_deferred()
+
+
+func _build() -> void:
+	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_noise.frequency = 0.23
+	_noise.fractal_octaves = 3
+	_noise.seed = 1406
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/cave/meshes"))
+	_save_scene(_level_4(), "res://scenes/level4/cave_dressing.tscn")
+	_save_scene(_level_5(), "res://scenes/level5/mine_dressing.tscn")
+	_save_scene(_level_6(), "res://scenes/level6/pass_dressing.tscn")
+	print("cave shells: fertig, dreiecke ", _tris)
+	quit()
+
+
+func _level_4() -> Node3D:
+	_prefix = "l4"
+	var root := _root("HoehlenFels", [
+		"Mund", "LehreVorne", "LehreHinten", "LehreLinks", "LehreRechts", "LehreWaende",
+		"Quelle", "Dunkelgang", "VorSchacht", "NachSchacht", "SchachtWaendeOben",
+		"SchachtPflicht", "Geruell", "UntereSohle", "Rampe", "Stollenmund",
+	])
+	var shells := Node3D.new()
+	shells.name = "Schalen"
+	root.add_child(shells)
+	# Übungsschacht bei z=-32 ist von LehreVorne überdeckt. Boden bleibt geschlossen.
+	_tunnel(shells, "Mund", -3.0, 3.0, 8.0, -14.0, 0.0, 4.0, false, false)
+	_cap(shells, "MundBlend", -14.0, 1, -3.0, 3.0, 0.0, 4.0, _aabb(-1.8, 0.0, -14.4, 1.8, 3.3, -13.6))
+	_tunnel(shells, "Lehre", -2.0, 2.0, -14.0, -36.0, 0.0, 3.4, false, false)
+	_tunnel(shells, "Quelle", -8.0, 8.0, -36.0, -52.0, 0.0, 6.0, false, false)
+	_cap(shells, "QuelleNord", -36.0, 1, -8.0, 8.0, 0.0, 6.0, _aabb(-2.05, 0.0, -36.4, 2.05, 3.5, -35.6))
+	_cap(shells, "QuelleSued", -52.0, -1, -8.0, 8.0, 0.0, 6.0, _aabb(-1.8, 0.0, -52.4, 1.8, 3.15, -51.6))
+	_tunnel(shells, "Dunkelgang", -1.75, 1.75, -52.0, -78.0, 0.0, 3.2, false, false, -63.0, -65.0)
+	# Pflichtschacht ist offen (Strahl bei z=-84 trifft nichts).
+	_tunnel(shells, "VorSchacht", -2.0, 2.0, -78.0, -82.8, 0.0, 3.4, false, false)
+	_tunnel(shells, "NachSchacht", -2.0, 2.0, -85.2, -90.0, 0.0, 3.4, false, false)
+	_shaft(shells, "SchachtPflicht", 0.0, -84.0, 0.0, -6.0, 1.12)
+	_rockfall(shells, "Geruell", _aabb(-2.1, 0.0, -89.8, 2.1, 3.35, -88.2))
+	_tunnel(shells, "UntereSohle", -2.0, 2.0, -86.0, -108.0, -6.0, 3.2, true, false)
+	_ramp(shells, "Rampe", -2.0, 2.0, -108.0, -6.0, -120.0, 0.0, 3.2, 5.0, true)
+	_tunnel(shells, "Stollenmund", -6.0, 6.0, -120.0, -134.0, 0.0, 5.0, false, false)
+	_puddles(root)
+	_drips(root, Vector3(0.2, 3.05, -64.0))
+	_drips(root, Vector3(-1.4, 5.4, -46.0))
+	_drips(root, Vector3(0.3, -3.05, -100.0))
+	_props_level_4(root)
+	return root
+
+
+func _level_5() -> Node3D:
+	_prefix = "l5"
+	var root := _root("MinenFels", [
+		"Einfahrt", "Kreuzung", "Abkuerzung", "RampeRunter", "QuerschlagVorne",
+		"QuerschlagHinten", "RinneBoden", "RampeRauf", "Ausgang",
+	])
+	var shells := Node3D.new()
+	shells.name = "Schalen"
+	root.add_child(shells)
+	_tunnel(shells, "Einfahrt", -2.5, 2.5, 8.0, -16.0, 0.0, 2.6, false, true)
+	_tunnel(shells, "Kreuzung", -12.0, 6.0, -16.0, -30.0, 0.0, 3.0, false, false)
+	_tunnel(shells, "Abkuerzung", -2.0, 2.0, -30.0, -62.0, 0.0, 2.6, false, false)
+	_ramp(shells, "RampeRunter", -16.0, -10.0, -26.0, 0.0, -34.0, -4.0, 3.0, 2.6, false)
+	_tunnel(shells, "QuerschlagVorne", -18.0, -10.0, -34.0, -43.0, -4.0, 2.8, false, false)
+	_tunnel(shells, "QuerschlagHinten", -18.0, -10.0, -51.0, -56.0, -4.0, 2.8, true, false)
+	_tunnel(shells, "Rinne", -16.1, -11.9, -43.0, -51.0, -5.4, 0.6, true, false)
+	_ramp(shells, "RampeRauf", -10.0, -4.0, -56.0, -4.0, -62.0, 0.0, 2.6, 3.0, false)
+	_tunnel(shells, "Ausgang", -4.0, 4.0, -62.0, -78.0, 0.0, 3.0, false, false)
+	_props_level_5(root)
+	return root
+
+
+func _level_6() -> Node3D:
+	_prefix = "l6"
+	var root := _root("PassFels", ["Windfels1", "Windfels2", "Nische"])
+	var shells := Node3D.new()
+	shells.name = "Schalen"
+	root.add_child(shells)
+	# Schnee-Böden bleiben für Issue #11. Nur die Felswände daneben.
+	_cliff_band(shells, "Unten", 8.0, 2.0, 3.0, 0.0)
+	_cliff_band(shells, "Mitte", -6.0, -16.0, 3.0, 1.0)
+	_cliff_band(shells, "Oben", -16.0, -34.0, 3.0, 2.0)
+	_cliff_band(shells, "Plateau", -30.0, -42.0, 4.0, 5.0)
+	_cliff_band(shells, "Grat", -46.0, -68.0, 2.6, 6.5)
+	_cliff_band(shells, "Pass", -74.0, -110.0, 4.2, 12.2)
+	_crag(shells, "Windfels1", _aabb(2.7, 1.05, -19.7, 3.9, 3.6, -14.3))
+	_crag(shells, "Windfels2", _aabb(2.15, 5.1, -46.2, 3.3, 7.9, -39.8))
+	_crag(shells, "Nische", _aabb(-6.9, 6.8, -66.5, -3.1, 9.7, -65.5))
+	_props_level_6(root)
+	return root
+
+
+func _root(node_name: String, hide: Array) -> Node3D:
+	var root := Node3D.new()
+	root.name = node_name
+	root.set_script(load("res://scripts/cave_dressing.gd"))
+	var names := PackedStringArray()
+	for entry in hide:
+		names.append(str(entry))
+	root.set("hide_bodies", names)
+	return root
+
+
+func _tunnel(parent: Node, node_name: String, x0: float, x1: float, z_pos: float, z_neg: float, floor_y: float, ceiling: float, wet: bool, timber: bool, wet_hi: float = 9999.0, wet_lo: float = 9999.0) -> void:
+	_spec = {
+		"wet": wet, "timber": timber, "wet_hi": wet_hi, "wet_lo": wet_lo,
+		"floor_y": floor_y, "ceil_y": floor_y + ceiling - 0.12, "amp": 1.0,
+		"x0": x0 + 0.22, "x1": x1 - 0.22,
+	}
+	var st := _new_tool()
+	var ix0: float = _spec["x0"]
+	var ix1: float = _spec["x1"]
+	var y0: float = floor_y
+	var y1: float = _spec["ceil_y"]
+	var z0: float = minf(z_pos, z_neg)
+	var z1: float = maxf(z_pos, z_neg)
+	_grid(st, Vector3(ix0, y0, z0), Vector3(ix1 - ix0, 0, 0), Vector3(0, 0, z1 - z0), "floor", [], Vector3.UP)
+	if ceiling < 1.2:
+		_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
+		return
+	_grid(st, Vector3(ix0, y0 - 0.18, z0), Vector3(0, 0, z1 - z0), Vector3(0, y1 - y0 + 0.36, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(ix1, y0 - 0.18, z1), Vector3(0, 0, z0 - z1), Vector3(0, y1 - y0 + 0.36, 0), "wall", [], Vector3(1, 0, 0))
+	# U = +X, V = -Z, Normale -Y: die Decke zeigt zum Spieler.
+	_grid(st, Vector3(ix0, y1, z1), Vector3(ix1 - ix0, 0, 0), Vector3(0, 0, z0 - z1), "ceil", [], Vector3.DOWN)
+	_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
+
+
+func _cap(parent: Node, node_name: String, z: float, facing: float, x0: float, x1: float, y0: float, y1: float, door: AABB) -> void:
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": y0, "ceil_y": y1, "amp": 1.0, "x0": x0, "x1": x1}
+	var st := _new_tool()
+	var holes: Array = [door] if door.size != Vector3.ZERO else []
+	if facing > 0.0:
+		# Spieler steht bei größerem z, Normale +Z, Fels dahinter nach -Z.
+		_grid(st, Vector3(x1, y0, z), Vector3(x0 - x1, 0, 0), Vector3(0, y1 - y0, 0), "wall", holes, Vector3(0, 0, -1))
+	else:
+		_grid(st, Vector3(x0, y0, z), Vector3(x1 - x0, 0, 0), Vector3(0, y1 - y0, 0), "wall", holes, Vector3(0, 0, 1))
+	_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
+
+
+func _shaft(parent: Node, node_name: String, x: float, z: float, y_top: float, y_bottom: float, half: float) -> void:
+	_spec = {"wet": true, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": y_bottom, "ceil_y": y_top, "amp": 0.7, "x0": x - half, "x1": x + half}
+	var st := _new_tool()
+	var y0 := y_bottom
+	var y1 := y_top
+	var x0 := x - half
+	var x1 := x + half
+	var z0 := z - half
+	var z1 := z + half
+	_grid(st, Vector3(x0, y0, z0), Vector3(0, 0, z1 - z0), Vector3(0, y1 - y0, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(x1, y0, z1), Vector3(0, 0, z0 - z1), Vector3(0, y1 - y0, 0), "wall", [], Vector3(1, 0, 0))
+	_grid(st, Vector3(x0, y0, z1), Vector3(x1 - x0, 0, 0), Vector3(0, y1 - y0, 0), "wall", [], Vector3(0, 0, 1))
+	_grid(st, Vector3(x1, y0, z0), Vector3(x0 - x1, 0, 0), Vector3(0, y1 - y0, 0), "wall", [], Vector3(0, 0, -1))
+	_add_mesh(parent, node_name, st, CAVE_MAT, 40.0, false)
+
+
+func _rockfall(parent: Node, node_name: String, box: AABB) -> void:
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": box.position.y, "ceil_y": box.position.y + box.size.y, "amp": 0.55, "x0": box.position.x, "x1": box.position.x + box.size.x}
+	var st := _new_tool()
+	var p: Vector3 = box.position
+	var s: Vector3 = box.size
+	_grid(st, Vector3(p.x, p.y, p.z), Vector3(0, 0, s.z), Vector3(0, s.y, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(p.x + s.x, p.y, p.z + s.z), Vector3(0, 0, -s.z), Vector3(0, s.y, 0), "wall", [], Vector3(1, 0, 0))
+	_grid(st, Vector3(p.x, p.y, p.z + s.z), Vector3(s.x, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, 1))
+	_grid(st, Vector3(p.x + s.x, p.y, p.z), Vector3(-s.x, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, -1))
+	_grid(st, Vector3(p.x, p.y + s.y, p.z + s.z), Vector3(s.x, 0, 0), Vector3(0, 0, -s.z), "ceil", [], Vector3.DOWN)
+	_add_mesh(parent, node_name, st, CAVE_MAT, 40.0, false)
+
+
+func _ramp(parent: Node, node_name: String, x0: float, x1: float, z_low: float, y_low: float, z_high: float, y_high: float, ceil_low: float, ceil_high: float, wet: bool) -> void:
+	_spec = {"wet": wet, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": minf(y_low, y_high), "ceil_y": maxf(y_low, y_high) + maxf(ceil_low, ceil_high), "amp": 0.65, "x0": x0, "x1": x1}
+	var st := _new_tool()
+	var run := absf(z_high - z_low)
+	var rise := y_high - y_low
+	var theta := atan2(rise, run)
+	if z_high > z_low:
+		theta = -theta
+	var normal := Vector3(0, cos(theta), sin(theta))
+	var nu := _steps(absf(x1 - x0))
+	var nv := _steps(sqrt(run * run + rise * rise))
+	var cols := nu + 1
+	var positions := PackedVector3Array()
+	var colors := PackedColorArray()
+	positions.resize((nu + 1) * (nv + 1))
+	colors.resize(positions.size())
+	for j in nv + 1:
+		var t := float(j) / float(nv)
+		var z := lerpf(z_low, z_high, t)
+		var y := lerpf(y_low, y_high, t)
+		var ceil := lerpf(y_low + ceil_low, y_high + ceil_high, t)
+		for i in nu + 1:
+			var u := float(i) / float(nu)
+			var x := lerpf(x0, x1, u)
+			var base := Vector3(x, y, z) + normal * 0.225
+			var edge := clampf(minf(u, 1.0 - u) / 0.28, 0.0, 1.0)
+			var n := _n(base)
+			var dy := lerpf(-0.05, 0.012 * n, edge)
+			var p := base + Vector3(0, dy, 0)
+			var idx := j * cols + i
+			positions[idx] = p
+			colors[idx] = _color(p, "floor")
+			if i == 0 or i == nu:
+				# Seitenwand als Dreiecke direkt, unten an der Fläche, oben an der Decke.
+				pass
+	_commit_grid(st, positions, colors, nu, nv, [])
+	# Seitenwände entlang der Rampe.
+	for side_v in [-1.0, 1.0]:
+		var side: float = side_v
+		var wall_x: float = (x0 + 0.02) if side < 0.0 else (x1 - 0.02)
+		var outward := Vector3(-1, 0, 0) if side < 0.0 else Vector3(1, 0, 0)
+		var wpos := PackedVector3Array()
+		var wcol := PackedColorArray()
+		var rows := nv + 1
+		var wall_nv := maxi(2, _steps(ceil_low))
+		wpos.resize(rows * (wall_nv + 1))
+		wcol.resize(wpos.size())
+		for j in rows:
+			var t := float(j) / float(maxi(nv, 1))
+			var z := lerpf(z_low, z_high, t)
+			var y := lerpf(y_low, y_high, t) + 0.05
+			var top := lerpf(y_low + ceil_low, y_high + ceil_high, t)
+			for k in wall_nv + 1:
+				var v := float(k) / float(wall_nv)
+				var base := Vector3(wall_x, lerpf(y, top, v), z)
+				var p := base + outward * (0.02 + 0.2 * (0.5 + 0.5 * _n(base)))
+				# U läuft die Steigung (j), V die Höhe (k).
+				var idx := k * rows + j
+				wpos[idx] = p
+				wcol[idx] = _color(p, "wall")
+		# Ungeflippt zeigt die Normale nach -X. Links muss nach +X schauen.
+		if side < 0.0:
+			_commit_grid_flipped_u(st, wpos, wcol, nv, wall_nv)
+		else:
+			_commit_grid(st, wpos, wcol, nv, wall_nv, [])
+	_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
+
+
+func _cliff_band(parent: Node, node_name: String, z_pos: float, z_neg: float, half_width: float, floor_y: float) -> void:
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": floor_y, "ceil_y": floor_y + 8.0, "amp": 1.7, "x0": -half_width, "x1": half_width}
+	var z0 := minf(z_pos, z_neg)
+	var z1 := maxf(z_pos, z_neg)
+	var y0 := floor_y - 1.2
+	var y1 := floor_y + 7.5
+	for side_v in [-1.0, 1.0]:
+		var side: float = side_v
+		var st := _new_tool()
+		var x: float = side * (half_width + 0.7)
+		if side < 0.0:
+			_grid(st, Vector3(x, y0, z0), Vector3(0, 0, z1 - z0), Vector3(0, y1 - y0, 0), "wall", [], Vector3(-1, 0, 0))
+		else:
+			_grid(st, Vector3(x, y0, z1), Vector3(0, 0, z0 - z1), Vector3(0, y1 - y0, 0), "wall", [], Vector3(1, 0, 0))
+		_add_mesh(parent, node_name + ("L" if side < 0.0 else "R"), st, MOUNTAIN_MAT, 90.0, true)
+
+
+func _crag(parent: Node, node_name: String, box: AABB) -> void:
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": box.position.y, "ceil_y": box.position.y + box.size.y, "amp": 1.15, "x0": box.position.x, "x1": box.position.x + box.size.x}
+	var st := _new_tool()
+	var p: Vector3 = box.position
+	var s: Vector3 = box.size
+	_grid(st, Vector3(p.x, p.y, p.z), Vector3(0, 0, s.z), Vector3(0, s.y, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(p.x + s.x, p.y, p.z + s.z), Vector3(0, 0, -s.z), Vector3(0, s.y, 0), "wall", [], Vector3(1, 0, 0))
+	_grid(st, Vector3(p.x, p.y, p.z + s.z), Vector3(s.x, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, 1))
+	_grid(st, Vector3(p.x + s.x, p.y, p.z), Vector3(-s.x, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, -1))
+	_grid(st, Vector3(p.x + s.x, p.y + s.y, p.z + s.z), Vector3(-s.x, 0, 0), Vector3(0, 0, -s.z), "ceil", [], Vector3.UP)
+	_add_mesh(parent, node_name, st, MOUNTAIN_MAT, 80.0, true)
+
+
+func _new_tool() -> SurfaceTool:
+	_vertex_cursor = 0
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return st
+
+
+func _grid(st: SurfaceTool, origin: Vector3, axis_u: Vector3, axis_v: Vector3, kind: String, holes: Array, outward: Vector3) -> void:
+	_outward = outward
+	var nu := _steps(axis_u.length())
+	var nv := _steps(axis_v.length())
+	var cols := nu + 1
+	var positions := PackedVector3Array()
+	var colors := PackedColorArray()
+	positions.resize((nu + 1) * (nv + 1))
+	colors.resize(positions.size())
+	for j in nv + 1:
+		var v := float(j) / float(nv)
+		for i in nu + 1:
+			var u := float(i) / float(nu)
+			var base: Vector3 = origin + axis_u * u + axis_v * v
+			var p := base + _displace(base, kind)
+			var idx := j * cols + i
+			positions[idx] = p
+			colors[idx] = _color(base, kind)
+	_commit_grid(st, positions, colors, nu, nv, holes)
+
+
+func _commit_grid(st: SurfaceTool, positions: PackedVector3Array, colors: PackedColorArray, nu: int, nv: int, holes: Array) -> void:
+	var base_index := _vertex_cursor
+	for i in positions.size():
+		st.set_color(colors[i])
+		st.add_vertex(positions[i])
+		_vertex_cursor += 1
+	var cols := nu + 1
+	for j in nv:
+		for i in nu:
+			var a := j * cols + i
+			var b := a + 1
+			var c := a + cols
+			var d := c + 1
+			var center: Vector3 = (positions[a] + positions[b] + positions[c] + positions[d]) * 0.25
+			if _in_holes(center, holes):
+				continue
+			# Godot nimmt die entgegengesetzte Seite als Vorderseite zu V×U.
+			# So zeigen Boden nach oben, Decke nach unten, Wände in den Gang.
+			st.add_index(base_index + a)
+			st.add_index(base_index + b)
+			st.add_index(base_index + c)
+			st.add_index(base_index + b)
+			st.add_index(base_index + d)
+			st.add_index(base_index + c)
+			_tris += 2
+
+
+func _commit_grid_flipped_u(st: SurfaceTool, positions: PackedVector3Array, colors: PackedColorArray, nu: int, nv: int) -> void:
+	# Dieselbe Fläche, U läuft entgegengesetzt, damit die Normale zum Weg zeigt.
+	var flipped := PackedVector3Array()
+	var fcol := PackedColorArray()
+	var cols := nu + 1
+	flipped.resize(positions.size())
+	fcol.resize(colors.size())
+	for j in nv + 1:
+		for i in nu + 1:
+			var src := j * cols + (nu - i)
+			var dst := j * cols + i
+			flipped[dst] = positions[src]
+			fcol[dst] = colors[src]
+	_commit_grid(st, flipped, fcol, nu, nv, [])
+
+
+func _displace(base: Vector3, kind: String) -> Vector3:
+	var n := _n(base)
+	var n2 := _n(base * 2.15 + Vector3(9.0, 0.0, -4.0))
+	var amp: float = _spec.get("amp", 1.0)
+	var floor_y: float = _spec["floor_y"]
+	var ceil_y: float = _spec["ceil_y"]
+	var x0: float = _spec["x0"]
+	var x1: float = _spec["x1"]
+	if kind == "floor":
+		var edge := clampf(minf(base.x - x0, x1 - base.x) / 0.55, 0.0, 1.0)
+		var dy := lerpf(-0.075 * amp, 0.014 * n2, edge)
+		var side := signf(base.x - (x0 + x1) * 0.5)
+		if side == 0.0:
+			side = 1.0
+		var scallop := (1.0 - edge) * (0.45 + 0.55 * n) * 0.14 * side
+		return Vector3(scallop, dy, 0.0)
+	if kind == "ceil":
+		var room := maxf(0.2, ceil_y - floor_y - 2.45)
+		var hang := minf(room, (0.25 + 0.75 * (n * 0.5 + 0.5)) * 0.85 * amp)
+		return Vector3(n2 * 0.04, -hang, n * 0.04)
+	var along := _outward
+	if along.length() < 0.5:
+		along = Vector3(0, 0, 1)
+	var out_amp := (0.05 + (n * 0.5 + 0.5) * 0.34 + n2 * 0.06) * amp
+	out_amp += sin(base.y * 2.2) * 0.025 * amp
+	var inward := maxf(0.0, -n2) * 0.04
+	return along * (out_amp - inward)
+
+
+func _color(base: Vector3, kind: String) -> Color:
+	var floor_y: float = _spec["floor_y"]
+	var ceil_y: float = _spec["ceil_y"]
+	var span := maxf(0.3, ceil_y - floor_y)
+	var h := clampf((base.y - floor_y) / span, 0.0, 1.0)
+	var n := _n(base * 0.65)
+	var moss := 0.0
+	if kind == "wall" and h < 0.5:
+		moss = clampf(0.2 + n * 0.55, 0.0, 1.0) * (1.0 - h / 0.5)
+	elif kind == "floor":
+		moss = clampf(0.12 + n * 0.4, 0.0, 0.6)
+	var wet := 0.0
+	var wet_all: bool = _spec.get("wet", false)
+	var wet_hi: float = _spec.get("wet_hi", 9999.0)
+	var wet_lo: float = _spec.get("wet_lo", 9999.0)
+	var in_drip := base.z <= wet_hi and base.z >= wet_lo
+	if wet_all and kind == "floor":
+		wet = clampf(0.45 + n * 0.4, 0.2, 1.0)
+	elif wet_all and kind == "wall" and h < 0.4:
+		wet = 0.28
+	elif in_drip and kind == "floor":
+		wet = 0.75
+	elif kind == "wall" and _n(Vector3(base.x * 3.0, 0.0, base.z * 3.0)) > 0.35 and h < 0.75:
+		wet = 0.22 * (1.0 - h)
+	var mineral := 0.0
+	if kind == "ceil" or h > 0.62:
+		mineral = clampf(0.15 + n * 0.6, 0.0, 0.85)
+	var timber := 0.0
+	if bool(_spec.get("timber", false)):
+		if kind == "floor":
+			timber = 0.9
+		elif kind == "wall" and h < 0.4:
+			timber = 0.62
+	return Color(moss, wet, mineral, timber)
+
+
+func _n(p: Vector3) -> float:
+	return _noise.get_noise_3d(p.x, p.y, p.z)
+
+
+func _in_holes(point: Vector3, holes: Array) -> bool:
+	for hole in holes:
+		var box: AABB = hole
+		if box.size == Vector3.ZERO:
+			continue
+		if box.has_point(point):
+			return true
+	return false
+
+
+func _steps(length: float) -> int:
+	return maxi(1, int(round(absf(length) / STEP)))
+
+
+func _aabb(x0: float, y0: float, z0: float, x1: float, y1: float, z1: float) -> AABB:
+	var mn := Vector3(minf(x0, x1), minf(y0, y1), minf(z0, z1))
+	var mx := Vector3(maxf(x0, x1), maxf(y0, y1), maxf(z0, z1))
+	return AABB(mn, mx - mn)
+
+
+func _with_lods(mesh: ArrayMesh) -> ArrayMesh:
+	if mesh.get_surface_count() == 0:
+		return mesh
+	var importer := ImporterMesh.new()
+	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(0))
+	importer.generate_lods(60.0, 25.0, [])
+	var with_lods := importer.get_mesh()
+	return with_lods if with_lods != null else mesh
+
+
+func _add_mesh(parent: Node, node_name: String, st: SurfaceTool, material_path: String, view_end: float, shadows: bool) -> void:
+	st.generate_normals()
+	var mesh := _with_lods(st.commit())
+	if mesh.get_surface_count() == 0:
+		return
+	var path := "res://assets/cave/meshes/%s_%s.res" % [_prefix, node_name.to_lower()]
+	var err := ResourceSaver.save(mesh, path)
+	if err != OK:
+		push_error("mesh %s -> %s" % [path, err])
+		return
+	var stored := load(path) as ArrayMesh
+	var inst := MeshInstance3D.new()
+	inst.name = node_name
+	inst.mesh = stored
+	inst.material_override = load(material_path)
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inst.visibility_range_end = view_end
+	inst.visibility_range_end_margin = 6.0
+	inst.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	inst.extra_cull_margin = 0.6
+	parent.add_child(inst)
+	print(node_name, " flaechen ", mesh.get_surface_count())
+
+
+func _puddles(parent: Node) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.16, 0.17, 0.16)
+	mat.roughness = 0.045
+	mat.metallic_specular = 0.85
+	mat.clearcoat_enabled = true
+	mat.clearcoat = 0.45
+	mat.clearcoat_roughness = 0.08
+	var group := Node3D.new()
+	group.name = "Pfuetzen"
+	parent.add_child(group)
+	for spot in [
+		[Vector3(0.1, -5.985, -94.0), Vector2(1.8, 1.3)],
+		[Vector3(-0.5, -5.985, -102.0), Vector2(1.5, 1.1)],
+		[Vector3(0.3, -5.985, -107.0), Vector2(1.2, 0.9)],
+		[Vector3(0.0, 0.012, -64.0), Vector2(1.7, 1.3)],
+		[Vector3(-4.6, 0.012, -47.5), Vector2(2.2, 1.2)],
+	]:
+		var mesh := PlaneMesh.new()
+		mesh.size = spot[1]
+		var inst := MeshInstance3D.new()
+		inst.mesh = mesh
+		inst.position = spot[0]
+		inst.material_override = mat
+		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		group.add_child(inst)
+
+
+func _drips(parent: Node, pos: Vector3) -> void:
+	var particles := GPUParticles3D.new()
+	particles.name = "Tropfen"
+	particles.position = pos
+	particles.amount = 10
+	particles.lifetime = 1.25
+	particles.visibility_aabb = AABB(Vector3(-0.8, -3.2, -0.8), Vector3(1.6, 3.4, 1.6))
+	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(0.35, 0.05, 0.35)
+	process.direction = Vector3(0, -1, 0)
+	process.spread = 6.0
+	process.initial_velocity_min = 0.4
+	process.initial_velocity_max = 1.1
+	process.gravity = Vector3(0, -6.0, 0)
+	particles.process_material = process
+	var drop := SphereMesh.new()
+	drop.radius = 0.025
+	drop.height = 0.07
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.65, 0.78, 0.85, 0.65)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.15
+	drop.material = mat
+	particles.draw_pass_1 = drop
+	parent.add_child(particles)
+
+
+func _props_level_4(parent: Node) -> void:
+	var props := Node3D.new()
+	props.name = "Requisiten"
+	parent.add_child(props)
+	# Wandstücke: flache Rückseite in die Wand, Vorderseite ragt leicht in den Gang.
+	_wall(props, Vector3(3.18, 0, -9), Vector3(-1, 0, 0))
+	_wall(props, Vector3(-3.22, 0, -2.5), Vector3(1, 0, 0))
+	_wall(props, Vector3(2.15, 0, -18), Vector3(-1, 0, 0))
+	_wall(props, Vector3(-2.18, 0, -27), Vector3(1, 0, 0))
+	_wall(props, Vector3(-7.55, 0, -41), Vector3(1, 0, 0))
+	_wall(props, Vector3(7.6, 0, -50), Vector3(-1, 0, 0))
+	_wall(props, Vector3(-1.95, 0, -57), Vector3(1, 0, 0))
+	_wall(props, Vector3(1.95, 0, -75), Vector3(-1, 0, 0))
+	_wall(props, Vector3(2.12, -6, -93), Vector3(-1, 0, 0))
+	_wall(props, Vector3(-5.55, 0, -123), Vector3(1, 0, 0))
+	_wall(props, Vector3(5.6, 0, -129.5), Vector3(-1, 0, 0))
+	_boulder(props, Vector3(-2.05, 0, 6.2), 35.0)
+	_boulder(props, Vector3(-5.6, 0, -40.2), -20.0)
+	_boulder(props, Vector3(5.4, 0, -50.5), 15.0)
+	_boulder(props, Vector3(-4.3, 0, -122.2), 50.0)
+	_stalagmite(props, Vector3(3.1, 0, -44.0), 10.0)
+	_stalagmite(props, Vector3(-4.4, 0, -49.2), -30.0)
+	_stalagmite(props, Vector3(-1.35, -6, -90.5), 20.0)
+	_stalagmite(props, Vector3(2.6, 0, -121.4), -15.0)
+	_rubble(props, Vector3(-1.55, 0.0, -6.5), 80.0, [Vector3(0.3, 0, -3.2)])
+	_rubble(props, Vector3(4.8, 0.0, -43.5), -10.0, [Vector3(-1.2, 0, -2.4)])
+	_rubble(props, Vector3(-4.2, 0.0, -46.8), 25.0, [])
+	_rubble(props, Vector3(1.15, -6.0, -99.0), 70.0, [Vector3(-0.4, 0, -3.5)])
+	_rubble(props, Vector3(-3.6, 0.0, -125.0), 15.0, [Vector3(2.2, 0, -1.5)])
+
+
+func _props_level_5(parent: Node) -> void:
+	var props := Node3D.new()
+	props.name = "Requisiten"
+	parent.add_child(props)
+	_wall(props, Vector3(2.35, 0, -8), Vector3(-1, 0, 0))
+	_wall(props, Vector3(-2.4, 0, -12), Vector3(1, 0, 0))
+	_wall(props, Vector3(4.6, 0, -23), Vector3(-1, 0, 0))
+	_boulder(props, Vector3(3.8, 0, -19.5), 40.0)
+	_stalagmite(props, Vector3(-3.6, 0, -21.5), -25.0)
+	_rubble(props, Vector3(1.7, 0.0, -11.0), 90.0, [Vector3(0.2, 0, -2.8)])
+	_rubble(props, Vector3(-15.6, -4.0, -39.0), 20.0, [])
+
+
+func _props_level_6(parent: Node) -> void:
+	var props := Node3D.new()
+	props.name = "Requisiten"
+	parent.add_child(props)
+	_boulder(props, Vector3(5.3, 2.0, -20.0), 25.0)
+	_boulder(props, Vector3(-6.2, 12.2, -98.0), -40.0)
+	_stalagmite(props, Vector3(-5.4, 5.0, -36.0), 15.0)
+	_rubble(props, Vector3(4.7, 2.0, -22.5), -15.0, [])
+	_wall(props, Vector3(4.6, 5.0, -38), Vector3(-1, 0, 0))
+
+
+func _wall(parent: Node, pos: Vector3, into_corridor: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.basis = _basis_z(into_corridor)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(3.5, 2.05, 0.42)
+	shape.shape = box
+	shape.position = Vector3(0, 1.02, 0.59)
+	body.add_child(shape)
+	var vis := (load("res://scenes/props/cave_wall_rock.tscn") as PackedScene).instantiate()
+	body.add_child(vis)
+	parent.add_child(body)
+
+
+func _boulder(parent: Node, pos: Vector3, yaw: float) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation_degrees = Vector3(0, yaw, 0)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.05, 1.45, 1.85)
+	shape.shape = box
+	shape.position = Vector3(0, 0.72, 0)
+	body.add_child(shape)
+	var vis := (load("res://scenes/props/cave_boulders.tscn") as PackedScene).instantiate()
+	body.add_child(vis)
+	parent.add_child(body)
+
+
+func _stalagmite(parent: Node, pos: Vector3, yaw: float) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation_degrees = Vector3(0, yaw, 0)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.35, 1.8, 1.15)
+	shape.shape = box
+	shape.position = Vector3(0, 0.9, 0)
+	body.add_child(shape)
+	var vis := (load("res://scenes/props/stalagmites.tscn") as PackedScene).instantiate()
+	body.add_child(vis)
+	parent.add_child(body)
+
+
+func _rubble(parent: Node, pos: Vector3, yaw: float, extras: Array) -> void:
+	var vis := (load("res://scenes/props/cave_floor_rubble.tscn") as PackedScene).instantiate()
+	vis.position = pos
+	vis.rotation_degrees = Vector3(0, yaw, 0)
+	var packed := PackedVector3Array()
+	for extra in extras:
+		packed.append(extra)
+	vis.set("extra_offsets", packed)
+	parent.add_child(vis)
+
+
+func _basis_z(forward: Vector3) -> Basis:
+	var z := forward.normalized()
+	var x := Vector3.UP.cross(z)
+	if x.length() < 0.001:
+		x = Vector3.RIGHT
+	x = x.normalized()
+	var y := z.cross(x).normalized()
+	return Basis(x, y, z)
+
+
+func _save_scene(root: Node3D, path: String) -> void:
+	_own(root, root)
+	var packed := PackedScene.new()
+	var err := packed.pack(root)
+	if err != OK:
+		push_error("pack %s -> %s" % [path, err])
+		return
+	err = ResourceSaver.save(packed, path)
+	print(path, " ", err)
+	root.free()
+
+
+func _own(node: Node, root: Node) -> void:
+	for child in node.get_children():
+		child.owner = root
+		if child.scene_file_path == "":
+			_own(child, root)

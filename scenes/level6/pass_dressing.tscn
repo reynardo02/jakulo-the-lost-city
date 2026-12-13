@@ -1,0 +1,233 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cave_dressing.gd" id="1_dg5km"]
+[ext_resource type="Material" path="res://assets/cave/mountain_rock.tres" id="2_2hvmx"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_untenl.res" id="3_fudcp"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_untenr.res" id="4_warcs"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_mittel.res" id="5_2511q"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_mitter.res" id="6_547ot"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_obenl.res" id="7_xgy4k"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_obenr.res" id="8_tln8v"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_plateaul.res" id="9_180yb"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_plateaur.res" id="10_nc0r5"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_gratl.res" id="11_oplbg"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_gratr.res" id="12_fxm4c"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_passl.res" id="13_1dlwo"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_passr.res" id="14_3aesp"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_windfels1.res" id="15_xb0eo"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_windfels2.res" id="16_1ofc2"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_nische.res" id="17_6hwyf"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_boulders.tscn" id="18_sfa4g"]
+[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="19_mau58"]
+[ext_resource type="PackedScene" path="res://scenes/props/stalagmites.tscn" id="20_6dpok"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_floor_rubble.tscn" id="21_awktd"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_wall_rock.tscn" id="22_y2vfu"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p1aeq"]
+size = Vector3(2.05, 1.45, 1.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pfb56"]
+size = Vector3(2.05, 1.45, 1.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rmxfq"]
+size = Vector3(1.35, 1.8, 1.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_neaw4"]
+size = Vector3(3.5, 2.05, 0.42)
+
+[node name="PassFels" type="Node3D" unique_id=1495978285]
+script = ExtResource("1_dg5km")
+hide_bodies = PackedStringArray("Windfels1", "Windfels2", "Nische")
+
+[node name="Schalen" type="Node3D" parent="." unique_id=196301075]
+
+[node name="UntenL" type="MeshInstance3D" parent="Schalen" unique_id=1029880894]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("3_fudcp")
+
+[node name="UntenR" type="MeshInstance3D" parent="Schalen" unique_id=1073035681]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("4_warcs")
+
+[node name="MitteL" type="MeshInstance3D" parent="Schalen" unique_id=660529375]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("5_2511q")
+
+[node name="MitteR" type="MeshInstance3D" parent="Schalen" unique_id=325120764]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("6_547ot")
+
+[node name="ObenL" type="MeshInstance3D" parent="Schalen" unique_id=972272217]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("7_xgy4k")
+
+[node name="ObenR" type="MeshInstance3D" parent="Schalen" unique_id=737756349]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("8_tln8v")
+
+[node name="PlateauL" type="MeshInstance3D" parent="Schalen" unique_id=1693416212]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("9_180yb")
+
+[node name="PlateauR" type="MeshInstance3D" parent="Schalen" unique_id=85990793]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("10_nc0r5")
+
+[node name="GratL" type="MeshInstance3D" parent="Schalen" unique_id=95602257]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("11_oplbg")
+
+[node name="GratR" type="MeshInstance3D" parent="Schalen" unique_id=360125294]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("12_fxm4c")
+
+[node name="PassL" type="MeshInstance3D" parent="Schalen" unique_id=1566719071]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("13_1dlwo")
+
+[node name="PassR" type="MeshInstance3D" parent="Schalen" unique_id=1213065940]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 90.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("14_3aesp")
+
+[node name="Windfels1" type="MeshInstance3D" parent="Schalen" unique_id=1475827025]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 80.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("15_xb0eo")
+
+[node name="Windfels2" type="MeshInstance3D" parent="Schalen" unique_id=1747434659]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 80.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("16_1ofc2")
+
+[node name="Nische" type="MeshInstance3D" parent="Schalen" unique_id=789489556]
+material_override = ExtResource("2_2hvmx")
+extra_cull_margin = 0.6
+visibility_range_end = 80.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("17_6hwyf")
+
+[node name="Requisiten" type="Node3D" parent="." unique_id=42717006]
+
+[node name="@StaticBody3D@132" type="StaticBody3D" parent="Requisiten" unique_id=12598013]
+transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, 5.3, 2, -20)
+
+[node name="@CollisionShape3D@131" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@132" unique_id=1649927495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("BoxShape3D_p1aeq")
+
+[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@132" unique_id=525816783 instance=ExtResource("18_sfa4g")]
+script = ExtResource("19_mau58")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
+
+[node name="@StaticBody3D@134" type="StaticBody3D" parent="Requisiten" unique_id=1697201558]
+transform = Transform3D(0.76604444, 0, -0.6427876, 0, 1, 0, 0.6427876, 0, 0.76604444, -6.2, 12.2, -98)
+
+[node name="@CollisionShape3D@133" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@134" unique_id=1344069457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("BoxShape3D_pfb56")
+
+[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@134" unique_id=1333145924 instance=ExtResource("18_sfa4g")]
+script = ExtResource("19_mau58")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
+
+[node name="@StaticBody3D@136" type="StaticBody3D" parent="Requisiten" unique_id=1855220895]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -5.4, 5, -36)
+
+[node name="@CollisionShape3D@135" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@136" unique_id=590122825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape3D_rmxfq")
+
+[node name="stalagmites" type="Node3D" parent="Requisiten/@StaticBody3D@136" unique_id=1558547271 instance=ExtResource("20_6dpok")]
+script = ExtResource("19_mau58")
+glb_path = "res://assets/props/stalagmites.glb"
+model_scale = Vector3(1.05, 1.05, 1.05)
+model_offset = Vector3(0, 0.9996, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 32.0
+
+[node name="cave_floor_rubble" type="Node3D" parent="Requisiten" unique_id=202575806 instance=ExtResource("21_awktd")]
+transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, 4.7, 2, -22.5)
+script = ExtResource("19_mau58")
+glb_path = "res://assets/props/cave_floor_rubble.glb"
+model_scale = Vector3(1.6, 1.6, 1.6)
+model_offset = Vector3(0, 0.121, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 26.0
+
+[node name="@StaticBody3D@138" type="StaticBody3D" parent="Requisiten" unique_id=1804462553]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.6, 5, -38)
+
+[node name="@CollisionShape3D@137" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@138" unique_id=1733127390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
+shape = SubResource("BoxShape3D_neaw4")
+
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@138" unique_id=103139092 instance=ExtResource("22_y2vfu")]
+script = ExtResource("19_mau58")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 38.0
