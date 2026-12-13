@@ -179,7 +179,7 @@ func _blast_plug() -> void:
 
 func _level_6() -> Node3D:
 	_prefix = "l6"
-	var root := _root("PassFels", ["Windfels1", "Windfels2", "Nische"])
+	var root := _root("PassFels", ["Windfels1", "Windfels2"])
 	var shells := Node3D.new()
 	shells.name = "Schalen"
 	root.add_child(shells)
@@ -188,9 +188,10 @@ func _level_6() -> Node3D:
 	_pass_wall(shells, "WandL", -1.0)
 	_pass_wall(shells, "WandR", 1.0)
 	_pass_back(shells)
-	_crag(shells, "Windfels1", _aabb(2.7, 1.05, -19.7, 3.9, 3.6, -14.3))
-	_crag(shells, "Windfels2", _aabb(2.15, 5.1, -46.2, 3.3, 7.9, -39.8))
-	_crag(shells, "Nische", _aabb(-6.9, 6.8, -66.5, -3.1, 9.7, -65.5))
+	# Die Windfelsen reichen bis in die Passwand und über Kopfhöhe (früher dünne Finnen mit Spalt
+	# dahinter und flacher Moosplatte oben).
+	_crag(shells, "Windfels1", _aabb(2.7, 1.05, -19.7, 4.6, 6.5, -14.3))
+	_crag(shells, "Windfels2", _aabb(2.15, 7.1, -46.2, 5.0, 13.5, -39.8))
 	_props_level_6(root)
 	return root
 
@@ -206,21 +207,23 @@ const PASS_PROFILE := [
 	[-8.0, 3.0, 3.0, 1.0, 1.0],
 	[-16.0, 3.0, 3.0, 2.0, 2.0],
 	[-28.6, 3.0, 3.0, 2.0, 2.0],
-	[-29.4, 4.0, 4.0, 2.0, 5.0],
-	[-30.5, 4.0, 4.0, 5.0, 5.0],
-	[-41.5, 4.0, 4.0, 5.0, 5.0],
-	[-43.0, 3.0, 3.4, 1.8, 6.0],     # Grat: unten das Schneebrett, oben Brücke und Rampen
-	[-57.0, 3.0, 3.4, 1.8, 6.5],
-	[-58.5, 2.2, 2.2, 6.5, 6.5],
-	[-62.0, 2.2, 2.2, 6.5, 7.0],
-	[-62.8, 6.3, 2.2, 6.5, 7.2],     # Nische mit dem Brunnen (links bei x = -5)
-	[-69.2, 6.3, 2.2, 7.0, 8.0],
-	[-70.0, 2.2, 2.2, 8.0, 8.0],
-	[-73.0, 2.2, 2.2, 8.0, 12.2],
-	[-74.5, 4.0, 4.0, 12.2, 12.2],
-	[-86.5, 4.0, 4.0, 12.2, 12.2],
-	[-88.5, 8.0, 8.2, 12.2, 12.2],   # Aussicht, rechts mit der Juwel-Eiswand bei x = 8
-	[-112.0, 8.0, 8.2, 12.2, 12.2],
+	[-29.4, 3.3, 3.3, 2.0, 7.0],     # Wand 1: Fels weitet sich langsam (keine sonnige Stufe)
+	[-30.5, 3.6, 3.6, 7.0, 7.0],
+	[-32.0, 4.0, 4.0, 7.0, 7.0],
+	[-41.5, 4.0, 4.0, 7.0, 7.0],
+	[-43.0, 3.0, 3.4, 3.8, 8.0],     # Grat: unten das Schneebrett, oben Brücke und Rampen
+	[-57.0, 3.0, 3.4, 3.8, 8.5],
+	[-59.5, 2.2, 2.2, 8.5, 8.5],     # Engstelle sanft (früher 1,2 m Versatz auf 1,5 m)
+	[-62.0, 2.2, 2.2, 8.5, 9.0],
+	[-62.8, 6.3, 2.2, 8.5, 9.2],     # Nische mit dem Brunnen (links bei x = -5)
+	[-69.2, 6.3, 2.2, 9.0, 10.0],
+	[-70.0, 2.2, 2.2, 10.0, 10.0],
+	[-73.0, 2.2, 2.2, 10.0, 16.0],
+	[-74.0, 2.8, 2.8, 16.0, 16.0],     # hinter Wand 2 weitet sich der Pass schräg (keine Stufe)
+	[-76.0, 4.0, 4.0, 16.0, 16.0],
+	[-86.5, 4.0, 4.0, 16.0, 16.0],
+	[-88.5, 8.0, 8.2, 16.0, 16.0],   # Aussicht, rechts mit der Juwel-Eiswand bei x = 8
+	[-112.0, 8.0, 8.2, 16.0, 16.0],
 ]
 ## Abstand Bodenkante -> Felsfuß und Höhe der Wand über dem höchsten Boden.
 const PASS_GAP := 0.75
@@ -870,10 +873,10 @@ func _props_level_6(parent: Node) -> void:
 	props.name = "Requisiten"
 	parent.add_child(props)
 	_boulder(props, Vector3(5.3, 2.0, -20.0), 25.0)
-	_boulder(props, Vector3(-6.2, 12.2, -98.0), -40.0)
-	_stalagmite(props, Vector3(-5.4, 5.0, -36.0), 15.0)
+	_boulder(props, Vector3(-6.2, 16.0, -98.0), -40.0)
+	_stalagmite(props, Vector3(-5.4, 7.0, -36.0), 15.0)
 	_rubble(props, Vector3(4.7, 2.0, -22.5), -15.0, [])
-	_wall(props, Vector3(4.6, 5.0, -38), Vector3(-1, 0, 0))
+	_wall(props, Vector3(4.6, 7.0, -38), Vector3(-1, 0, 0))
 
 
 func _wall(parent: Node, pos: Vector3, into_corridor: Vector3) -> void:

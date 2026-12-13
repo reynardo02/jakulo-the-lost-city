@@ -228,17 +228,17 @@ material = SubResource("StandardMaterial3D_h820l")
 size = Vector3(0.35, 0.4, 8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_g8wmb"]
-size = Vector3(3.2, 2.2, 2.2)
+size = Vector3(6.6000000000000005, 2.2, 2.2)
 
 [sub_resource type="ShaderMaterial" id="StandardMaterial3D_bcf7y"]
 shader = ExtResource("26_ice")
 
 [sub_resource type="BoxMesh" id="BoxMesh_20sk6"]
 material = SubResource("StandardMaterial3D_bcf7y")
-size = Vector3(3, 3, 0.45)
+size = Vector3(6.4, 5.0, 2.35)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sc6vp"]
-size = Vector3(3, 3, 0.45)
+size = Vector3(6.4, 5.0, 2.35)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_w0113"]
 size = Vector3(8, 0.5, 12)
@@ -296,7 +296,7 @@ size = Vector3(4, 0.45, 6.1846585)
 size = Vector3(4, 3, 6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_07qrx"]
-size = Vector3(0.7, 2.4, 6)
+size = Vector3(2.6, 2.4, 6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uhgip"]
 albedo_color = Color(0.28, 0.26, 0.24, 1)
@@ -304,7 +304,7 @@ roughness = 0.9
 
 [sub_resource type="BoxMesh" id="BoxMesh_4lxw5"]
 material = SubResource("StandardMaterial3D_uhgip")
-size = Vector3(0.7, 2.4, 6)
+size = Vector3(2.6, 2.4, 6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_f1b0a"]
 size = Vector3(2, 0.28, 8)
@@ -411,17 +411,17 @@ material = SubResource("StandardMaterial3D_wwap8")
 size = Vector3(3.5, 2.6, 0.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_m4un3"]
-size = Vector3(3.2, 2.2, 2.2)
+size = Vector3(5.0, 2.2, 2.2)
 
 [sub_resource type="ShaderMaterial" id="StandardMaterial3D_iup6f"]
 shader = ExtResource("26_ice")
 
 [sub_resource type="BoxMesh" id="BoxMesh_nqi31"]
 material = SubResource("StandardMaterial3D_iup6f")
-size = Vector3(3, 4.2, 0.45)
+size = Vector3(4.8, 6.0, 4.25)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dgvfo"]
-size = Vector3(3, 4.2, 0.45)
+size = Vector3(4.8, 6.0, 4.25)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8kaj2"]
 size = Vector3(8, 0.5, 14)
@@ -498,10 +498,10 @@ shader = ExtResource("26_ice")
 
 [sub_resource type="BoxMesh" id="BoxMesh_e8q4t"]
 material = SubResource("StandardMaterial3D_he8ri")
-size = Vector3(3, 2.5, 0.45)
+size = Vector3(3.0, 4.0, 2.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_c5jh6"]
-size = Vector3(3, 2.5, 0.45)
+size = Vector3(3.0, 4.0, 2.5)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_u1kkx"]
 radius = 0.7
@@ -555,6 +555,20 @@ height = 0.04
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1uxba"]
 size = Vector3(40, 2, 140)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nische"]
+size = Vector3(5.3, 0.45, 6.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nische"]
+material = SubResource("StandardMaterial3D_dtcg2")
+size = Vector3(5.3, 0.45, 6.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vorwand2"]
+size = Vector3(4.4, 0.5, 1.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vorwand2"]
+material = SubResource("StandardMaterial3D_dtcg2")
+size = Vector3(4.4, 0.5, 1.9)
 
 [node name="Level6" type="Node3D" unique_id=1372430494]
 script = ExtResource("1_enqdf")
@@ -777,26 +791,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.2)
 shape = SubResource("BoxShape3D_g8wmb")
 
 [node name="@MeshInstance3D@337" type="MeshInstance3D" parent="Wand1" unique_id=1855666837]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -0.95)
 mesh = SubResource("BoxMesh_20sk6")
 
 [node name="@StaticBody3D@339" type="StaticBody3D" parent="Wand1" unique_id=481284359]
 
 [node name="@CollisionShape3D@338" type="CollisionShape3D" parent="Wand1/@StaticBody3D@339" unique_id=1821817143]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -0.95)
 shape = SubResource("BoxShape3D_sc6vp")
 
 [node name="Griff1" type="Marker3D" parent="Wand1" unique_id=355633379]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6667, 0.35)
 
 [node name="Griff2" type="Marker3D" parent="Wand1" unique_id=1391615242]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3333, 0.35)
 
 [node name="Griff3" type="Marker3D" parent="Wand1" unique_id=355394708]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0500002, -3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.05, -0.75)
 
 [node name="Plateau1" type="StaticBody3D" parent="." unique_id=2028722519]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, -36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.75, -36.0)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@340" type="CollisionShape3D" parent="Plateau1" unique_id=515889738]
@@ -822,7 +836,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.4, 0)
 mesh = SubResource("BoxMesh_xi347")
 
 [node name="Juwel1" type="Area3D" parent="." unique_id=339330532]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.4, -32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 7.4, -32.0)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("5_fqw3r")
@@ -837,13 +851,13 @@ shape = SubResource("SphereShape3D_d01ow")
 mesh = SubResource("SphereMesh_fqrri")
 
 [node name="l6_wand1" type="Node3D" parent="." unique_id=2010715363 instance=ExtResource("8_7e2h5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.0, -33.0)
 script = ExtResource("9_r7cvq")
 checkpoint_id = "l6_wand1"
 show_marker = true
 
 [node name="ZumGrat" type="StaticBody3D" parent="." unique_id=1153399944]
-transform = Transform3D(1, 0, 0, 0, 0.9701425, -0.24253564, 0, 0.24253564, 0.9701425, 0, 5.75, -43)
+transform = Transform3D(1, 0, 0, 0, 0.9701425, -0.24253564, 0, 0.24253564, 0.9701425, 0, 7.75, -43.0)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@348" type="CollisionShape3D" parent="ZumGrat" unique_id=2140024200]
@@ -853,7 +867,7 @@ shape = SubResource("BoxShape3D_mkeic")
 mesh = SubResource("BoxMesh_gao0t")
 
 [node name="Wind2" type="Area3D" parent="." unique_id=1039827116]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -43)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.0, -43.0)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("10_dx64l")
@@ -863,16 +877,18 @@ push = Vector3(7, 0, 0)
 shape = SubResource("BoxShape3D_8hq7w")
 
 [node name="Windfels2" type="StaticBody3D" parent="." unique_id=1457984139]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 6.4, -43)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 8.4, -43.0)
 
 [node name="@CollisionShape3D@351" type="CollisionShape3D" parent="Windfels2" unique_id=397196739]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0, 0)
 shape = SubResource("BoxShape3D_07qrx")
 
 [node name="@MeshInstance3D@352" type="MeshInstance3D" parent="Windfels2" unique_id=1671259766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0, 0)
 mesh = SubResource("BoxMesh_4lxw5")
 
 [node name="Eisbruecke" type="AnimatableBody3D" parent="." unique_id=382272466]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.5, -52.0)
 script = ExtResource("13_jh518")
 
 [node name="@CollisionShape3D@353" type="CollisionShape3D" parent="Eisbruecke" unique_id=1341383251]
@@ -894,7 +910,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("BoxShape3D_q5s1r")
 
 [node name="Schneebrett" type="StaticBody3D" parent="." unique_id=996011454]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -52.0)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@356" type="CollisionShape3D" parent="Schneebrett" unique_id=955492689]
@@ -904,7 +920,7 @@ shape = SubResource("BoxShape3D_51tvr")
 mesh = SubResource("BoxMesh_iy5qh")
 
 [node name="ZurueckVomEis" type="StaticBody3D" parent="." unique_id=697789490]
-transform = Transform3D(1, 0, 0, 0, 0.8, 0.6, 0, -0.6, 0.8, 2.8, 4.25, -49)
+transform = Transform3D(1, 0, 0, 0, 0.8, 0.6, 0, -0.6, 0.8, 2.8, 6.25, -49.0)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@358" type="CollisionShape3D" parent="ZurueckVomEis" unique_id=1773147828]
@@ -914,7 +930,7 @@ shape = SubResource("BoxShape3D_er51n")
 mesh = SubResource("BoxMesh_toir6")
 
 [node name="Juwel2" type="Area3D" parent="." unique_id=682986345]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, -52.0)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("5_fqw3r")
@@ -929,12 +945,12 @@ shape = SubResource("SphereShape3D_wkoph")
 mesh = SubResource("SphereMesh_x17bu")
 
 [node name="LianeBrett" type="Node3D" parent="." unique_id=1399854611]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.2, -52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 8.2, -52.0)
 script = ExtResource("14_ho0nc")
 length = 4.5
 
 [node name="NachBruecke" type="StaticBody3D" parent="." unique_id=334909453]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, -62)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.25, -62.0)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@362" type="CollisionShape3D" parent="NachBruecke" unique_id=161173904]
@@ -960,7 +976,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.4, 0)
 mesh = SubResource("BoxMesh_p16e3")
 
 [node name="ZumPass" type="StaticBody3D" parent="." unique_id=10433249]
-transform = Transform3D(1, 0, 0, 0, 0.98893636, -0.14834045, 0, 0.14834045, 0.98893636, 0, 7.25, -63)
+transform = Transform3D(1, 0, 0, 0, 0.98893636, -0.14834045, 0, 0.14834045, 0.98893636, 0, 9.25, -63.0)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@368" type="CollisionShape3D" parent="ZumPass" unique_id=888060430]
@@ -970,26 +986,37 @@ shape = SubResource("BoxShape3D_316nt")
 mesh = SubResource("BoxMesh_x0p10")
 
 [node name="l6_grat" type="Node3D" parent="." unique_id=827988348 instance=ExtResource("8_7e2h5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -64)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.0, -64.0)
 script = ExtResource("9_r7cvq")
 checkpoint_id = "l6_grat"
 show_marker = true
 
+[node name="NischeBoden" type="StaticBody3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 0.988936, -0.14834, 0.0, 0.14834, 0.988936, -4.6, 9.655, -65.7)
+metadata/footstep_surface = "stone"
+
+[node name="Form" type="CollisionShape3D" parent="NischeBoden"]
+shape = SubResource("BoxShape3D_nische")
+
+[node name="Schnee" type="MeshInstance3D" parent="NischeBoden"]
+mesh = SubResource("BoxMesh_nische")
+
 [node name="Brunnen" type="Node3D" parent="." unique_id=916130430 instance=ExtResource("15_jblwk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 7, -66)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 9.928, -66.0)
 script = ExtResource("16_lelv0")
 
-[node name="Nische" type="StaticBody3D" parent="." unique_id=561299286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 8.2, -66)
+[node name="VorWand2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.75, -68.85)
+metadata/footstep_surface = "stone"
 
-[node name="@CollisionShape3D@370" type="CollisionShape3D" parent="Nische" unique_id=76482750]
-shape = SubResource("BoxShape3D_0e42i")
+[node name="Form" type="CollisionShape3D" parent="VorWand2"]
+shape = SubResource("BoxShape3D_vorwand2")
 
-[node name="@MeshInstance3D@371" type="MeshInstance3D" parent="Nische" unique_id=40677835]
-mesh = SubResource("BoxMesh_lykay")
+[node name="Schnee" type="MeshInstance3D" parent="VorWand2"]
+mesh = SubResource("BoxMesh_vorwand2")
 
 [node name="Wand2" type="Node3D" parent="." unique_id=905571260]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -70)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.0, -70.0)
 script = ExtResource("12_tpdgj")
 holds = Array[NodePath]([NodePath("Griff1"), NodePath("Griff2"), NodePath("Griff3"), NodePath("Griff4")])
 
@@ -1002,29 +1029,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.2)
 shape = SubResource("BoxShape3D_m4un3")
 
 [node name="@MeshInstance3D@373" type="MeshInstance3D" parent="Wand2" unique_id=1041249708]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -1.9)
 mesh = SubResource("BoxMesh_nqi31")
 
 [node name="@StaticBody3D@375" type="StaticBody3D" parent="Wand2" unique_id=1306933045]
 
 [node name="@CollisionShape3D@374" type="CollisionShape3D" parent="Wand2/@StaticBody3D@375" unique_id=173365174]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -1.9)
 shape = SubResource("BoxShape3D_dgvfo")
 
 [node name="Griff1" type="Marker3D" parent="Wand2" unique_id=729037716]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.35)
 
 [node name="Griff2" type="Marker3D" parent="Wand2" unique_id=926907471]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0.35)
 
 [node name="Griff3" type="Marker3D" parent="Wand2" unique_id=1810807343]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0.35)
 
 [node name="Griff4" type="Marker3D" parent="Wand2" unique_id=577186240]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, -4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, -0.75)
 
 [node name="NachWand2" type="StaticBody3D" parent="." unique_id=334790454]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.95, -81)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.75, -81.0)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@376" type="CollisionShape3D" parent="NachWand2" unique_id=1372625400]
@@ -1050,13 +1077,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.4, 0)
 mesh = SubResource("BoxMesh_ist0t")
 
 [node name="l6_wand2" type="Node3D" parent="." unique_id=565383175 instance=ExtResource("8_7e2h5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.2, -84)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.0, -84.0)
 script = ExtResource("9_r7cvq")
 checkpoint_id = "l6_wand2"
 show_marker = true
 
 [node name="Aussicht" type="StaticBody3D" parent="." unique_id=611699234]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.95, -99)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.75, -99.0)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@382" type="CollisionShape3D" parent="Aussicht" unique_id=1807892701]
@@ -1082,19 +1109,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.4, 0)
 mesh = SubResource("BoxMesh_7xaky")
 
 [node name="Dorfbewohner" type="Node3D" parent="." unique_id=249246116]
-transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, 2, 12.2, -96)
+transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, 2, 16.0, -96.0)
 
 [node name="Model" type="Node3D" parent="Dorfbewohner" unique_id=299744961 instance=ExtResource("17_qynrr")]
 transform = Transform3D(1.0298328, 0, 0, 0, 1.0298328, 0, 0, 0, 1.0298328, 0, 0, 0)
 
 [node name="Kapitaen" type="Node3D" parent="." unique_id=1141834830]
-transform = Transform3D(-0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, -0.9396926, -2, 12.2, -96)
+transform = Transform3D(-0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, -0.9396926, -2, 16.0, -96.0)
 
 [node name="Model" type="Node3D" parent="Kapitaen" unique_id=1477682511 instance=ExtResource("18_88sgp")]
 transform = Transform3D(0.94769365, 0, 0, 0, 0.94769365, 0, 0, 0, 0.94769365, 0, 0, 0)
 
 [node name="AussichtTrigger" type="Area3D" parent="." unique_id=1917128164]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.2, -94)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.0, -94.0)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("19_4d6mu")
@@ -1106,7 +1133,7 @@ note_id = "lost_city_glimpse"
 shape = SubResource("BoxShape3D_ebrfc")
 
 [node name="StadtFerne" type="Node3D" parent="." unique_id=1840486925]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -185)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.8, -185.0)
 
 [node name="Tor" parent="StadtFerne" instance=ExtResource("28_tor")]
 transform = Transform3D(17.82, 0, -2.505, 0, 18, 0, 2.505, 0, 17.82, -15, 8.57, 0)
@@ -1128,7 +1155,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -10)
 mesh = SubResource("PlaneMesh_tal")
 
 [node name="WandJuwel" type="Node3D" parent="." unique_id=1443436439]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 12.2, -92)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 16.0, -92.0)
 script = ExtResource("12_tpdgj")
 holds = Array[NodePath]([NodePath("Griff1"), NodePath("Griff2"), NodePath("Griff3")])
 
@@ -1141,26 +1168,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.2)
 shape = SubResource("BoxShape3D_vgihx")
 
 [node name="@MeshInstance3D@394" type="MeshInstance3D" parent="WandJuwel" unique_id=1352668945]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, -1.025)
 mesh = SubResource("BoxMesh_e8q4t")
 
 [node name="@StaticBody3D@396" type="StaticBody3D" parent="WandJuwel" unique_id=588157891]
 
 [node name="@CollisionShape3D@395" type="CollisionShape3D" parent="WandJuwel/@StaticBody3D@396" unique_id=900427050]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, -1.025)
 shape = SubResource("BoxShape3D_c5jh6")
 
 [node name="Griff1" type="Marker3D" parent="WandJuwel" unique_id=909645416]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8333333, 0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3333, 0.35)
 
 [node name="Griff2" type="Marker3D" parent="WandJuwel" unique_id=1991038093]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6666666, 0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6667, 0.35)
 
 [node name="Griff3" type="Marker3D" parent="WandJuwel" unique_id=422044865]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5500002, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, -0.75)
 
 [node name="Juwel3" type="Area3D" parent="." unique_id=990996704]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 15, -95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 20.3, -93.2)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("5_fqw3r")
@@ -1175,7 +1202,7 @@ shape = SubResource("SphereShape3D_u1kkx")
 mesh = SubResource("SphereMesh_0xfor")
 
 [node name="@Area3D@401" type="Area3D" parent="." unique_id=665090546]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, -36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, -36.0)
 script = ExtResource("11_acdgk")
 
 [node name="@CollisionShape3D@399" type="CollisionShape3D" parent="@Area3D@401" unique_id=1140046701]
@@ -1186,7 +1213,7 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0
 mesh = SubResource("CylinderMesh_1u5kv")
 
 [node name="@Area3D@404" type="Area3D" parent="." unique_id=1155861359]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.9, -60)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.9, -60.0)
 script = ExtResource("11_acdgk")
 
 [node name="@CollisionShape3D@402" type="CollisionShape3D" parent="@Area3D@404" unique_id=1591458778]
@@ -1197,7 +1224,7 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0
 mesh = SubResource("CylinderMesh_y84tc")
 
 [node name="@Area3D@407" type="Area3D" parent="." unique_id=869600243]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.6, -100)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.4, -100.0)
 script = ExtResource("11_acdgk")
 
 [node name="@CollisionShape3D@405" type="CollisionShape3D" parent="@Area3D@407" unique_id=2021618662]
@@ -1208,12 +1235,13 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0
 mesh = SubResource("CylinderMesh_apm3u")
 
 [node name="MagicPortal" type="Node3D" parent="." unique_id=678326648 instance=ExtResource("20_jberm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.2, -104)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.0, -104.0)
 script = ExtResource("21_7g0up")
 next_scene = "res://scenes/act2_end.tscn"
 
 [node name="icicles" type="Node3D" parent="." unique_id=1983725765 instance=ExtResource("22_osq7y")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 16, -90)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 19.95, -91.7)
+extra_offsets = PackedVector3Array(1.6, 0.05, 0)
 
 [node name="Abgrund" type="Area3D" parent="." unique_id=1674195051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8, -50)

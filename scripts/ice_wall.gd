@@ -5,7 +5,10 @@ extends Node3D
 ## Körper nachzieht. Dazwischen hängt er an der Wand. Der letzte Schritt zieht ihn über die
 ## Kante auf den Absatz. Springen lässt los.
 ## Kein freier Kletter-Controller: Der Weg folgt den Griffen (holds), der letzte Griff liegt oben.
-## Die Arme folgen den Pickelgriffen über die Arm-IK des Spielers (wie beim Krokodilmaul).
+## Die Arme folgen den Pickelgriffen über die Arm-IK des Spielers (wie beim Krokodilmaul), die
+## Füße stehen mit den Steigeisen an der Wand (eigene Bein-IK) und treten nach jedem Schlag
+## höher, bevor der Körper nachzieht. Oben schlagen beide Pickel in die Oberkante, der Spieler
+## zieht sich hoch, kniet auf der Kante und steht auf.
 
 signal climbed
 
@@ -53,6 +56,13 @@ const SHAFT_LEAN := 22.0
 ## Schwung: so weit holt der Pickel nach hinten aus (Grad) und so weit kommt er von der Wand weg.
 const SWING_BACK := 75.0
 const SWING_OUT := 0.35
+## Füße: so hoch über den Füßen des Körpers setzt ein Fuß neu an (vor dem Nachziehen), so weit
+## stehen sie auseinander, und so lange dauert ein Tritt.
+const FOOT_HIGH := 0.45
+const FOOT_SPREAD := 0.13
+const KICK_TIME := 0.14
+const KICK_OUT := 0.22
+const CROUCH_ANIM := "Crouch_Idle"
 
 var _near := false
 var _climbing := false
@@ -67,6 +77,14 @@ var _anchor: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _swing_from: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _swing_t: Array[float] = [1.0, 1.0]
 var _ik_on := false
+var _feet: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]      # Fußpunkte an der Wand (lokal)
+var _feet_from: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _feet_t: Array[float] = [1.0, 1.0]
+var _leg_ik: TwoBoneIK3D
+var _leg_targets: Array[Marker3D] = []
+var _knee_poles: Array[Marker3D] = []
+var _leg_tween: Tween
+var _x_offset := 0.0   # seitlicher Versatz des Kletterwegs (wo der Spieler die Wand greift)
 
 @onready var _area: Area3D = $Area
 
@@ -124,22 +142,14 @@ func climb_step() -> void:
 	var last := _step >= _path.size()
 	var tween := create_tween()
 	if last:
-		# Über die Kante: Pickel los, hoch bis über die Wand, dann nach vorn auf den Absatz.
-		var lip := Vector3(_path[_step - 2].x if _step >= 2 else target.x, target.y, hang_distance)
-		tween.tween_callback(func() -> void: _stow_axes())
-		tween.tween_property(_player, "global_position", to_global(lip), step_time) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(_player, "global_position", to_global(target), step_time * 1.4) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_mantle(tween, target)
 	else:
-		# Die untere Hand schwingt ihren Pickel über den anderen, dann zieht der Körper nach.
+		# Die untere Hand schwingt ihren Pickel über den anderen, die Füße treten höher,
+		# dann zieht der Körper nach (die Beine strecken sich).
 		var hand := _lower_hand()
-		_swing_from[hand] = _anchor[hand]
-		_anchor[hand] = _anchor_for(target, hand)
-		_swing_t[hand] = 0.0
-		tween.tween_method(func(t: float) -> void: _swing_t[hand] = t, 0.0, 1.0, swing_time) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tween.tween_callback(func() -> void: _impact(hand))
+		_queue_swing(tween, hand, _anchor_for(target, hand))
+		for foot in 2:
+			_queue_kick(tween, foot, _foot_for(to_local(_player.global_position), foot, FOOT_HIGH - (0.12 if foot == hand else 0.0)) )
 		tween.tween_property(_player, "global_position", to_global(target), step_time) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.finished.connect(func() -> void:
@@ -151,6 +161,71 @@ func climb_step() -> void:
 			_queued = false
 			climb_step()
 	)
+
+
+func _queue_swing(tween: Tween, hand: int, to: Vector3) -> void:
+	tween.tween_callback(func() -> void:
+		_swing_from[hand] = _anchor[hand]
+		_anchor[hand] = to
+		_swing_t[hand] = 0.0)
+	tween.tween_method(func(t: float) -> void: _swing_t[hand] = t, 0.0, 1.0, swing_time) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void: _impact(hand))
+
+
+func _queue_kick(tween: Tween, foot: int, to: Vector3) -> void:
+	tween.tween_callback(func() -> void:
+		_feet_from[foot] = _feet[foot]
+		_feet[foot] = to
+		_feet_t[foot] = 0.0)
+	tween.tween_method(func(t: float) -> void: _feet_t[foot] = t, 0.0, 1.0, KICK_TIME) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Oben: beide Pickel in die Oberkante, hochziehen, Füße nach, auf die Kante knien, aufstehen.
+func _mantle(tween: Tween, target: Vector3) -> void:
+	var top := _wall_top()
+	var feet := to_local(_player.global_position)
+	for hand in [_lower_hand(), 1 - _lower_hand()]:
+		var side := -1.0 if hand == 0 else 1.0
+		_queue_swing(tween, hand, Vector3(feet.x + side * HAND_SPREAD, top, ice_face - 0.35))
+	# Brust an die Kante
+	var chest := Vector3(feet.x, top - 1.15, hang_distance - 0.08)
+	tween.tween_property(_player, "global_position", to_global(chest), step_time * 1.2) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for foot in 2:
+		_queue_kick(tween, foot, _foot_for(chest, foot, 0.55 + 0.1 * foot))
+	# Hüfte über die Kante, die Pickel lösen, auf die Kante knien
+	var hips := Vector3(feet.x, top - 0.35, ice_face + 0.05)
+	tween.tween_property(_player, "global_position", to_global(hips), step_time) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func() -> void:
+		_stow_axes()
+		_play(CROUCH_ANIM))
+	var kneel := Vector3(feet.x, top, ice_face - 0.45)
+	tween.tween_property(_player, "global_position", to_global(kneel), step_time * 1.1) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# Aufstehen und einen Schritt weg von der Kante
+	tween.tween_callback(func() -> void: _play("Idle_9"))
+	tween.tween_interval(0.15)
+	var stand := Vector3(feet.x, target.y, target.z)
+	tween.tween_property(_player, "global_position", to_global(stand), step_time * 1.3) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _play(anim: String) -> void:
+	var playback = _player.get("playback")
+	var tree := _player.get("animation_tree") as AnimationTree
+	if playback == null or tree == null or not tree.active:
+		return
+	if (tree.tree_root as AnimationNodeStateMachine).has_node(anim):
+		playback.travel(anim)
+
+
+## Fußpunkt (lokal) an der Eisfläche für die Körperfüße bei "body", "high" Meter darüber.
+func _foot_for(body: Vector3, foot: int, high: float) -> Vector3:
+	var side := -1.0 if foot == 0 else 1.0
+	return Vector3(body.x + side * FOOT_SPREAD, maxf(body.y + high, 0.08), ice_face + 0.06)
 
 
 ## Loslassen: Der Spieler fällt von der Wand ein Stück nach hinten weg.
@@ -187,8 +262,13 @@ func _grab() -> bool:
 	for hand in 2:
 		_swing_from[hand] = _anchor[hand]
 		_swing_t[hand] = 1.0
+	for foot in 2:
+		_feet[foot] = _foot_for(start, foot, 0.12 + 0.1 * foot)
+		_feet_from[foot] = _feet[foot]
+		_feet_t[foot] = 1.0
 	_show_axes(true)
 	_set_ik(true)
+	_set_leg_ik(true)
 	_pose_axes()
 	_show()
 	return true
@@ -206,7 +286,11 @@ func _build_path() -> void:
 	if points.is_empty():
 		return
 	var start := to_local(_player.global_position)
-	var from := Vector3(0.0, clampf(start.y, 0.0, points[0].y), hang_distance)
+	# Dort hochklettern, wo der Spieler steht (innerhalb der Wandbreite), nicht seitlich springen
+	_x_offset = clampf(start.x - points[0].x, -_half_width() + 0.6, _half_width() - 0.6)
+	for k in points.size():
+		points[k].x += _x_offset
+	var from := Vector3(points[0].x, clampf(start.y, 0.0, points[0].y), hang_distance)
 	for i in points.size():
 		var to := points[i]
 		if i == points.size() - 1:
@@ -230,6 +314,13 @@ func _anchor_for(feet: Vector3, hand: int) -> Vector3:
 
 func _lower_hand() -> int:
 	return 0 if _anchor[0].y <= _anchor[1].y else 1
+
+
+func _half_width() -> float:
+	for child in get_children():
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh is BoxMesh:
+			return ((child as MeshInstance3D).mesh as BoxMesh).size.x * 0.5
+	return 1.5
 
 
 func _wall_top() -> float:
@@ -266,6 +357,62 @@ func _release() -> void:
 func _stow_axes() -> void:
 	_show_axes(false)
 	_set_ik(false)
+	_set_leg_ik(false)
+
+
+## Bein-IK (Steigeisen an der Wand). Wird einmal am Skelett des Spielers angelegt.
+func _set_leg_ik(on: bool) -> void:
+	if not is_instance_valid(_player):
+		return
+	if on and not is_instance_valid(_leg_ik):
+		_build_leg_ik()
+	if not is_instance_valid(_leg_ik):
+		return
+	if _leg_tween:
+		_leg_tween.kill()
+	if on:
+		_leg_ik.active = true
+	_leg_tween = create_tween()
+	_leg_tween.tween_property(_leg_ik, "influence", 1.0 if on else 0.0, 0.15)
+	if not on:
+		_leg_tween.tween_callback(func() -> void: _leg_ik.active = false)
+
+
+func _build_leg_ik() -> void:
+	var skeletons := _player.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		return
+	var skeleton := skeletons[0] as Skeleton3D
+	if skeleton.find_bone("mixamorig_LeftUpLeg") < 0:
+		return
+	_leg_ik = skeleton.get_node_or_null("SteigeisenIK") as TwoBoneIK3D
+	_leg_targets.clear()
+	_knee_poles.clear()
+	if _leg_ik == null:
+		_leg_ik = TwoBoneIK3D.new()
+		_leg_ik.name = "SteigeisenIK"
+		_leg_ik.active = false
+		_leg_ik.influence = 0.0
+		skeleton.add_child(_leg_ik)
+		_leg_ik.setting_count = 2
+		for i in 2:
+			var side: String = ["Left", "Right"][i]
+			var target := Marker3D.new()
+			var pole := Marker3D.new()
+			target.name = "Fuss%s" % side
+			pole.name = "Knie%s" % side
+			target.top_level = true
+			pole.top_level = true
+			_leg_ik.add_child(target)
+			_leg_ik.add_child(pole)
+			_leg_ik.set_root_bone_name(i, "mixamorig_%sUpLeg" % side)
+			_leg_ik.set_middle_bone_name(i, "mixamorig_%sLeg" % side)
+			_leg_ik.set_end_bone_name(i, "mixamorig_%sFoot" % side)
+			_leg_ik.set_target_node(i, _leg_ik.get_path_to(target))
+			_leg_ik.set_pole_node(i, _leg_ik.get_path_to(pole))
+	for side in ["Left", "Right"]:
+		_leg_targets.append(_leg_ik.get_node("Fuss%s" % side) as Marker3D)
+		_knee_poles.append(_leg_ik.get_node("Knie%s" % side) as Marker3D)
 
 
 ## Arme über dem Kopf wie an der Liane, solange er hängt. Die IK legt die Hände an die Griffe.
@@ -358,6 +505,22 @@ func _pose_axes() -> void:
 			var side := -1.0 if hand == 0 else 1.0
 			var shoulder := feet + Vector3.UP * 1.35 + across * side * 0.18
 			(poles[hand] as Node3D).global_position = shoulder + across * side * 0.55 + Vector3.DOWN * 0.35 - forward * 0.25
+	_pose_feet(normal, across)
+
+
+func _pose_feet(normal: Vector3, across: Vector3) -> void:
+	if not is_instance_valid(_leg_ik) or _leg_targets.size() != 2:
+		return
+	var feet := _player.global_position
+	for foot in 2:
+		var t := _feet_t[foot]
+		var point := to_global(_feet_from[foot].lerp(_feet[foot], t))
+		if t < 1.0:
+			point += normal * sin(t * PI) * KICK_OUT   # Fuß kurz von der Wand weg, dann eintreten
+		_leg_targets[foot].global_position = point
+		var side := -1.0 if foot == 0 else 1.0
+		# Knie zeigen zur Wand und leicht nach außen
+		_knee_poles[foot].global_position = feet + Vector3.UP * 0.6 - normal * 0.8 + across * side * 0.25
 
 
 ## Einschlag: ein paar Eissplitter am Hauen-Punkt.
