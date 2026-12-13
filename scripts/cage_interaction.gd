@@ -2,14 +2,13 @@ extends Node3D
 ## Käfig mit dem gefangenen Dorfbewohner (Begegnung in Level 2).
 ## Steht der Spieler davor, erscheint ein Hinweis; mit "interact" wird der Gefangene befreit.
 ## Er tritt dann aus dem Käfig (Marker FreedSpot) und bleibt dort stehen. Das Flag
-## "villager_freed" im GameState merkt sich die Begegnung – daran hängen z. B. das Portal
-## und die Trinkflasche des Levels.
+## "villager_freed" im GameState merkt sich die Begegnung – daran hängt das Portal.
 ##
 ## Ist `cutscene` gesetzt, läuft die Befreiung als Cutscene: Deren Zeitleiste ruft step_out()
 ## und complete() selbst auf. Ohne Cutscene passiert beides sofort, mit einer kurzen Meldung.
 
 @export var hint: String = "%s drücken, um den Gefangenen zu befreien"
-@export_multiline var freed_message: String = "„Danke, Fremder! Nimm meine Trinkflasche –\ndas Portal steht dir jetzt offen.“"
+@export_multiline var freed_message: String = "„Danke, Fremder!\nDas Portal steht dir jetzt offen.“"
 @export var freed_flag: String = "villager_freed"
 @export var cutscene: NodePath   ## Knoten mit scripts/cutscene.gd, der die Befreiung zeigt (optional)
 
@@ -60,7 +59,7 @@ func step_out() -> void:
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
-## Merkt sich die Begegnung: Portal und Trinkflasche werden damit verfügbar.
+## Merkt sich die Begegnung: das Portal wird damit verfügbar.
 func complete() -> void:
 	GameState.set_flag(freed_flag)
 

@@ -33,8 +33,7 @@
 [ext_resource type="Script" uid="uid://cdr0v8cdbha23" path="res://scripts/village_routine.gd" id="polish_routine"]
 [ext_resource type="PackedScene" uid="uid://dex7jkyfjckg1" path="res://assets/village/villager.glb" id="polish_villager"]
 [ext_resource type="PackedScene" uid="uid://edg7355cmviy" path="res://assets/props/barrel.glb" id="v_barrel"]
-[ext_resource type="PackedScene" path="res://scenes/village/water_bottle.tscn" id="v_bottle"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/drink_bottle.tscn" id="v_drink"]
+[ext_resource type="PackedScene" path="res://scenes/brunnen.tscn" id="v_brunnen"]
 [ext_resource type="PackedScene" path="res://scenes/village/cage.tscn" id="v_cage"]
 [ext_resource type="PackedScene" uid="uid://cjhp5653g7pn" path="res://assets/deco/campfire.glb" id="v_campfire"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="v_checkpoint"]
@@ -906,19 +905,31 @@ transform = Transform3D(1.21, 0, 0, 0, 1, 0, 0, 0, 1.21, 16, -1, -116)
 
 [node name="Crocodile1" parent="Umgebung/animals" unique_id=1322506865 instance=ExtResource("4_croc")]
 transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -25.2)
+warning_time = 0.65
 open_time = 0.5
+snap_interval = 3.6
+snap_offset = 0.0
 
 [node name="Crocodile2" parent="Umgebung/animals" unique_id=1919710718 instance=ExtResource("4_croc")]
 transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -29.9)
+warning_time = 0.65
 open_time = 0.5
+snap_interval = 3.6
+snap_offset = 0.9
 
 [node name="Crocodile3" parent="Umgebung/animals" unique_id=1223401913 instance=ExtResource("4_croc")]
 transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -34.7)
+warning_time = 0.65
 open_time = 0.5
+snap_interval = 3.6
+snap_offset = 1.8
 
 [node name="Crocodile4" parent="Umgebung/animals" unique_id=1749203317 instance=ExtResource("4_croc")]
 transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -39.3)
+warning_time = 0.65
 open_time = 0.5
+snap_interval = 3.6
+snap_offset = 2.7
 
 [node name="traps" type="Node" parent="Umgebung" unique_id=1908100040]
 
@@ -3335,9 +3346,8 @@ cutscene = NodePath("../Rettung")
 [node name="Podest" parent="Umgebung/Dorf" unique_id=2024759987 instance=ExtResource("v_pedestal")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -228)
 
-[node name="Trinkflasche" parent="Umgebung/Dorf" unique_id=1665095893 instance=ExtResource("v_bottle")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -228)
-required_flag = "villager_freed"
+[node name="Brunnen" parent="Umgebung/Dorf" instance=ExtResource("v_brunnen")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -200)
 
 [node name="HinweisSchleichen" parent="Umgebung/Dorf" unique_id=1702592787 instance=ExtResource("v_hint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -177)
@@ -3637,17 +3647,3 @@ Vielleicht weiß der Gefangene im Käfig mehr."
 
 [node name="JungleAmbience" type="Node3D" parent="." unique_id=2065516171]
 script = ExtResource("polish_ambience")
-
-[node name="Trinkflaschen" type="Node3D" parent="Umgebung"]
-
-[node name="FlascheNachKrokodilen" parent="Umgebung/Trinkflaschen" instance=ExtResource("v_drink")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -60)
-
-[node name="FlascheVorGrubeLinks" parent="Umgebung/Trinkflaschen" instance=ExtResource("v_drink")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.9, -121.5)
-
-[node name="FlascheVorGrubeRechts" parent="Umgebung/Trinkflaschen" instance=ExtResource("v_drink")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.9, -121.5)
-
-[node name="FlascheVorDorf" parent="Umgebung/Trinkflaschen" instance=ExtResource("v_drink")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -172)

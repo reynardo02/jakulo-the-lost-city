@@ -1,7 +1,7 @@
 extends Node3D
 ## Checkpoint (Fahnenmast). Läuft der Spieler hindurch, startet er nach einem Tod
-## hier statt am Levelanfang. Im Spiel ist er unsichtbar (nur die Meldung erscheint);
-## im Editor bleibt der Mast zum Platzieren zu sehen. Mit show_marker sieht man ihn
+## hier statt am Levelanfang. Im Spiel ist er unsichtbar, die Meldung erscheint trotzdem.
+## Im Editor bleibt der Mast zum Platzieren zu sehen. Mit show_marker sieht man ihn
 ## auch im Spiel, ein aktiver Checkpoint leuchtet dann.
 
 ## Muss pro Level eindeutig sein – sonst gilt jeder gleichnamige Checkpoint als aktiv.
@@ -27,7 +27,7 @@ func _ready() -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
-	if GameState.set_checkpoint(checkpoint_id, _spawn_point.global_position) and show_marker:
+	if GameState.set_checkpoint(checkpoint_id, _spawn_point.global_position):
 		GameState.flash_message("Checkpoint erreicht", 1.5)
 
 
