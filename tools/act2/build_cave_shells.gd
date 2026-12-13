@@ -32,9 +32,14 @@ func _build() -> void:
 	_noise.fractal_octaves = 3
 	_noise.seed = 1406
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/cave/meshes"))
-	_save_scene(_level_4(), "res://scenes/level4/cave_dressing.tscn")
-	_save_scene(_level_5(), "res://scenes/level5/mine_dressing.tscn")
-	_save_scene(_level_6(), "res://scenes/level6/pass_dressing.tscn")
+	# CAVE_SHELLS_ONLY=6 baut nur ein Level neu (4, 5 oder 6), die anderen bleiben unberührt.
+	var only := OS.get_environment("CAVE_SHELLS_ONLY")
+	if only in ["", "4"]:
+		_save_scene(_level_4(), "res://scenes/level4/cave_dressing.tscn")
+	if only in ["", "5"]:
+		_save_scene(_level_5(), "res://scenes/level5/mine_dressing.tscn")
+	if only in ["", "6"]:
+		_save_scene(_level_6(), "res://scenes/level6/pass_dressing.tscn")
 	print("cave shells: fertig, dreiecke ", _tris)
 	quit()
 
@@ -178,18 +183,137 @@ func _level_6() -> Node3D:
 	var shells := Node3D.new()
 	shells.name = "Schalen"
 	root.add_child(shells)
-	# Schnee-Böden bleiben für Issue #11. Nur die Felswände daneben.
-	_cliff_band(shells, "Unten", 8.0, 2.0, 3.0, 0.0)
-	_cliff_band(shells, "Mitte", -6.0, -16.0, 3.0, 1.0)
-	_cliff_band(shells, "Oben", -16.0, -34.0, 3.0, 2.0)
-	_cliff_band(shells, "Plateau", -30.0, -42.0, 4.0, 5.0)
-	_cliff_band(shells, "Grat", -46.0, -68.0, 2.6, 6.5)
-	_cliff_band(shells, "Pass", -74.0, -110.0, 4.2, 12.2)
+	# Eine durchgehende Felswand je Seite vom Stollenausgang bis hinter das Portal. Früher waren
+	# es getrennte Bänder je Abschnitt; an Rampen, Wand 2 und dem Schneebrett klafften Lücken.
+	_pass_wall(shells, "WandL", -1.0)
+	_pass_wall(shells, "WandR", 1.0)
+	_pass_back(shells)
 	_crag(shells, "Windfels1", _aabb(2.7, 1.05, -19.7, 3.9, 3.6, -14.3))
 	_crag(shells, "Windfels2", _aabb(2.15, 5.1, -46.2, 3.3, 7.9, -39.8))
 	_crag(shells, "Nische", _aabb(-6.9, 6.8, -66.5, -3.1, 9.7, -65.5))
 	_props_level_6(root)
 	return root
+
+
+# ---------- Level 6: durchgehende Passwände ----------
+
+## Begehbare Fläche je z (aus build_act2.gd _level_6): [z, Rand links, Rand rechts, Boden unten, Boden oben].
+## Rand = Abstand der Bodenkante von x = 0. Zwischen zwei Zeilen wird linear gemischt.
+const PASS_PROFILE := [
+	[10.0, 3.0, 3.0, 0.0, 0.0],
+	[2.0, 3.0, 3.0, 0.0, 0.0],
+	[-6.0, 3.0, 3.0, 1.0, 1.0],
+	[-8.0, 3.0, 3.0, 1.0, 1.0],
+	[-16.0, 3.0, 3.0, 2.0, 2.0],
+	[-28.6, 3.0, 3.0, 2.0, 2.0],
+	[-29.4, 4.0, 4.0, 2.0, 5.0],
+	[-30.5, 4.0, 4.0, 5.0, 5.0],
+	[-41.5, 4.0, 4.0, 5.0, 5.0],
+	[-43.0, 3.0, 3.4, 1.8, 6.0],     # Grat: unten das Schneebrett, oben Brücke und Rampen
+	[-57.0, 3.0, 3.4, 1.8, 6.5],
+	[-58.5, 2.2, 2.2, 6.5, 6.5],
+	[-62.0, 2.2, 2.2, 6.5, 7.0],
+	[-62.8, 6.3, 2.2, 6.5, 7.2],     # Nische mit dem Brunnen (links bei x = -5)
+	[-69.2, 6.3, 2.2, 7.0, 8.0],
+	[-70.0, 2.2, 2.2, 8.0, 8.0],
+	[-73.0, 2.2, 2.2, 8.0, 12.2],
+	[-74.5, 4.0, 4.0, 12.2, 12.2],
+	[-86.5, 4.0, 4.0, 12.2, 12.2],
+	[-88.5, 8.0, 8.2, 12.2, 12.2],   # Aussicht, rechts mit der Juwel-Eiswand bei x = 8
+	[-112.0, 8.0, 8.2, 12.2, 12.2],
+]
+## Abstand Bodenkante -> Felsfuß und Höhe der Wand über dem höchsten Boden.
+const PASS_GAP := 0.75
+const PASS_RISE := 7.5
+
+
+func _pass_row(z: float) -> Array:
+	var rows: Array = PASS_PROFILE
+	if z >= rows[0][0]:
+		return rows[0]
+	for i in range(1, rows.size()):
+		var a: Array = rows[i - 1]
+		var b: Array = rows[i]
+		if z >= b[0]:
+			var t: float = (z - float(a[0])) / (float(b[0]) - float(a[0]))
+			var out := [z]
+			for k in range(1, 5):
+				out.append(lerpf(a[k], b[k], t))
+			return out
+	return rows[rows.size() - 1]
+
+
+## Wandhöhe: höchster Boden in der Nähe, damit die Oberkante ruhig läuft und nicht springt.
+func _pass_top(z: float) -> float:
+	var top := -INF
+	var dz := -8.0
+	while dz <= 8.0:
+		top = maxf(top, float(_pass_row(z + dz)[4]))
+		dz += 1.0
+	return top + PASS_RISE
+
+
+func _pass_floor(z: float) -> float:
+	var low := INF
+	var dz := -2.0
+	while dz <= 2.0:
+		low = minf(low, float(_pass_row(z + dz)[3]))
+		dz += 0.5
+	return low
+
+
+## Eine Seite als Band entlang z. Unten setzt der Fels knapp unter der Bodenkante an (kein Blick
+## in den Abgrund zwischen Weg und Wand), läuft schräg zum Wandfuß und dann senkrecht hoch.
+func _pass_wall(parent: Node, node_name: String, side: float) -> void:
+	var z_start := 9.6
+	var z_end := -112.0
+	var nu := _steps(z_start - z_end)
+	var rows_wall := 24
+	var nv := rows_wall + 2
+	var cols := nu + 1
+	var positions := PackedVector3Array()
+	var colors := PackedColorArray()
+	positions.resize(cols * (nv + 1))
+	colors.resize(positions.size())
+	var outward := Vector3(side, 0, 0)
+	for i in cols:
+		var u := float(i) / float(nu)
+		# Links läuft u mit z, rechts gegen z: so zeigen beide Flächen in den Gang.
+		var z: float = lerpf(z_end, z_start, u) if side < 0.0 else lerpf(z_start, z_end, u)
+		var row := _pass_row(z)
+		var edge: float = row[1] if side < 0.0 else row[2]
+		var floor_lo := _pass_floor(z)
+		var top := _pass_top(z)
+		_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": floor_lo, "ceil_y": top, "amp": 1.7, "x0": -edge, "x1": edge}
+		var wall_x := edge + PASS_GAP
+		for j in nv + 1:
+			var base: Vector3
+			var damp := 1.0
+			if j == 0:
+				# Unter der Bodenkante, damit kein Spalt zwischen Weg und Fels bleibt
+				base = Vector3(side * (edge - 0.15), floor_lo - 0.6, z)
+				damp = 0.15
+			elif j == 1:
+				base = Vector3(side * (edge + PASS_GAP * 0.55), floor_lo + 0.15, z)
+				damp = 0.5
+			else:
+				var v := float(j - 2) / float(rows_wall)
+				base = Vector3(side * wall_x, lerpf(floor_lo + 0.7, top, v), z)
+			_outward = outward
+			var idx := j * cols + i
+			positions[idx] = base + _displace(base, "wall") * damp
+			colors[idx] = _color(base, "wall")
+	var st := _new_tool()
+	_commit_grid(st, positions, colors, nu, nv, [])
+	_add_mesh(parent, node_name, st, MOUNTAIN_MAT, 140.0, true)
+
+
+## Rückwand hinter dem Start: Fels quer über den Pass, damit man nicht ins Leere schaut.
+func _pass_back(parent: Node) -> void:
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": 0.0, "ceil_y": 9.0, "amp": 1.4, "x0": -4.5, "x1": 4.5}
+	var st := _new_tool()
+	_cap_panel(st, 9.4, -1.0, -4.6, 4.6, -1.0, 9.0)
+	_add_mesh(parent, "Rueckwand", st, MOUNTAIN_MAT, 140.0, true)
 
 
 func _root(node_name: String, hide: Array) -> Node3D:

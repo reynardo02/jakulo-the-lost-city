@@ -1085,7 +1085,7 @@ func _level_6() -> Node3D:
 	_open_band(root, "SchneeOben", -16, -26, -3, 3, 2.0, SNOW)
 	_ramp(root, "Anstieg1", -6, 2, 1.0, 0.0, -3, 3, "stone", SNOW)
 	_ramp(root, "Anstieg2", -16, -8, 2.0, 1.0, -3, 3, "stone", SNOW)
-	_pickup_prop(root, "Eispickel", Vector3(0, 0.5, -3), "res://scenes/props/ice_axe.tscn", "ice_axe", "Eispickel aufgenommen.")
+	_pickup_prop(root, "Eispickel", Vector3(0, 0.5, -3), "res://scenes/props/ice_axe.tscn", "ice_axe", "Zwei Eispickel aufgenommen.")
 	_checkpoint(root, "l6_axt", Vector3(0, 1, -12))
 	var wind1 := _area_box(root, "Wind1", Vector3(0, 2.5, -17), Vector3(5, 3, 4), "res://scripts/wind_gust.gd")
 	wind1.set("push", Vector3(5, 0, 0))
@@ -1282,10 +1282,10 @@ func _city_silhouette(parent: Node) -> void:
 	var valley := MeshInstance3D.new()
 	valley.name = "Tal"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(320, 170)
+	plane.size = Vector2(320, 130)
 	plane.material = _mat(Color(0.36, 0.45, 0.33), 1.0)
 	valley.mesh = plane
-	valley.position = Vector3(0, -0.3, 30)
+	valley.position = Vector3(0, -0.3, -10)   # erst hinter der Aussicht, nicht unter dem Pass
 	holder.add_child(valley)
 
 

@@ -488,7 +488,7 @@ roughness = 1.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_tal"]
 material = SubResource("StandardMaterial3D_tal")
-size = Vector2(320, 170)
+size = Vector2(320, 130)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vgihx"]
 size = Vector3(3.2, 2.2, 2.2)
@@ -682,7 +682,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("5_fqw3r")
 item_id = "ice_axe"
-message = "Eispickel aufgenommen."
+message = "Zwei Eispickel aufgenommen."
 
 [node name="@CollisionShape3D@321" type="CollisionShape3D" parent="Eispickel" unique_id=2092441584]
 shape = SubResource("SphereShape3D_uaoku")
@@ -1124,7 +1124,7 @@ transform = Transform3D(2.543, 0, 0.5406, 0, 2.6, 0, -0.5406, 0, 2.543, -36, 0, 
 transform = Transform3D(9.397, 0, -3.42, 0, 10, 0, 3.42, 0, 9.397, 22, 4.76, 4)
 
 [node name="Tal" type="MeshInstance3D" parent="StadtFerne"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 30)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -10)
 mesh = SubResource("PlaneMesh_tal")
 
 [node name="WandJuwel" type="Node3D" parent="." unique_id=1443436439]
