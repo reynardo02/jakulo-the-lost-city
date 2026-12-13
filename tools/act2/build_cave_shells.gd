@@ -180,6 +180,7 @@ func _blast_plug() -> void:
 func _level_6() -> Node3D:
 	_prefix = "l6"
 	var root := _root("PassFels", ["Windfels1", "Windfels2"])
+	root.set("solid_shells", true)
 	var shells := Node3D.new()
 	shells.name = "Schalen"
 	root.add_child(shells)
@@ -188,6 +189,7 @@ func _level_6() -> Node3D:
 	_pass_wall(shells, "WandL", -1.0)
 	_pass_wall(shells, "WandR", 1.0)
 	_pass_back(shells)
+	_pass_limits(root)
 	# Die Windfelsen reichen bis in die Passwand und über Kopfhöhe (früher dünne Finnen mit Spalt
 	# dahinter und flacher Moosplatte oben).
 	_crag(shells, "Windfels1", _aabb(2.7, 1.05, -19.7, 4.6, 6.5, -14.3))
@@ -228,6 +230,42 @@ const PASS_PROFILE := [
 ## Abstand Bodenkante -> Felsfuß und Höhe der Wand über dem höchsten Boden.
 const PASS_GAP := 0.75
 const PASS_RISE := 7.5
+
+
+## Unsichtbare senkrechte Grenzen knapp hinter der Bodenkante, je Seite entlang PASS_PROFILE.
+## Ohne sie sprang man über die niedrigen Randsteine in den Spalt vor der Felswand oder
+## hüpfte die unteren, flacheren Felsreihen hinauf.
+func _pass_limits(parent: Node) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Passgrenze"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	parent.add_child(body)
+	var rows: Array = PASS_PROFILE
+	for side in [-1.0, 1.0]:
+		for i in range(1, rows.size()):
+			var a: Array = rows[i - 1]
+			var b: Array = rows[i]
+			var col := 1 if side < 0.0 else 2
+			var pa := Vector2(side * (float(a[col]) + 0.3), float(a[0]))
+			var pb := Vector2(side * (float(b[col]) + 0.3), float(b[0]))
+			var length := pa.distance_to(pb)
+			if length < 0.01:
+				continue
+			var lo := minf(float(a[3]), float(b[3])) - 1.0
+			var hi := maxf(float(a[4]), float(b[4])) + 12.0
+			var shape := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(0.5, hi - lo, length + 0.5)
+			shape.shape = box
+			var mid := (pa + pb) * 0.5
+			var dir := (pb - pa).normalized()
+			# Box liegt mit der Innenseite auf der Linie (0,3 m hinter der Bodenkante)
+			var outward := Vector2(side, 0.0)
+			var center := mid + outward * 0.25
+			shape.position = Vector3(center.x, (lo + hi) * 0.5, center.y)
+			shape.rotation.y = atan2(dir.x, dir.y)
+			body.add_child(shape)
 
 
 func _pass_row(z: float) -> Array:

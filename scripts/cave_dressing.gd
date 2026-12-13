@@ -9,6 +9,10 @@ const CAMERA_LAYER := 1 << 9   ## Physik-Ebene 10 "Kamera"
 
 
 @export var hide_bodies: PackedStringArray = PackedStringArray()
+## Felsschalen auch für Spieler und Gegner fest (Ebene 1 "Welt"). Level 6: Der Pass ist nur von
+## niedrigen Randsteinen begrenzt. Ohne feste Schalen sprang man darüber in den Spalt vor der
+## Felswand oder lief durch Fels, der über den Weg ragt.
+@export var solid_shells: bool = false
 
 
 func _ready() -> void:
@@ -35,7 +39,7 @@ func _add_camera_collision() -> void:
 			continue
 		var body := StaticBody3D.new()
 		body.name = "KameraFels"
-		body.collision_layer = CAMERA_LAYER
+		body.collision_layer = CAMERA_LAYER | (1 if solid_shells else 0)
 		body.collision_mask = 0
 		var shape := CollisionShape3D.new()
 		var trimesh := mi.mesh.create_trimesh_shape()
