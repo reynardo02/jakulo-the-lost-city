@@ -1692,8 +1692,3 @@ shape = SubResource("BoxShape3D_tiw4f")
 [node name="FelsDressing" type="Node3D" parent="." unique_id=1089754824 instance=ExtResource("31_fels")]
 script = ExtResource("32_okyxo")
 hide_bodies = PackedStringArray("Mund", "LehreVorne", "LehreHinten", "LehreLinks", "LehreRechts", "LehreWaende", "Quelle", "Dunkelgang", "VorSchacht", "NachSchacht", "SchachtWaendeOben", "SchachtPflicht", "Geruell", "UntereSohle", "Rampe", "Stollenmund", "Stirnwaende", "SchachtPflichtBoden", "SchachtPflichtWangen")
-
-[connection signal="body_entered" from="Muenze" to="Muenze" method="_on_body_entered"]
-[connection signal="body_entered" from="_Area3D_143" to="_Area3D_143" method="_on_body_entered"]
-[connection signal="body_entered" from="_Area3D_215" to="_Area3D_215" method="_on_body_entered"]
-[connection signal="body_entered" from="_Area3D_218" to="_Area3D_218" method="_on_body_entered"]

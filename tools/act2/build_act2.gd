@@ -214,7 +214,9 @@ const JEWEL_GLB := "res://assets/level3/jewel_t2.glb"
 const COIN_LIFT := Vector3(0, 0.35, 0)
 
 func _coin(parent: Node, pos: Vector3) -> void:
-	var coin := (load(COIN_SCENE) as PackedScene).instantiate() as Node3D
+	# GEN_EDIT_STATE_INSTANCE: Die Signalverbindung aus coin.tscn bleibt dort und wird nicht
+	# ein zweites Mal in die Levelszene geschrieben (sonst "already connected").
+	var coin := (load(COIN_SCENE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
 	coin.name = "Muenze"
 	# Wie in Level 3 doppelt so groß und etwas höher (der Ursprung liegt in der Münzmitte)
 	coin.position = pos + COIN_LIFT
@@ -1117,6 +1119,7 @@ func _level_6() -> Node3D:
 	_gletscherfeld(root)
 	_eisfall(root)
 	_aussicht(root)
+	_geier(root)
 	_kill(root, "Abgrund", Vector3(0, -8, -85), Vector3(60, 2, 210))
 	_dressing(root, "res://scenes/level6/pass_dressing.tscn", "FelsDressing")
 	# Meshy-Modelle (Eisfassaden, verschneite Felsen, Brocken, Bäume): tools/act2/build_pass_meshy.gd
@@ -1204,6 +1207,24 @@ func _ice_wall(parent: Node, node_name: String, pos: Vector3, size: Vector3, gri
 		paths.append(NodePath(String(mark.name)))
 	node.set("holds", paths)
 	parent.add_child(node)
+
+
+## Schneegeier (scripts/snowball_bird.gd): einer über Schneehang und Wand 2, zwei über dem
+## Gletscherfeld. Vor dem Eisfall endet ihre Zone, dort fliegen sie davon.
+func _geier(root: Node) -> void:
+	var birds := [
+		["GeierGrat", AABB(Vector3(-5, 4, -74), Vector3(10, 26, 34)), 0.0, 2.0],
+		["GeierGletscher1", AABB(Vector3(-FIELD_HALF, FIELD_Y - 4, FIELD_Z1), Vector3(FIELD_HALF * 2, 24, FIELD_Z0 - FIELD_Z1)), 0.0, 2.0],
+		["GeierGletscher2", AABB(Vector3(-FIELD_HALF, FIELD_Y - 4, FIELD_Z1), Vector3(FIELD_HALF * 2, 24, FIELD_Z0 - FIELD_Z1)), PI, 4.0],
+	]
+	for b in birds:
+		var bird := Node3D.new()
+		bird.name = b[0]
+		bird.set_script(load("res://scripts/snowball_bird.gd"))
+		bird.set("zone", b[1])
+		bird.set("start_angle", b[2])
+		bird.set("first_delay", b[3])
+		root.add_child(bird)
 
 
 ## Unsichtbarer Block (nur Kollision).

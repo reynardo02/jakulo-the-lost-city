@@ -61,6 +61,8 @@ var jump_time: float = -1.0      # Zeit seit dem kurzen Sprung nach vorne (-1 = 
 var hang_forward: Vector3 = Vector3.FORWARD  # Blickrichtung an der Liane (bleibt fest)
 ## Wind und ähnliche Schübe. Gilt eine Physik-Frame, danach null.
 var external_push := Vector3.ZERO
+## Taumeln nach einem Treffer (z. B. Schneeball): so lange (s) keine Steuerung und kein Sprung.
+var stagger_left := 0.0
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var spring_arm_3d: SpringArm3D = $CameraPivot/SpringArm3D
@@ -140,6 +142,10 @@ func _physics_process(delta: float) -> void:
 		"move_right",
 		"move_forward",
 		"move_backward")
+	var staggered := stagger_left > 0.0
+	if staggered:
+		stagger_left -= delta
+		input_dir = Vector2.ZERO
 		
 	#Convert direction to 3D
 	var camera_basis = camera_pivot.global_transform.basis
@@ -156,7 +162,7 @@ func _physics_process(delta: float) -> void:
 		jump_time += delta
 	_coyote_left = COYOTE_TIME if is_on_floor() and velocity.y <= 0.0 else maxf(0.0, _coyote_left - delta)
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
-	if Input.is_action_just_pressed("jump"):
+	if Input.is_action_just_pressed("jump") and not staggered:
 		if not is_on_floor() and jump_time >= 0.0 and jump_time <= LONG_JUMP_WINDOW:
 			extend_jump()
 		else:
@@ -275,6 +281,12 @@ func knockback(push: Vector3) -> void:
 	velocity.y = 3.5
 	air_momentum = Vector3(push.x, 0.0, push.z)
 	jump_time = -1.0
+
+
+## Treffer, der umwirft: Rückstoß wie knockback, danach `time` Sekunden ohne Steuerung.
+func stagger(push: Vector3, time: float) -> void:
+	knockback(push)
+	stagger_left = maxf(stagger_left, time)
 
 
 ## Geduckt in einem Versteck (hohes Gras): Wachen sehen den Spieler dann nicht.

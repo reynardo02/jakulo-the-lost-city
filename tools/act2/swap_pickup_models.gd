@@ -37,7 +37,7 @@ func _initialize() -> void:
 
 func _swap_coin(root: Node, old: Area3D) -> void:
 	var parent := old.get_parent()
-	var coin := (load(COIN_SCENE) as PackedScene).instantiate() as Node3D
+	var coin := (load(COIN_SCENE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
 	var index := old.get_index()
 	var old_name := old.name
 	coin.transform = Transform3D(Basis().scaled(Vector3.ONE * 2.0), old.position + COIN_LIFT)

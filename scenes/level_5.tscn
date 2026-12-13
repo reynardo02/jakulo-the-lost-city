@@ -2128,8 +2128,3 @@ script = ExtResource("31_uk37s")
 hide_bodies = PackedStringArray("Einfahrt", "Kreuzung", "KreuzungStirn", "Labyrinth", "Portalhalle", "PortalhalleEnde")
 
 [node name="Stollenausbau" type="Node3D" parent="." unique_id=2064503201 instance=ExtResource("32_5hnu3")]
-
-[connection signal="body_entered" from="_Area3D_104" to="_Area3D_104" method="_on_body_entered"]
-[connection signal="body_entered" from="_Area3D_182" to="_Area3D_182" method="_on_body_entered"]
-[connection signal="body_entered" from="_Area3D_188" to="_Area3D_188" method="_on_body_entered"]
-[connection signal="body_entered" from="_Area3D_194" to="_Area3D_194" method="_on_body_entered"]

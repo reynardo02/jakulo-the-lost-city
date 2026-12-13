@@ -3,6 +3,7 @@
 python tools/generate_foley.py                 # alles
 python tools/generate_foley.py --foley-only    # nur die 24 Schritt-/Landeclips
 python tools/generate_foley.py --stones-only   # Schritte + Steinwurf der Affen
+python tools/generate_foley.py --bird-only     # nur Schneegeier (Schrei, Schneeball-Aufprall)
 """
 from pathlib import Path
 import math
@@ -181,6 +182,29 @@ def stone_effects():
     effect('stone_splash', .45, splash, 31)
 
 
+def bird_effects():
+    """Snow vulture (level 6): hoarse falling screech when it throws, soft thud of a snowball."""
+    band, hiss = Biquad('band', 1800, 1.2), Biquad('high', 2500)
+
+    def screech(t, rng):
+        # falls from 1350 to 700 Hz, with a throaty wobble
+        phase = math.tau * (1350 * t - 325 * t * t / .9) + 60 / 55 * (1 - math.cos(t * 55))
+        tone = sum(math.sin(phase * h) / h for h in (1, 2, 3, 4)) * .55
+        rasp = band(rng.uniform(-1, 1)) * (.6 + .4 * math.sin(math.tau * 70 * t))
+        env = min(1.0, t / .03) * math.exp(-max(0.0, t - .15) / .35)
+        return (tone * (.7 + .3 * math.sin(math.tau * 31 * t)) + rasp * .8 + hiss(rng.uniform(-1, 1)) * .1) * env
+    effect('bird_screech', .9, screech, 41)
+
+    lo, crunch = Biquad('low', 300), Biquad('band', 2200, .9)
+
+    def thump(t, rng):
+        n = rng.uniform(-1, 1)
+        body = lo(n) * 2.2 * min(1.0, t / .004) * math.exp(-t / .05)
+        grit = crunch(n) * .35 * math.exp(-t / .09) * (.5 + .5 * math.sin(t * 900) ** 2)
+        return body + grit
+    effect('snow_thump', .3, thump, 43)
+
+
 def write(name, seconds, sample):
     rng = random.Random(731)
     data = bytearray()
@@ -195,6 +219,9 @@ def write(name, seconds, sample):
 
 if __name__ == "__main__":
     ROOT.mkdir(parents=True, exist_ok=True)
+    if '--bird-only' in sys.argv:
+        bird_effects()
+        sys.exit(0)
     for surface in ['earth', 'wood', 'stone', 'water']:
         for variant in range(3):
             foley(surface, variant)
@@ -204,5 +231,6 @@ if __name__ == "__main__":
     stone_effects()
     if '--stones-only' in sys.argv:
         sys.exit(0)
+    bird_effects()
     write("jungle_call", 1.4, lambda t, r: math.sin(math.tau*(1600*t+95*math.sin(t*18))) * max(0, math.sin(t*13))**8 * math.sin(math.pi*t/1.4)**2 * .14)
     write("water_flow", 4.0, lambda t, r: r.uniform(-1,1)*.18*(.75+.15*math.sin(t*3)+.1*math.sin(t*7)))
