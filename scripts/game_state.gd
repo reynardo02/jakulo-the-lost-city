@@ -2,7 +2,7 @@ extends Node
 ## Spielstand über alle Level hinweg (Autoload "GameState").
 ## Hält Leben, Münzen, Punkte, Items, Notizen, freigeschaltete Level und den
 ## letzten Checkpoint, zeigt das HUD an und übernimmt Tod (Leben abziehen,
-## am Checkpoint neu starten) und Levelwechsel.
+## am Checkpoint neu starten), Game Over (Neustart am Anfang des Levels) und Levelwechsel.
 
 signal lives_changed(lives: int)
 signal bottle_changed(is_full: bool)
@@ -193,6 +193,10 @@ var _checkpoint_position := Vector3.ZERO
 # also zählt nur, was man vor diesem Level schon hatte.
 var _level_start_coins: int = 0
 var _level_start_score: int = 0
+## Checkpoint am Levelanfang: Stand beim Betreten des Levels. Game Over setzt
+## Ausrüstung, Items und Flags hierauf zurück und startet nur dieses Level neu.
+var _level_start_id: String = ""
+var _level_start_state: Dictionary = {}
 var _transitioning := false
 
 ## true, sobald zuletzt ein Controller benutzt wurde - Hinweise zeigen dann dessen Tasten.
@@ -409,6 +413,8 @@ func reset() -> void:
 	flags.clear()
 	_level_start_coins = 0
 	_level_start_score = 0
+	_level_start_id = ""
+	_level_start_state = {}
 	clear_checkpoint()
 	lives_changed.emit(lives)
 	coins_changed.emit(coins)
@@ -533,6 +539,53 @@ func get_respawn_position() -> Vector3:
 	return _checkpoint_position
 
 
+## Checkpoint am Levelanfang: merkt sich, womit der Spieler das Level betreten hat.
+## Läuft einmal pro Level, sobald es geladen ist (nach einem Tod oder Game Over nicht erneut).
+func _capture_level_start(level_id: String) -> void:
+	_level_start_id = level_id
+	_level_start_coins = coins
+	_level_start_score = score
+	_level_start_state = {
+		"has_bottle": has_bottle,
+		"bottle_full": bottle_full,
+		"has_torch": has_torch,
+		"torch_on": torch_on,
+		"items": items.duplicate(true),
+		"flags": flags.duplicate(true),
+	}
+
+
+## Game Over: zurück auf den Stand beim Betreten des aktuellen Levels. Leben voll,
+## Münzen, Punkte, Flasche, Fackel, Items (z. B. Dynamit) und Level-Flags wie damals,
+## Zwischen-Checkpoints gelöscht. Notizen und freigeschaltete Level bleiben.
+## false, wenn kein Levelanfang bekannt ist (dann Neustart bei Level 1).
+func restore_level_start() -> bool:
+	var index := current_level_index()
+	if index < 0 or LEVELS[index].id != _level_start_id or _level_start_state.is_empty():
+		return false
+	var start := _level_start_state
+	lives = MAX_LIVES
+	coins = _level_start_coins
+	score = _level_start_score
+	has_bottle = start.has_bottle
+	bottle_full = start.bottle_full
+	has_torch = start.has_torch
+	torch_on = start.torch_on
+	items = (start.items as Dictionary).duplicate(true)
+	flags = (start.flags as Dictionary).duplicate(true)
+	clear_checkpoint()
+	_detections.clear()
+	report_detection(self, 0.0)
+	lives_changed.emit(lives)
+	coins_changed.emit(coins)
+	score_changed.emit(score)
+	items_changed.emit(items)
+	bottle_changed.emit(bottle_full)
+	_emit_torch()
+	_update_hud()
+	return true
+
+
 # ---------- Schleichen und Entdeckung ----------
 
 ## Jede Wache meldet hier laufend ihre Entdeckungsanzeige (0 .. 1). Das HUD zeigt die höchste.
@@ -597,7 +650,8 @@ func hurt(player: Node3D = null, text: String = "Autsch!") -> void:
 
 
 ## Spieler ist gestorben: ein Leben weniger, Level neu laden – der Spieler startet
-## dann am letzten Checkpoint. Ohne Leben: Game Over und Neustart bei Level 1.
+## dann am letzten Checkpoint. Ohne Leben: Game Over und Neustart am Anfang des
+## aktuellen Levels, mit vollen Leben und dem Stand von damals.
 func player_died(player: Node3D = null, delay: float = 0.5) -> void:
 	if _transitioning:
 		return
@@ -613,8 +667,11 @@ func player_died(player: Node3D = null, delay: float = 0.5) -> void:
 	if lives <= 0:
 		_show_message("Game Over")
 		await get_tree().create_timer(maxf(delay, 2.0)).timeout
-		reset()
-		get_tree().change_scene_to_file(FIRST_LEVEL)
+		if restore_level_start():
+			get_tree().reload_current_scene()
+		else:
+			reset()
+			get_tree().change_scene_to_file(FIRST_LEVEL)
 	else:
 		await get_tree().create_timer(delay).timeout
 		get_tree().reload_current_scene()
@@ -652,6 +709,7 @@ func level_completed(player: Node3D = null, next_scene: String = "", delay: floa
 	if has_next:
 		_level_start_coins = coins
 		_level_start_score = score
+		_level_start_id = ""   # das nächste Level merkt sich beim Laden seinen Anfang
 		get_tree().change_scene_to_file(next_scene)
 	else:
 		reset()
@@ -793,6 +851,7 @@ func _on_node_added(node: Node) -> void:
 ## Level 3 und später direkt öffnen (Editor, ohne Portal): Flasche geben, damit der Rest
 ## spielbar bleibt. Nach einem echten Levelabschluss ohne Fund bleibt sie weg.
 ## Level 5 direkt öffnen: ebenso die Fackel aus Level 4.
+## Merkt sich außerdem den Checkpoint am Levelanfang, wenn ein neues Level geladen ist.
 func _consider_debug_bottle() -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
@@ -806,6 +865,8 @@ func _consider_debug_bottle() -> void:
 		grant_bottle()
 	if index == 4 and not has_torch:
 		grant_torch()
+	if index >= 0 and LEVELS[index].id != _level_start_id:
+		_capture_level_start(LEVELS[index].id)
 
 
 func _update_bottle_hud() -> void:
