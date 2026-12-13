@@ -22,10 +22,11 @@ func _run() -> void:
 	await _test_push()
 	await _test_player_torch()
 	await _test_level("res://scenes/level_4.tscn", "res://scenes/level_5.tscn", ["l4_mund", "l4_tropf", "l4_untere", "l4_stollen"])
-	await _test_level("res://scenes/level_5.tscn", "res://scenes/level_6.tscn", ["l5_einfahrt", "l5_wahl", "l5_sumpf", "l5_ausgang"])
+	await _test_level("res://scenes/level_5.tscn", "res://scenes/level_6.tscn", ["l5_einfahrt", "l5_hoehle", "l5_labyrinth", "l5_tief"])
 	await _test_level("res://scenes/level_6.tscn", "res://scenes/act2_end.tscn", ["l6_axt", "l6_wand1", "l6_grat", "l6_wand2"])
 	_test_level3_portal()
-	await _test_choice_and_blast()
+	await _test_level5_maze()
+	await _test_level6()
 	var end := load("res://scenes/act2_end.tscn") as PackedScene
 	check(end != null, "Akt-2-Abschluss lädt")
 	print("ACT2 TEST FAILURES: ", failures)
@@ -34,7 +35,7 @@ func _run() -> void:
 
 func _test_notes() -> void:
 	var state = root.get_node("GameState")
-	for id in ["cave", "torch", "scorpion", "spider", "mine", "dynamite", "rival", "rival_left_note", "ice_axe", "pass", "lost_city_glimpse"]:
+	for id in ["cave", "torch", "scorpion", "spider", "mine", "dynamite", "rival", "ice_axe", "pass", "lost_city_glimpse"]:
 		check(state.NOTES.has(id), "Notiz %s" % id)
 	check(state.LEVELS[3].scene == "res://scenes/level_4.tscn", "LEVELS level_4")
 	check(state.LEVELS[4].scene == "res://scenes/level_5.tscn", "LEVELS level_5")
@@ -118,9 +119,9 @@ func _test_level(path: String, next_scene: String, checkpoints: Array) -> void:
 		check(timber != null, "Level 5: Stollenausbau")
 		if timber != null:
 			var frames := timber.get_node("Kappen") as MultiMeshInstance3D
-			check(frames.multimesh.instance_count >= 10, "Level 5: Holzrahmen als MultiMesh (%d)" % frames.multimesh.instance_count)
+			check(frames.multimesh.instance_count >= 5, "Level 5: Holzrahmen als MultiMesh (%d)" % frames.multimesh.instance_count)
 			check(timber.find_children("*", "CollisionObject3D", true, false).is_empty(), "Level 5: Rahmen ohne Physik-Körper")
-			check(timber.find_children("*", "OmniLight3D", true, false).size() >= 4, "Level 5: Lampen leuchten")
+			check(timber.find_children("*", "OmniLight3D", true, false).size() >= 3, "Level 5: Lampen leuchten")
 	if path.ends_with("level_4.tscn"):
 		var mund_hidden := true
 		for child in level.get_node("Mund").get_children():
@@ -188,26 +189,147 @@ func _test_level3_portal() -> void:
 	check(text.contains("next_scene = \"res://scenes/level_4.tscn\""), "Level 3 Portal führt nach Level 4")
 
 
-func _test_choice_and_blast() -> void:
+## Level 5: Kapitän, Dynamit, Sprengwände und ein lösbares Labyrinth.
+func _test_level5_maze() -> void:
 	var state = root.get_node("GameState")
-	state.set_flag("rival_rescued", true)
+	state.reset()
+	var maze = load("res://tools/act2/level5_maze.gd")
+	# Das Raster: ohne Sprengen kommt man nicht zum Ausgang, mit 1–3 schon; 4 ist freiwillig.
+	check(_maze_reaches_exit(maze, []) == false, "Labyrinth: ohne Sprengen kein Ausgang")
+	check(_maze_reaches_exit(maze, ["1", "2"]) == false, "Labyrinth: Sprengwand 3 ist nötig")
+	check(_maze_reaches_exit(maze, ["1", "2", "3"]), "Labyrinth: mit Sprengwand 1–3 lösbar")
 	var packed := load("res://scenes/level_5.tscn") as PackedScene
 	var level := packed.instantiate()
 	root.add_child(level)
+	current_scene = level
 	await process_frame
-	var open_rival := false
-	var sites := 0
-	for node in level.find_children("*", "", true, false):
-		if node.is_in_group("blast_site"):
-			sites += 1
-			if str(node.get("site_id")) == "rival" and node.has_method("is_open") and node.is_open():
-				open_rival = true
-	check(sites == 2, "Level 5 hat zwei Sprengstellen (%d)" % sites)
-	check(open_rival, "Gespeicherte Rettung öffnet die Stelle")
-	var walls := 0
+	var walls := {}
+	for node in level.find_children("Sprengwand*", "StaticBody3D", false, false):
+		walls[node.name] = node
+	check(walls.size() == 4, "Level 5 hat vier Sprengwände (%d)" % walls.size())
+	for wall in walls.values():
+		check(wall.is_in_group("blast_target") and not wall.is_open, "%s ist zu und markiert" % wall.name)
+	var scorpions := 0
+	for node in level.get_children():
+		if node.get_script() == load("res://scripts/giant_scorpion.gd"):
+			scorpions += 1
+			check(node.get("needs_sight") == true, "Level 5: %s braucht Sicht" % node.name)
+	check(scorpions == 3, "Level 5: drei große Skorpione (%d)" % scorpions)
+	check(level.get_node_or_null("KapitaenSzene/Camera") != null, "Level 5: Cutscene mit Kamera")
+	check(level.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.get("pickup_flag") != null and str(n.get("pickup_flag")).begins_with("jewel_l5")).size() == 3, "Level 5: drei Juwelen")
+	# Kapitän übergibt das Dynamit (auch beim Überspringen der Cutscene)
+	check(not state.has_item("dynamite"), "Dynamit: vor dem Kapitän nicht da")
+	level.give_dynamite()
+	check(state.has_item("dynamite") and state.has_flag("l5_captain_met"), "Dynamit: der Kapitän gibt es")
+	check(state.has_note("rival") and state.has_note("dynamite"), "Dynamit: Notizen freigeschaltet")
+	# Explosion vor Sprengwand 1 sprengt sie, Wand 2 weit weg bleibt zu.
+	var dyn = root.get_node("Dynamite")
+	var wall1: Node3D = walls["Sprengwand1"]
+	var wall2: Node3D = walls["Sprengwand2"]
+	var player := level.get_node("Player") as Node3D
+	player.global_position = Vector3(0, 0.2, -20)
+	var lives_before: int = state.lives
+	dyn.explode(wall1.get_landing_point(player.global_position))
+	await process_frame
+	check(wall1.is_open and state.has_flag("l5_spreng_1"), "Dynamit sprengt Wand 1")
+	check(not wall2.is_open, "Wand 2 bleibt zu")
+	check(state.lives == lives_before, "Spieler weit genug weg: kein Schaden")
+	await create_timer(0.1).timeout
+	var shape := wall1.get_node("Form") as CollisionShape3D
+	check(shape.disabled, "Gesprengte Wand hat keine Kollision mehr")
+	# Skorpion in der Nähe der Explosion stirbt (die Explosion trifft auch Sprengwand 2 daneben)
+	var scorpion := level.get_node("SkorpionA") as Node3D
+	dyn.explode(scorpion.global_position + Vector3(1.5, 0, 0))
+	check(wall2.is_open, "Explosion beim Skorpion öffnet auch Sprengwand 2")
+	wall2 = walls["Sprengwand4"]
+	check(scorpion.get("is_dead") == true, "Dynamit erledigt Skorpion A")
+	# zu nah: ein Leben weniger
+	dyn.explode(player.global_position + Vector3(1.0, 0, 0))
+	check(state.lives == lives_before - 1, "Explosion direkt daneben kostet ein Leben")
+	# Begehbarkeit: Kapsel in Spielergröße von Zelle zu Zelle über den Lösungsweg.
+	var space := (level as Node3D).get_world_3d().direct_space_state
+	check(not _walkable(space, maze.cell(0, 6), maze.cell(0, 7)), "Sprengwand 3 versperrt den Weg")
+	level.get_node("Sprengwand3").call("_open", false)
+	await physics_frame
+	await physics_frame
+	var route: Array = [Vector3(0, 0, -10), Vector3(0, 0, -20), Vector3(0, 0, -28)]
+	for c in [[3, 0], [3, 1], [3, 2], [4, 2], [5, 2], [5, 3], [4, 3], [4, 4], [3, 4], [2, 4], [2, 5], [1, 5], [0, 5], [0, 6], [0, 7], [1, 7], [1, 6], [2, 6], [3, 6], [3, 7]]:
+		route.append(maze.cell(c[0], c[1]))
+	route.append(Vector3(0, 0, -72))
+	var blocked := []
+	for i in route.size() - 1:
+		if not _walkable(space, route[i], route[i + 1], level.find_children("Skorpion*", "CharacterBody3D", false, false)):
+			blocked.append("%s -> %s" % [route[i], route[i + 1]])
+	check(blocked.is_empty(), "Lösungsweg begehbar %s" % [blocked])
+	# Wurf landet und zündet
+	dyn.throw_to(player.global_position + Vector3.UP, wall2.get_landing_point(player.global_position))
+	await create_timer(dyn.FUSE_TIME + 1.6).timeout
+	check(wall2.is_open, "Geworfene Stange sprengt Wand 4")
+	current_scene = null
 	level.queue_free()
 	await process_frame
-	state.set_flag("rival_rescued", false)
+	# Nach dem Neuladen bleiben gesprengte Wände offen, das Dynamit bleibt.
+	var again := packed.instantiate()
+	root.add_child(again)
+	current_scene = again
+	await process_frame
+	check(again.get_node("Sprengwand1").is_open and again.get_node("Sprengwand2").is_open, "Neu laden: gesprengte Wände bleiben offen")
+	check(again.get_node("Sprengwand4").is_open, "Neu laden: Wand 4 bleibt offen")
+	check(state.has_item("dynamite"), "Neu laden: Dynamit bleibt")
+	current_scene = null
+	again.queue_free()
+	await process_frame
+	state.reset()
+
+
+## Kapsel (Spielergröße) von a nach b, Höhe über dem Boden: frei?
+func _walkable(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3, ignore: Array = []) -> bool:
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.6
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = capsule
+	query.collision_mask = 1
+	query.transform = Transform3D(Basis(), a + Vector3.UP * 1.0)
+	query.motion = b - a
+	var skip: Array[RID] = []
+	for node in ignore:
+		if node is CollisionObject3D:
+			skip.append((node as CollisionObject3D).get_rid())
+	query.exclude = skip
+	var result := space.cast_motion(query)
+	return result.size() == 2 and result[0] >= 0.999
+
+
+func _maze_reaches_exit(maze, opened: Array) -> bool:
+	var lines: Array = maze.MAP
+	# Start: Zelle hinter Sprengwand 1 (Höhle), nur wenn 1 offen ist.
+	if not ("1" in opened):
+		return false
+	var start := Vector2i(7, 1)
+	var seen := {start: true}
+	var queue := [start]
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_front()
+		for step in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var edge: Vector2i = at + step
+			if edge.y < 0 or edge.y >= lines.size():
+				continue
+			var ch: String = (lines[edge.y] as String)[edge.x]
+			if ch == "A":
+				return true
+			if ch == "#" or (ch.is_valid_int() and not (ch in opened)):
+				continue
+			var next: Vector2i = at + step * 2
+			if next.y < 0 or next.y >= lines.size() or seen.has(next):
+				continue
+			seen[next] = true
+			queue.append(next)
+	return false
+
+
+func _test_level6() -> void:
+	var walls := 0
 	var level6 := (load("res://scenes/level_6.tscn") as PackedScene).instantiate()
 	root.add_child(level6)
 	await process_frame

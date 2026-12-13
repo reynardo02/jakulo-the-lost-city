@@ -1,6 +1,6 @@
 extends SceneTree
 ## Baut den Stollenausbau für Level 5 (Issue #10): Holzrahmen (Türstöcke) und Grubenlampen
-## entlang der Einfahrt und der Abkürzung.
+## entlang der Einfahrt (die Abkürzung ist seit dem Labyrinth-Umbau weg).
 ## Aufruf (mit Renderer, headless speichert Godot die MultiMesh-Daten nicht):
 ##   godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility -s res://tools/act2/build_mine_timber.gd
 ## (in der Cloud mit xvfb-run davor)
@@ -21,18 +21,12 @@ const CAP_TOP := 2.26                       ## Fels hängt in Level 5 höchstens
 const BRACE := Vector3(0.12, 0.52, 0.12)    ## Strebe zwischen Stempel und Kappe
 
 ## Gänge: Name, Stempel-Abstand von der Mitte (x), Rahmen bei z, Lampen (z, Seite -1/+1).
-## Ausgespart: Felsbrocken an der Wand der Einfahrt (z -6 bis -14), Hunt bei z -10,
-## lose Decke bei z -44 und der Sprengschutt vor der Abkürzung (z -28.6).
+## Ausgespart: Felsbrocken an der Wand der Einfahrt (z -6 bis -14), Hunt bei z -10.
 const RUNS := [
 	{
 		"name": "Einfahrt", "half": 2.04,
 		"frames": [7.2, 3.8, 0.4, -3.0, -5.7, -15.3],
 		"lamps": [[3.8, -1.0], [-5.7, -1.0], [-15.3, 1.0]],
-	},
-	{
-		"name": "Abkuerzung", "half": 1.55,
-		"frames": [-30.5, -33.8, -37.1, -40.4, -47.2, -50.5, -53.8, -57.1, -61.5],
-		"lamps": [[-33.8, 1.0], [-40.4, -1.0], [-50.5, 1.0], [-57.1, -1.0]],
 	},
 ]
 

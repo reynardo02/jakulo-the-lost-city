@@ -9,9 +9,9 @@ size = Vector3(0.22, 2.2, 0.22)
 
 [sub_resource type="MultiMesh" id="MultiMesh_jjhpx"]
 transform_format = 1
-instance_count = 30
+instance_count = 12
 mesh = SubResource("BoxMesh_1g5vd")
-buffer = PackedFloat32Array(0.9969492, 0.040990647, -0.06642329, -2.04, -0.041081373, 0.9991558, 0, 1, 0.06636722, 0.00272876, 0.9977915, 7.1646323, 0.99953747, -0.029364966, 0.007904896, 2.04, 0.029365882, 0.9995687, 0, 1, -0.007901486, 0.00023213423, 0.99996877, 7.2262754, 0.99804515, 0.039235093, 0.04864618, -2.04, -0.0392816, 0.9992282, 0, 1, -0.048608635, -0.0019108998, 0.9988161, 3.8108473, 0.99826455, -0.04239019, 0.040878184, 2.04, 0.04242565, 0.9990996, 0, 1, -0.04084138, 0.0017342835, 0.99916416, 3.807152, 0.9967173, 0.04662434, -0.06618738, -2.04, -0.046726804, 0.9989077, 0, 1, 0.06611508, 0.0030927248, 0.9978072, 0.36636665, 0.9991733, -0.040595163, -0.0021743113, 2.04, 0.04059526, 0.99917567, 0, 1, 0.002172519, -8.826673e-05, 0.9999976, 0.40681306, 0.9978251, 0.04515891, -0.048019342, -2.04, -0.045211066, 0.9989775, 0, 1, 0.047970243, 0.0021710056, 0.9988464, -3.0263884, 0.99831676, -0.047704022, 0.03298514, 2.04, 0.047729995, 0.9988603, 0, 1, -0.032947548, 0.0015743806, 0.99945587, -2.99289, 0.99770916, 0.03196746, 0.05962022, -2.04, -0.03202443, 0.9994871, 0, 1, -0.05958964, -0.0019093035, 0.99822116, -5.7221766, 0.99887604, -0.034261476, -0.032754425, 2.04, 0.034279868, 0.9994123, 0, 1, 0.032735176, -0.0011228174, 0.99946344, -5.6884713, 0.99840915, 0.047599282, -0.030225024, -2.04, -0.047621038, 0.9988655, 0, 1, 0.030190732, 0.001439347, 0.99954313, -15.31346, 0.99864304, -0.030681426, 0.04208084, 2.04, 0.030708628, 0.9995284, 0, 1, -0.042060994, 0.0012922448, 0.9991142, -15.328697, 0.99882454, 0.04406998, 0.020180173, -1.55, -0.044078957, 0.999028, 0, 1, -0.02016056, -0.000889521, 0.99979633, -30.463087, 0.9978295, -0.042629246, -0.05018951, 1.55, 0.04268304, 0.99908864, 0, 1, 0.05014377, -0.0021422408, 0.9987397, -30.468534, 0.99886876, 0.04466206, 0.016323438, -1.55, -0.044668008, 0.99900186, 0, 1, -0.016307145, -0.00072913547, 0.9998668, -33.827557, 0.99850845, -0.034227036, -0.04253676, 1.55, 0.03425804, 0.999413, 0, 1, 0.042511795, -0.0014572261, 0.9990949, -33.815155, 0.9968819, 0.048091985, -0.062558495, -1.55, -0.04818637, 0.99883837, 0, 1, 0.062485825, 0.0030144667, 0.9980413, -37.089363, 0.99843085, -0.04375522, -0.034947626, 1.55, 0.043781962, 0.9990411, 0, 1, 0.034914114, -0.0015300757, 0.9993892, -37.095886, 0.9978396, 0.030255947, -0.05831496, -1.55, -0.030307524, 0.9995406, 0, 1, 0.058288172, 0.001767382, 0.9982982, -40.3972, 0.9978067, -0.037174743, -0.054769084, 1.55, 0.037230626, 0.9993067, 0, 1, 0.054731112, -0.0020390872, 0.99849904, -40.428978, 0.9983285, 0.046788886, 0.033926904, -1.55, -0.046815835, 0.9989035, 0, 1, -0.033889703, -0.0015883164, 0.99942434, -47.20145, 0.9979579, -0.036559854, -0.05237752, 1.55, 0.036610108, 0.9993296, 0, 1, 0.052342407, -0.0019175466, 0.99862736, -47.214874, 0.99807435, 0.035064396, -0.051168084, -1.55, -0.035110388, 0.99938345, 0, 1, 0.051136535, 0.0017965313, 0.99869007, -50.466198, 0.99767214, -0.048151158, -0.048288792, 1.55, 0.048207395, 0.99883735, 0, 1, 0.04823265, -0.0023278769, 0.9988334, -50.503304, 0.9992694, 0.032977376, 0.019314997, -1.55, -0.03298353, 0.99945587, 0, 1, -0.019304488, -0.0006370768, 0.99981344, -53.816082, 0.9983902, -0.043672506, 0.036190037, 1.55, 0.04370113, 0.99904466, 0, 1, -0.036155462, 0.0015815456, 0.99934494, -53.76289, 0.9987967, 0.041400906, -0.02629056, -1.55, -0.041415222, 0.99914205, 0, 1, 0.026268004, 0.0010888294, 0.99965435, -57.110443, 0.9973083, -0.04304532, 0.05935778, 1.55, 0.043121353, 0.99906987, 0, 1, -0.059302572, 0.0025595878, 0.9982368, -57.090298, 0.99884886, 0.04400427, -0.0190946, -1.55, -0.044012293, 0.999031, 0, 1, 0.019076098, 0.0008403971, 0.99981767, -61.526245, 0.99864906, -0.04562712, 0.024861367, 1.55, 0.04564123, 0.9989579, 0, 1, -0.024835458, 0.0011347034, 0.9996909, -61.539604)
+buffer = PackedFloat32Array(0.9969492, 0.040990647, -0.06642329, -2.04, -0.041081373, 0.9991558, 0, 1, 0.06636722, 0.00272876, 0.9977915, 7.1646323, 0.99953747, -0.029364966, 0.007904896, 2.04, 0.029365882, 0.9995687, 0, 1, -0.007901486, 0.00023213423, 0.99996877, 7.2262754, 0.99804515, 0.039235093, 0.04864618, -2.04, -0.0392816, 0.9992282, 0, 1, -0.048608635, -0.0019108998, 0.9988161, 3.8108473, 0.99826455, -0.04239019, 0.040878184, 2.04, 0.04242565, 0.9990996, 0, 1, -0.04084138, 0.0017342835, 0.99916416, 3.807152, 0.9967173, 0.04662434, -0.06618738, -2.04, -0.046726804, 0.9989077, 0, 1, 0.06611508, 0.0030927248, 0.9978072, 0.36636665, 0.9991733, -0.040595163, -0.0021743113, 2.04, 0.04059526, 0.99917567, 0, 1, 0.002172519, -8.826673e-05, 0.9999976, 0.40681306, 0.9978251, 0.04515891, -0.048019342, -2.04, -0.045211066, 0.9989775, 0, 1, 0.047970243, 0.0021710056, 0.9988464, -3.0263884, 0.99831676, -0.047704022, 0.03298514, 2.04, 0.047729995, 0.9988603, 0, 1, -0.032947548, 0.0015743806, 0.99945587, -2.99289, 0.99770916, 0.03196746, 0.05962022, -2.04, -0.03202443, 0.9994871, 0, 1, -0.05958964, -0.0019093035, 0.99822116, -5.7221766, 0.99887604, -0.034261476, -0.032754425, 2.04, 0.034279868, 0.9994123, 0, 1, 0.032735176, -0.0011228174, 0.99946344, -5.6884713, 0.99840915, 0.047599282, -0.030225024, -2.04, -0.047621038, 0.9988655, 0, 1, 0.030190732, 0.001439347, 0.99954313, -15.31346, 0.99864304, -0.030681426, 0.04208084, 2.04, 0.030708628, 0.9995284, 0, 1, -0.042060994, 0.0012922448, 0.9991142, -15.328697)
 
 [sub_resource type="BoxMesh" id="BoxMesh_id61x"]
 material = ExtResource("1_yr1ww")
@@ -19,9 +19,9 @@ size = Vector3(1, 0.22, 0.26)
 
 [sub_resource type="MultiMesh" id="MultiMesh_ofhn6"]
 transform_format = 1
-instance_count = 15
+instance_count = 6
 mesh = SubResource("BoxMesh_id61x")
-buffer = PackedFloat32Array(4.579764, 0.010148554, 0, 0.005135782, -0.046470523, 0.9997365, -0.020589957, 2.15, -0.000957029, 0.020588897, 0.999788, 7.2, 4.5795684, 0.013727709, 0, 0.024020765, -0.062851705, 0.9995686, -0.025969729, 2.15, -0.0016327923, 0.025967281, 0.99966276, 3.8, 4.5796223, 0.012840222, 0, 0.021506075, -0.05880817, 0.99991685, -0.0011947063, 2.15, -7.0258546e-05, 0.0011946078, 0.9999993, 0.4, 4.5798855, -0.007064332, 0, 0.040517945, 0.03235388, 0.9999516, -0.006841025, 2.15, 0.0002213389, 0.006840854, 0.9999766, -3, 4.57984, 0.008353935, 0, -0.020910814, -0.038250692, 0.99969524, -0.023231165, 2.15, -0.00088884804, 0.023230355, 0.9997301, -5.7, 4.579606, 0.01311204, 0, -0.039360113, -0.060051914, 0.9998936, -0.006397418, 2.15, -0.00038418508, 0.0063968683, 0.99997956, -15.3, 3.599675, 0.013438433, 0, -0.021446032, -0.048373196, 0.999803, -0.01460592, 2.15, -0.00070661044, 0.014604601, 0.9998933, -30.5, 3.5995595, 0.015638467, 0, 0.031120885, -0.056298412, 0.9998765, 0.001540093, 2.15, 8.6704895e-05, -0.0015399046, 0.9999988, -33.8, 3.5999405, 0.005745643, 0, -0.029054442, -0.020684177, 0.9999769, 0.0036302428, 2.15, 7.508908e-05, -0.003630183, 0.9999934, -37.1, 3.599799, -0.010565868, 0, -0.023800105, 0.038034044, 0.99986327, 0.01272051, 2.15, -0.00048385165, -0.0127198, 0.9999191, -40.4, 3.5999985, -0.00093823776, 0, -0.022144074, 0.0033774695, 0.99994445, -0.010499786, 2.15, 3.546466e-05, 0.010499781, 0.99994487, -47.2, 3.5998662, 0.008617716, 0, 0.049760025, -0.03102375, 0.99996203, 0.0013040124, 2.15, 4.045539e-05, -0.001303964, 0.99999917, -50.5, 3.599404, 0.0181953, 0, 0.047513146, -0.06549752, 0.9997496, 0.013030818, 2.15, 0.00085355865, -0.013028661, 0.9999151, -53.8, 3.599963, 0.004532761, 0, 0.033183414, -0.016317565, 0.9999668, -0.0067783007, 2.15, -0.00011060789, 0.0067782314, 0.99997705, -57.1, 3.5999749, -0.0037377588, 0, -0.049170993, 0.013455539, 0.9999639, 0.0076323166, 2.15, -0.00010269993, -0.0076322635, 0.99997085, -61.5)
+buffer = PackedFloat32Array(4.579764, 0.010148554, 0, 0.005135782, -0.046470523, 0.9997365, -0.020589957, 2.15, -0.000957029, 0.020588897, 0.999788, 7.2, 4.5795684, 0.013727709, 0, 0.024020765, -0.062851705, 0.9995686, -0.025969729, 2.15, -0.0016327923, 0.025967281, 0.99966276, 3.8, 4.5796223, 0.012840222, 0, 0.021506075, -0.05880817, 0.99991685, -0.0011947063, 2.15, -7.0258546e-05, 0.0011946078, 0.9999993, 0.4, 4.5798855, -0.007064332, 0, 0.040517945, 0.03235388, 0.9999516, -0.006841025, 2.15, 0.0002213389, 0.006840854, 0.9999766, -3, 4.57984, 0.008353935, 0, -0.020910814, -0.038250692, 0.99969524, -0.023231165, 2.15, -0.00088884804, 0.023230355, 0.9997301, -5.7, 4.579606, 0.01311204, 0, -0.039360113, -0.060051914, 0.9998936, -0.006397418, 2.15, -0.00038418508, 0.0063968683, 0.99997956, -15.3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5ggbi"]
 material = ExtResource("1_yr1ww")
@@ -29,9 +29,9 @@ size = Vector3(0.12, 0.52, 0.12)
 
 [sub_resource type="MultiMesh" id="MultiMesh_7yrlm"]
 transform_format = 1
-instance_count = 30
+instance_count = 12
 mesh = SubResource("BoxMesh_5ggbi")
-buffer = PackedFloat32Array(0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 7.2, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 7.2, 0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 3.8, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 3.8, 0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 0.4, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 0.4, 0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -3, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -3, 0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -5.7, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -5.7, 0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -15.3, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -15.3, 0.70710677, 0.70710677, 0, -1.29, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -30.5, 0.70710677, -0.70710677, 0, 1.29, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -30.5, 0.70710677, 0.70710677, 0, -1.29, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -33.8, 0.70710677, -0.70710677, 0, 1.29, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -33.8, 0.70710677, 0.70710677, 0, -1.29, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -37.1, 0.70710677, -0.70710677, 0, 1.29, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -37.1, 0.70710677, 0.70710677, 0, -1.29, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -40.4, 0.70710677, -0.70710677, 0, 1.29, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -40.4, 0.70710677, 0.70710677, 0, -1.29, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -47.2, 0.70710677, -0.70710677, 0, 1.29, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -47.2, 0.70710677, 0.70710677, 0, -1.29, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -50.5, 0.70710677, -0.70710677, 0, 1.29, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -50.5, 0.70710677, 0.70710677, 0, -1.29, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -53.8, 0.70710677, -0.70710677, 0, 1.29, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -53.8, 0.70710677, 0.70710677, 0, -1.29, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -57.1, 0.70710677, -0.70710677, 0, 1.29, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -57.1, 0.70710677, 0.70710677, 0, -1.29, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -61.5, 0.70710677, -0.70710677, 0, 1.29, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -61.5)
+buffer = PackedFloat32Array(0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 7.2, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 7.2, 0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 3.8, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 3.8, 0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 0.4, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, 0.4, 0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -3, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -3, 0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -5.7, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -5.7, 0.70710677, 0.70710677, 0, -1.78, -0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -15.3, 0.70710677, -0.70710677, 0, 1.78, 0.70710677, 0.70710677, 0, 1.84, 0, 0, 1, -15.3)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k4vxq"]
 albedo_color = Color(0.13, 0.11, 0.09, 1)
@@ -213,311 +213,71 @@ size = Vector3(0.012, 0.15, 0.012)
 material = SubResource("StandardMaterial3D_l0h0o")
 size = Vector3(0.012, 0.15, 0.012)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_adi6v"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
+[node name="Stollenausbau" type="Node3D" unique_id=2064503201]
 
-[sub_resource type="BoxMesh" id="BoxMesh_r1iye"]
-material = SubResource("StandardMaterial3D_adi6v")
-size = Vector3(0.14, 0.025, 0.025)
-
-[sub_resource type="BoxMesh" id="BoxMesh_e7tj1"]
-material = SubResource("StandardMaterial3D_adi6v")
-size = Vector3(0.02, 0.08, 0.02)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_nacac"]
-material = SubResource("StandardMaterial3D_adi6v")
-top_radius = 0.03
-bottom_radius = 0.075
-height = 0.05
-radial_segments = 10
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tyhlt"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-roughness = 0.2
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_8e6v5"]
-material = SubResource("StandardMaterial3D_tyhlt")
-top_radius = 0.05
-bottom_radius = 0.05
-height = 0.13
-radial_segments = 10
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_gf8lh"]
-material = SubResource("StandardMaterial3D_adi6v")
-top_radius = 0.07
-bottom_radius = 0.065
-height = 0.035
-radial_segments = 10
-rings = 1
-
-[sub_resource type="BoxMesh" id="BoxMesh_jgomk"]
-material = SubResource("StandardMaterial3D_adi6v")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_viqq1"]
-material = SubResource("StandardMaterial3D_adi6v")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_nmvbd"]
-material = SubResource("StandardMaterial3D_adi6v")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_rrkp5"]
-material = SubResource("StandardMaterial3D_adi6v")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2tne6"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="BoxMesh" id="BoxMesh_7772n"]
-material = SubResource("StandardMaterial3D_2tne6")
-size = Vector3(0.14, 0.025, 0.025)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tmjhh"]
-material = SubResource("StandardMaterial3D_2tne6")
-size = Vector3(0.02, 0.08, 0.02)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_vj60h"]
-material = SubResource("StandardMaterial3D_2tne6")
-top_radius = 0.03
-bottom_radius = 0.075
-height = 0.05
-radial_segments = 10
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q5b4f"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-roughness = 0.2
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_tqy25"]
-material = SubResource("StandardMaterial3D_q5b4f")
-top_radius = 0.05
-bottom_radius = 0.05
-height = 0.13
-radial_segments = 10
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_k34ji"]
-material = SubResource("StandardMaterial3D_2tne6")
-top_radius = 0.07
-bottom_radius = 0.065
-height = 0.035
-radial_segments = 10
-rings = 1
-
-[sub_resource type="BoxMesh" id="BoxMesh_53xxq"]
-material = SubResource("StandardMaterial3D_2tne6")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wasvp"]
-material = SubResource("StandardMaterial3D_2tne6")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_u3jo2"]
-material = SubResource("StandardMaterial3D_2tne6")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_prpsi"]
-material = SubResource("StandardMaterial3D_2tne6")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r7enm"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="BoxMesh" id="BoxMesh_ftx6k"]
-material = SubResource("StandardMaterial3D_r7enm")
-size = Vector3(0.14, 0.025, 0.025)
-
-[sub_resource type="BoxMesh" id="BoxMesh_6naox"]
-material = SubResource("StandardMaterial3D_r7enm")
-size = Vector3(0.02, 0.08, 0.02)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_qu6cg"]
-material = SubResource("StandardMaterial3D_r7enm")
-top_radius = 0.03
-bottom_radius = 0.075
-height = 0.05
-radial_segments = 10
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ugx22"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-roughness = 0.2
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_40gnp"]
-material = SubResource("StandardMaterial3D_ugx22")
-top_radius = 0.05
-bottom_radius = 0.05
-height = 0.13
-radial_segments = 10
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_7xjhq"]
-material = SubResource("StandardMaterial3D_r7enm")
-top_radius = 0.07
-bottom_radius = 0.065
-height = 0.035
-radial_segments = 10
-rings = 1
-
-[sub_resource type="BoxMesh" id="BoxMesh_xgf7v"]
-material = SubResource("StandardMaterial3D_r7enm")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ufr8o"]
-material = SubResource("StandardMaterial3D_r7enm")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_rpebu"]
-material = SubResource("StandardMaterial3D_r7enm")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8t67e"]
-material = SubResource("StandardMaterial3D_r7enm")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mwb85"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="BoxMesh" id="BoxMesh_vi1ms"]
-material = SubResource("StandardMaterial3D_mwb85")
-size = Vector3(0.14, 0.025, 0.025)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ipvo4"]
-material = SubResource("StandardMaterial3D_mwb85")
-size = Vector3(0.02, 0.08, 0.02)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_7kbyd"]
-material = SubResource("StandardMaterial3D_mwb85")
-top_radius = 0.03
-bottom_radius = 0.075
-height = 0.05
-radial_segments = 10
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ico8f"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-roughness = 0.2
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_egcmh"]
-material = SubResource("StandardMaterial3D_ico8f")
-top_radius = 0.05
-bottom_radius = 0.05
-height = 0.13
-radial_segments = 10
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_kuh62"]
-material = SubResource("StandardMaterial3D_mwb85")
-top_radius = 0.07
-bottom_radius = 0.065
-height = 0.035
-radial_segments = 10
-rings = 1
-
-[sub_resource type="BoxMesh" id="BoxMesh_3nnf3"]
-material = SubResource("StandardMaterial3D_mwb85")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3rymd"]
-material = SubResource("StandardMaterial3D_mwb85")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bqss2"]
-material = SubResource("StandardMaterial3D_mwb85")
-size = Vector3(0.012, 0.15, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wprie"]
-material = SubResource("StandardMaterial3D_mwb85")
-size = Vector3(0.012, 0.15, 0.012)
-
-[node name="Stollenausbau" type="Node3D" unique_id=1577175218]
-
-[node name="Stempel" type="MultiMeshInstance3D" parent="." unique_id=1837160044]
+[node name="Stempel" type="MultiMeshInstance3D" parent="." unique_id=462202427]
 cast_shadow = 0
 multimesh = SubResource("MultiMesh_jjhpx")
 
-[node name="Kappen" type="MultiMeshInstance3D" parent="." unique_id=1746508915]
+[node name="Kappen" type="MultiMeshInstance3D" parent="." unique_id=1523252391]
 cast_shadow = 0
 multimesh = SubResource("MultiMesh_ofhn6")
 
-[node name="Streben" type="MultiMeshInstance3D" parent="." unique_id=2111528698]
+[node name="Streben" type="MultiMeshInstance3D" parent="." unique_id=890102014]
 cast_shadow = 0
 multimesh = SubResource("MultiMesh_7yrlm")
 
-[node name="Lampen" type="Node3D" parent="." unique_id=550377437]
+[node name="Lampen" type="Node3D" parent="." unique_id=217670443]
 
-[node name="Lampe1" type="Node3D" parent="Lampen" unique_id=289154599]
+[node name="Lampe1" type="Node3D" parent="Lampen" unique_id=628081528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.81, 1.62, 3.8)
 
-[node name="Haken" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=1381197262]
+[node name="Haken" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=384763938]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.2, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_ul0lq")
 
-[node name="Buegel" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=1134071214]
+[node name="Buegel" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=788443456]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_0eeid")
 
-[node name="Deckel" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=36077719]
+[node name="Deckel" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=972402390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_iqhtx")
 
-[node name="Glas" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=126314524]
+[node name="Glas" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=549362311]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_7wu62")
 
-[node name="Fuss" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=778906205]
+[node name="Fuss" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=1996259165]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_2f1xs")
 
-[node name="Stab1" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=1223374170]
+[node name="Stab1" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=168623472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, 0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_ghptk")
 
-[node name="Stab2" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=686794416]
+[node name="Stab2" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=155717167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, 0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_3cj8c")
 
-[node name="Stab3" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=1380231844]
+[node name="Stab3" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=1132048429]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, -0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_q5scs")
 
-[node name="Stab4" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=1517306868]
+[node name="Stab4" type="MeshInstance3D" parent="Lampen/Lampe1" unique_id=321812866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, -0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_5sngy")
 
-[node name="Licht" type="OmniLight3D" parent="Lampen/Lampe1" unique_id=1583608851]
+[node name="Licht" type="OmniLight3D" parent="Lampen/Lampe1" unique_id=221658430]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0)
 light_color = Color(1, 0.66, 0.34, 1)
 light_energy = 1.5
@@ -528,55 +288,55 @@ strength = 0.08
 speed = 4.0
 wobble = 0.01
 
-[node name="Lampe2" type="Node3D" parent="Lampen" unique_id=1498612782]
+[node name="Lampe2" type="Node3D" parent="Lampen" unique_id=465736011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.81, 1.62, -5.7)
 
-[node name="Haken" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=1525512755]
+[node name="Haken" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=241749536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.2, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_all5a")
 
-[node name="Buegel" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=1598687092]
+[node name="Buegel" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=742913666]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_g58sy")
 
-[node name="Deckel" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=1373961349]
+[node name="Deckel" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=511029747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_7ymki")
 
-[node name="Glas" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=1166016609]
+[node name="Glas" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=323263575]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_gct4m")
 
-[node name="Fuss" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=2128050522]
+[node name="Fuss" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=1081713092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_ivgcj")
 
-[node name="Stab1" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=153402438]
+[node name="Stab1" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=261192734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, 0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_3far4")
 
-[node name="Stab2" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=1210170531]
+[node name="Stab2" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=354599597]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, 0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_hm0d6")
 
-[node name="Stab3" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=554614118]
+[node name="Stab3" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=270427985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, -0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_xidda")
 
-[node name="Stab4" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=1876817525]
+[node name="Stab4" type="MeshInstance3D" parent="Lampen/Lampe2" unique_id=527832141]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, -0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_vxxfm")
 
-[node name="Licht" type="OmniLight3D" parent="Lampen/Lampe2" unique_id=292524241]
+[node name="Licht" type="OmniLight3D" parent="Lampen/Lampe2" unique_id=1332572158]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0)
 light_color = Color(1, 0.66, 0.34, 1)
 light_energy = 1.5
@@ -587,292 +347,56 @@ strength = 0.08
 speed = 4.0
 wobble = 0.01
 
-[node name="Lampe3" type="Node3D" parent="Lampen" unique_id=733035464]
+[node name="Lampe3" type="Node3D" parent="Lampen" unique_id=39615242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.81, 1.62, -15.3)
 
-[node name="Haken" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=286905254]
+[node name="Haken" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=1335179324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.2, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_q2m8h")
 
-[node name="Buegel" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=1521107226]
+[node name="Buegel" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=873054231]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_hj8gn")
 
-[node name="Deckel" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=408578088]
+[node name="Deckel" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=217741612]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_n3158")
 
-[node name="Glas" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=1746429802]
+[node name="Glas" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=849486710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_gol0w")
 
-[node name="Fuss" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=623832354]
+[node name="Fuss" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=971188178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_uiukc")
 
-[node name="Stab1" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=2013941578]
+[node name="Stab1" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=1963786822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, 0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_lqplm")
 
-[node name="Stab2" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=1766196108]
+[node name="Stab2" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=1106267467]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, 0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_w7dom")
 
-[node name="Stab3" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=381923328]
+[node name="Stab3" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=1590444169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, -0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_gsu0w")
 
-[node name="Stab4" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=130412575]
+[node name="Stab4" type="MeshInstance3D" parent="Lampen/Lampe3" unique_id=1695867618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, -0.041012194)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_o0oxc")
 
-[node name="Licht" type="OmniLight3D" parent="Lampen/Lampe3" unique_id=1100151261]
+[node name="Licht" type="OmniLight3D" parent="Lampen/Lampe3" unique_id=891166633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 0)
-light_color = Color(1, 0.66, 0.34, 1)
-light_energy = 1.5
-omni_range = 7.5
-omni_attenuation = 1.3
-script = ExtResource("2_p3n2d")
-strength = 0.08
-speed = 4.0
-wobble = 0.01
-
-[node name="Lampe4" type="Node3D" parent="Lampen" unique_id=1052805056]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 1.62, -33.8)
-
-[node name="Haken" type="MeshInstance3D" parent="Lampen/Lampe4" unique_id=567936268]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.2, 0)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_r1iye")
-
-[node name="Buegel" type="MeshInstance3D" parent="Lampen/Lampe4" unique_id=779772192]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_e7tj1")
-
-[node name="Deckel" type="MeshInstance3D" parent="Lampen/Lampe4" unique_id=664283758]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_nacac")
-
-[node name="Glas" type="MeshInstance3D" parent="Lampen/Lampe4" unique_id=1962614364]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_8e6v5")
-
-[node name="Fuss" type="MeshInstance3D" parent="Lampen/Lampe4" unique_id=817819834]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_gf8lh")
-
-[node name="Stab1" type="MeshInstance3D" parent="Lampen/Lampe4" unique_id=939251958]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, 0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_jgomk")
-
-[node name="Stab2" type="MeshInstance3D" parent="Lampen/Lampe4" unique_id=1288730832]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, 0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_viqq1")
-
-[node name="Stab3" type="MeshInstance3D" parent="Lampen/Lampe4" unique_id=422261464]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, -0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_nmvbd")
-
-[node name="Stab4" type="MeshInstance3D" parent="Lampen/Lampe4" unique_id=1927330926]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, -0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_rrkp5")
-
-[node name="Licht" type="OmniLight3D" parent="Lampen/Lampe4" unique_id=120794958]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 0)
-light_color = Color(1, 0.66, 0.34, 1)
-light_energy = 1.5
-omni_range = 7.5
-omni_attenuation = 1.3
-script = ExtResource("2_p3n2d")
-strength = 0.08
-speed = 4.0
-wobble = 0.01
-
-[node name="Lampe5" type="Node3D" parent="Lampen" unique_id=1255553658]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.32, 1.62, -40.4)
-
-[node name="Haken" type="MeshInstance3D" parent="Lampen/Lampe5" unique_id=1890059844]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.2, 0)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_7772n")
-
-[node name="Buegel" type="MeshInstance3D" parent="Lampen/Lampe5" unique_id=1079043923]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_tmjhh")
-
-[node name="Deckel" type="MeshInstance3D" parent="Lampen/Lampe5" unique_id=1945255418]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_vj60h")
-
-[node name="Glas" type="MeshInstance3D" parent="Lampen/Lampe5" unique_id=619574632]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_tqy25")
-
-[node name="Fuss" type="MeshInstance3D" parent="Lampen/Lampe5" unique_id=734787037]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_k34ji")
-
-[node name="Stab1" type="MeshInstance3D" parent="Lampen/Lampe5" unique_id=1684982443]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, 0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_53xxq")
-
-[node name="Stab2" type="MeshInstance3D" parent="Lampen/Lampe5" unique_id=1968630897]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, 0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_wasvp")
-
-[node name="Stab3" type="MeshInstance3D" parent="Lampen/Lampe5" unique_id=767676497]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, -0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_u3jo2")
-
-[node name="Stab4" type="MeshInstance3D" parent="Lampen/Lampe5" unique_id=500210415]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, -0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_prpsi")
-
-[node name="Licht" type="OmniLight3D" parent="Lampen/Lampe5" unique_id=1865809245]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0)
-light_color = Color(1, 0.66, 0.34, 1)
-light_energy = 1.5
-omni_range = 7.5
-omni_attenuation = 1.3
-script = ExtResource("2_p3n2d")
-strength = 0.08
-speed = 4.0
-wobble = 0.01
-
-[node name="Lampe6" type="Node3D" parent="Lampen" unique_id=465554112]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 1.62, -50.5)
-
-[node name="Haken" type="MeshInstance3D" parent="Lampen/Lampe6" unique_id=302484808]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 0.2, 0)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_ftx6k")
-
-[node name="Buegel" type="MeshInstance3D" parent="Lampen/Lampe6" unique_id=1543394527]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_6naox")
-
-[node name="Deckel" type="MeshInstance3D" parent="Lampen/Lampe6" unique_id=101916788]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_qu6cg")
-
-[node name="Glas" type="MeshInstance3D" parent="Lampen/Lampe6" unique_id=918498484]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_40gnp")
-
-[node name="Fuss" type="MeshInstance3D" parent="Lampen/Lampe6" unique_id=1869841057]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_7xjhq")
-
-[node name="Stab1" type="MeshInstance3D" parent="Lampen/Lampe6" unique_id=921130843]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, 0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_xgf7v")
-
-[node name="Stab2" type="MeshInstance3D" parent="Lampen/Lampe6" unique_id=1021448055]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, 0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_ufr8o")
-
-[node name="Stab3" type="MeshInstance3D" parent="Lampen/Lampe6" unique_id=1962215382]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, -0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_rpebu")
-
-[node name="Stab4" type="MeshInstance3D" parent="Lampen/Lampe6" unique_id=1014568557]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, -0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_8t67e")
-
-[node name="Licht" type="OmniLight3D" parent="Lampen/Lampe6" unique_id=1873048019]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 0)
-light_color = Color(1, 0.66, 0.34, 1)
-light_energy = 1.5
-omni_range = 7.5
-omni_attenuation = 1.3
-script = ExtResource("2_p3n2d")
-strength = 0.08
-speed = 4.0
-wobble = 0.01
-
-[node name="Lampe7" type="Node3D" parent="Lampen" unique_id=1881651981]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.32, 1.62, -57.1)
-
-[node name="Haken" type="MeshInstance3D" parent="Lampen/Lampe7" unique_id=840163024]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.07, 0.2, 0)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_vi1ms")
-
-[node name="Buegel" type="MeshInstance3D" parent="Lampen/Lampe7" unique_id=1517951134]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_ipvo4")
-
-[node name="Deckel" type="MeshInstance3D" parent="Lampen/Lampe7" unique_id=1052035005]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_7kbyd")
-
-[node name="Glas" type="MeshInstance3D" parent="Lampen/Lampe7" unique_id=1185767692]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_egcmh")
-
-[node name="Fuss" type="MeshInstance3D" parent="Lampen/Lampe7" unique_id=913917396]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_kuh62")
-
-[node name="Stab1" type="MeshInstance3D" parent="Lampen/Lampe7" unique_id=2054113402]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, 0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_3nnf3")
-
-[node name="Stab2" type="MeshInstance3D" parent="Lampen/Lampe7" unique_id=765017992]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, 0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_3rymd")
-
-[node name="Stab3" type="MeshInstance3D" parent="Lampen/Lampe7" unique_id=1410067139]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.041012194, 0.01, -0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_bqss2")
-
-[node name="Stab4" type="MeshInstance3D" parent="Lampen/Lampe7" unique_id=505468085]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041012194, 0.01, -0.041012194)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_wprie")
-
-[node name="Licht" type="OmniLight3D" parent="Lampen/Lampe7" unique_id=252902739]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, 0)
 light_color = Color(1, 0.66, 0.34, 1)
 light_energy = 1.5
 omni_range = 7.5

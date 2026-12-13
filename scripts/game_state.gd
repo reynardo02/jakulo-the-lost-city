@@ -54,7 +54,7 @@ const LEVELS: Array[Dictionary] = [
 		"id": "level_5",
 		"name": "Die verlassene Mine",
 		"scene": "res://scenes/level_5.tscn",
-		"description": "Verschüttete Gänge, die sich nur freisprengen lassen.",
+		"description": "Ein verletzter Kapitän, eine Kiste Dynamit und ein Labyrinth aus verschütteten Gängen.",
 	},
 	{
 		"id": "level_6",
@@ -137,19 +137,15 @@ const NOTES := {
 	},
 	"mine": {
 		"title": "Die Mine",
-		"text": "Ein alter Stollen der anderen Expedition. Holzrahmen, Lampen, und irgendwo eine einzige Ladung Dynamit.",
+		"text": "Ein alter Stollen der anderen Expedition. Holzrahmen, Lampen, und dahinter ein Gewirr aus Gängen, von denen viele verschüttet sind.",
 	},
 	"dynamite": {
 		"title": "Dynamit",
-		"text": "Eine Ladung, nicht mehr. Sie sprengt entweder den Verschütteten frei oder den kurzen Durchbruch. Beides zugleich geht nicht.",
+		"text": "Vom Kapitän. Zum Zielen G, die rechte Maustaste oder R1 gedrückt halten, loslassen wirft. Die Lunte brennt kurz, dann kracht es. Geröll mit rotem Kreuz lässt sich wegsprengen, und Skorpione überleben es auch nicht. Nicht danebenstehen!",
 	},
 	"rival": {
 		"title": "Der Kapitän",
-		"text": "Er ist vom Schiffbruch allein bis in die Mine gekommen und unter den Balken stecken geblieben. Wer ihn befreit, hört von ihm den Weg über den Pass.",
-	},
-	"rival_left_note": {
-		"title": "Eine kalte Zeile",
-		"text": "Jemand hat ins Holz geritzt: Die Ladung hat der Durchbruch bekommen.",
+		"text": "Er ist vom Schiffbruch allein bis in die Mine gekommen und hat sich in den Gängen verirrt. Ein Skorpion hat ihn ins Bein gestochen, er kann nicht weiter. Er sagt, hinter der markierten Wand gibt es einen Ausweg.",
 	},
 	"ice_axe": {
 		"title": "Der Eispickel",
@@ -209,6 +205,7 @@ const ACTION_LABELS := {
 	"torch": ["T", "L3"],
 	"pages": ["A / D", "L1 / R1"],
 	"sling": ["F", "R2"],
+	"dynamite": ["G", "R1"],
 }
 
 var _hud_label: Label
@@ -223,6 +220,8 @@ var _bottle_label: Label
 var _torch_box: HBoxContainer
 var _torch_icon: TorchIcon
 var _torch_label: Label
+var _dynamite_box: HBoxContainer
+var _dynamite_label: Label
 var _flash_id := 0
 
 
@@ -239,7 +238,9 @@ func _ready() -> void:
 	_update_hud()
 	input_device_changed.connect(func(_gamepad: bool) -> void:
 		_update_bottle_hud()
-		_update_torch_hud())
+		_update_torch_hud()
+		_update_dynamite_hud())
+	items_changed.connect(func(_items: Dictionary) -> void: _update_dynamite_hud())
 	get_tree().node_added.connect(_on_node_added)
 
 
@@ -776,12 +777,46 @@ func _build_hud() -> void:
 	_torch_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_torch_box.add_child(_torch_label)
 
+	# Dynamit (Level 5): unter der Fackel, sobald der Kapitän es übergeben hat.
+	_dynamite_box = HBoxContainer.new()
+	_dynamite_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_dynamite_box.offset_left = -210
+	_dynamite_box.offset_top = 142
+	_dynamite_box.offset_right = -18
+	_dynamite_box.offset_bottom = 200
+	_dynamite_box.alignment = BoxContainer.ALIGNMENT_END
+	_dynamite_box.add_theme_constant_override("separation", 8)
+	_dynamite_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dynamite_box.visible = false
+	layer.add_child(_dynamite_box)
+	var dynamite_icon := DynamiteIcon.new()
+	dynamite_icon.custom_minimum_size = Vector2(26, 44)
+	dynamite_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dynamite_box.add_child(dynamite_icon)
+	_dynamite_label = Label.new()
+	_dynamite_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_dynamite_label.add_theme_font_size_override("font_size", 18)
+	_dynamite_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
+	_dynamite_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_dynamite_label.add_theme_constant_override("outline_size", 6)
+	_dynamite_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dynamite_box.add_child(_dynamite_label)
+
 
 func _update_hud() -> void:
 	if _hud_label:
 		_hud_label.text = "Leben: %d    Münzen: %d    Punkte: %d" % [maxi(lives, 0), coins, score]
 	_update_bottle_hud()
 	_update_torch_hud()
+	_update_dynamite_hud()
+
+
+func _update_dynamite_hud() -> void:
+	if _dynamite_box == null:
+		return
+	_dynamite_box.visible = has_item("dynamite")
+	if _dynamite_label:
+		_dynamite_label.text = "Dynamit\n%s halten" % action_label("dynamite")
 
 
 func _on_node_added(node: Node) -> void:
@@ -876,6 +911,18 @@ class BottleIcon extends Control:
 			draw_rect(Rect2(7, 24, 12, 14), water)
 		else:
 			draw_rect(Rect2(7, 32, 12, 6), Color(0.25, 0.25, 0.25, 0.55))
+
+
+## Drei rote Stangen mit Lunte (Dynamit-Anzeige).
+class DynamiteIcon extends Control:
+	func _draw() -> void:
+		var paper := Color(0.75, 0.14, 0.1)
+		draw_rect(Rect2(4, 16, 6, 24), paper)
+		draw_rect(Rect2(10, 14, 6, 26), paper.lightened(0.1))
+		draw_rect(Rect2(16, 16, 6, 24), paper)
+		draw_rect(Rect2(3, 26, 20, 3), Color(0.62, 0.5, 0.32))
+		draw_line(Vector2(13, 14), Vector2(17, 5), Color(0.78, 0.66, 0.42), 2.0)
+		draw_circle(Vector2(17.5, 4.5), 2.2, Color(1.0, 0.75, 0.3))
 
 
 ## Kleine Fackel unter der Flasche: Holzstiel, Flamme nur wenn sie brennt.
