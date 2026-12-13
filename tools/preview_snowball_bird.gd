@@ -43,8 +43,11 @@ func _run() -> void:
 	state.show_message("")
 	var mid: Vector3 = (player.global_position + bird.global_position) * 0.5
 	await _shot(scene, player.global_position + Vector3(3.0, 2.5, 9.0), mid, dir + "/geier_hang.png")
-	# nah am Geier
-	await _shot(scene, bird.global_position + Vector3(0, -2.5, 6.0), bird.global_position, dir + "/geier_nah.png")
+	# nah am Geier (angehalten, damit er im Bild bleibt)
+	bird.process_mode = Node.PROCESS_MODE_DISABLED
+	var fwd: Vector3 = bird.global_basis.z
+	await _shot(scene, bird.global_position - fwd * 1.0 + bird.global_basis.x * 4.5 + Vector3(0, -1.5, 0), bird.global_position, dir + "/geier_nah.png")
+	bird.process_mode = Node.PROCESS_MODE_INHERIT
 	for k in 60:
 		await physics_frame
 	# Gletscher

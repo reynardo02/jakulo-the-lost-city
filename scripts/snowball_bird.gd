@@ -38,6 +38,8 @@ const KNOCK_HOP := 3.5          # player.gd knockback: Sprunggeschwindigkeit nac
 @export var hits_per_life := 3
 ## Spannweite des Modells (m).
 @export var wingspan := 3.4
+## Das Meshy-Modell steht aufrecht (Kopf oben, Bauch nach +z): um x kippen, damit es fliegt.
+@export var model_pitch := 90.0
 
 var active := false
 var _player: CharacterBody3D
@@ -397,6 +399,8 @@ func _build_model() -> void:
 		var span := maxf(box.size.x, 0.01)
 		var k := wingspan / span
 		_model.scale = Vector3.ONE * k
+		_model.rotation_degrees.x = model_pitch
+		var up_axis := (Basis.from_euler(_model.rotation).inverse() * Vector3.UP).normalized()
 		for node in meshes:
 			var mi := node as MeshInstance3D
 			for i in mi.mesh.get_surface_count():
@@ -406,10 +410,13 @@ func _build_model() -> void:
 				mat.set_shader_parameter("half_span", span * 0.5)
 				mat.set_shader_parameter("body_half", span * 0.09)
 				mat.set_shader_parameter("lift", span * 0.16)
+				mat.set_shader_parameter("up_axis", up_axis)
 				if src:
 					mat.set_shader_parameter("albedo_tex", src.albedo_texture)
 					mat.set_shader_parameter("use_tex", src.albedo_texture != null)
 					mat.set_shader_parameter("tint", src.albedo_color)
+					mat.set_shader_parameter("normal_tex", src.normal_texture)
+					mat.set_shader_parameter("use_normal", src.normal_enabled and src.normal_texture != null)
 				mi.set_surface_override_material(i, mat)
 				_flap_mats.append(mat)
 	else:

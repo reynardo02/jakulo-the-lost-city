@@ -480,3 +480,12 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
 - 2026-12-13, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`, je 3 Credits.
 - `01a27128-aca5-74e5-b70b-066b4f3c24ce`, animate, action 444 "Climbing Up Wall", 3 Credits, SUCCEEDED. Mit `tools/ice_climb_anim/retarget.gd` aufs Spielerskelett (mixamorig) übertragen → `assets/character/anims/ice_climb.res`, genutzt von `scripts/ice_wall.gd`.
 - `01a27128-b0cd-70dc-98c5-b9f27e5c70f7`, animate, action 482 "Grab Wall Midair Idle", 3 Credits, SUCCEEDED. Nicht verwendet (Sprung an die Wand, kein Hängen).
+
+## Schneegeier (Level 6, Schneeball-Vogel)
+
+- 2026-12-13, für PR 29 (Level-6-Ausbau Teil 2). Meshy CLI 0.4.0, text-to-3d, Standardmodell. Vorschau 20 + Refine 10 Credits (Textur 2k, PBR), Rest danach 1290.
+- Vorschau `01a2719c-6099-74e8-84d9-93ed3310dc31`, Refine `01a271a8-c535-739a-930b-9c233f295b57`.
+  - Prompt: large snow vulture in flight, wings fully spread horizontally, white and pale grey feathers with frost-blue tips, bald pale head, hooked beak, talons tucked, stylized fantasy game creature, low poly friendly, symmetric, top view readable silhouette
+  - Texturprompt: white and pale grey vulture feathers, frost-blue feather tips on wings and tail, bald pale pinkish-grey head, dark grey hooked beak, yellow-grey talons
+- Nachbearbeitung: gltf-transform 4 (optimize ohne Texturkompression, resize 1024, Farbe JPEG, simplify 0,25, dann simplify 0,12 mit error 0,01, zuletzt `dequantize`, weil Godot `KHR_mesh_quantization` nicht lädt). 25 000 Dreiecke, 2,9 MB statt 37 MB. Ablage `assets/level6/schneegeier.glb`.
+- Kein Rig (Meshy riggt keine Vögel). Das Modell steht aufrecht (Kopf +y, Bauch +z) und wird in `scripts/snowball_bird.gd` um 90° gekippt. Den Flügelschlag macht `assets/level6/bird_flap.gdshader` im Vertex-Shader.
