@@ -446,10 +446,10 @@ func _level_4() -> Node3D:
 	torch.name = "SpielerFackel"
 	torch.set_script(load("res://scripts/player_torch.gd"))
 	# 7 m, flacher Abfall: der nächste Skorpion bleibt bei etwa 5 bis 6 m lesbar
-	# Hell: 13 m, flacher Abfall (Pauls Wunsch, 13.12.2026)
-	torch.set("range_m", 13.0)
-	torch.set("energy", 5.0)
-	torch.set("attenuation", 0.6)
+	# Hell: 16 m, flacher Abfall (Pauls Wunsch, 13.12.2026: "noch heller")
+	torch.set("range_m", 16.0)
+	torch.set("energy", 8.0)
+	torch.set("attenuation", 0.5)
 	root.add_child(torch)
 	_player(root, Vector3(0, 0.2, 4))
 	_character(root, "Dorfbewohner", Vector3(2, 0, 2), "res://assets/village/villager.glb", Vector3(0, 180, 0), 1.7)
@@ -497,8 +497,8 @@ func _level_4() -> Node3D:
 	_hint(root, Vector3(0, 0, -37), "Große Skorpione kriechen auf dich zu. Schieß sie mit der Schlinge ab: %s", "sling")
 	# Dunkelgang
 	_corridor(root, "Dunkelgang", -52, -78, -1.75, 1.75, 0, 3.2, "stone", STONE_DARK)
-	_wall_torch(root, "FackelDunkel1", Vector3(-1.4, 0, -60), false)
-	_wall_torch(root, "FackelDunkel2", Vector3(1.4, 0, -72), false)
+	_wall_torch(root, "FackelDunkel1", Vector3(-1.4, 0, -60), true)
+	_wall_torch(root, "FackelDunkel2", Vector3(1.4, 0, -72), true)
 	# Höchstens drei große Skorpione: Quelle, Dunkelgang, Untere Sohle
 	_scorpion(root, "SkorpionDunkel", Vector3(0, 0.2, -72))
 	# Pflichtschacht
@@ -533,6 +533,12 @@ func _level_4() -> Node3D:
 	_coin(root, Vector3(0, -5.4, -92))
 	_coin(root, Vector3(1, -5.4, -108))
 	_portal(root, Vector3(0, 0, -131), "res://scenes/level_5.tscn")
+	# Brennende Wandfackeln entlang des Wegs (Pauls Wunsch: Level heller)
+	for torch_spec in [["FackelLehre", Vector3(-1.5, 0, -27)], ["FackelQuelle1", Vector3(-7.5, 0, -40)],
+			["FackelQuelle2", Vector3(7.5, 0, -50)], ["FackelVorSchacht", Vector3(1.6, 0, -79)],
+			["FackelUnten1", Vector3(-1.6, -6, -92)], ["FackelUnten2", Vector3(1.6, -6, -102)],
+			["FackelStollen1", Vector3(-5.5, 0, -122)], ["FackelStollen2", Vector3(5.5, 0, -130)]]:
+		_wall_torch(root, torch_spec[0], torch_spec[1], true)
 	# Stirnwände: wo ein breiter Raum an einen schmaleren Gang stößt, war der Rand offen
 	# und man (oder ein Skorpion) fiel neben dem Gang in den Abgrund.
 	var ends := _static(root, "Stirnwaende", Vector3.ZERO)
@@ -560,10 +566,10 @@ func _level_4() -> Node3D:
 func _cave_mood(root: Node3D) -> void:
 	var environment: Environment = (root.get_node("Welt") as WorldEnvironment).environment
 	environment.background_color = Color(0.012, 0.014, 0.018)
-	environment.ambient_light_color = Color(0.07, 0.085, 0.11)
-	environment.ambient_light_energy = 0.18
-	environment.fog_light_color = Color(0.03, 0.038, 0.05)
-	environment.fog_density = 0.06
+	environment.ambient_light_color = Color(0.12, 0.11, 0.1)
+	environment.ambient_light_energy = 0.45
+	environment.fog_light_color = Color(0.05, 0.05, 0.055)
+	environment.fog_density = 0.025
 	environment.fog_aerial_perspective = 0.0
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.6

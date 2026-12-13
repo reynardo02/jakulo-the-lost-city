@@ -96,6 +96,9 @@ states/Walking/node = SubResource("AnimationNodeAnimation_dqkch")
 states/Walking/position = Vector2(708.5, 79)
 transitions = ["Start", "Idle_9", SubResource("AnimationNodeStateMachineTransition_qlg0r"), "Walking", "Idle_9", SubResource("AnimationNodeStateMachineTransition_smehm"), "Idle_9", "Walking", SubResource("AnimationNodeStateMachineTransition_ur7pv"), "Idle_9", "Jump_with_Arms_Open", SubResource("AnimationNodeStateMachineTransition_dqkch"), "Jump_with_Arms_Open", "Idle_9", SubResource("AnimationNodeStateMachineTransition_tuyoq"), "Jump_with_Arms_Open", "Walking", SubResource("AnimationNodeStateMachineTransition_fjrip"), "Walking", "Jump_with_Arms_Open", SubResource("AnimationNodeStateMachineTransition_y4r1p"), "Jump_with_Arms_Open", "Rope_Hang_Idle", SubResource("AnimationNodeStateMachineTransition_rope_in"), "Rope_Hang_Idle", "Jump_with_Arms_Open", SubResource("AnimationNodeStateMachineTransition_rope_out"), "Idle_9", "Croc_Jaw_Brace", SubResource("AnimationNodeStateMachineTransition_hang_from_idle"), "Walking", "Croc_Jaw_Brace", SubResource("AnimationNodeStateMachineTransition_hang_from_walk"), "Jump_with_Arms_Open", "Croc_Jaw_Brace", SubResource("AnimationNodeStateMachineTransition_hang_from_jump"), "Croc_Jaw_Brace", "Croc_Jaw_Push", SubResource("AnimationNodeStateMachineTransition_pull_in"), "Croc_Jaw_Push", "Croc_Jaw_Brace", SubResource("AnimationNodeStateMachineTransition_pull_out"), "Croc_Jaw_Brace", "Jump_with_Arms_Open", SubResource("AnimationNodeStateMachineTransition_hang_out"), "Croc_Jaw_Push", "Jump_with_Arms_Open", SubResource("AnimationNodeStateMachineTransition_pull_escape")]
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_camarm"]
+radius = 0.25
+
 [node name="Player" type="CharacterBody3D" unique_id=1550146983 groups=["player"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 collision_layer = 2
@@ -108,8 +111,11 @@ shape = SubResource("CapsuleShape3D_h8c8n")
 [node name="CameraPivot" type="Node3D" parent="." unique_id=68330187]
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=2057674170]
-transform = Transform3D(-1, -2.262668e-08, 8.444392e-08, 0, 0.9659258, 0.25881904, -8.742278e-08, 0.25881904, -0.9659258, 0, 1.5, -1.5)
-spring_length = 1.5
+transform = Transform3D(-1, -2.262668e-08, 8.444392e-08, 0, 0.9659258, 0.25881904, -8.742278e-08, 0.25881904, -0.9659258, 0, 1.5, 0)
+collision_mask = 513
+shape = SubResource("SphereShape3D_camarm")
+spring_length = 3.0
+margin = 0.15
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=294662030]
 current = true

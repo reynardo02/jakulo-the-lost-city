@@ -8,6 +8,9 @@ const STEP := 0.52
 const CAVE_MAT := "res://assets/cave/cave_rock.tres"
 const MOUNTAIN_MAT := "res://assets/cave/mountain_rock.tres"
 
+## So weit läuft der Tunnelboden unter die Wände (m).
+const FLOOR_SKIRT := 0.75
+
 var _noise := FastNoiseLite.new()
 var _spec: Dictionary = {}
 var _tris := 0
@@ -52,13 +55,17 @@ func _level_4() -> Node3D:
 	_cap(shells, "QuelleSued", -52.0, -1, -8.0, 8.0, 0.0, 6.0, _aabb(-1.8, 0.0, -52.4, 1.8, 3.15, -51.6))
 	_tunnel(shells, "Dunkelgang", -1.75, 1.75, -52.0, -78.0, 0.0, 3.2, false, false, -63.0, -65.0)
 	# Pflichtschacht ist offen (Strahl bei z=-84 trifft nichts).
-	_tunnel(shells, "VorSchacht", -2.0, 2.0, -78.0, -82.8, 0.0, 3.4, false, false)
-	_tunnel(shells, "NachSchacht", -2.0, 2.0, -85.2, -90.0, 0.0, 3.4, false, false)
+	# Ein Stück über den Schacht hinweg, mit Loch im Boden: sonst klafften neben der
+	# schmaleren Schachtöffnung zwei schwarze Spalten.
+	_tunnel(shells, "VorSchacht", -2.0, 2.0, -78.0, -90.0, 0.0, 3.4, false, false, 9999.0, 9999.0,
+		[_aabb(-1.12, -1.0, -85.12, 1.12, 1.0, -82.88)])
 	_shaft(shells, "SchachtPflicht", 0.0, -84.0, 0.0, -6.0, 1.12, 3.2)
 	_rockfall(shells, "Geruell", _aabb(-2.1, 0.0, -89.8, 2.1, 3.35, -88.2))
-	_tunnel(shells, "UntereSohle", -2.0, 2.0, -86.0, -108.0, -6.0, 3.2, true, false)
+	_tunnel(shells, "UntereSohle", -2.0, 2.0, -85.0, -108.8, -6.0, 3.2, true, false)
 	_ramp(shells, "Rampe", -2.0, 2.0, -108.0, -6.0, -120.0, 0.0, 3.2, 5.0, true)
 	_tunnel(shells, "Stollenmund", -6.0, 6.0, -120.0, -134.0, 0.0, 5.0, false, false)
+	# Stirnseite zur Rampe: sonst sah man neben der Rampenöffnung ins Schwarze.
+	_cap(shells, "StollenNord", -120.0, 1, -6.0, 6.0, 0.0, 5.0, _aabb(-1.8, -0.5, -120.4, 1.8, 3.3, -119.6))
 	_puddles(root)
 	_drips(root, Vector3(0.2, 3.05, -64.0))
 	_drips(root, Vector3(-1.4, 5.4, -46.0))
@@ -120,7 +127,8 @@ func _root(node_name: String, hide: Array) -> Node3D:
 	return root
 
 
-func _tunnel(parent: Node, node_name: String, x0: float, x1: float, z_pos: float, z_neg: float, floor_y: float, ceiling: float, wet: bool, timber: bool, wet_hi: float = 9999.0, wet_lo: float = 9999.0) -> void:
+## floor_holes: Löcher im Boden (AABB), z. B. die Schachtöffnung.
+func _tunnel(parent: Node, node_name: String, x0: float, x1: float, z_pos: float, z_neg: float, floor_y: float, ceiling: float, wet: bool, timber: bool, wet_hi: float = 9999.0, wet_lo: float = 9999.0, floor_holes: Array = []) -> void:
 	_spec = {
 		"wet": wet, "timber": timber, "wet_hi": wet_hi, "wet_lo": wet_lo,
 		"floor_y": floor_y, "ceil_y": floor_y + ceiling - 0.12, "amp": 1.0,
@@ -133,7 +141,10 @@ func _tunnel(parent: Node, node_name: String, x0: float, x1: float, z_pos: float
 	var y1: float = _spec["ceil_y"]
 	var z0: float = minf(z_pos, z_neg)
 	var z1: float = maxf(z_pos, z_neg)
-	_grid(st, Vector3(ix0, y0, z0), Vector3(ix1 - ix0, 0, 0), Vector3(0, 0, z1 - z0), "floor", [], Vector3.UP)
+	# Der Boden reicht unter die Wände: die Wände sind nach außen versetzt, sonst bleibt
+	# an der Fuge ein Spalt, durch den man ins Schwarze sieht.
+	var skirt := 0.0 if ceiling < 1.2 else FLOOR_SKIRT
+	_grid(st, Vector3(ix0 - skirt, y0, z0), Vector3(ix1 - ix0 + 2.0 * skirt, 0, 0), Vector3(0, 0, z1 - z0), "floor", floor_holes, Vector3.UP)
 	if ceiling < 1.2:
 		_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
 		return
@@ -222,7 +233,33 @@ func _ramp(parent: Node, node_name: String, x0: float, x1: float, z_low: float, 
 			if i == 0 or i == nu:
 				# Seitenwand als Dreiecke direkt, unten an der Fläche, oben an der Decke.
 				pass
-	_commit_grid(st, positions, colors, nu, nv, [])
+	# Läuft die Rampe nach -z, ist das Gitter gespiegelt und die Fläche zeigte nach unten
+	# (von oben unsichtbar: man sah ins Schwarze). Dann die Reihenfolge umdrehen.
+	var descending_z := z_high < z_low
+	if descending_z:
+		_commit_grid_flipped_u(st, positions, colors, nu, nv)
+	else:
+		_commit_grid(st, positions, colors, nu, nv, [])
+	# Decke über der Rampe (fehlte: vom Stollen aus sah man über der Rampe ins Schwarze).
+	var cpos := PackedVector3Array()
+	var ccol := PackedColorArray()
+	cpos.resize(positions.size())
+	ccol.resize(positions.size())
+	for j in nv + 1:
+		var t := float(j) / float(nv)
+		var z := lerpf(z_low, z_high, t)
+		var top := lerpf(y_low + ceil_low, y_high + ceil_high, t)
+		for i in nu + 1:
+			var x := lerpf(x0 - 0.3, x1 + 0.3, float(i) / float(nu))
+			var base := Vector3(x, top, z)
+			var hang := (0.15 + 0.35 * (0.5 + 0.5 * _n(base))) * 0.65
+			var p := base + Vector3(0, -hang, 0)
+			cpos[j * cols + i] = p
+			ccol[j * cols + i] = _color(p, "ceil")
+	if descending_z:
+		_commit_grid(st, cpos, ccol, nu, nv, [])
+	else:
+		_commit_grid_flipped_u(st, cpos, ccol, nu, nv)
 	# Seitenwände entlang der Rampe.
 	for side_v in [-1.0, 1.0]:
 		var side: float = side_v
