@@ -496,7 +496,15 @@ func _level_4() -> Node3D:
 	_slab(root, "VorSchacht", Vector3(0, -0.5, -80.4), Vector3(4, 1, 4.8), "stone", STONE)
 	_slab(root, "NachSchacht", Vector3(0, -0.5, -86.6), Vector3(4, 1, 2.8), "stone", STONE)
 	_walls_along(root, "SchachtWaendeOben", -78, -90, -2, 2, 0, 3.4)
-	_shaft(root, "SchachtPflicht", Vector3(0, 0, -84), -6)
+	# Unten offen zur Sohle (deren Decke liegt bei y = -2,8), mit Boden und Seitenwänden.
+	# Ohne Boden fiel man hier bis in den Abgrund.
+	_shaft(root, "SchachtPflicht", Vector3(0, 0, -84), -6, 3.2)
+	_slab(root, "SchachtPflichtBoden", Vector3(0, -6.5, -84.1), Vector3(4.4, 1, 4.2), "stone", STONE_DARK)
+	var shaft_sides := _static(root, "SchachtPflichtSeiten", Vector3(0, -3, -84.1), "")
+	_shape_box(shaft_sides, Vector3(0.4, 6, 4.2), Vector3(-2.2, 0, 0), _mat(STONE_DARK))
+	_shape_box(shaft_sides, Vector3(0.4, 6, 4.2), Vector3(2.2, 0, 0), _mat(STONE_DARK))
+	_slab(root, "SchachtPflichtRandLinks", Vector3(-1.55, -0.5, -84), Vector3(0.9, 1, 2.4), "stone", STONE)
+	_slab(root, "SchachtPflichtRandRechts", Vector3(1.55, -0.5, -84), Vector3(0.9, 1, 2.4), "stone", STONE)
 	_slab(root, "Geruell", Vector3(0, 1.4, -89), Vector3(4.2, 2.8, 1.4), "", STONE_DARK)
 	_corridor(root, "UntereSohle", -86, -108, -2, 2, -6, 3.2, "water", Color(0.2, 0.18, 0.16))
 	_wet_stone(root.get_node("UntereSohle"))
@@ -577,13 +585,16 @@ func _walls_along(parent: Node, node_name: String, z0: float, z1: float, x0: flo
 	_shape_box(body, Vector3(x1 - x0, 0.3, length), Vector3(0, ceiling, 0), wall)
 
 
-func _shaft(parent: Node, node_name: String, hole: Vector3, landing_y: float) -> void:
+## front_opening: so viele Meter über der Landung bleibt die vordere Wand (-Z) offen,
+## damit man unten in einen Gang weiterläuft. 0 = rundum geschlossen.
+func _shaft(parent: Node, node_name: String, hole: Vector3, landing_y: float, front_opening: float = 0.0) -> void:
 	var body := _static(parent, node_name, hole, "")
 	var wall := _mat(STONE_DARK)
 	var depth := hole.y - landing_y
+	var front := depth - front_opening
 	_shape_box(body, Vector3(0.3, depth, 2.6), Vector3(-1.25, -depth * 0.5, 0), wall)
 	_shape_box(body, Vector3(0.3, depth, 2.6), Vector3(1.25, -depth * 0.5, 0), wall)
-	_shape_box(body, Vector3(2.6, depth, 0.3), Vector3(0, -depth * 0.5, -1.25), wall)
+	_shape_box(body, Vector3(2.6, front, 0.3), Vector3(0, -front * 0.5, -1.25), wall)
 	_shape_box(body, Vector3(2.6, depth, 0.3), Vector3(0, -depth * 0.5, 1.25), wall)
 	var area := Area3D.new()
 	area.name = "Landung"
