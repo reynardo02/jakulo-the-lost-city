@@ -448,13 +448,13 @@ func _level_4() -> Node3D:
 	line.set_script(load("res://scripts/line_moment.gd"))
 	line.set("once_flag", "l4_mouth_seen")
 	line.set("speaker", "Dorfbewohner")
-	line.set("line", "Ich warte hier. Unter der Erde kenne ich mich nicht aus.")
+	line.set("line", "Hier, nimm meine Fackel. Sie geht nicht aus. Ich warte hier, unter der Erde kenne ich mich nicht aus.")
 	root.add_child(line)
 	_corridor(root, "Mund", 8, -14, -3, 3, 0, 4.0, "stone", DIRT)
 	_checkpoint(root, "l4_mund", Vector3(0, 0, -8))
 	_coin(root, Vector3(-1, 0.6, -6))
 	_coin(root, Vector3(1, 0.6, -12))
-	_hint(root, Vector3(0, 0, -4), "Dahinter wird es dunkel. Nimm die Fackel von der Wand mit.", "")
+	_hint(root, Vector3(0, 0, -4), "Dahinter wird es dunkel. Fackel an / aus: %s", "torch")
 	_wall_torch(root, "FackelMund", Vector3(-1.6, 0, -4), true)
 	# Lehre mit Übungsschacht
 	_slab(root, "LehreVorne", Vector3(0, -0.5, -23.55), Vector3(4, 1, 18.9), "stone", STONE)
@@ -484,14 +484,14 @@ func _level_4() -> Node3D:
 	note.set("note_id", "cave")
 	_coin(root, Vector3(2, 0.6, -42))
 	_stalactite(root, Vector3(-3, 5.2, -48))
+	_scorpion(root, "SkorpionQuelle", Vector3(-3, 0.2, -50))
+	_hint(root, Vector3(0, 0, -37), "Große Skorpione kriechen auf dich zu. Schieß sie mit der Schlinge ab: %s", "sling")
 	# Dunkelgang
 	_corridor(root, "Dunkelgang", -52, -78, -1.75, 1.75, 0, 3.2, "stone", STONE_DARK)
 	_wall_torch(root, "FackelDunkel1", Vector3(-1.4, 0, -60), false)
 	_wall_torch(root, "FackelDunkel2", Vector3(1.4, 0, -72), false)
-	var douse := _area_box(root, "Tropf", Vector3(0, 1.2, -64), Vector3(3.2, 2.4, 2), "res://scripts/douse_zone.gd")
-	douse.set("message", "Das Wasser löscht die Flamme.")
-	_scorpion(root, "SkorpionDunkel", Vector3(0, 0.2, -68), Vector3(2.4, 0, 0))
-	_hint(root, Vector3(0, 0, -54), "Die Schlinge hält den Skorpion auf. %s", "sling")
+	# Höchstens drei große Skorpione: Quelle, Dunkelgang, Untere Sohle
+	_scorpion(root, "SkorpionDunkel", Vector3(0, 0.2, -72))
 	# Pflichtschacht
 	_slab(root, "VorSchacht", Vector3(0, -0.5, -80.4), Vector3(4, 1, 4.8), "stone", STONE)
 	_slab(root, "NachSchacht", Vector3(0, -0.5, -86.6), Vector3(4, 1, 2.8), "stone", STONE)
@@ -508,7 +508,7 @@ func _level_4() -> Node3D:
 	_wet_stone(root.get_node("UntereSohle"))
 	_checkpoint(root, "l4_untere", Vector3(0, -6, -86))
 	_spider(root, "SpinneUnten", Vector3(0, -2.8, -96))
-	_scorpion(root, "SkorpionUnten", Vector3(0, -5.8, -104), Vector3(2.2, 0, 0))
+	_scorpion(root, "SkorpionUnten", Vector3(0, -5.8, -104))
 	_jewel(root, "Juwel2", Vector3(2.2, -4.6, -98), "jewel_l4_2")
 	_kill(root, "Riss", Vector3(-4.2, -12, -100), Vector3(1.6, 6, 16))
 	_ramp(root, "Rampe", -120, -108, 0, -6, -2, 2, "stone", STONE)
@@ -523,6 +523,20 @@ func _level_4() -> Node3D:
 	_coin(root, Vector3(0, -5.4, -92))
 	_coin(root, Vector3(1, -5.4, -108))
 	_portal(root, Vector3(0, 0, -131), "res://scenes/level_5.tscn")
+	# Stirnwände: wo ein breiter Raum an einen schmaleren Gang stößt, war der Rand offen
+	# und man (oder ein Skorpion) fiel neben dem Gang in den Abgrund.
+	var ends := _static(root, "Stirnwaende", Vector3.ZERO)
+	var end_mat := _mat(STONE_DARK)
+	_shape_box(ends, Vector3(6.45, 4, 0.4), Vector3(0, 2, 8.2), end_mat)
+	_shape_box(ends, Vector3(1.2, 4, 0.4), Vector3(-2.6, 2, -14.2), end_mat)
+	_shape_box(ends, Vector3(1.2, 4, 0.4), Vector3(2.6, 2, -14.2), end_mat)
+	_shape_box(ends, Vector3(6.2, 6, 0.4), Vector3(-5.1, 3, -35.8), end_mat)
+	_shape_box(ends, Vector3(6.2, 6, 0.4), Vector3(5.1, 3, -35.8), end_mat)
+	_shape_box(ends, Vector3(6.45, 6, 0.4), Vector3(-4.975, 3, -52.2), end_mat)
+	_shape_box(ends, Vector3(6.45, 6, 0.4), Vector3(4.975, 3, -52.2), end_mat)
+	_shape_box(ends, Vector3(4.2, 5, 0.4), Vector3(-4.1, 2.5, -119.8), end_mat)
+	_shape_box(ends, Vector3(4.2, 5, 0.4), Vector3(4.1, 2.5, -119.8), end_mat)
+	_shape_box(ends, Vector3(12.4, 5, 0.4), Vector3(0, 2.5, -134.2), end_mat)
 	_kill(root, "Abgrund", Vector3(0, -24, -60), Vector3(40, 2, 180))
 	_cave_mood(root)
 	return root
@@ -670,37 +684,26 @@ func _spider(parent: Node, node_name: String, pos: Vector3) -> void:
 	parent.add_child(node)
 
 
-func _scorpion(parent: Node, node_name: String, pos: Vector3, patrol: Vector3) -> void:
+## Großer Skorpion (giant_scorpion.gd): kriecht auf den Spieler zu, ein Schlingentreffer erledigt ihn.
+func _scorpion(parent: Node, node_name: String, pos: Vector3) -> void:
 	var body := CharacterBody3D.new()
 	body.name = node_name
 	body.position = pos
-	body.collision_layer = 1
-	body.collision_mask = 1
-	body.set_script(load("res://scripts/crawler.gd"))
-	body.set("patrol_offset", patrol)
+	body.set_script(load("res://scripts/giant_scorpion.gd"))
 	var shape := CollisionShape3D.new()
+	shape.name = "Form"
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.22
-	capsule.height = 0.7
+	capsule.radius = 0.5
+	capsule.height = 1.8
 	shape.shape = capsule
 	shape.rotation_degrees = Vector3(90, 0, 0)
-	shape.position.y = 0.22
+	shape.position.y = 0.5
 	body.add_child(shape)
 	var model := (load("res://scenes/props/scorpion.tscn") as PackedScene).instantiate()
 	model.name = "Model"
-	model.position.y = 0.15
+	model.position.y = 0.3
+	model.scale = Vector3.ONE * 2.6
 	body.add_child(model)
-	var touch := Area3D.new()
-	touch.name = "Touch"
-	touch.collision_layer = 0
-	touch.collision_mask = 2
-	var touch_shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 0.55
-	touch_shape.shape = sphere
-	touch_shape.position.y = 0.25
-	touch.add_child(touch_shape)
-	body.add_child(touch)
 	parent.add_child(body)
 
 

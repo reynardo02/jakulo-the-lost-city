@@ -17,7 +17,7 @@ func check(ok: bool, label: String) -> void:
 
 func _run() -> void:
 	_test_notes()
-	_test_crawler_radius()
+	_test_scorpion_count()
 	_test_glb_magic()
 	await _test_push()
 	await _test_player_torch()
@@ -41,14 +41,16 @@ func _test_notes() -> void:
 	check(state.LEVELS[5].scene == "res://scenes/level_6.tscn", "LEVELS level_6")
 
 
-func _test_crawler_radius() -> void:
-	var body := CharacterBody3D.new()
-	body.set_script(load("res://scripts/crawler.gd"))
-	check(is_equal_approx(body.notice_radius_for(0.0), 0.8), "Skorpion im Stand nur Berührung")
-	check(is_equal_approx(body.notice_radius_for(1.0), 6.0), "Skorpion hört Rennen auf 6 m")
-	check(body.notice_radius_for(0.12) < 3.2, "Schleichen bleibt unter 3,2 m")
-	body.free()
-
+func _test_scorpion_count() -> void:
+	var level: Node3D = (load("res://scenes/level_4.tscn") as PackedScene).instantiate()
+	var count := 0
+	for node in level.get_children():
+		if node.get_script() == load("res://scripts/giant_scorpion.gd"):
+			count += 1
+			var model := node.get_node("Model") as Node3D
+			check(model.scale.x > 2.0, "Level 4: %s ist groß" % node.name)
+	check(count >= 1 and count <= 3, "Level 4: höchstens 3 große Skorpione (%d)" % count)
+	level.free()
 
 func _test_glb_magic() -> void:
 	var script = load("res://scripts/prop_mesh.gd")
@@ -137,29 +139,15 @@ func _test_player_torch() -> void:
 	var state = root.get_node("GameState")
 	state.reset()
 	await process_frame
-	check(not state.has_torch and not flame.visible, "Fackel: ohne Fund kein Licht")
+	check(not state.has_torch and not flame.visible, "Fackel: ohne Fackel kein Licht")
 	check(not state.toggle_torch(), "Fackel: ohne Fackel lässt sich nichts schalten")
-	var mouth := level.get_node("FackelMund")
-	mouth._take_torch()
+	check(state.grant_torch() and state.is_torch_lit(), "Fackel: vom Dorfbewohner, brennt")
 	await process_frame
-	check(state.has_torch and state.is_torch_lit() and flame.visible, "Fackel: an der Wandfackel genommen, brennt")
+	check(flame.visible, "Fackel: Licht an")
 	check(not state.grant_torch(), "Fackel: zweiter Fund stapelt nicht")
 	check(state.toggle_torch() and not flame.visible, "Fackel: Taste schaltet aus")
 	check(state.toggle_torch() and flame.visible, "Fackel: Taste schaltet an")
-	torch.extinguish()
-	check(state.torch_wet and not flame.visible, "Fackel: Tropfwasser löscht")
-	check(not state.toggle_torch() and not flame.visible, "Fackel: nass geht sie per Taste nicht an")
-	torch.relight()
-	state.toggle_torch()
-	state.douse_torch()
-	check(state.torch_wet and not state.torch_on, "Fackel: auch ausgeschaltet wird sie nass")
-	torch.relight()
-	check(state.is_torch_lit() and flame.visible, "Fackel: Wandfackel zündet die nasse wieder an")
-	state.toggle_torch()
-	torch.relight()
-	check(not state.is_torch_lit(), "Fackel: Wandfackel zündet eine ausgeschaltete nicht ungefragt an")
-	state.toggle_torch()
-	state.douse_torch()
+	check(not state.has_method("douse_torch"), "Fackel: wird nicht nass")
 	current_scene = null
 	level.free()
 	await process_frame
@@ -167,7 +155,7 @@ func _test_player_torch() -> void:
 	root.add_child(again)
 	current_scene = again
 	await process_frame
-	check(state.has_torch and state.is_torch_lit(), "Fackel: nach neuem Laden trocken, Besitz bleibt")
+	check(state.has_torch and state.is_torch_lit(), "Fackel: nach neuem Laden Besitz und Schalter bleiben")
 	current_scene = null
 	again.free()
 	await process_frame

@@ -125,11 +125,11 @@ const NOTES := {
 	},
 	"torch": {
 		"title": "Fackeln",
-		"text": "Die eigene Flamme reicht nur wenige Meter und lässt sich an- und ausmachen. Wandfackeln bleiben an, wenn man sie anzündet. Tropfwasser macht die getragene Fackel nass, auch wenn sie aus ist. An einer brennenden Fackel fängt sie wieder.",
+		"text": "Der Dorfbewohner hat sie mir am Höhleneingang gegeben. Sie geht nicht aus und wird nicht nass, ich kann sie nur selbst an- und ausmachen. Ihr Licht reicht wenige Meter. Wandfackeln bleiben an, wenn man sie anzündet.",
 	},
 	"scorpion": {
 		"title": "Skorpione",
-		"text": "Im Stand bemerken sie einen kaum. Wer schleicht, kommt näher heran als wer rennt. Nasser Boden ist lauter. Die Schlinge betäubt sie für einen Moment. Der Stoß kommt nach einem kurzen Heben.",
+		"text": "Groß wie ein Hund. Sobald sie mich sehen, kriechen sie langsam auf mich zu, auch wenn ich schleiche. Wer zu nahe kommt, wird gestochen. Ein Treffer mit der Schlinge, dann sind sie weg.",
 	},
 	"spider": {
 		"title": "Spinnen",
@@ -172,13 +172,11 @@ var has_bottle := false
 var bottle_full := false
 ## Portal nach Level 2 ohne Flasche: kein stilles Nachreichen beim direkten Laden von Level 3.
 var _skip_debug_bottle := false
-## Fackel: Ausrüstung wie die Flasche, Fund an der brennenden Wandfackel im Mund von Level 4.
-## torch_on ist der Schalter des Spielers, torch_wet setzt Tropfwasser (an einer brennenden
-## Wandfackel trocknet und brennt sie wieder). Leuchten tut sie nur, wenn beides passt.
-## Besitz und Schalter bleiben über Tod und Levelwechsel, nass nur bis zum nächsten Laden.
+## Fackel: Ausrüstung wie die Flasche, der Dorfbewohner gibt sie am Anfang von Level 4.
+## torch_on ist der Schalter des Spielers. Sie geht nie von selbst aus und wird nicht nass.
+## Besitz und Schalter bleiben über Tod und Levelwechsel.
 var has_torch := false
 var torch_on := false
-var torch_wet := false
 var coins: int = 0
 var score: int = 0
 var items: Dictionary = {}           # Item-ID -> Anzahl
@@ -351,16 +349,15 @@ func refill_bottle() -> bool:
 # ---------- Fackel ----------
 
 func is_torch_lit() -> bool:
-	return has_torch and torch_on and not torch_wet
+	return has_torch and torch_on
 
 
-## Einmaliger Fund (brennende Wandfackel in Level 4). Brennt sofort. false, wenn schon da.
+## Einmalig vom Dorfbewohner in Level 4. Brennt sofort. false, wenn schon da.
 func grant_torch() -> bool:
 	if has_torch:
 		return false
 	has_torch = true
 	torch_on = true
-	torch_wet = false
 	_emit_torch()
 	return true
 
@@ -375,44 +372,10 @@ func toggle_torch() -> bool:
 	if get_tree().get_nodes_in_group("player_torch").is_empty():
 		flash_message("Hier ist es hell genug.", 1.2)
 		return false
-	if not torch_on and torch_wet:
-		flash_message("Die Fackel ist nass. An einer brennenden Fackel fängt sie wieder.", 2.0)
-		_play_cue(DENY_SOUND, 1.0)
-		return false
 	torch_on = not torch_on
 	_emit_torch()
 	flash_message("Fackel an." if torch_on else "Fackel aus.", 1.0)
 	return true
-
-
-## Tropfwasser. true, wenn sie dadurch ausging (oder nass wurde).
-func douse_torch() -> bool:
-	if not has_torch or torch_wet:
-		return false
-	var was_lit := is_torch_lit()
-	torch_wet = true
-	torch_on = false
-	_emit_torch()
-	return was_lit
-
-
-## Brennende Wandfackel: trocknet und zündet die getragene wieder an.
-## Nur eine nasse Fackel wird angezündet, eine bewusst ausgeschaltete bleibt aus.
-func relight_torch() -> bool:
-	if not has_torch or not torch_wet:
-		return false
-	torch_wet = false
-	torch_on = true
-	_emit_torch()
-	return true
-
-
-## Neues Laden eines Levels: Nässe ist vergessen, der Schalter bleibt.
-func dry_torch() -> void:
-	if torch_wet:
-		torch_wet = false
-		torch_on = true
-		_emit_torch()
 
 
 func _emit_torch() -> void:
@@ -436,7 +399,6 @@ func reset() -> void:
 	bottle_changed.emit(false)
 	has_torch = false
 	torch_on = false
-	torch_wet = false
 	_emit_torch()
 	coins = 0
 	score = 0
@@ -871,7 +833,7 @@ func _update_torch_hud() -> void:
 		_torch_icon.lit = lit
 		_torch_icon.queue_redraw()
 	if _torch_label:
-		var state := "an" if lit else ("nass" if torch_wet else "aus")
+		var state := "an" if lit else "aus"
 		_torch_label.text = "Fackel: %s\n%s" % [state, action_label("torch")]
 		_torch_label.add_theme_color_override(
 			"font_color", Color(1.0, 0.72, 0.35) if lit else Color(0.82, 0.82, 0.82))

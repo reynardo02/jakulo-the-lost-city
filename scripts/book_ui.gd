@@ -186,7 +186,7 @@ func _inventory_bbcode() -> String:
 	if not GameState.has_torch:
 		text += "Fackel: noch nicht (Wandfackel im Höhlenmund von Level 4)\n"
 	else:
-		var torch_state := "an" if GameState.is_torch_lit() else ("nass" if GameState.torch_wet else "aus")
+		var torch_state := "an" if GameState.is_torch_lit() else "aus"
 		text += "Fackel: %s\nAn / aus: %s    Nass? An einer brennenden Fackel anzünden\n" % [
 			torch_state, GameState.action_label("torch")]
 	if GameState.items.is_empty():
