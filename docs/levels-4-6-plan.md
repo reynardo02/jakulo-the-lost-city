@@ -297,7 +297,7 @@ Neue Dateien:
 
 ### `scripts/player_torch.gd` (Node3D im Level)
 
-Hängt ein `OmniLight3D` per `RemoteTransform3D` an den Spieler. `@export range_m := 7.0`, `energy := 2.2`, `light_color`. `func extinguish()` und `func relight()`. `is_lit` lesbar. Gruppe `player_torch`. Level 4 und 5 legen einen Knoten an, Level 6 nicht. Schatten aus.
+Ein `OmniLight3D`, dessen Knoten jeden Frame der Spielerposition folgt (kein `RemoteTransform3D` an der Fackel: das schrieb die Fackel-Transform auf den Spieler). `@export range_m := 7.0`, `energy := 2.2`, `attenuation := 1.0`, `light_color`. Level 4 setzt `energy = 1.8`, `attenuation = 0.45`. `func extinguish()` und `func relight()`. `is_lit` lesbar. Gruppe `player_torch`. Level 4 und 5 legen einen Knoten an, Level 6 nicht. Schatten aus.
 
 ### `scripts/wall_torch.gd` (Node3D)
 

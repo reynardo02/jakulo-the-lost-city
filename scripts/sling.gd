@@ -232,13 +232,15 @@ func _update_markers(player: Node3D) -> void:
 	var wanted: Array[Node3D] = _valid_targets(player) if player else ([] as Array[Node3D])
 	for target in _markers.keys():
 		if not is_instance_valid(target) or not (target in wanted):
-			var old: Sprite3D = _markers[target]
+			# Untypisiert: nach einem Szenenwechsel ist der Marker schon mit der Szene freigegeben
+			var old = _markers[target]
 			if is_instance_valid(old):
 				old.queue_free()
 			_markers.erase(target)
 	for target in wanted:
-		var marker: Sprite3D = _markers.get(target)
-		if not is_instance_valid(marker):
+		var existing = _markers.get(target)
+		var marker: Sprite3D = existing if is_instance_valid(existing) else null
+		if marker == null:
 			marker = _make_marker()
 			get_tree().current_scene.add_child(marker)
 			_markers[target] = marker

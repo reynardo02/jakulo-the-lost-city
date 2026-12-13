@@ -437,6 +437,9 @@ func _level_4() -> Node3D:
 	var torch := Node3D.new()
 	torch.name = "SpielerFackel"
 	torch.set_script(load("res://scripts/player_torch.gd"))
+	# 7 m, flacher Abfall: der nächste Skorpion bleibt bei etwa 5 bis 6 m lesbar
+	torch.set("energy", 1.8)
+	torch.set("attenuation", 0.45)
 	root.add_child(torch)
 	_player(root, Vector3(0, 0.2, 4))
 	_character(root, "Dorfbewohner", Vector3(2, 0, 2), "res://assets/village/villager.glb", Vector3(0, 180, 0), 1.7)
@@ -496,6 +499,7 @@ func _level_4() -> Node3D:
 	_shaft(root, "SchachtPflicht", Vector3(0, 0, -84), -6)
 	_slab(root, "Geruell", Vector3(0, 1.4, -89), Vector3(4.2, 2.8, 1.4), "", STONE_DARK)
 	_corridor(root, "UntereSohle", -86, -108, -2, 2, -6, 3.2, "water", Color(0.2, 0.18, 0.16))
+	_wet_stone(root.get_node("UntereSohle"))
 	_checkpoint(root, "l4_untere", Vector3(0, -6, -86))
 	_spider(root, "SpinneUnten", Vector3(0, -2.8, -96))
 	_scorpion(root, "SkorpionUnten", Vector3(0, -5.8, -104), Vector3(2.2, 0, 0))
@@ -514,7 +518,54 @@ func _level_4() -> Node3D:
 	_coin(root, Vector3(1, -5.4, -108))
 	_portal(root, Vector3(0, 0, -131), "res://scenes/level_5.tscn")
 	_kill(root, "Abgrund", Vector3(0, -24, -60), Vector3(40, 2, 180))
+	_cave_mood(root)
 	return root
+
+
+## Level 4: dunkle Höhle. Kühles, schwaches Ambient und dunkler Nebel, damit hinter dem
+## Fackelschein nur Silhouetten bleiben. Glow für die Flammen, Volumen-Nebel und
+## Bildschirmspiegelung nur als Zugabe auf "Hoch" (GameSettings schaltet beide auf "Niedrig" ab).
+## Auf "Niedrig" tragen Ambient und Nebelfarbe allein, deshalb nicht dunkler ziehen.
+func _cave_mood(root: Node3D) -> void:
+	var environment: Environment = (root.get_node("Welt") as WorldEnvironment).environment
+	environment.background_color = Color(0.012, 0.014, 0.018)
+	environment.ambient_light_color = Color(0.07, 0.085, 0.11)
+	environment.ambient_light_energy = 0.18
+	environment.fog_light_color = Color(0.03, 0.038, 0.05)
+	environment.fog_density = 0.06
+	environment.fog_aerial_perspective = 0.0
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.6
+	environment.glow_bloom = 0.04
+	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	environment.glow_hdr_threshold = 0.9
+	environment.volumetric_fog_enabled = true
+	environment.volumetric_fog_density = 0.008
+	environment.volumetric_fog_albedo = Color(0.4, 0.38, 0.36)
+	environment.volumetric_fog_length = 24.0
+	environment.ssr_enabled = true
+	environment.ssr_max_steps = 48
+	environment.ssr_fade_in = 0.3
+	environment.ssr_fade_out = 1.5
+	# Wandfackel-Flammen über die Glow-Schwelle heben. Die Omnis bleiben ohne Schatten.
+	for node in root.get_children():
+		if node.get_script() == load("res://scripts/wall_torch.gd"):
+			var flame := node.get_node("Flame") as MeshInstance3D
+			(flame.mesh.material as StandardMaterial3D).emission_energy_multiplier = 4.0
+
+
+## Nasser Stein: dunkler und glatt, damit Fackellicht Glanzlichter wirft.
+## Erstes Mesh ist der Boden, die übrigen teilen sich das Wandmaterial.
+func _wet_stone(body: Node3D) -> void:
+	var meshes := body.find_children("*", "MeshInstance3D", false, false)
+	var floor_mat := (meshes[0] as MeshInstance3D).mesh.material as StandardMaterial3D
+	floor_mat.albedo_color = Color(0.11, 0.1, 0.09)
+	floor_mat.metallic_specular = 0.9
+	floor_mat.roughness = 0.08
+	var wall_mat := (meshes[1] as MeshInstance3D).mesh.material as StandardMaterial3D
+	wall_mat.albedo_color = Color(0.1, 0.095, 0.09)
+	wall_mat.metallic_specular = 0.6
+	wall_mat.roughness = 0.45
 
 
 func _walls_along(parent: Node, node_name: String, z0: float, z1: float, x0: float, x1: float, floor_y: float, ceiling: float) -> void:

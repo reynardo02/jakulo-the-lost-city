@@ -20,6 +20,7 @@ func _run() -> void:
 	_test_crawler_radius()
 	_test_glb_magic()
 	await _test_push()
+	await _test_player_torch()
 	await _test_level("res://scenes/level_4.tscn", "res://scenes/level_5.tscn", ["l4_mund", "l4_tropf", "l4_untere", "l4_stollen"])
 	await _test_level("res://scenes/level_5.tscn", "res://scenes/level_6.tscn", ["l5_einfahrt", "l5_wahl", "l5_sumpf", "l5_ausgang"])
 	await _test_level("res://scenes/level_6.tscn", "res://scenes/act2_end.tscn", ["l6_axt", "l6_wand1", "l6_grat", "l6_wand2"])
@@ -110,6 +111,30 @@ func _test_level(path: String, next_scene: String, checkpoints: Array) -> void:
 			has_player = true
 	check(has_player, path + " hat den Spieler")
 	level.queue_free()
+	await process_frame
+
+
+## Die getragene Fackel folgt dem Spieler und zieht ihn nicht zu sich.
+func _test_player_torch() -> void:
+	var level: Node3D = (load("res://scenes/level_4.tscn") as PackedScene).instantiate()
+	root.add_child(level)
+	current_scene = level
+	var player := level.get_node("Player") as Node3D
+	var torch := level.get_node("SpielerFackel") as Node3D
+	await process_frame
+	check(player.global_position.distance_to(Vector3(0, 0.2, 4)) < 0.3, "Level 4: Spieler startet am Spawn, nicht am Fackelknoten")
+	player.global_position = Vector3(0, 0.2, -44)
+	await process_frame
+	await process_frame
+	check(torch.global_position.distance_to(player.global_position) < 0.01, "Level 4: Fackel folgt dem Spieler")
+	var flame := torch.get_node("Flame") as OmniLight3D
+	check(not flame.shadow_enabled and is_equal_approx(flame.omni_range, 7.0), "Level 4: Fackel 7 m ohne Schatten")
+	for node in level.get_children():
+		if node.get_script() == load("res://scripts/wall_torch.gd"):
+			for light in node.find_children("*", "OmniLight3D", false, false):
+				check(not (light as OmniLight3D).shadow_enabled, "Level 4: %s ohne Schatten" % node.name)
+	current_scene = null
+	level.free()
 	await process_frame
 
 
