@@ -1,8 +1,8 @@
 extends Node3D
 ## Krokodil als Trittstein wie in Pitfall.
 ## Es liegt mit geschlossenem Maul im Wasser. Erst wenn der Spieler es berührt, zuckt es
-## kurz (Reaktionszeit) und reißt dann das Maul auf. Ist der Spieler noch darauf, wird er
-## gepackt, sonst schnappt es ins Leere. Beim Packen bäumt sich das Krokodil
+## kurz (Reaktionszeit) und reißt dann das Maul auf. Steht der Spieler noch darauf, wird er
+## gepackt, sonst schnappt es ins Leere (wer schon abgesprungen ist, kommt davon). Beim Packen bäumt sich das Krokodil
 ## senkrecht auf, der Spieler steckt zwischen den Kiefern und hält sie mit je einer Hand
 ## am Ober- und am Unterkiefer auseinander. Jedes Drücken von "jump" stemmt das Maul ein
 ## Stück weiter auf; beim letzten Stoß springt er heraus. Schafft er es nicht rechtzeitig,
@@ -197,6 +197,12 @@ func _physics_process(delta: float) -> void:
 		# Zucken um die Längsachse
 		var phase := (warning_time - _time_left) / maxf(warning_time, 0.01)
 		_model.rotation.z = _rest.basis.get_euler().z + deg_to_rad(shake_degrees) * sin(phase * TAU * 3.0)
+	if _state == State.OPEN:
+		# wer erst während des offenen Mauls auf dem Krokodil landet, wird jetzt gepackt
+		for body in _bite_area.get_overlapping_bodies():
+			_bite(body)
+		if _state != State.OPEN:
+			return
 	if _time_left > 0.0:
 		return
 	match _state:
@@ -204,6 +210,21 @@ func _physics_process(delta: float) -> void:
 			_open()
 		State.OPEN:
 			_close()
+
+
+## true, wenn der Körper am Boden ist und dieser Boden das Krokodil ist.
+func _stands_on_me(body: Node3D) -> bool:
+	var character := body as CharacterBody3D
+	if character == null:
+		return true
+	if not character.is_on_floor():
+		return false
+	for i in character.get_slide_collision_count():
+		var hit := character.get_slide_collision(i)
+		var collider := hit.get_collider() as Node
+		if collider and is_ancestor_of(collider) and hit.get_normal().y > 0.5:
+			return true
+	return false
 
 
 func _player_on_top() -> bool:
@@ -249,6 +270,10 @@ func _on_bite_area_body_entered(body: Node3D) -> void:
 
 func _bite(body: Node3D) -> void:
 	if _state != State.OPEN or not body.is_in_group("player"):
+		return
+	# Nur wer wirklich auf dem Krokodil steht, wird gepackt. Wer schon abgesprungen
+	# ist und noch durch die BiteArea fliegt, kommt davon.
+	if not _stands_on_me(body):
 		return
 	_victim = body
 	GameState.unlock_note(note_id)

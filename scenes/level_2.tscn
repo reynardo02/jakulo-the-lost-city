@@ -906,28 +906,28 @@ transform = Transform3D(1.21, 0, 0, 0, 1, 0, 0, 0, 1.21, 16, -1, -116)
 
 [node name="Crocodile1" parent="Umgebung/animals" unique_id=1322506865 instance=ExtResource("4_croc")]
 transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -25.2)
-warning_time = 0.65
+warning_time = 1.0
 open_time = 0.5
 snap_interval = 3.6
 snap_offset = 0.0
 
 [node name="Crocodile2" parent="Umgebung/animals" unique_id=1919710718 instance=ExtResource("4_croc")]
 transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -29.9)
-warning_time = 0.65
+warning_time = 1.0
 open_time = 0.5
 snap_interval = 3.6
 snap_offset = 0.9
 
 [node name="Crocodile3" parent="Umgebung/animals" unique_id=1223401913 instance=ExtResource("4_croc")]
 transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -34.7)
-warning_time = 0.65
+warning_time = 1.0
 open_time = 0.5
 snap_interval = 3.6
 snap_offset = 1.8
 
 [node name="Crocodile4" parent="Umgebung/animals" unique_id=1749203317 instance=ExtResource("4_croc")]
 transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -39.3)
-warning_time = 0.65
+warning_time = 1.0
 open_time = 0.5
 snap_interval = 3.6
 snap_offset = 2.7
