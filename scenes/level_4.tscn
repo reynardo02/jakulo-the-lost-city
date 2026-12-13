@@ -33,15 +33,26 @@
 
 [sub_resource type="Environment" id="Environment_e66bd"]
 background_mode = 1
-background_color = Color(0.03, 0.035, 0.04, 1)
+background_color = Color(0.012, 0.014, 0.018, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.03, 0.035, 0.04, 1)
-ambient_light_energy = 0.08
+ambient_light_color = Color(0.07, 0.085, 0.11, 1)
+ambient_light_energy = 0.18
 tonemap_mode = 2
+ssr_enabled = true
+ssr_max_steps = 48
+ssr_fade_in = 0.3
+ssr_fade_out = 1.5
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.04
+glow_hdr_threshold = 0.9
 fog_enabled = true
-fog_light_color = Color(0.02, 0.025, 0.03, 1)
-fog_density = 0.02
-fog_aerial_perspective = 0.4
+fog_light_color = Color(0.03, 0.038, 0.05, 1)
+fog_density = 0.06
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.008
+volumetric_fog_albedo = Color(0.4, 0.38, 0.36, 1)
+volumetric_fog_length = 24.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5y8qk"]
 size = Vector3(6, 1, 22)
@@ -111,6 +122,7 @@ albedo_color = Color(1, 0.55, 0.15, 1)
 roughness = 0.3
 emission_enabled = true
 emission = Color(1, 0.45, 0.1, 1)
+emission_energy_multiplier = 4.0
 
 [sub_resource type="SphereMesh" id="SphereMesh_sd7cm"]
 material = SubResource("StandardMaterial3D_1b5ri")
@@ -389,6 +401,7 @@ albedo_color = Color(1, 0.55, 0.15, 1)
 roughness = 0.3
 emission_enabled = true
 emission = Color(1, 0.45, 0.1, 1)
+emission_energy_multiplier = 4.0
 
 [sub_resource type="SphereMesh" id="SphereMesh_j4lsl"]
 material = SubResource("StandardMaterial3D_3lvrk")
@@ -403,6 +416,7 @@ albedo_color = Color(1, 0.55, 0.15, 1)
 roughness = 0.3
 emission_enabled = true
 emission = Color(1, 0.45, 0.1, 1)
+emission_energy_multiplier = 4.0
 
 [sub_resource type="SphereMesh" id="SphereMesh_koone"]
 material = SubResource("StandardMaterial3D_hdlln")
@@ -516,8 +530,9 @@ size = Vector3(4.2, 2.8, 1.4)
 size = Vector3(4, 1, 22)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ii0ip"]
-albedo_color = Color(0.2, 0.18, 0.16, 1)
-roughness = 0.9
+albedo_color = Color(0.11, 0.1, 0.09, 1)
+metallic_specular = 0.9
+roughness = 0.08
 
 [sub_resource type="BoxMesh" id="BoxMesh_gsfyy"]
 material = SubResource("StandardMaterial3D_ii0ip")
@@ -527,8 +542,9 @@ size = Vector3(4, 1, 22)
 size = Vector3(0.45, 3.2, 22)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hudm3"]
-albedo_color = Color(0.15, 0.135, 0.12, 1)
-roughness = 0.9
+albedo_color = Color(0.1, 0.095, 0.09, 1)
+metallic_specular = 0.6
+roughness = 0.45
 
 [sub_resource type="BoxMesh" id="BoxMesh_fxseu"]
 material = SubResource("StandardMaterial3D_hudm3")
@@ -711,6 +727,8 @@ cutoff_hz = 700.0
 
 [node name="SpielerFackel" type="Node3D" parent="." unique_id=720759524]
 script = ExtResource("3_oiyts")
+energy = 1.8
+attenuation = 0.45
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1550146983 groups=["player"] instance=ExtResource("4_eopq1")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.2, 4)
