@@ -1098,23 +1098,13 @@ func _level_6() -> Node3D:
 	_open_band(root, "Plateau1", -30, -42, -4, 4, 7.0, SNOW)
 	_jewel(root, "Juwel1", Vector3(3, 7.4, -32), "jewel_l6_1")
 	_checkpoint(root, "l6_wand1", Vector3(0, 7, -33))
-	_ramp(root, "ZumGrat", -46, -40, 8.5, 7.0, -2, 2, "stone", SNOW)
-	var wind2 := _area_box(root, "Wind2", Vector3(0, 9, -43), Vector3(4, 3, 6), "res://scripts/wind_gust.gd")
+	# Statt Eisbrücke und Schneebrett (glitchten, Paul 13.12.): ein fester Schneehang über die
+	# ganze Passbreite vom Plateau hinauf zum Grat, oben ein breiter Auslauf. Kein Absturz möglich.
+	_ramp(root, "Schneehang", -56, -42, 8.274, 6.774, -3.3, 3.7, "stone", SNOW)
+	_slab(root, "GratAuslauf", Vector3(0.2, 8.25, -57.75), Vector3(7.0, 0.5, 3.5), "stone", SNOW)
+	var wind2 := _area_box(root, "Wind2", Vector3(0, 9.5, -49), Vector3(6, 3, 8), "res://scripts/wind_gust.gd")
 	wind2.set("push", Vector3(7, 0, 0))
-	_ice_bridge(root)
-	# Schneebrett reicht bis unter den Grat (wer dort abrutscht, landet im Schnee statt im
-	# Abgrund) und hat am Ende einen Schneewall. Die Rampe zurück liegt bündig auf (keine Stufe).
-	_slab(root, "Schneebrett", Vector3(0.05, 3.8, -49.75), Vector3(6.7, 0.4, 14.5), "stone", SNOW)
-	_slab(root, "SchneebrettRand", Vector3(0.05, 4.6, -57.2), Vector3(6.7, 1.2, 0.4), "stone", SNOW)
-	_slab(root, "SchneebrettRandNord", Vector3(0.05, 5.3, -42.3), Vector3(6.7, 3.4, 0.4), "stone", SNOW)
-	_ramp(root, "ZurueckVomEis", -46, -54, 8.5, 2.62, 2.2, 3.4, "stone", SNOW)
-	_jewel(root, "Juwel2", Vector3(0, 4.3, -52), "jewel_l6_2")
-	var vine := Node3D.new()
-	vine.name = "LianeBrett"
-	vine.position = Vector3(2, 8.2, -52)
-	vine.set_script(load("res://scripts/vine.gd"))
-	vine.set("length", 4.5)
-	root.add_child(vine)
+	_jewel(root, "Juwel2", Vector3(3.0, 8.5, -53), "jewel_l6_2")
 	_open_band(root, "NachBruecke", -56, -68, -2.2, 2.2, 8.5, SNOW)
 	_ramp(root, "ZumPass", -68, -58, 10.0, 8.5, -2, 2, "stone", SNOW)
 	_checkpoint(root, "l6_grat", Vector3(0, 9, -64))
@@ -1233,45 +1223,6 @@ func _ice_wall(parent: Node, node_name: String, pos: Vector3, size: Vector3, gri
 		paths.append(NodePath(String(mark.name)))
 	node.set("holds", paths)
 	parent.add_child(node)
-
-
-func _ice_bridge(parent: Node) -> void:
-	var body := AnimatableBody3D.new()
-	body.name = "Eisbruecke"
-	body.position = Vector3(0, 6.5, -52)
-	body.set_script(load("res://scripts/ice_bridge.gd"))
-	body.set("fall_offset", Vector3(0, -4.5, 0))
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(2.0, 0.28, 8.0)
-	shape.shape = box
-	body.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = box.size
-	box_mesh.material = _surface(ICE, 0.12)
-	mesh.mesh = box_mesh
-	body.add_child(mesh)
-	var cracks := MeshInstance3D.new()
-	cracks.name = "Cracks"
-	var crack_mesh := BoxMesh.new()
-	crack_mesh.size = Vector3(1.6, 0.02, 7.4)
-	crack_mesh.material = _mat(Color(0.85, 0.92, 0.95), 0.4)
-	cracks.mesh = crack_mesh
-	cracks.position.y = 0.16
-	body.add_child(cracks)
-	var area := Area3D.new()
-	area.name = "Area"
-	area.collision_layer = 0
-	area.collision_mask = 2
-	var area_shape := CollisionShape3D.new()
-	var area_box := BoxShape3D.new()
-	area_box.size = Vector3(2.0, 1.2, 8.0)
-	area_shape.shape = area_box
-	area_shape.position.y = 0.6
-	area.add_child(area_shape)
-	body.add_child(area)
-	parent.add_child(body)
 
 
 func _city_silhouette(parent: Node) -> void:

@@ -42,6 +42,7 @@ const HANG_ANIM := "Rope_Hang_Idle"   # wie an der Liane (player.gd VINE_ANIM)
 
 ## Geometrie der GLB (Modellraum, vor der Skalierung): Der Stiel läuft schräg vom Dorn unten
 ## rechts zum Kopf oben links, die Haue zeigt vom Kopf nach links unten.
+const HAND_GRIP := preload("res://scripts/hand_grip.gd")
 const AXE_SCALE := 0.368
 # Schulter relativ zu den Füßen beim Hängen (lokal: seitlich, hoch, von der Wand weg), gemessen
 # an der Kletteranimation; die tiefere Schulter zählt, damit beide Hände immer greifen.
@@ -53,7 +54,8 @@ const TOP_LEAN := 50.0   # Pickel oben auf der Kante: Stiel fast waagrecht
 const AXE_SHAFT := Vector3(-0.455, 0.89, 0.0)     # Dorn -> Kopf
 const AXE_PICK := Vector3(-0.855, -0.518, 0.0)    # Kopf -> Haue
 const AXE_TIP := Vector3(-0.76, 0.34, 0.0)        # Spitze der Haue
-const AXE_GRIP := Vector3(0.55, -0.62, 0.0)       # Hand, unten am Stiel
+const AXE_GRIP := Vector3(0.45, -0.42, 0.0)       # Faust, eine Handbreite über dem Dorn
+const FIST_DEPTH := 0.06                          # Handgelenk -> Mitte der Faust (m)
 
 ## Pickel relativ zu den Füßen: Haue so hoch über den Füßen, Hände seitlich so weit auseinander.
 const REACH_HIGH := 2.3
@@ -628,8 +630,31 @@ func _set_ik(on: bool) -> void:
 	if _player.get("arm_ik") == null or not _player.has_method("blend_arm_ik"):
 		return
 	_ik_on = on
+	_set_fist(on)
 	# Einschalten sofort: die Pickel erscheinen in den Händen, die Hände dürfen nicht erst hinwandern
 	_player.blend_arm_ik(on, on)
+
+
+## Finger um den Stiel schließen (HandGrip-Modifier am Skelett des Spielers).
+func _set_fist(on: bool) -> void:
+	var sk := _skeleton()
+	if sk == null:
+		return
+	var grip := sk.get_node_or_null("PickelFaust") as SkeletonModifier3D
+	if grip == null:
+		if not on:
+			return
+		grip = HAND_GRIP.new()
+		grip.name = "PickelFaust"
+		sk.add_child(grip)
+	grip.active = on
+
+
+func _set_hand_basis(hand: int, basis) -> void:
+	var sk := _skeleton()
+	var grip := sk.get_node_or_null("PickelFaust") if sk else null
+	if grip:
+		grip.set_hand_basis(hand, basis)
 
 
 func _show_axes(on: bool) -> void:
@@ -715,7 +740,15 @@ func _pose_axes() -> void:
 		var targets: Array = _player.get("hand_targets")
 		var poles: Array = _player.get("elbow_poles")
 		if targets.size() == 2 and poles.size() == 2:
-			(targets[hand] as Node3D).global_position = grip
+			# Faust um den Stiel: die Handlängsachse steht quer zum Stiel (von der Schulter her),
+			# der Daumen zeigt zum Kopf des Pickels; das Handgelenk liegt eine Handbreite davor.
+			var up_shaft := (axe.global_basis * AXE_SHAFT).normalized()
+			var long := grip - _shoulder_pos(hand)
+			long = (long - up_shaft * long.dot(up_shaft)).normalized()
+			var thumb := (up_shaft - long * long.dot(up_shaft)).normalized()
+			var x_axis := thumb if hand == 0 else -thumb
+			_set_hand_basis(hand, Basis(x_axis, long, x_axis.cross(long).normalized()))
+			(targets[hand] as Node3D).global_position = grip - long * FIST_DEPTH
 			var side := -1.0 if hand == 0 else 1.0
 			var shoulder := feet + Vector3.UP * 1.35 + across * side * 0.18
 			(poles[hand] as Node3D).global_position = shoulder + across * side * 0.55 + Vector3.DOWN * 0.35 - forward * 0.25
