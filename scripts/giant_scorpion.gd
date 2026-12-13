@@ -11,7 +11,7 @@ signal defeated
 @export var max_height_diff: float = 2.5
 @export var crawl_speed: float = 1.3
 ## Stich: Abstand (m) zwischen Mittelpunkten, ab dem er zusticht.
-@export var sting_radius: float = 1.6
+@export var sting_radius: float = 2.4
 @export var sting_cooldown: float = 1.4
 @export var knockback_force: float = 7.0
 @export var note_id: String = "scorpion"
@@ -35,11 +35,11 @@ func can_be_hit() -> bool:
 
 
 func get_sling_point() -> Vector3:
-	return global_position + Vector3.UP * 0.5
+	return global_position + Vector3.UP * 0.8
 
 
 func get_sling_radius() -> float:
-	return 1.2
+	return 1.6
 
 
 func sling_hit() -> void:

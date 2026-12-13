@@ -8,13 +8,13 @@ extends Node3D
 
 signal lit_changed(is_on: bool)
 
-@export var range_m: float = 7.0
-@export var energy: float = 2.2
+@export var range_m: float = 13.0
+@export var energy: float = 5.0
 @export var light_color: Color = Color(1.0, 0.62, 0.28)
 @export var height: float = 1.4
 ## Abfall zur Reichweite hin (OmniLight3D.omni_attenuation). Unter 1 trägt das Licht weiter
-## an den Rand, sodass auch ein Gegner kurz vor 7 m noch lesbar bleibt.
-@export var attenuation: float = 1.0
+## an den Rand, sodass auch ein Gegner am Rand der Reichweite noch lesbar bleibt.
+@export var attenuation: float = 0.6
 @export_group("Fackel in der Hand")
 @export var hand_bone: String = "mixamorig_RightHand"
 @export var hand_scale: float = 0.38

@@ -425,8 +425,8 @@ radius = 0.12
 height = 0.24
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_diepu"]
-radius = 0.5
-height = 1.8
+radius = 0.8
+height = 2.8
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3khic"]
 size = Vector3(4, 1, 4.8)
@@ -799,8 +799,9 @@ cutoff_hz = 700.0
 
 [node name="SpielerFackel" type="Node3D" parent="." unique_id=720759524]
 script = ExtResource("3_oiyts")
-energy = 1.8
-attenuation = 0.45
+range_m = 13.0
+energy = 5.0
+attenuation = 0.6
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1550146983 groups=["player"] instance=ExtResource("4_eopq1")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.2, 4)
@@ -1181,11 +1182,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.2, -50)
 script = ExtResource("26_cfsfs")
 
 [node name="Form" type="CollisionShape3D" parent="SkorpionQuelle" unique_id=1730040621]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_diepu")
 
 [node name="Model" type="Node3D" parent="SkorpionQuelle" unique_id=1730040622 instance=ExtResource("27_tgy2a")]
-transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 0, 0.3, 0)
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0.45, 0)
 
 [node name="Dunkelgang" type="StaticBody3D" parent="." unique_id=1828407444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -65)
@@ -1266,11 +1267,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -72)
 script = ExtResource("26_cfsfs")
 
 [node name="Form" type="CollisionShape3D" parent="SkorpionDunkel" unique_id=1730040601]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_diepu")
 
 [node name="Model" type="Node3D" parent="SkorpionDunkel" unique_id=1730040602 instance=ExtResource("27_tgy2a")]
-transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 0, 0.3, 0)
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0.45, 0)
 
 [node name="@Area3D@157" type="Area3D" parent="." unique_id=828348540 instance=ExtResource("11_4csui")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -37)
@@ -1553,11 +1554,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.8, -104)
 script = ExtResource("26_cfsfs")
 
 [node name="Form" type="CollisionShape3D" parent="SkorpionUnten" unique_id=1730040611]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_diepu")
 
 [node name="Model" type="Node3D" parent="SkorpionUnten" unique_id=1730040612 instance=ExtResource("27_tgy2a")]
-transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 0, 0.3, 0)
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0.45, 0)
 
 [node name="Juwel2" type="Area3D" parent="." unique_id=552220872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, -4.6, -98)
@@ -1649,20 +1650,6 @@ shape = SubResource("SphereShape3D_imdfw")
 
 [node name="@MeshInstance3D@204" type="MeshInstance3D" parent="Juwel3" unique_id=93552107]
 mesh = SubResource("SphereMesh_i5la5")
-
-[node name="SpinneJuwel" type="Node3D" parent="." unique_id=53185127]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 3.4, -126)
-script = ExtResource("17_d6hxp")
-
-[node name="Model" type="Node3D" parent="SpinneJuwel" unique_id=1054642503 instance=ExtResource("18_66pcq")]
-
-[node name="Area" type="Area3D" parent="SpinneJuwel" unique_id=1454967195]
-collision_layer = 0
-collision_mask = 2
-
-[node name="@CollisionShape3D@205" type="CollisionShape3D" parent="SpinneJuwel/Area" unique_id=1988019576]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
-shape = SubResource("CylinderShape3D_k8iy0")
 
 [node name="NotizStollen" type="Area3D" parent="." unique_id=1081118595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, -128)
