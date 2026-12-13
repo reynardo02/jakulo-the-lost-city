@@ -15,6 +15,9 @@ signal defeated
 @export var sting_cooldown: float = 1.4
 @export var knockback_force: float = 7.0
 @export var note_id: String = "scorpion"
+## Nur losgehen, wenn er den Spieler wirklich sieht (keine Wand dazwischen), z. B. im
+## Labyrinth von Level 5. Verliert er ihn aus den Augen, bleibt er stehen.
+@export var needs_sight: bool = false
 
 var is_dead := false
 
@@ -28,6 +31,12 @@ var _noted := false
 
 func _ready() -> void:
 	add_to_group("sling_target")
+	add_to_group("blast_victim")
+
+
+## Dynamit in der Nähe (dynamite.gd).
+func blast_hit() -> void:
+	sling_hit()
 
 
 func can_be_hit() -> bool:
@@ -77,9 +86,10 @@ func _physics_process(delta: float) -> void:
 		var height := absf(flat.y)
 		flat.y = 0.0
 		var distance := flat.length()
-		if not _active and distance <= notice_radius and height <= max_height_diff:
+		var sees := not needs_sight or _can_see(player)
+		if not _active and distance <= notice_radius and height <= max_height_diff and sees:
 			_active = true
-		if _active and height <= max_height_diff:
+		if _active and height <= max_height_diff and sees:
 			var dir := flat.normalized() if distance > 0.05 else -global_basis.z
 			_model.rotation.y = atan2(dir.x, dir.z)
 			if distance <= sting_radius:
@@ -89,6 +99,17 @@ func _physics_process(delta: float) -> void:
 				velocity.z = dir.z * crawl_speed
 				_bob(0.5)
 	move_and_slide()
+
+
+func _can_see(player: Node3D) -> bool:
+	var from := global_position + Vector3.UP * 0.9
+	var to := player.global_position + Vector3.UP * 1.0
+	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var skip: Array[RID] = [get_rid()]
+	if player is CollisionObject3D:
+		skip.append((player as CollisionObject3D).get_rid())
+	query.exclude = skip
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _sting(player: Node3D, dir: Vector3) -> void:

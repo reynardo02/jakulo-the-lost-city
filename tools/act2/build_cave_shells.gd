@@ -95,23 +95,81 @@ func _level_5() -> Node3D:
 	_ceil_pad = 0.0
 	_prefix = "l5"
 	var root := _root("MinenFels", [
-		"Einfahrt", "Kreuzung", "Abkuerzung", "RampeRunter", "QuerschlagVorne",
-		"QuerschlagHinten", "RinneBoden", "RampeRauf", "Ausgang",
+		"Einfahrt", "Kreuzung", "KreuzungStirn", "Labyrinth", "Portalhalle", "PortalhalleEnde",
 	])
 	var shells := Node3D.new()
 	shells.name = "Schalen"
 	root.add_child(shells)
 	_tunnel(shells, "Einfahrt", -2.5, 2.5, 8.0, -16.0, 0.0, 2.6, false, true)
-	_tunnel(shells, "Kreuzung", -12.0, 6.0, -16.0, -30.0, 0.0, 3.0, false, false)
-	_tunnel(shells, "Abkuerzung", -2.0, 2.0, -30.0, -62.0, 0.0, 2.6, false, false)
-	_ramp(shells, "RampeRunter", -16.0, -10.0, -26.0, 0.0, -34.0, -4.0, 3.0, 2.6, false)
-	_tunnel(shells, "QuerschlagVorne", -18.0, -10.0, -34.0, -43.0, -4.0, 2.8, false, false)
-	_tunnel(shells, "QuerschlagHinten", -18.0, -10.0, -51.0, -56.0, -4.0, 2.8, true, false)
-	_tunnel(shells, "Rinne", -16.1, -11.9, -43.0, -51.0, -5.4, 0.6, true, false)
-	_ramp(shells, "RampeRauf", -10.0, -4.0, -56.0, -4.0, -62.0, 0.0, 2.6, 3.0, false)
-	_tunnel(shells, "Ausgang", -4.0, 4.0, -62.0, -78.0, 0.0, 3.0, false, false)
+	# Kapitänshöhle: Stirnseite zur Einfahrt mit Tür; die Rückwand ist der Nordrand des
+	# Labyrinths (dessen Felswände zeigen auch in die Höhle).
+	_tunnel(shells, "Kreuzung", -12.0, 6.0, -16.0, -30.0, 0.0, 3.0, false, false, 9999.0, 9999.0, [], 0.6, 0.4)
+	_cap(shells, "KreuzungStirn", -16.0, -1, -12.0, 6.0, -0.4, 3.3, _door(2.28, 0.0, 2.45), 0.0)
+	_maze(shells)
+	# Portalhalle: hoch genug für das große Portal aus Level 1–3.
+	var maze = load("res://tools/act2/level5_maze.gd")
+	var hall_z0: float = maze.z_south() - 0.7
+	_tunnel(shells, "Portalhalle", -6.0, 6.0, hall_z0, -80.0, 0.0, 6.5, false, false, 9999.0, 9999.0, [], 0.6, 0.6, 0.6)
+	var exit_x: float = (maze.exit_edge()["center"] as Vector3).x
+	_cap(shells, "HalleNord", hall_z0, -1, -6.0, 6.0, -0.6, 6.8, _aabb(exit_x - 1.7, -0.6, -1.0, exit_x + 1.7, 2.6, 1.0))
+	_cap(shells, "HalleEnde", -80.0, 1, -6.0, 6.0, -0.4, 6.8, AABB(), 0.0)
+	_blast_plug()
 	_props_level_5(root)
 	return root
+
+
+## Labyrinth: Boden und Decke über das ganze Raster, jede feste Kante ein Felsblock.
+## Durchgehende Felsläufe (level5_maze.gd rock_runs), etwas dünner als die Kollision.
+func _maze(parent: Node) -> void:
+	var maze = load("res://tools/act2/level5_maze.gd")
+	var p: float = maze.PITCH
+	var west: float = maze.X_WEST
+	var east: float = maze.x_east()
+	var north: float = maze.Z_NORTH
+	var south: float = maze.z_south() - 0.7
+	var ceiling: float = maze.CEILING
+	_spec = {"wet": false, "timber": false, "wet_hi": -50.0, "wet_lo": -58.0, "floor_y": 0.0, "ceil_y": ceiling - 0.12, "amp": 1.0, "x0": west - 20.0, "x1": east + 20.0}
+	var st := _new_tool()
+	_grid(st, Vector3(west - 0.5, 0.0, south), Vector3(east - west + 1.0, 0, 0), Vector3(0, 0, north + 0.3 - south), "floor", [], Vector3.UP)
+	_grid(st, Vector3(west - 0.5, ceiling - 0.12, north + 0.3), Vector3(east - west + 1.0, 0, 0), Vector3(0, 0, south - north - 0.3), "ceil", [], Vector3.DOWN)
+	_add_mesh(parent, "LabyrinthBoden", st, CAVE_MAT, 46.0, false)
+	# Durchgehende Läufe statt einzelner Kanten: keine Fugen zwischen geraden Stücken.
+	# Die Blöcke sind etwas dünner als die Kollision (1.0 m) und wölben sich bis zu ihr.
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": 0.0, "ceil_y": ceiling, "amp": 0.6, "x0": west, "x1": east}
+	st = _new_tool()
+	var half := 0.3
+	for run in maze.rock_runs():
+		var a: Vector3 = run["from"]
+		var b: Vector3 = run["to"]
+		var mn := Vector3(minf(a.x, b.x), -0.2, minf(a.z, b.z)) - Vector3(half, 0, half)
+		var mx := Vector3(maxf(a.x, b.x), ceiling + 0.2, maxf(a.z, b.z)) + Vector3(half, 0, half)
+		_rock_faces(st, AABB(mn, mx - mn), 0.25)
+	_add_mesh(parent, "LabyrinthWaende", st, CAVE_MAT, 46.0, false)
+
+
+## Vier Seitenflächen eines Felsblocks (oben deckt die Decke ab).
+## o: jede Fläche reicht so weit über die Ecken hinaus. Jede wölbt sich in ihre eigene
+## Richtung; ohne Überstand klafften an den Kanten senkrechte Schlitze.
+func _rock_faces(st: SurfaceTool, box: AABB, o: float = 0.0) -> void:
+	var p: Vector3 = box.position
+	var s: Vector3 = box.size
+	_grid(st, Vector3(p.x, p.y, p.z - o), Vector3(0, 0, s.z + 2.0 * o), Vector3(0, s.y, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(p.x + s.x, p.y, p.z + s.z + o), Vector3(0, 0, -s.z - 2.0 * o), Vector3(0, s.y, 0), "wall", [], Vector3(1, 0, 0))
+	_grid(st, Vector3(p.x - o, p.y, p.z + s.z), Vector3(s.x + 2.0 * o, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, 1))
+	_grid(st, Vector3(p.x + s.x + o, p.y, p.z), Vector3(-s.x - 2.0 * o, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, -1))
+
+
+## Geröllpfropfen der Sprengwände (blast_wall.gd), um den Ursprung, Unterkante knapp im Boden.
+## Liegt nur als Mesh vor; build_act2.gd hängt ihn in jede Sprengwand.
+func _blast_plug() -> void:
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": 0.0, "ceil_y": 3.0, "amp": 1.0, "x0": -2.15, "x1": 2.15}
+	var st := _new_tool()
+	var box := _aabb(-2.15, -0.1, -0.3, 2.15, 3.2, 0.3)
+	_rock_faces(st, box)
+	st.generate_normals()
+	var mesh := _with_lods(st.commit())
+	var path := "res://assets/cave/meshes/l5_sprengpfropfen.res"
+	print(path, " ", ResourceSaver.save(mesh, path))
 
 
 func _level_6() -> Node3D:
@@ -669,11 +727,18 @@ func _props_level_5(parent: Node) -> void:
 	parent.add_child(props)
 	_wall(props, Vector3(2.35, 0, -8), Vector3(-1, 0, 0))
 	_wall(props, Vector3(-2.4, 0, -12), Vector3(1, 0, 0))
-	_wall(props, Vector3(4.6, 0, -23), Vector3(-1, 0, 0))
+	_wall(props, Vector3(5.6, 0, -24), Vector3(-1, 0, 0))
 	_boulder(props, Vector3(3.8, 0, -19.5), 40.0)
 	_stalagmite(props, Vector3(-3.6, 0, -21.5), -25.0)
+	_stalagmite(props, Vector3(-11.0, 0, -28.6), 60.0)
 	_rubble(props, Vector3(1.7, 0.0, -11.0), 90.0, [Vector3(0.2, 0, -2.8)])
-	_rubble(props, Vector3(-15.6, -4.0, -39.0), 20.0, [])
+	var maze = load("res://tools/act2/level5_maze.gd")
+	# Ein paar Brocken in Sackgassen, nicht im Weg (Zellränder).
+	_rubble(props, maze.cell(0, 4) + Vector3(-1.0, 0, -1.0), 40.0, [])
+	_rubble(props, maze.cell(4, 6) + Vector3(1.0, 0, 1.0), -30.0, [])
+	_rubble(props, maze.cell(2, 7) + Vector3(0.9, 0, -1.0), 70.0, [])
+	_stalagmite(props, maze.cell(1, 1) + Vector3(-1.0, 0, -1.0), 15.0)
+	_stalagmite(props, maze.cell(5, 7) + Vector3(1.1, 0, 1.0), -40.0)
 
 
 func _props_level_6(parent: Node) -> void:

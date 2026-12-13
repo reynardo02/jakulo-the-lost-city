@@ -158,65 +158,25 @@ Neu, kann warten: Stalaktit-Bündel, Fledermaus. Die Höhle ist ohne sie spielba
 
 ## 4. Level 5 – Die verlassene Mine
 
-### Geschichte
+Umgebaut am 13.12.2026 nach Pauls Vorgabe. Der ursprüngliche Plan (eine Ladung, Entscheidung Kapitän oder Abkürzung, Querschlag mit Krokodil) ist ersetzt.
 
-Der Stollen aus Level 4 ist die Mine der anderen Expedition. Der Rivale ist der Kapitän aus dem Prolog: nach dem Bruch hat er sich allein zur Stadt durchgeschlagen und ist unter einem verzogenen Rahmen eingeklemmt. Dafür spricht das vorhandene Modell `assets/prolog/captain.glb`, und die Geschichte klebt am Schiffbruch. Eine eigene Rivalen-Figur bleibt eine Option (Frage 1).
+### Ablauf
 
-Er liegt bei `(−8, 0, −24)` unter Balken, das Modell um 80° auf die Seite gedreht, ohne Rig. Eine Dynamit-Stange liegt auf einer Kiste in der Kreuzung. Es gibt genau eine Ladung. Zwei Stellen nehmen sie an:
-
-- Ihn freisprengen. Flag `rival_rescued`. Er gibt das dritte Juwel (`add_item("jewel")`, Flag `jewel_l5_3`) und eine Notiz mit dem Pass. Der kurze Durchbruch bleibt zu. Der Weg hinaus ist der nasse Querschlag.
-- Den Durchbruch sprengen. Flag `rival_abandoned`. Der kurze Gang ist offen, der Kapitän bleibt liegen. Die Notiz und sein Juwel fehlen. Im kurzen Gang liegt eine kalte Zeile auf einem Brett („Die Ladung hat der Durchbruch bekommen“), Notiz `rival_left_note`, damit die Entscheidung im Buch sichtbar ist.
-
-Die Flags schließen sich aus. `level_5_flow.gd` setzt beim Laden den schon gesprengten Zustand, weil ein Tod die Flags nicht löscht. Sterben vor dem Zünden legt die Stange wieder hin, falls sie noch im Inventar ist (`item_pickup` mit `once = true` entfernt sie nur nach dem Aufheben; ist sie verbraucht, liegt sie nicht neu).
-
-Die Schleusenwache aus Level 3 bleibt die Dorfwache. Der Kapitän war nicht am Hebel.
-
-### Ort, Stimmung, Licht, Musik
-
-Verlassener Holzstollen im Kalk, nasser Querschlag mit einem Wasserstand wie der Sumpf. Stimmung: eng, staubig, dann das bekannte dunkle Wasser. Heller als die Höhle: Ambient etwa 0,08, ein paar praktische Lampen (dieselbe `torch.glb` plus `flicker_light.gd`). Die getragene Fackel aus Level 4 brennt hier weiter (`player_torch.gd` auch in dieser Szene). Am Ausgang, in der Cutscene vor dem Portal, bleibt sie im Mund des Stollens zurück. Level 6 startet im Tageslicht.
-
-Musik: derselbe Track, weniger stark gefiltert als in der Höhle, dazu selten ein Holzklingen (vorhandenes `tap.wav`, leise, zufällig). Ein eigenes Mine-Stück ist local-todo.
+1. **Einfahrt** mit Holzrahmen, Grubenlampen und Hunt (unverändert).
+2. **Kapitänshöhle:** Betritt der Spieler die Höhle, läuft einmal eine Cutscene (`KapitaenSzene`, `scripts/cutscene.gd`). Der Kapitän sitzt verletzt an der Wand: Er hat sich verirrt, ein Skorpion hat ihn gestochen, er kommt nicht weiter. Er gibt dem Spieler das Dynamit und zeigt auf die Wand mit dem roten Kreuz. Flag `l5_captain_met`; Überspringen gibt das Dynamit ebenso.
+3. **Labyrinth** (6 × 8 Zellen zu 4,5 m, Karte in `tools/act2/level5_maze.gd`): Sprengwand 1 öffnet es. Bereich A mit Sackgassen und Skorpion, Sprengwand 2, Bereich B mit Checkpoint, Skorpion und Juwel, Sprengwand 3, Bereich C mit Skorpion und Juwel. Sprengwand 4 ist freiwillig und führt zur Kammer mit dem dritten Juwel.
+4. **Portalhalle** mit Brunnen und dem Portal aus Level 1–4, weiter zu Level 6.
 
 ### Mechanik
 
-Dynamit ist keine Waffe und kein Vorrat. `item_id = "dynamite"`, Menge 1. An einer Stelle der Gruppe `blast_site` öffnet Benutzen den Dialog `scripts/choice_dialog.gd` mit dem Satz dieser Stelle. Ja zündet: 1,5 s Lunte, dann `moving_part.gd` räumt das Geröll, Partikel und ein kurzer Lichtblitz, `GameState.use_item("dynamite")`, Flag je nach Stelle. Nein lässt die Stange im Inventar. Die zweite Stelle verweigert danach mit einem Hinweis, die Ladung ist verbraucht.
+Dynamit ist ein Werfitem wie die Schlinge (`scripts/dynamite.gd`, Autoload `Dynamite`, Aktion `dynamite`: G, rechte Maustaste, R1). Halten zielt, Loslassen wirft im Bogen, nach 1,6 s Lunte explodiert die Stange. Sprengwände (`scripts/blast_wall.gd`, Gruppe `blast_target`) im Umkreis von 3,6 m öffnen sich und bleiben über ein Flag (`l5_spreng_<n>`) offen. Große Skorpione (Gruppe `blast_victim`) sterben, der Spieler verliert in 2,6 m ein Leben. Das Dynamit verbraucht sich nicht. Die Skorpione im Labyrinth gehen nur los, wenn sie den Spieler sehen (`needs_sight`).
 
-Der lange Weg benutzt, was Level 1 und 3 schon können: ein Krokodil als Trittstein (`snap_interval = 0`, `warning_time` 0,9, `open_time` 0,7, also gutmütiger als Level 2) und ein Hebel, der einen Bohlensteg über dasselbe Wasser klappt (`lever.gd` plus `moving_part.gd`). Wer den Steg legt, muss das Krokodil nicht betreten. Das Wasser steigt nicht.
+### Bauen
 
-### Schwierigkeit und Dauer
-
-Etwa 6–9 Minuten. Die Abkürzung ist etwa 4 Minuten und ohne Juwel. Der lange Weg etwa 9 Minuten, mit Brunnen, Krokodil und drei Juwelen, wenn man den Kapitän befreit hat (das dritte gibt er selbst). Kampf ist dieses eine Krokodil. Keine Skorpione, damit die Höhle ihr Tier behält.
-
-### Aufbau
-
-Ursprung am Stollenmund, Start `(0, 0,1, 4)`, Vorwärts −Z.
-
-| Abschnitt | z | Boden | Maße | Inhalt |
-| --- | --- | --- | --- | --- |
-| Einfahrt | 6 bis −16 | 0 | 5 × 22 × 2,6 m | Holzrahmen aus Boxen (Balken 0,18 m). Checkpoint `l5_einfahrt` `(0, 0, −6)`. Notiz „Mine“ an der ersten Lampe. Münzen. |
-| Kreuzung | −16 bis −30 | 0 | x −12 bis 6, 14 m tief, Decke 3 m | Checkpoint `l5_wahl` `(0, 0, −18)`, vor der Entscheidung. Dynamit auf der Kiste `(0, 0,8, −22)`. Kapitän `(−8, 0, −24)`, Sprengstelle `rival`, Geröll 2 m dick. Durchbruch bei z = −28, x −2 bis 2, Sprengstelle `shortcut`, eine Felsbox 1,2 m dick. Beide Stellen sind vor dem Zünden begehbar und lesbar (Hinweis-Zone). |
-| Abkürzung | −28 bis −62 | 0 | 4 × 34 × 2,6 m | Nur nach `rival_abandoned`. Eine Decken-Lose (`ceiling_drop.gd` mit Felsbrocken statt Spinne, einmal `hurt`, kein Rückzug nach oben nötig: der Brocken bleibt liegen und blockt nicht die Mitte). Münzen. Kein Brunnen, kein Juwel. Mündet bei z = −62 in den Ausgang. |
-| Querschlag | parallel, y = −4 | −4 | Rampe von `(−8, 0, −26)` nach `(−14, −4, −34)`, dann Gang x −16 bis −12, z −34 bis −56 | Die Tür ist das Geröll am Kapitän, offen nur mit `rival_rescued`. Brunnen auf dem trockenen Stück `(−12, −4, −36)`, Checkpoint `l5_sumpf` `(−14, −4, −38)`. Hebel `(−16, −4, −40)` klappt einen Steg über die Rinne. Die Rinne liegt z −42 bis −52, x −14,8 bis −13,2, Sohle y = −5,4, Wasserspiegel y = −4,7. Ein Krokodil bei `(−14, −4,7, −47)`. Die seitlichen Bänke enden an der Rinne, der Steg ist der trockene Weg. Juwel 1 auf einem Stein in der Rinne `(−15,2, −4,5, −49)`. Rampe von `(−14, −4, −56)` nach `(−4, 0, −62)`, dort mündet sie von Westen in den Ausgang. Juwel 2 auf dieser Rampe `(−8, −2, −59)`. |
-| Ausgang | −62 bis −78 | 0 | 6 × 16 × 3 m | Checkpoint `l5_ausgang` `(0, 0, −66)`. Kalte Zugluft (Partikel, noch kein Wind-Schubs). Cutscene, 8 s, überspringbar: die Fackel bleibt im Halter `(−1,5, 1,4, −70)`. Portal `(0, 0, −74)`, `next_scene = res://scenes/level_6.tscn`. |
-
-Acht Münzen auf dem Weg, den man läuft. Drei Juwelen nur über Rettung plus Querschlag. Die Abkürzung hat Münzen und die kurze Notiz, sonst nichts Verstecktes. Das ist der Preis der Abkürzung, passend zur Roadmap.
-
-### Gegner und Figuren
-
-| Figur | Anzahl | Verhalten | Skript |
-| --- | --- | --- | --- |
-| Kapitän | 1 | Liegt, bis die Stelle `rival` zündet. Dann Cutscene: er rollt frei (Tween auf einen Marker `(−6, 0, −22)`), ein Satz, Juwel, Notiz. Danach Idle oder weiter liegend-sitzend, ohne Laufzyklus. | `level_5_flow.gd`, `cutscene.gd`, Modell `captain.glb` |
-| Krokodil | 1, nur Querschlag | Wie Level 1, langsamere Werte oben. Schlinge hält das Maul zu (`stun_time` ist schon am Krokodil). | `scenes/animals/crocodile.tscn` |
-| Decken-Lose | 1, nur Abkürzung | Fels fällt einmal, `hurt`, bleibt als Hindernis am Rand | `ceiling_drop.gd` mit Fels-Mesh |
-| Wachen, Skorpione, Spinnen | keine | | |
-
-### Assets in Level 5
-
-Wiederverwenden: `crate.glb`, `barrel.glb`, `torch.glb`, `cliff.glb`, `ruin_rubble.glb` als Geröll vor dem Kapitän, `lever.glb`, `crocodile`, `jewel_t2`, `coin`, `checkpoint`, `portal`, `brunnen`, `captain.glb`, Bohlen aus Boxen mit dem Holzmaterial aus Level 3 (`assets/level3/wood_planks.png`, triplanar, wie im Generator von Level 3). Wasserfläche: Ebene mit dem Sumpf- oder Meeres-Shader, statische Höhe, keine `rising_water.gd`.
-
-Neu, Muss: Dynamit-Bündel. Bis dahin eine rote Box 0,22 m.
-
-Neu, kann warten: Hunt (Loren) als leere Deko, Fledermaus an der First. Keine Lore zum Schieben in diesem Akt. Das wäre ein zweites Fahrzeug und neue Physik.
+- Kollision und Objekte: `ACT2_REBUILD_LEVELS=5 godot --headless --path . -s res://tools/act2/build_act2.gd`
+- Felsoptik (auch Labyrinthwände und Geröllpfropfen der Sprengwände): `tools/act2/build_cave_shells.gd`
+- Holzrahmen der Einfahrt: `tools/act2/build_mine_timber.gd` (mit Renderer)
+- Bilder: `tools/preview_level_5_tour.gd`, `tools/preview_level_5_scenes.gd` (Cutscene, Sprengwand, Explosion)
 
 ## 5. Level 6 – Der Bergpass
 
@@ -319,13 +279,9 @@ Der Fall selbst ist Physik (Loch, 6 m, Boden). Das Skript setzt beim Landen den 
 
 `@export drop_distance := 2.4`, `trigger_radius := 1.2`, `recover_time := 8.0`, `note_id := "spider"`. Hängt, fällt, `hurt` plus `knockback` wenn der Spieler im Kreis ist, geht hoch. `func sling_hit()` löst den Faden: das Modell fällt seitlich, der Trigger geht aus, kein zweiter Fall. Für die Lose in Level 5: `@export stays_down := false`. Dann kein Rückweg nach oben, ein Treffer, der Körper bleibt am Rand liegen (`end_offset` zur Seite).
 
-### `scripts/blast_site.gd` (Node3D)
+### `scripts/dynamite.gd` und `scripts/blast_wall.gd`
 
-`@export site_id: String` (`rival` oder `shortcut`), `@export prompt: String`, `@export rubble: NodePath` (Knoten mit `moving_part.gd` oder einer `open()`-Methode). Gruppe `blast_site`. `func detonate()` spielt die Lunte, ruft `activate()` am Geröll, setzt das Flag, `use_item("dynamite")`. `func is_open() -> bool` liest das Flag, damit der Flow beim Laden denselben Zustand herstellt (`activate` sofort, ohne Lunte).
-
-### `scripts/choice_dialog.gd` (CanvasLayer, Autoload oder pro Level eine Instanz)
-
-Papier wie das Buch (`book_ui.gd` Farben). `func ask(title: String, body: String, yes_text: String, no_text: String) -> void`, Signal `chosen(yes: bool)`. Pausiert, Maus sichtbar, auch mit Quadrat/Kreuz und den zwei Buttons. Eine Instanz reicht. Level 5 ruft sie von der Sprengstelle, bevor `detonate()` läuft.
+Seit dem Umbau von Level 5 (siehe Abschnitt 4). `blast_site.gd` und die Entscheidung über `choice_dialog.gd` sind weg.
 
 ### `scripts/ice_wall.gd` (Node3D)
 

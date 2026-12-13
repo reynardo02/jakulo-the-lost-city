@@ -39,6 +39,7 @@ Schleichen an/aus: Strg oder C
 Trinken: Q          Fackel an/aus: T
 Benutzen (Hebel, Käfig, Brunnen, Wandfackel): E          Buch: B          Menü: Esc
 Schlinge: F oder linke Maustaste halten = zielen, loslassen = schießen
+Dynamit: G oder rechte Maustaste halten = zielen, loslassen = werfen
 
 [font_size=22][b]PS5-Controller[/b][/font_size]
 Laufen: linker Stick oder Steuerkreuz
@@ -50,6 +51,7 @@ Schleichen an/aus: Kreis
 Trinken: L2          Fackel an/aus: L3 (linken Stick drücken)
 Benutzen (Hebel, Käfig, Brunnen, Wandfackel): Quadrat          Buch: Dreieck          Menü: Options
 Schlinge: R2 halten = zielen, loslassen = schießen
+Dynamit: R1 halten = zielen, loslassen = werfen
 Im Buch: L1 / R1 blättern, Kreis schließen (Kreis duckt dabei nicht)
 """
 

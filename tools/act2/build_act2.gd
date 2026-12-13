@@ -2,7 +2,7 @@ extends SceneTree
 ## Erzeugt die Platzhalter-Szenen und Level 4 bis 6 plus den Akt-Abschluss.
 ## Aufruf: godot --headless --path . -s res://tools/act2/build_act2.gd
 ## Level 4 bis 6 sind handbearbeitet (Licht in Level 4, Fels-Dressing).
-## Ein normaler Lauf überschreibt sie nicht. Nur ACT2_REBUILD_LEVELS=1 schreibt sie neu
+## Ein normaler Lauf überschreibt sie nicht. Nur ACT2_REBUILD_LEVELS=1 (alle) oder =5 (eins) schreibt sie neu
 ## und hängt das Dressing wieder ein. Das Felsmesh selbst kommt aus
 ## tools/act2/build_cave_shells.gd, nicht aus diesem Builder.
 ## Die Höhlen-Props in scenes/props/cave_*.tscn und stalagmites.tscn sind von Hand
@@ -30,10 +30,14 @@ func _build() -> void:
 	_prop("res://scenes/props/icicles.tscn", "res://assets/props/icicles.glb", _cone(0.22, 1.4, ICE), Vector3.ZERO)
 	_prop("res://scenes/props/mine_cart.tscn", "res://assets/props/mine_cart.glb", _box_mesh(Vector3(0.7, 0.55, 1.2), WOOD), Vector3.ZERO)
 	_save(_portal_gate(), "res://scenes/act2/portal_gate.tscn")
-	if OS.get_environment("ACT2_REBUILD_LEVELS") == "1":
+	var rebuild := OS.get_environment("ACT2_REBUILD_LEVELS")
+	if rebuild == "1":
 		_save(_level_4(), "res://scenes/level_4.tscn")
 		_save(_level_5(), "res://scenes/level_5.tscn")
 		_save(_level_6(), "res://scenes/level_6.tscn")
+	elif rebuild in ["4", "5", "6"]:
+		# Nur ein Level neu, z. B. ACT2_REBUILD_LEVELS=5 nach Änderungen am Labyrinth.
+		_save(call("_level_" + rebuild), "res://scenes/level_%s.tscn" % rebuild)
 	else:
 		print("act2: Level 4–6 nicht neu geschrieben (Licht und Fels-Dressing). ACT2_REBUILD_LEVELS=1 zum Neubau.")
 	_save(_end(), "res://scenes/act2_end.tscn")
@@ -750,12 +754,20 @@ func _portal(parent: Node, pos: Vector3, next_scene: String, scene_path := "res:
 
 
 # ---------- Level 5 ----------
+# Einfahrt und Kapitänshöhle wie bisher, dahinter das Labyrinth (tools/act2/level5_maze.gd)
+# mit Sprengwänden und am Ende die Portalhalle.
+
+const CAPTAIN_POS := Vector3(-10.6, 0.45, -22.6)
+const HALL_Z0 := -66.7
+const HALL_Z1 := -80.0
+const HALL_HALF := 6.0
+const HALL_CEILING := 6.5
+
 
 func _level_5() -> Node3D:
 	var root := _level_root("Level5", "res://scripts/level_5_flow.gd")
-	root.set("captain", NodePath("Kapitaen"))
-	root.set("freed_spot", NodePath("KapitaenFrei"))
-	root.set("rival_site", NodePath("StelleRivale"))
+	root.set("cutscene", NodePath("KapitaenSzene"))
+	root.set("trigger", NodePath("KapitaenTreffen"))
 	_env(root, Color(0.08, 0.07, 0.06), 0.12, Color(0.1, 0.08, 0.06), 0.15)
 	var music := Node.new()
 	music.name = "MusikFilter"
@@ -766,11 +778,6 @@ func _level_5() -> Node3D:
 	torch.name = "SpielerFackel"
 	torch.set_script(load("res://scripts/player_torch.gd"))
 	root.add_child(torch)
-	var dialog := CanvasLayer.new()
-	dialog.name = "Entscheidung"
-	dialog.set_script(load("res://scripts/choice_dialog.gd"))
-	dialog.add_to_group("choice_dialog")
-	root.add_child(dialog)
 	_player(root, Vector3(0, 0.2, 4))
 	_corridor(root, "Einfahrt", 8, -16, -2.5, 2.5, 0, 2.6, "wood", WOOD)
 	_checkpoint(root, "l5_einfahrt", Vector3(0, 0, -6))
@@ -782,182 +789,266 @@ func _level_5() -> Node3D:
 	root.add_child(cart)
 	_coin(root, Vector3(-1, 0.5, -4))
 	_coin(root, Vector3(0, 0.5, -14))
-	# Kreuzung
+	# Kapitänshöhle
 	_corridor(root, "Kreuzung", -16, -30, -12, 6, 0, 3.0, "stone", STONE)
-	_checkpoint(root, "l5_wahl", Vector3(0, 0, -18))
-	_pickup_prop(root, "Dynamit", Vector3(0, 0.9, -22), "res://scenes/props/dynamite.tscn", "dynamite", "Dynamit. Eine Ladung.")
-	_character(root, "Kapitaen", Vector3(-8, 0.3, -24), "res://assets/prolog/captain.glb", Vector3(80, 20, 0), 1.8)
-	var spot := Marker3D.new()
-	spot.name = "KapitaenFrei"
-	spot.position = Vector3(-6, 0, -22)
-	root.add_child(spot)
-	_blast(root, "StelleRivale", Vector3(-13, 1, -25), "rival", "rival_rescued", Vector3(-13, 1.3, -26.2), "Die Ladung befreit den Kapitän. Der kurze Durchbruch bleibt zu.", Vector3(6.6, 2.6, 1.2), Vector3(12, 0, 0))
-	_blast(root, "StelleAbkuerzung", Vector3(0, 1, -27), "shortcut", "rival_abandoned", Vector3(0, 1.3, -28.6), "Die Ladung öffnet den kurzen Gang. Der Kapitän bleibt unter den Balken.", Vector3(4.2, 2.6, 1.2), Vector3(6, 0, 0))
-	# Abkürzung
-	_corridor(root, "Abkuerzung", -30, -62, -2, 2, 0, 2.6, "stone", STONE)
-	_loose_rock(root, Vector3(1.3, 2.4, -44))
-	var cold := _area_box(root, "KalteZeile", Vector3(0, 1, -48), Vector3(2, 2, 2), "res://scripts/note_trigger.gd")
-	cold.set("note_id", "rival_left_note")
-	_coin(root, Vector3(0, 0.5, -40))
-	_coin(root, Vector3(0, 0.5, -56))
-	# Querschlag
-	_ramp(root, "RampeRunter", -26, -34, 0, -4, -16, -10, "stone", STONE)
-	_slab(root, "QuerschlagVorne", Vector3(-14, -4.5, -38.5), Vector3(8, 1, 9), "stone", STONE)
-	_slab(root, "QuerschlagHinten", Vector3(-14, -4.5, -53.5), Vector3(8, 1, 5), "stone", STONE)
+	# Stirnwand zur Einfahrt (links und rechts der Öffnung); die Rückwand bei z -30 ist der
+	# Nordrand des Labyrinths.
+	var front := _static(root, "KreuzungStirn", Vector3(0, 0, -16), "stone")
+	_shape_box(front, Vector3(9.5, 3.0, 0.6), Vector3(-7.25, 1.5, -0.1), _mat(STONE_DARK))
+	_shape_box(front, Vector3(3.5, 3.0, 0.6), Vector3(4.25, 1.5, -0.1), _mat(STONE_DARK))
+	# Vor dem Auslöser der Cutscene, damit „Checkpoint erreicht“ nicht in die Szene fällt.
+	_checkpoint(root, "l5_hoehle", Vector3(0, 0, -14.5))
+	_character(root, "Kapitaen", CAPTAIN_POS, "res://assets/prolog/captain.glb", Vector3(-60, 90, 0), 1.8)   # halb sitzend, Rücken zur Wand
+	_lantern(root, "KapitaenLaterne", Vector3(-9.5, 0, -21.1), 1.8)
+	var meet := Area3D.new()
+	meet.name = "KapitaenTreffen"
+	meet.position = Vector3(-2, 1.2, -19)
+	meet.collision_layer = 0
+	meet.collision_mask = 2
+	var meet_shape := CollisionShape3D.new()
+	var meet_box := BoxShape3D.new()
+	meet_box.size = Vector3(12, 2.5, 3)
+	meet_shape.shape = meet_box
+	meet.add_child(meet_shape)
+	root.add_child(meet)
+	_captain_cutscene(root)
+	# Labyrinth
+	_maze(root)
+	# Portalhalle
+	_corridor(root, "Portalhalle", HALL_Z0, HALL_Z1, -HALL_HALF, HALL_HALF, 0, HALL_CEILING, "stone", STONE)
+	var back := _static(root, "PortalhalleEnde", Vector3(0, 0, HALL_Z1), "stone")
+	_shape_box(back, Vector3(HALL_HALF * 2.0, HALL_CEILING, 0.6), Vector3(0, HALL_CEILING * 0.5, -0.3), _mat(STONE_DARK))
 	var well := (load("res://scenes/brunnen.tscn") as PackedScene).instantiate()
 	well.name = "Brunnen"
-	well.position = Vector3(-12, -4, -36)
+	well.position = Vector3(-4.0, 0, -74.5)
 	root.add_child(well)
-	_checkpoint(root, "l5_sumpf", Vector3(-14, -4, -38))
-	_lever(root, Vector3(-16, -4, -40))
-	_plank(root, Vector3(-14, -4.09, -43))
-	_slab(root, "RinneBoden", Vector3(-14, -5.6, -47), Vector3(4.2, 0.4, 8), "water", STONE_DARK)
-	var water := MeshInstance3D.new()
-	water.name = "Wasser"
-	var plane := BoxMesh.new()
-	plane.size = Vector3(3.6, 0.08, 7.5)
-	var water_mat := _mat(WATER, 0.15)
-	plane.material = water_mat
-	water.mesh = plane
-	water.position = Vector3(-14, -4.7, -47)
-	root.add_child(water)
-	_kill(root, "Rinne", Vector3(-14, -5.3, -47), Vector3(3.2, 0.5, 7))
-	var croc := (load("res://scenes/animals/crocodile.tscn") as PackedScene).instantiate()
-	croc.name = "Krokodil"
-	croc.position = Vector3(-14, -4.55, -47)
-	croc.set("warning_time", 0.9)
-	croc.set("open_time", 0.7)
-	croc.set("snap_interval", 0.0)
-	root.add_child(croc)
-	_jewel(root, "Juwel1", Vector3(-16.2, -4.4, -49), "jewel_l5_1")
-	_ramp(root, "RampeRauf", -62, -56, 0, -4, -10, -4, "stone", STONE)
-	_jewel(root, "Juwel2", Vector3(-8, -2, -59), "jewel_l5_2")
-	_corridor(root, "Ausgang", -62, -78, -4, 4, 0, 3.0, "stone", STONE)
-	_checkpoint(root, "l5_ausgang", Vector3(0, 0, -66))
-	_wall_torch(root, "FackelAusgang", Vector3(-1.5, 0, -70), true)
-	_portal(root, Vector3(0, 0, -74), "res://scenes/level_6.tscn")
-	_coin(root, Vector3(-14, -3.5, -42))
-	_coin(root, Vector3(-12, -3.5, -54))
-	_kill(root, "Abgrund", Vector3(0, -20, -40), Vector3(50, 2, 120))
+	_lantern(root, "HallenLaterneL", Vector3(-4.6, 0, -70.0), 2.2)
+	_lantern(root, "HallenLaterneR", Vector3(4.6, 0, -70.0), 2.2)
+	_portal(root, Vector3(0, 0, -76), "res://scenes/level_6.tscn", "res://scenes/ruins/magic_portal.tscn", Vector3(1.15, 1.15, 1.15))
+	_kill(root, "Abgrund", Vector3(0, -20, -40), Vector3(60, 2, 130))
 	_dressing(root, "res://scenes/level5/mine_dressing.tscn", "FelsDressing")
-	# Holzrahmen und Lampen (Issue #10): tools/act2/build_mine_timber.gd
 	_dressing(root, "res://scenes/level5/mine_timber.tscn", "Stollenausbau")
 	return root
 
 
-func _blast(parent: Node, node_name: String, pos: Vector3, site_id: String, flag: String, rubble_pos: Vector3, prompt: String, rubble_size: Vector3, slide: Vector3) -> void:
-	var rubble := AnimatableBody3D.new()
-	rubble.name = node_name + "Geruell"
-	rubble.position = rubble_pos
-	rubble.set_script(load("res://scripts/moving_part.gd"))
-	rubble.set("end_offset", slide)
-	rubble.set("duration", 0.7)
-	rubble.set("bounce", false)
-	_shape_box(rubble, rubble_size, Vector3.ZERO, _mat(STONE_DARK))
-	parent.add_child(rubble)
-	var site := Node3D.new()
-	site.name = node_name
-	site.position = pos
-	site.set_script(load("res://scripts/blast_site.gd"))
-	site.set("site_id", site_id)
-	site.set("flag_name", flag)
-	site.set("prompt", prompt)
-	site.set("rubble", NodePath("../" + rubble.name))
-	var area := Area3D.new()
-	area.name = "Area"
-	area.collision_layer = 0
-	area.collision_mask = 2
+func _maze(root: Node3D) -> void:
+	var maze = load("res://tools/act2/level5_maze.gd")
+	var p: float = maze.PITCH
+	var t: float = maze.WALL_THICK
+	var ceiling: float = maze.CEILING
+	var west: float = maze.X_WEST
+	var east: float = maze.x_east()
+	var north: float = maze.Z_NORTH
+	var south: float = maze.z_south()
+	var body := _static(root, "Labyrinth", Vector3.ZERO, "stone")
+	var center := Vector3((west + east) * 0.5, 0, (north + south) * 0.5)
+	var size := Vector3(east - west + t, 1.0, north - south + t)
+	_shape_box(body, size, center + Vector3(0, -0.5, 0), _mat(STONE))
+	_shape_box(body, Vector3(size.x, 0.35, size.z), center + Vector3(0, ceiling, 0), _mat(STONE_DARK))
+	var wall_mat := _mat(STONE_DARK)
+	for run in maze.rock_runs():
+		var a: Vector3 = run["from"]
+		var b: Vector3 = run["to"]
+		var length := a.distance_to(b) + t
+		var wall_size := Vector3(length, ceiling, t) if run["along_x"] else Vector3(t, ceiling, length)
+		_shape_box(body, wall_size, (a + b) * 0.5 + Vector3(0, ceiling * 0.5, 0), wall_mat)
+	# Sprengwände
+	var blasts: Dictionary = maze.blast_edges()
+	for key in blasts:
+		_blast_wall(root, "Sprengwand" + key, blasts[key], "l5_spreng_" + key, p - t + 0.1, ceiling)
+	# Laternen an den Sprengwänden, damit man die Markierung sieht
+	_lantern(root, "LaterneSprengwand1", Vector3(2.6, 0, -28.6), 1.5)
+	_lantern(root, "LaterneSprengwand2", maze.cell(4, 3) + Vector3(1.4, 0, -1.4), 1.5)
+	_lantern(root, "LaterneSprengwand3", maze.cell(0, 6) + Vector3(1.4, 0, -1.4), 1.5)
+	_lantern(root, "LaterneKammer", maze.cell(1, 3) + Vector3(-1.2, 0, 1.2), 1.0)
+	# Skorpione: einer je Bereich, sie gehen nur los, wenn sie den Spieler sehen.
+	for spot in [["SkorpionA", maze.cell(4, 3), 90.0], ["SkorpionB", maze.cell(0, 5), 90.0], ["SkorpionC", maze.cell(3, 6), -90.0]]:
+		_scorpion(root, spot[0], spot[1] + Vector3(0, 0.05, 0))
+		var scorpion := root.get_node(NodePath(spot[0]))
+		scorpion.set("needs_sight", true)
+		scorpion.set("notice_radius", 11.0)
+		scorpion.get_node("Model").rotation_degrees.y = spot[2]
+	_hint(root, maze.cell(3, 0) + Vector3(0, 0, 1.0), "Große Skorpione lauern im Labyrinth. Schlinge (%s) oder Dynamit!", "sling")
+	_checkpoint(root, "l5_labyrinth", maze.cell(4, 4))
+	_checkpoint(root, "l5_tief", maze.cell(0, 7))
+	for cell in [Vector2i(4, 0), Vector2i(1, 1), Vector2i(0, 4), Vector2i(4, 6), Vector2i(2, 7), Vector2i(3, 3)]:
+		_coin(root, maze.cell(cell.x, cell.y) + Vector3(0, 0.5, 0))
+	_jewel(root, "Juwel1", maze.cell(4, 5) + Vector3(0, 0.8, 0), "jewel_l5_1")
+	_jewel(root, "Juwel2", maze.cell(5, 7) + Vector3(0, 0.8, 0), "jewel_l5_2")
+	_jewel(root, "Juwel3", maze.cell(1, 3) + Vector3(0, 0.8, 0), "jewel_l5_3")
+
+
+## Geröll mit rotem Kreuz in einer Kante des Labyrinths (blast_wall.gd).
+func _blast_wall(parent: Node, node_name: String, edge: Dictionary, flag: String, length: float, height: float) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = edge["center"]
+	if not edge["along_x"]:
+		body.rotation_degrees.y = 90.0
+	body.set_script(load("res://scripts/blast_wall.gd"))
+	body.set("flag_name", flag)
+	body.set("half_depth", 0.75)
+	body.set_meta("footstep_surface", "stone")
 	var shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 1.8
-	shape.shape = sphere
-	area.add_child(shape)
-	site.add_child(area)
-	parent.add_child(site)
-
-
-func _loose_rock(parent: Node, pos: Vector3) -> void:
-	var node := Node3D.new()
-	node.name = "Lose"
-	node.position = pos
-	node.set_script(load("res://scripts/ceiling_drop.gd"))
-	node.set("stays_down", true)
-	node.set("note_id", "")
-	node.set("drop_distance", 2.0)
-	node.set("side_offset", Vector3(1.6, 0, 0))
-	var model := MeshInstance3D.new()
-	model.name = "Model"
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.7, 0.5, 0.6)
-	mesh.material = _mat(STONE)
-	model.mesh = mesh
-	node.add_child(model)
-	var area := Area3D.new()
-	area.name = "Area"
-	area.collision_layer = 0
-	area.collision_mask = 2
-	var shape := CollisionShape3D.new()
-	var cyl := CylinderShape3D.new()
-	cyl.radius = 0.9
-	cyl.height = 2.4
-	shape.shape = cyl
-	shape.position.y = -1.0
-	area.add_child(shape)
-	node.add_child(area)
-	parent.add_child(node)
-
-
-func _lever(parent: Node, pos: Vector3) -> void:
-	var node := Node3D.new()
-	node.name = "Hebel"
-	node.position = pos
-	node.set_script(load("res://scripts/lever.gd"))
-	var area := Area3D.new()
-	area.name = "Area"
-	area.collision_layer = 0
-	area.collision_mask = 2
-	var shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 1.5
-	shape.shape = sphere
-	area.add_child(shape)
-	node.add_child(area)
-	var packed := load("res://assets/props/lever.glb") as PackedScene
-	var model: Node3D
-	if packed:
-		model = packed.instantiate()
+	shape.name = "Form"
+	var box := BoxShape3D.new()
+	box.size = Vector3(length, height, 1.1)
+	shape.shape = box
+	shape.position.y = height * 0.5
+	body.add_child(shape)
+	var rubble := Node3D.new()
+	rubble.name = "Geroell"
+	body.add_child(rubble)
+	var plug_path := "res://assets/cave/meshes/l5_sprengpfropfen.res"
+	if ResourceLoader.exists(plug_path):
+		var plug := MeshInstance3D.new()
+		plug.name = "Pfropfen"
+		plug.mesh = load(plug_path)
+		plug.material_override = load("res://assets/cave/blast_rubble.tres")   # dunkler, kleinkörnig: Geröll statt Fels
+		rubble.add_child(plug)
 	else:
-		model = MeshInstance3D.new()
+		var plug := MeshInstance3D.new()
+		plug.name = "Pfropfen"
 		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.12, 0.8, 0.12)
-		(model as MeshInstance3D).mesh = mesh
-	model.name = "Model"
-	model.position.y = 0.6
-	node.add_child(model)
-	parent.add_child(node)
-	# Der Hebel klappt den Steg. Verbindung über ein kleines Skript am Hebel-Signal
-	# macht der Builder, indem der Steg moving_part ist und ein Koppler dazwischen sitzt.
-	var link := Node.new()
-	link.name = "StegKoppler"
-	link.set_script(load("res://scripts/lever_link.gd"))
-	link.set("source", NodePath("../Hebel"))
-	link.set("target", NodePath("../Steg"))
-	parent.add_child(link)
-
-
-func _plank(parent: Node, pos: Vector3) -> void:
-	var body := AnimatableBody3D.new()
-	body.name = "Steg"
-	body.position = pos
-	body.rotation_degrees = Vector3(70, 0, 0)
-	body.set_script(load("res://scripts/moving_part.gd"))
-	body.set("end_rotation_deg", Vector3(-70, 0, 0))
-	body.set("duration", 0.8)
-	body.set("bounce", false)
-	body.set_meta("footstep_surface", "wood")
-	# Mesh sitzt zur Lücke hin (−Z), der Drehpunkt bleibt am diesseitigen Ufer.
-	_shape_box(body, Vector3(1.5, 0.18, 8.2), Vector3(0, 0, -4.1), _mat(WOOD))
+		mesh.size = Vector3(length, height, 0.9)
+		mesh.material = _mat(STONE_DARK)
+		plug.mesh = mesh
+		plug.position.y = height * 0.5
+		rubble.add_child(plug)
+	var stones := [
+		[Vector3(-1.1, 0, 0.6), 30.0, 0.75], [Vector3(0.95, 0, 0.65), -50.0, 0.7], [Vector3(0.0, 0.85, 0.5), 80.0, 0.55],
+		[Vector3(0.7, 0, -0.6), 120.0, 0.7], [Vector3(-0.95, 0, -0.65), 200.0, 0.65], [Vector3(-0.1, 0.9, -0.5), 260.0, 0.5],
+	]
+	for i in stones.size():
+		var stone := (load("res://scenes/props/cave_boulders.tscn") as PackedScene).instantiate() as Node3D
+		stone.name = "Brocken%d" % (i + 1)
+		stone.position = stones[i][0]
+		stone.rotation_degrees.y = stones[i][1]
+		stone.scale = Vector3.ONE * float(stones[i][2])
+		rubble.add_child(stone)
+	# Rotes Kreuz auf beiden Seiten
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color(0.78, 0.08, 0.05)
+	paint.roughness = 0.9
+	paint.emission_enabled = true
+	paint.emission = Color(0.55, 0.04, 0.02)
+	paint.emission_energy_multiplier = 0.6
+	for side in [1.0, -1.0]:
+		for tilt in [38.0, -38.0]:
+			var bar := MeshInstance3D.new()
+			bar.name = "Kreuz%s%s" % ["V" if side > 0.0 else "H", "L" if tilt > 0.0 else "R"]
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.2, 1.7, 0.05)
+			mesh.material = paint
+			bar.mesh = mesh
+			bar.position = Vector3(0, 1.85, side * 0.78)
+			bar.rotation_degrees.z = tilt
+			bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rubble.add_child(bar)
+	var rest := (load("res://scenes/props/cave_floor_rubble.tscn") as PackedScene).instantiate() as Node3D
+	rest.name = "Reste"
+	rest.visible = false
+	body.add_child(rest)
 	parent.add_child(body)
+
+
+## Grubenlaterne auf dem Boden, mit flackerndem Licht ohne Schatten.
+func _lantern(parent: Node, node_name: String, pos: Vector3, energy: float) -> void:
+	var lamp := Node3D.new()
+	lamp.name = node_name
+	lamp.position = pos
+	parent.add_child(lamp)
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.13, 0.11, 0.09)
+	metal.metallic = 0.6
+	metal.roughness = 0.55
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(1.0, 0.78, 0.45)
+	glass.emission_enabled = true
+	glass.emission = Color(1.0, 0.62, 0.28)
+	glass.emission_energy_multiplier = 3.2
+	for part in [
+		["Fuss", Vector3(0, 0.02, 0), 0.09, 0.1, 0.04, metal],
+		["Glas", Vector3(0, 0.14, 0), 0.065, 0.065, 0.2, glass],
+		["Deckel", Vector3(0, 0.27, 0), 0.04, 0.09, 0.06, metal],
+		["Griff", Vector3(0, 0.33, 0), 0.012, 0.012, 0.08, metal],
+	]:
+		var inst := MeshInstance3D.new()
+		inst.name = part[0]
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = part[2]
+		cyl.bottom_radius = part[3]
+		cyl.height = part[4]
+		cyl.radial_segments = 10
+		cyl.material = part[5]
+		inst.mesh = cyl
+		inst.position = part[1]
+		lamp.add_child(inst)
+	var light := OmniLight3D.new()
+	light.name = "Licht"
+	light.light_color = Color(1.0, 0.66, 0.34)
+	light.light_energy = energy
+	light.omni_range = 7.0
+	light.omni_attenuation = 1.3
+	light.shadow_enabled = false
+	light.position = Vector3(0, 0.35, 0)
+	light.set_script(load("res://scripts/flicker_light.gd"))
+	light.set("strength", 0.08)
+	light.set("speed", 4.0)
+	light.set("wobble", 0.01)
+	lamp.add_child(light)
+
+
+## Cutscene: der Kapitän erzählt und gibt das Dynamit (scripts/cutscene.gd).
+## Kamerapositionen sind Weltkoordinaten von Level 5.
+func _captain_cutscene(root: Node3D) -> void:
+	var scene := Node3D.new()
+	scene.name = "KapitaenSzene"
+	scene.set_script(load("res://scripts/cutscene.gd"))
+	root.add_child(scene)
+	var camera := Camera3D.new()
+	camera.name = "Camera"
+	camera.fov = 50.0
+	scene.add_child(camera)
+	var c := CAPTAIN_POS
+	var wall := Vector3(0, 1.4, -30)
+	var shots := [
+		[0.0, Vector3(-2.6, 1.8, -17.6), c + Vector3(0, 0.3, 0)],
+		[4.4, Vector3(-4.6, 1.5, -19.0), c + Vector3(0, 0.4, 0)],
+		[4.5, c + Vector3(2.4, 0.75, 1.5), c + Vector3(-0.5, 0.3, 0.0)],
+		[12.8, c + Vector3(2.0, 0.7, 1.2), c + Vector3(-0.5, 0.32, 0.0)],
+		[12.9, c + Vector3(3.0, 1.6, -1.6), wall],
+		[17.2, c + Vector3(5.5, 1.7, -2.8), wall],
+		[17.3, c + Vector3(2.4, 0.8, -1.4), c + Vector3(-0.5, 0.3, 0.0)],
+		[22.0, c + Vector3(2.1, 0.75, -1.2), c + Vector3(-0.5, 0.32, 0.0)],
+	]
+	var anim := Animation.new()
+	anim.length = 22.0
+	var pos := anim.add_track(Animation.TYPE_VALUE)
+	anim.track_set_path(pos, NodePath("Camera:position"))
+	var rot := anim.add_track(Animation.TYPE_VALUE)
+	anim.track_set_path(rot, NodePath("Camera:quaternion"))
+	for shot in shots:
+		var eye: Vector3 = shot[1]
+		anim.track_insert_key(pos, shot[0], eye)
+		anim.track_insert_key(rot, shot[0], Transform3D().looking_at(shot[2] - eye, Vector3.UP).basis.get_rotation_quaternion())
+	var lines := anim.add_track(Animation.TYPE_METHOD)
+	anim.track_set_path(lines, NodePath("."))
+	for line in [
+		[0.5, "Kapitän", "Wer ist da? … Ach, du bist es. Dem Himmel sei Dank!"],
+		[4.6, "Kapitän", "Ich habe mich in diesen Gängen verirrt. Überall Fels, kein Ausgang."],
+		[8.6, "Kapitän", "Dann hat mich ein Skorpion erwischt. Mein Bein … ich komme nicht mehr weiter."],
+		[13.0, "Kapitän", "Nimm das Dynamit, das ich gefunden habe. Siehst du das rote Kreuz dort?"],
+		[17.4, "Kapitän", "Dahinter ist Luft. Spreng dir einen Ausweg frei! Und hüte dich vor den Skorpionen."],
+	]:
+		anim.track_insert_key(lines, line[0], {"method": &"say", "args": [line[1], line[2]]})
+	anim.track_insert_key(lines, 21.7, {"method": &"clear_text", "args": []})
+	var library := AnimationLibrary.new()
+	library.add_animation(&"cutscene", anim)
+	var player := AnimationPlayer.new()
+	player.name = "AnimationPlayer"
+	player.add_animation_library(&"", library)
+	scene.add_child(player)
 
 
 # ---------- Level 6 ----------
