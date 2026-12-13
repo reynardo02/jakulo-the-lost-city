@@ -34,8 +34,8 @@
 background_mode = 1
 background_color = Color(0.012, 0.014, 0.018, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.07, 0.085, 0.11, 1)
-ambient_light_energy = 0.18
+ambient_light_color = Color(0.12, 0.11, 0.1, 1)
+ambient_light_energy = 0.45
 tonemap_mode = 2
 ssr_enabled = true
 ssr_max_steps = 48
@@ -46,8 +46,8 @@ glow_intensity = 0.6
 glow_bloom = 0.04
 glow_hdr_threshold = 0.9
 fog_enabled = true
-fog_light_color = Color(0.03, 0.038, 0.05, 1)
-fog_density = 0.06
+fog_light_color = Color(0.05, 0.05, 0.055, 1)
+fog_density = 0.025
 volumetric_fog_enabled = true
 volumetric_fog_density = 0.008
 volumetric_fog_albedo = Color(0.4, 0.38, 0.36, 1)
@@ -785,9 +785,9 @@ cutoff_hz = 700.0
 
 [node name="SpielerFackel" type="Node3D" parent="." unique_id=720759524]
 script = ExtResource("3_oiyts")
-range_m = 13.0
-energy = 5.0
-attenuation = 0.6
+range_m = 16.0
+energy = 8.0
+attenuation = 0.5
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1550146983 groups=["player"] instance=ExtResource("4_eopq1")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.2, 4)
@@ -1199,6 +1199,7 @@ mesh = SubResource("BoxMesh_lvfky")
 [node name="FackelDunkel1" type="Node3D" parent="." unique_id=578856695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, -60)
 script = ExtResource("13_71qem")
+starts_lit = true
 
 [node name="Area" type="Area3D" parent="FackelDunkel1" unique_id=1064730648]
 collision_layer = 0
@@ -1218,6 +1219,7 @@ transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1, 0)
 [node name="FackelDunkel2" type="Node3D" parent="." unique_id=1442903541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, -72)
 script = ExtResource("13_71qem")
+starts_lit = true
 
 [node name="Area" type="Area3D" parent="FackelDunkel2" unique_id=1370060775]
 collision_layer = 0
@@ -1372,6 +1374,166 @@ shape = SubResource("BoxShape3D_pflwange")
 [node name="MeshRechts" type="MeshInstance3D" parent="SchachtPflichtWangen" unique_id=1730040508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 1.6, 0)
 mesh = SubResource("BoxMesh_pflwange")
+
+[node name="FackelLehre" type="Node3D" parent="." unique_id=1730040900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -27)
+script = ExtResource("13_71qem")
+starts_lit = true
+
+[node name="Area" type="Area3D" parent="FackelLehre" unique_id=1730040901]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Form" type="CollisionShape3D" parent="FackelLehre/Area" unique_id=1730040902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("SphereShape3D_ciekf")
+
+[node name="Flame" type="MeshInstance3D" parent="FackelLehre" unique_id=1730040903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("SphereMesh_j4lsl")
+
+[node name="Modell" type="Node3D" parent="FackelLehre" unique_id=1730040904 instance=ExtResource("14_oul2l")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1, 0)
+
+[node name="FackelQuelle1" type="Node3D" parent="." unique_id=1730040910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -40)
+script = ExtResource("13_71qem")
+starts_lit = true
+
+[node name="Area" type="Area3D" parent="FackelQuelle1" unique_id=1730040911]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Form" type="CollisionShape3D" parent="FackelQuelle1/Area" unique_id=1730040912]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("SphereShape3D_ciekf")
+
+[node name="Flame" type="MeshInstance3D" parent="FackelQuelle1" unique_id=1730040913]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("SphereMesh_j4lsl")
+
+[node name="Modell" type="Node3D" parent="FackelQuelle1" unique_id=1730040914 instance=ExtResource("14_oul2l")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1, 0)
+
+[node name="FackelQuelle2" type="Node3D" parent="." unique_id=1730040920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -50)
+script = ExtResource("13_71qem")
+starts_lit = true
+
+[node name="Area" type="Area3D" parent="FackelQuelle2" unique_id=1730040921]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Form" type="CollisionShape3D" parent="FackelQuelle2/Area" unique_id=1730040922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("SphereShape3D_ciekf")
+
+[node name="Flame" type="MeshInstance3D" parent="FackelQuelle2" unique_id=1730040923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("SphereMesh_j4lsl")
+
+[node name="Modell" type="Node3D" parent="FackelQuelle2" unique_id=1730040924 instance=ExtResource("14_oul2l")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1, 0)
+
+[node name="FackelVorSchacht" type="Node3D" parent="." unique_id=1730040930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -79)
+script = ExtResource("13_71qem")
+starts_lit = true
+
+[node name="Area" type="Area3D" parent="FackelVorSchacht" unique_id=1730040931]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Form" type="CollisionShape3D" parent="FackelVorSchacht/Area" unique_id=1730040932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("SphereShape3D_ciekf")
+
+[node name="Flame" type="MeshInstance3D" parent="FackelVorSchacht" unique_id=1730040933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("SphereMesh_j4lsl")
+
+[node name="Modell" type="Node3D" parent="FackelVorSchacht" unique_id=1730040934 instance=ExtResource("14_oul2l")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1, 0)
+
+[node name="FackelUnten1" type="Node3D" parent="." unique_id=1730040940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, -6, -92)
+script = ExtResource("13_71qem")
+starts_lit = true
+
+[node name="Area" type="Area3D" parent="FackelUnten1" unique_id=1730040941]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Form" type="CollisionShape3D" parent="FackelUnten1/Area" unique_id=1730040942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("SphereShape3D_ciekf")
+
+[node name="Flame" type="MeshInstance3D" parent="FackelUnten1" unique_id=1730040943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("SphereMesh_j4lsl")
+
+[node name="Modell" type="Node3D" parent="FackelUnten1" unique_id=1730040944 instance=ExtResource("14_oul2l")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1, 0)
+
+[node name="FackelUnten2" type="Node3D" parent="." unique_id=1730040950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, -6, -102)
+script = ExtResource("13_71qem")
+starts_lit = true
+
+[node name="Area" type="Area3D" parent="FackelUnten2" unique_id=1730040951]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Form" type="CollisionShape3D" parent="FackelUnten2/Area" unique_id=1730040952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("SphereShape3D_ciekf")
+
+[node name="Flame" type="MeshInstance3D" parent="FackelUnten2" unique_id=1730040953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("SphereMesh_j4lsl")
+
+[node name="Modell" type="Node3D" parent="FackelUnten2" unique_id=1730040954 instance=ExtResource("14_oul2l")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1, 0)
+
+[node name="FackelStollen1" type="Node3D" parent="." unique_id=1730040960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -122)
+script = ExtResource("13_71qem")
+starts_lit = true
+
+[node name="Area" type="Area3D" parent="FackelStollen1" unique_id=1730040961]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Form" type="CollisionShape3D" parent="FackelStollen1/Area" unique_id=1730040962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("SphereShape3D_ciekf")
+
+[node name="Flame" type="MeshInstance3D" parent="FackelStollen1" unique_id=1730040963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("SphereMesh_j4lsl")
+
+[node name="Modell" type="Node3D" parent="FackelStollen1" unique_id=1730040964 instance=ExtResource("14_oul2l")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1, 0)
+
+[node name="FackelStollen2" type="Node3D" parent="." unique_id=1730040970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -130)
+script = ExtResource("13_71qem")
+starts_lit = true
+
+[node name="Area" type="Area3D" parent="FackelStollen2" unique_id=1730040971]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Form" type="CollisionShape3D" parent="FackelStollen2/Area" unique_id=1730040972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("SphereShape3D_ciekf")
+
+[node name="Flame" type="MeshInstance3D" parent="FackelStollen2" unique_id=1730040973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("SphereMesh_j4lsl")
+
+[node name="Modell" type="Node3D" parent="FackelStollen2" unique_id=1730040974 instance=ExtResource("14_oul2l")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 1, 0)
 
 [node name="Stirnwaende" type="StaticBody3D" parent="." unique_id=1730040700]
 metadata/footstep_surface = "stone"

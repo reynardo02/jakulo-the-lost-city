@@ -169,3 +169,9 @@ torch={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+
+[layer_names]
+
+3d_physics/layer_1="Welt"
+3d_physics/layer_2="Spieler"
+3d_physics/layer_10="Kamera"

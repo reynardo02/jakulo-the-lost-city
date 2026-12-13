@@ -28,6 +28,7 @@ const COOLDOWN := 0.35       ## s zwischen zwei Schüssen
 const STONE_SPEED := 32.0    ## m/s
 const AIM_FOV_FACTOR := 0.75 ## Zoom im Zielmodus
 const HIT_SOUND := "res://assets/music/sounds/tap.wav"
+const CAMERA_ONLY_LAYER := 1 << 9  ## Kamera-Fels (cave_dressing.gd): hält keine Steine auf
 
 var is_aiming := false
 
@@ -146,7 +147,7 @@ func _shoot(player: Node3D) -> void:
 		var origin: Vector3 = ray[0]
 		var dir: Vector3 = ray[1]
 		to = origin + dir * (RANGE + 6.0)
-		var query := PhysicsRayQueryParameters3D.create(origin, to)
+		var query := PhysicsRayQueryParameters3D.create(origin, to, ~CAMERA_ONLY_LAYER)
 		query.exclude = [(player as CollisionObject3D).get_rid()]
 		var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty():
@@ -214,7 +215,7 @@ func _radius(target: Node3D) -> float:
 
 
 func _line_of_sight(player: Node3D, origin: Vector3, point: Vector3, target: Node3D) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(origin, point)
+	var query := PhysicsRayQueryParameters3D.create(origin, point, ~CAMERA_ONLY_LAYER)
 	query.exclude = [(player as CollisionObject3D).get_rid()]
 	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
