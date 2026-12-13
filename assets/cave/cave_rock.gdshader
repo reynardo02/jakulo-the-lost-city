@@ -42,6 +42,14 @@ float vnoise(vec2 p) {
 			mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
+// Normal-Map nur aus R und G lesen, Z daraus berechnen. Godot importiert die Textur im Editor
+// als VRAM-komprimierte Normal-Map (RGTC/BC5, nur zwei Kanäle): B ist dann 0. Mit .rgb zeigte
+// die Normale in den Fels, Licht kam kaum an und die Höhle blieb fast schwarz.
+vec3 unpack_normal(vec4 texel) {
+	vec2 xy = texel.rg * 2.0 - 1.0;
+	return vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy))));
+}
+
 vec3 weights(vec3 normal) {
 	vec3 w = pow(abs(normal), vec3(3.5));
 	return w / max(w.x + w.y + w.z, 0.0001);
@@ -70,9 +78,9 @@ void fragment() {
 	float wet = clamp(COLOR.g, 0.0, 1.0) * wet_strength;
 	alb *= mix(1.0, 0.58, wet);
 
-	vec3 tx = texture(rock_normal, world_pos.zy / tile).rgb * 2.0 - 1.0;
-	vec3 ty = texture(rock_normal, world_pos.xz / tile).rgb * 2.0 - 1.0;
-	vec3 tz = texture(rock_normal, world_pos.xy / tile).rgb * 2.0 - 1.0;
+	vec3 tx = unpack_normal(texture(rock_normal, world_pos.zy / tile));
+	vec3 ty = unpack_normal(texture(rock_normal, world_pos.xz / tile));
+	vec3 tz = unpack_normal(texture(rock_normal, world_pos.xy / tile));
 	float sx = world_normal.x < 0.0 ? -1.0 : 1.0;
 	float sy = world_normal.y < 0.0 ? -1.0 : 1.0;
 	float sz = world_normal.z < 0.0 ? -1.0 : 1.0;
