@@ -12,6 +12,10 @@ var _started := false
 
 
 func _ready() -> void:
+	# Die Schlinge aus Level 3 gehört dazu: damit schießt man die Skorpione ab.
+	# Ein direkter Start im Editor (F6) hätte sie sonst nicht.
+	if not GameState.has_item("sling"):
+		GameState.add_item("sling")
 	var area := get_node_or_null(trigger) as Area3D
 	if area:
 		area.body_entered.connect(_on_body_entered)

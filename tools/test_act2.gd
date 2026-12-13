@@ -218,10 +218,21 @@ func _test_level5_maze() -> void:
 	check(level.get_node_or_null("KapitaenSzene/Camera") != null, "Level 5: Cutscene mit Kamera")
 	check(level.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.get("pickup_flag") != null and str(n.get("pickup_flag")).begins_with("jewel_l5")).size() == 3, "Level 5: drei Juwelen")
 	# Kapitän übergibt das Dynamit (auch beim Überspringen der Cutscene)
+	check(state.has_item("sling"), "Level 5: Schlinge ist da (auch beim Direktstart)")
+	for name in ["SkorpionA", "SkorpionB", "SkorpionC"]:
+		check(level.get_node(name).is_in_group("sling_target"), "Level 5: %s ist ein Schlingenziel" % name)
+	var hud_sling = state.get("_sling_box")
+	check(hud_sling != null and hud_sling.visible, "HUD zeigt die Schlinge")
 	check(not state.has_item("dynamite"), "Dynamit: vor dem Kapitän nicht da")
 	level.give_dynamite()
 	check(state.has_item("dynamite") and state.has_flag("l5_captain_met"), "Dynamit: der Kapitän gibt es")
 	check(state.has_note("rival") and state.has_note("dynamite"), "Dynamit: Notizen freigeschaltet")
+	var hud_dyn = state.get("_dynamite_box")
+	check(hud_dyn.visible and hud_dyn.offset_top > hud_sling.offset_top, "HUD zeigt Dynamit unter der Schlinge")
+	# Schlinge gegen Skorpion B: Treffer erledigt ihn
+	var scorpion_b := level.get_node("SkorpionB")
+	scorpion_b.sling_hit()
+	check(scorpion_b.get("is_dead") == true, "Schlingentreffer erledigt Skorpion B")
 	# Explosion vor Sprengwand 1 sprengt sie, Wand 2 weit weg bleibt zu.
 	var dyn = root.get_node("Dynamite")
 	var wall1: Node3D = walls["Sprengwand1"]

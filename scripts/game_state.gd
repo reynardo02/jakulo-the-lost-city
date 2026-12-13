@@ -220,6 +220,8 @@ var _bottle_label: Label
 var _torch_box: HBoxContainer
 var _torch_icon: TorchIcon
 var _torch_label: Label
+var _sling_box: HBoxContainer
+var _sling_label: Label
 var _dynamite_box: HBoxContainer
 var _dynamite_label: Label
 var _flash_id := 0
@@ -239,8 +241,8 @@ func _ready() -> void:
 	input_device_changed.connect(func(_gamepad: bool) -> void:
 		_update_bottle_hud()
 		_update_torch_hud()
-		_update_dynamite_hud())
-	items_changed.connect(func(_items: Dictionary) -> void: _update_dynamite_hud())
+		_update_item_hud())
+	items_changed.connect(func(_items: Dictionary) -> void: _update_item_hud())
 	get_tree().node_added.connect(_on_node_added)
 
 
@@ -777,30 +779,36 @@ func _build_hud() -> void:
 	_torch_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_torch_box.add_child(_torch_label)
 
-	# Dynamit (Level 5): unter der Fackel, sobald der Kapitän es übergeben hat.
-	_dynamite_box = HBoxContainer.new()
-	_dynamite_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_dynamite_box.offset_left = -210
-	_dynamite_box.offset_top = 142
-	_dynamite_box.offset_right = -18
-	_dynamite_box.offset_bottom = 200
-	_dynamite_box.alignment = BoxContainer.ALIGNMENT_END
-	_dynamite_box.add_theme_constant_override("separation", 8)
-	_dynamite_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dynamite_box.visible = false
-	layer.add_child(_dynamite_box)
-	var dynamite_icon := DynamiteIcon.new()
-	dynamite_icon.custom_minimum_size = Vector2(26, 44)
-	dynamite_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dynamite_box.add_child(dynamite_icon)
-	_dynamite_label = Label.new()
-	_dynamite_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_dynamite_label.add_theme_font_size_override("font_size", 18)
-	_dynamite_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
-	_dynamite_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_dynamite_label.add_theme_constant_override("outline_size", 6)
-	_dynamite_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dynamite_box.add_child(_dynamite_label)
+	# Schlinge (ab Level 3) und Dynamit (Level 5) unter der Fackel, wie Flasche und Fackel.
+	_sling_box = _item_box(layer, SlingIcon.new(), Color(0.95, 0.85, 0.55))
+	_sling_label = _sling_box.get_child(1) as Label
+	_dynamite_box = _item_box(layer, DynamiteIcon.new(), Color(1.0, 0.55, 0.45))
+	_dynamite_label = _dynamite_box.get_child(1) as Label
+
+
+## Eine Zeile rechts oben: Symbol und zweizeiliger Text. Lage setzt _update_item_hud().
+func _item_box(layer: CanvasLayer, icon: Control, color: Color) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	box.offset_left = -210
+	box.offset_right = -18
+	box.alignment = BoxContainer.ALIGNMENT_END
+	box.add_theme_constant_override("separation", 8)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.visible = false
+	layer.add_child(box)
+	icon.custom_minimum_size = Vector2(26, 44)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(icon)
+	var label := Label.new()
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 6)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(label)
+	return box
 
 
 func _update_hud() -> void:
@@ -808,15 +816,23 @@ func _update_hud() -> void:
 		_hud_label.text = "Leben: %d    Münzen: %d    Punkte: %d" % [maxi(lives, 0), coins, score]
 	_update_bottle_hud()
 	_update_torch_hud()
-	_update_dynamite_hud()
+	_update_item_hud()
 
 
-func _update_dynamite_hud() -> void:
-	if _dynamite_box == null:
+## Schlinge und Dynamit: sichtbar, sobald man sie hat; rücken unter Flasche und Fackel nach oben.
+func _update_item_hud() -> void:
+	if _sling_box == null or _dynamite_box == null:
 		return
-	_dynamite_box.visible = has_item("dynamite")
-	if _dynamite_label:
-		_dynamite_label.text = "Dynamit\n%s halten" % action_label("dynamite")
+	var top := 142.0
+	for entry in [[_sling_box, _sling_label, "sling", "Schlinge"], [_dynamite_box, _dynamite_label, "dynamite", "Dynamit"]]:
+		var box: HBoxContainer = entry[0]
+		box.visible = has_item(entry[2])
+		if not box.visible:
+			continue
+		(entry[1] as Label).text = "%s\n%s halten" % [entry[3], action_label(entry[2])]
+		box.offset_top = top
+		box.offset_bottom = top + 58.0
+		top += 64.0
 
 
 func _on_node_added(node: Node) -> void:
@@ -911,6 +927,18 @@ class BottleIcon extends Control:
 			draw_rect(Rect2(7, 24, 12, 14), water)
 		else:
 			draw_rect(Rect2(7, 32, 12, 6), Color(0.25, 0.25, 0.25, 0.55))
+
+
+## Astgabel mit Lederband (Schlingen-Anzeige).
+class SlingIcon extends Control:
+	func _draw() -> void:
+		var wood := Color(0.55, 0.36, 0.18)
+		draw_line(Vector2(13, 42), Vector2(13, 24), wood, 4.0)
+		draw_line(Vector2(13, 25), Vector2(5, 8), wood, 3.5)
+		draw_line(Vector2(13, 25), Vector2(21, 8), wood, 3.5)
+		draw_line(Vector2(5, 9), Vector2(13, 18), Color(0.35, 0.22, 0.12), 2.0)
+		draw_line(Vector2(21, 9), Vector2(13, 18), Color(0.35, 0.22, 0.12), 2.0)
+		draw_circle(Vector2(13, 18), 2.5, Color(0.6, 0.58, 0.55))
 
 
 ## Drei rote Stangen mit Lunte (Dynamit-Anzeige).
