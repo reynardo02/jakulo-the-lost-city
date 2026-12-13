@@ -137,7 +137,7 @@ func _test_player_torch() -> void:
 	await process_frame
 	check(torch.global_position.distance_to(player.global_position) < 0.01, "Level 4: Fackel folgt dem Spieler")
 	var flame := torch.get_node("Flame") as OmniLight3D
-	check(not flame.shadow_enabled and is_equal_approx(flame.omni_range, 7.0), "Level 4: Fackel 7 m ohne Schatten")
+	check(not flame.shadow_enabled and flame.omni_range >= 12.0 and flame.light_energy >= 4.0, "Level 4: Fackel hell, mindestens 12 m, ohne Schatten")
 	for node in level.get_children():
 		if node.get_script() == load("res://scripts/wall_torch.gd"):
 			for light in node.find_children("*", "OmniLight3D", false, false):

@@ -446,8 +446,10 @@ func _level_4() -> Node3D:
 	torch.name = "SpielerFackel"
 	torch.set_script(load("res://scripts/player_torch.gd"))
 	# 7 m, flacher Abfall: der nächste Skorpion bleibt bei etwa 5 bis 6 m lesbar
-	torch.set("energy", 1.8)
-	torch.set("attenuation", 0.45)
+	# Hell: 13 m, flacher Abfall (Pauls Wunsch, 13.12.2026)
+	torch.set("range_m", 13.0)
+	torch.set("energy", 5.0)
+	torch.set("attenuation", 0.6)
 	root.add_child(torch)
 	_player(root, Vector3(0, 0.2, 4))
 	_character(root, "Dorfbewohner", Vector3(2, 0, 2), "res://assets/village/villager.glb", Vector3(0, 180, 0), 1.7)
@@ -480,7 +482,6 @@ func _level_4() -> Node3D:
 	vine.set_script(load("res://scripts/vine.gd"))
 	vine.set("length", 8.0)
 	root.add_child(vine)
-	_spider(root, "SpinneLehre", Vector3(0, 3.2, -22))
 	_checkpoint(root, "l4_tropf", Vector3(0, 0, -36))
 	_corridor(root, "Quelle", -36, -52, -8, 8, 0, 6.0, "stone", STONE)
 	var well := (load("res://scenes/brunnen.tscn") as PackedScene).instantiate()
@@ -518,7 +519,6 @@ func _level_4() -> Node3D:
 	_corridor(root, "UntereSohle", -86, -108, -2, 2, -6, 3.2, "water", Color(0.2, 0.18, 0.16))
 	_wet_stone(root.get_node("UntereSohle"))
 	_checkpoint(root, "l4_untere", Vector3(0, -6, -86))
-	_spider(root, "SpinneUnten", Vector3(0, -2.8, -96))
 	_scorpion(root, "SkorpionUnten", Vector3(0, -5.8, -104))
 	_jewel(root, "Juwel2", Vector3(2.2, -4.6, -98), "jewel_l4_2")
 	_kill(root, "Riss", Vector3(-4.2, -12, -100), Vector3(1.6, 6, 16))
@@ -526,7 +526,6 @@ func _level_4() -> Node3D:
 	_corridor(root, "Stollenmund", -120, -134, -6, 6, 0, 5.0, "stone", STONE)
 	_checkpoint(root, "l4_stollen", Vector3(0, 0, -124))
 	_jewel(root, "Juwel3", Vector3(5, 0.6, -126), "jewel_l4_3")
-	_spider(root, "SpinneJuwel", Vector3(4.2, 3.4, -126))
 	var crate_note := _area_box(root, "NotizStollen", Vector3(-3, 1, -128), Vector3(2, 2, 2), "res://scripts/note_trigger.gd")
 	crate_note.set("note_id", "mine")
 	_coin(root, Vector3(0, 0.6, -122))
@@ -696,7 +695,7 @@ func _spider(parent: Node, node_name: String, pos: Vector3) -> void:
 	parent.add_child(node)
 
 
-## Großer Skorpion (giant_scorpion.gd): kriecht auf den Spieler zu, ein Schlingentreffer erledigt ihn.
+## Großer Skorpion (giant_scorpion.gd, 4-fach): kriecht auf den Spieler zu, ein Schlingentreffer erledigt ihn.
 func _scorpion(parent: Node, node_name: String, pos: Vector3) -> void:
 	var body := CharacterBody3D.new()
 	body.name = node_name
@@ -705,16 +704,16 @@ func _scorpion(parent: Node, node_name: String, pos: Vector3) -> void:
 	var shape := CollisionShape3D.new()
 	shape.name = "Form"
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.5
-	capsule.height = 1.8
+	capsule.radius = 0.8
+	capsule.height = 2.8
 	shape.shape = capsule
 	shape.rotation_degrees = Vector3(90, 0, 0)
-	shape.position.y = 0.5
+	shape.position.y = 0.8
 	body.add_child(shape)
 	var model := (load("res://scenes/props/scorpion.tscn") as PackedScene).instantiate()
 	model.name = "Model"
-	model.position.y = 0.3
-	model.scale = Vector3.ONE * 2.6
+	model.position.y = 0.45
+	model.scale = Vector3.ONE * 4.0
 	body.add_child(model)
 	parent.add_child(body)
 
