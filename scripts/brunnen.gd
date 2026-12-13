@@ -20,6 +20,7 @@ func _ready() -> void:
 	_area.body_entered.connect(_on_body_entered)
 	_area.body_exited.connect(_on_body_exited)
 	GameState.input_device_changed.connect(func(_gamepad: bool) -> void: _show_hint())
+	GameState.bottle_changed.connect(func(_full: bool) -> void: _show_hint())
 
 
 func _process(delta: float) -> void:
@@ -37,6 +38,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _show_hint() -> void:
 	if not _player_near:
+		return
+	if not GameState.has_bottle:
+		GameState.show_message("Ohne Trinkflasche bringt der Brunnen nichts.")
 		return
 	var text := hint % GameState.action_label("interact") if hint.contains("%s") else hint
 	GameState.show_message(text)

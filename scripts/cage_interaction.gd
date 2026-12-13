@@ -8,7 +8,7 @@ extends Node3D
 ## und complete() selbst auf. Ohne Cutscene passiert beides sofort, mit einer kurzen Meldung.
 
 @export var hint: String = "%s drücken, um den Gefangenen zu befreien"
-@export_multiline var freed_message: String = "„Danke, Fremder!\nDas Portal steht dir jetzt offen.“"
+@export_multiline var freed_message: String = "„Danke, Fremder!\nDas Portal ist offen. Die Trinkflasche liegt auf dem Podest.“"
 @export var freed_flag: String = "villager_freed"
 @export var cutscene: NodePath   ## Knoten mit scripts/cutscene.gd, der die Befreiung zeigt (optional)
 

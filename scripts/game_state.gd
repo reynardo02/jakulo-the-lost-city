@@ -121,9 +121,12 @@ const NOTES := {
 }
 
 var lives: int = MAX_LIVES
-## Trinkflasche: eine Ladung. true = voll. Bleibt über Tod und Levelwechsel erhalten,
-## wie die Leben. Ein Neustart (reset) füllt sie wieder.
-var bottle_full := true
+## Trinkflasche: erst am Ende von Level 2 (Podest vor dem Portal). Eine Ladung.
+## Besitz und Füllstand bleiben über Tod und Levelwechsel erhalten. reset() nimmt sie weg.
+var has_bottle := false
+var bottle_full := false
+## Portal nach Level 2 ohne Flasche: kein stilles Nachreichen beim direkten Laden von Level 3.
+var _skip_debug_bottle := false
 var coins: int = 0
 var score: int = 0
 var items: Dictionary = {}           # Item-ID -> Anzahl
@@ -163,6 +166,7 @@ var _detection_bar: ProgressBar
 var _detections := {}   # Wache (Instanz-ID) -> Entdeckungsanzeige 0 .. 1
 var _player_status := ""
 var _message_label: Label
+var _bottle_box: HBoxContainer
 var _bottle_icon: BottleIcon
 var _bottle_label: Label
 var _flash_id := 0
@@ -180,6 +184,7 @@ func _ready() -> void:
 	_build_hud()
 	_update_hud()
 	input_device_changed.connect(func(_gamepad: bool) -> void: _update_bottle_hud())
+	get_tree().node_added.connect(_on_node_added)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -231,10 +236,24 @@ func heal(amount: int = 1) -> void:
 	_update_hud()
 
 
+## Einmaliger Fund am Ende von Level 2. Gibt false zurück, wenn sie schon da ist.
+func grant_bottle() -> bool:
+	if has_bottle:
+		return false
+	has_bottle = true
+	bottle_full = true
+	bottle_changed.emit(true)
+	_update_bottle_hud()
+	return true
+
+
 ## Trinkt aus der Flasche: ein Leben, dann ist sie leer.
-## Bei vollem Leben oder leerer Flasche passiert nichts, nur ein kurzer Hinweis.
+## Ohne Flasche, bei vollem Leben oder leer: nur ein kurzer Hinweis.
 func drink() -> bool:
 	if _transitioning or get_tree().paused:
+		return false
+	if not has_bottle:
+		flash_message("Du hast keine Trinkflasche.", 1.2)
 		return false
 	if not bottle_full:
 		flash_message("Die Flasche ist leer.", 1.4)
@@ -252,8 +271,11 @@ func drink() -> bool:
 	return true
 
 
-## Brunnen: füllt die eine Ladung wieder. false, wenn sie schon voll war.
+## Brunnen: füllt die eine Ladung wieder. false ohne Flasche oder wenn sie schon voll war.
 func refill_bottle() -> bool:
+	if not has_bottle:
+		flash_message("Dafür brauchst du eine Trinkflasche.", 1.4)
+		return false
 	if bottle_full:
 		flash_message("Die Flasche ist schon voll.", 1.4)
 		_play_cue(DENY_SOUND, 0.9)
@@ -276,8 +298,10 @@ func _play_cue(stream: AudioStream, pitch: float) -> void:
 
 func reset() -> void:
 	lives = MAX_LIVES
-	bottle_full = true
-	bottle_changed.emit(true)
+	has_bottle = false
+	bottle_full = false
+	_skip_debug_bottle = false
+	bottle_changed.emit(false)
 	coins = 0
 	score = 0
 	items.clear()
@@ -518,6 +542,9 @@ func level_completed(player: Node3D = null, next_scene: String = "", delay: floa
 	var index := current_level_index()
 	if index >= 0 and index + 1 < LEVELS.size():
 		unlock_level(LEVELS[index + 1].id)
+		# Normaler Weg nach Level 2: die Flasche liegt auf dem Podest, nicht als Fallback.
+		if index + 1 >= 2 and not has_bottle:
+			_skip_debug_bottle = true
 
 	var has_next := next_scene != "" and ResourceLoader.exists(next_scene)
 	_show_message("Level geschafft!" if has_next else "Level geschafft!\nWeitere Level folgen …")
@@ -606,7 +633,8 @@ func _build_hud() -> void:
 	_message_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_message_label)
 
-	var corner := HBoxContainer.new()
+	_bottle_box = HBoxContainer.new()
+	var corner := _bottle_box
 	corner.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	corner.offset_left = -210
 	corner.offset_top = 14
@@ -635,7 +663,34 @@ func _update_hud() -> void:
 	_update_bottle_hud()
 
 
+func _on_node_added(node: Node) -> void:
+	if node.scene_file_path == "":
+		return
+	call_deferred("_consider_debug_bottle")
+
+
+## Level 3 und später direkt öffnen (Editor, ohne Portal): Flasche geben, damit der Rest
+## spielbar bleibt. Nach einem echten Levelabschluss ohne Fund bleibt sie weg.
+func _consider_debug_bottle() -> void:
+	if has_bottle or _skip_debug_bottle:
+		return
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var index := -1
+	for i in LEVELS.size():
+		if LEVELS[i].scene == scene.scene_file_path:
+			index = i
+			break
+	if index >= 2:
+		grant_bottle()
+
+
 func _update_bottle_hud() -> void:
+	if _bottle_box:
+		_bottle_box.visible = has_bottle
+	if not has_bottle:
+		return
 	if _bottle_icon:
 		_bottle_icon.full = bottle_full
 		_bottle_icon.queue_redraw()
