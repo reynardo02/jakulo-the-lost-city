@@ -16,8 +16,6 @@
 [ext_resource type="PackedScene" path="res://assets/props/torch.glb" id="14_oul2l"]
 [ext_resource type="Script" path="res://scripts/drop_shaft.gd" id="15_vj84f"]
 [ext_resource type="Script" path="res://scripts/vine.gd" id="16_6ue2a"]
-[ext_resource type="Script" path="res://scripts/ceiling_drop.gd" id="17_d6hxp"]
-[ext_resource type="PackedScene" path="res://scenes/props/cave_spider.tscn" id="18_66pcq"]
 [ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="19_0hnv0"]
 [ext_resource type="PackedScene" path="res://scenes/brunnen.tscn" id="20_g8pgs"]
 [ext_resource type="Script" path="res://scripts/brunnen.gd" id="21_050xh"]
@@ -289,10 +287,6 @@ roughness = 0.9
 material = SubResource("StandardMaterial3D_x2pmn")
 size = Vector3(1.2, 0.3, 1)
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_k0v7x"]
-height = 3.0
-radius = 1.2
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_gexfs"]
 size = Vector3(16, 1, 16)
 
@@ -559,10 +553,6 @@ size = Vector3(4, 0.35, 22)
 material = SubResource("StandardMaterial3D_hudm3")
 size = Vector3(4, 0.35, 22)
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_l3mjp"]
-height = 3.0
-radius = 1.2
-
 [sub_resource type="SphereShape3D" id="SphereShape3D_sf2mj"]
 radius = 0.7
 
@@ -640,10 +630,6 @@ emission = Color(0.8, 0.1, 0.15, 1)
 material = SubResource("StandardMaterial3D_ps4tf")
 radius = 0.16
 height = 0.32
-
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_k8iy0"]
-height = 3.0
-radius = 1.2
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ln8cn"]
 size = Vector3(2, 2, 2)
@@ -1077,20 +1063,6 @@ mesh = SubResource("BoxMesh_mj3lk")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.2, -32)
 script = ExtResource("16_6ue2a")
 length = 8.0
-
-[node name="SpinneLehre" type="Node3D" parent="." unique_id=243208428]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -22)
-script = ExtResource("17_d6hxp")
-
-[node name="Model" type="Node3D" parent="SpinneLehre" unique_id=151908006 instance=ExtResource("18_66pcq")]
-
-[node name="Area" type="Area3D" parent="SpinneLehre" unique_id=1429227013]
-collision_layer = 0
-collision_mask = 2
-
-[node name="@CollisionShape3D@129" type="CollisionShape3D" parent="SpinneLehre/Area" unique_id=782196554]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
-shape = SubResource("CylinderShape3D_k0v7x")
 
 [node name="l4_tropf" type="Node3D" parent="." unique_id=1087393304 instance=ExtResource("8_qjmhf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36)
@@ -1534,20 +1506,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, -86)
 script = ExtResource("9_xs4lr")
 checkpoint_id = "l4_untere"
 show_marker = true
-
-[node name="SpinneUnten" type="Node3D" parent="." unique_id=1625970115]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.8, -96)
-script = ExtResource("17_d6hxp")
-
-[node name="Model" type="Node3D" parent="SpinneUnten" unique_id=890435415 instance=ExtResource("18_66pcq")]
-
-[node name="Area" type="Area3D" parent="SpinneUnten" unique_id=1074724266]
-collision_layer = 0
-collision_mask = 2
-
-[node name="@CollisionShape3D@187" type="CollisionShape3D" parent="SpinneUnten/Area" unique_id=60489673]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
-shape = SubResource("CylinderShape3D_l3mjp")
 
 [node name="SkorpionUnten" type="CharacterBody3D" parent="." unique_id=1730040610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.8, -104)
