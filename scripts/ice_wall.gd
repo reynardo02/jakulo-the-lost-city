@@ -1,8 +1,14 @@
 extends Node3D
-## Eiswand: Mit dem Eispickel klettert man Zug um Zug hoch. Jeder Druck auf die Pickel-Taste
-## schlägt den Pickel ein und zieht den Spieler einen Schritt höher. Dazwischen hängt er an der
-## Wand. Der letzte Schritt zieht ihn über die Kante auf den Absatz. Springen lässt los.
+## Eiswand: Mit zwei Eispickeln klettert man Zug um Zug hoch. Jeder Druck auf die Pickel-Taste
+## schwingt den unteren Pickel über den anderen, schlägt ihn ins Eis und zieht den Spieler einen
+## Schritt höher. Die Hände wechseln sich ab, beide Pickel bleiben im Eis stecken, während der
+## Körper nachzieht. Dazwischen hängt er an der Wand. Der letzte Schritt zieht ihn über die
+## Kante auf den Absatz. Springen lässt los.
 ## Kein freier Kletter-Controller: Der Weg folgt den Griffen (holds), der letzte Griff liegt oben.
+## Die Arme folgen den Pickelgriffen über die Arm-IK des Spielers (wie beim Krokodilmaul), die
+## Füße stehen mit den Steigeisen an der Wand (eigene Bein-IK) und treten nach jedem Schlag
+## höher, bevor der Körper nachzieht. Oben schlagen beide Pickel in die Oberkante, der Spieler
+## zieht sich hoch, kniet auf der Kante und steht auf.
 
 signal climbed
 
@@ -10,10 +16,14 @@ signal climbed
 @export var holds: Array[NodePath] = []
 ## Höchstens so viele Meter pro Schritt. Lange Abschnitte zwischen zwei Griffen werden geteilt.
 @export var step_height: float = 0.6
-## Dauer eines Zugs (Sekunden).
-@export var step_time: float = 0.28
+## Dauer des Nachziehens (Sekunden).
+@export var step_time: float = 0.3
+## Dauer eines Pickelschwungs (Sekunden).
+@export var swing_time: float = 0.24
 ## So weit hängt der Spieler vor der Wandmitte (lokal +z).
-@export var hang_distance: float = 0.5
+@export var hang_distance: float = 0.62
+## Vorderseite des Eises (lokal +z). Die Haue des Pickels sitzt knapp dahinter.
+@export var ice_face: float = 0.225
 @export var hint: String = "%s: Eispickel einschlagen"
 
 ## Nur lesen: hängt der Spieler gerade an dieser Wand?
@@ -26,9 +36,33 @@ var steps_left: int:
 	get:
 		return maxi(_path.size() - _step, 0)
 
-const AXE_MODEL := preload("res://scenes/props/ice_axe.tscn")
-const HAND_BONE := "mixamorig_RightHand"
+const AXE_GLB := "res://assets/props/ice_axe.glb"
+const AXE_FALLBACK := preload("res://scenes/props/ice_axe.tscn")
 const HANG_ANIM := "Rope_Hang_Idle"   # wie an der Liane (player.gd VINE_ANIM)
+
+## Geometrie der GLB (Modellraum, vor der Skalierung): Der Stiel läuft schräg vom Dorn unten
+## rechts zum Kopf oben links, die Haue zeigt vom Kopf nach links unten.
+const AXE_SCALE := 0.368
+const AXE_SHAFT := Vector3(-0.455, 0.89, 0.0)     # Dorn -> Kopf
+const AXE_PICK := Vector3(-0.855, -0.518, 0.0)    # Kopf -> Haue
+const AXE_TIP := Vector3(-0.76, 0.34, 0.0)        # Spitze der Haue
+const AXE_GRIP := Vector3(0.55, -0.62, 0.0)       # Hand, unten am Stiel
+
+## Pickel relativ zu den Füßen: Haue so hoch über den Füßen, Hände seitlich so weit auseinander.
+const REACH_HIGH := 2.3
+const HAND_SPREAD := 0.24
+## Neigung des Stiels von der Senkrechten (oben zur Wand hin), Grad.
+const SHAFT_LEAN := 22.0
+## Schwung: so weit holt der Pickel nach hinten aus (Grad) und so weit kommt er von der Wand weg.
+const SWING_BACK := 75.0
+const SWING_OUT := 0.35
+## Füße: so hoch über den Füßen des Körpers setzt ein Fuß neu an (vor dem Nachziehen), so weit
+## stehen sie auseinander, und so lange dauert ein Tritt.
+const FOOT_HIGH := 0.45
+const FOOT_SPREAD := 0.13
+const KICK_TIME := 0.14
+const KICK_OUT := 0.22
+const CROUCH_ANIM := "Crouch_Idle"
 
 var _near := false
 var _climbing := false
@@ -37,13 +71,27 @@ var _queued := false
 var _path: Array[Vector3] = []   # lokale Fußpositionen, ein Eintrag pro Zug
 var _step := 0
 var _player: CharacterBody3D
-var _axe: Node3D
+## Je Hand (0 = links, 1 = rechts): Pickelmodell, Hauen-Punkt im Eis (lokal), Schwung 0..1
+var _axes: Array[Node3D] = [null, null]
+var _anchor: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _swing_from: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _swing_t: Array[float] = [1.0, 1.0]
+var _ik_on := false
+var _feet: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]      # Fußpunkte an der Wand (lokal)
+var _feet_from: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _feet_t: Array[float] = [1.0, 1.0]
+var _leg_ik: TwoBoneIK3D
+var _leg_targets: Array[Marker3D] = []
+var _knee_poles: Array[Marker3D] = []
+var _leg_tween: Tween
+var _x_offset := 0.0   # seitlicher Versatz des Kletterwegs (wo der Spieler die Wand greift)
 
 @onready var _area: Area3D = $Area
 
 
 func _ready() -> void:
 	add_to_group("ice_wall")
+	process_priority = 100   # nach dem Spieler: Pickel und Hände folgen der neuen Lage
 	_area.body_entered.connect(func(b: Node3D) -> void:
 		if b.is_in_group("player"):
 			_near = true
@@ -68,12 +116,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if not GameState.has_item(required_item):
-		GameState.flash_message("Dafür brauchst du den Eispickel.", 1.6)
+		GameState.flash_message("Dafür brauchst du die Eispickel.", 1.6)
 		return
 	climb_step()
 
 
-## Ein Zug nach oben. Beim ersten Mal greift der Spieler die Wand.
+func _process(_delta: float) -> void:
+	if _climbing:
+		_pose_axes()
+
+
+## Ein Zug nach oben. Beim ersten Mal greift der Spieler die Wand mit beiden Pickeln.
 func climb_step() -> void:
 	if _busy:
 		_queued = true
@@ -86,17 +139,17 @@ func climb_step() -> void:
 	var target := _path[_step]
 	_step += 1
 	_busy = true
-	_swing_axe()
-	var tween := create_tween()
 	var last := _step >= _path.size()
+	var tween := create_tween()
 	if last:
-		# Über die Kante: erst hoch bis über die Wand, dann nach vorn auf den Absatz.
-		var lip := Vector3(_path[_step - 2].x if _step >= 2 else target.x, target.y, _hang_z())
-		tween.tween_property(_player, "global_position", to_global(lip), step_time) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(_player, "global_position", to_global(target), step_time * 1.4) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_mantle(tween, target)
 	else:
+		# Die untere Hand schwingt ihren Pickel über den anderen, die Füße treten höher,
+		# dann zieht der Körper nach (die Beine strecken sich).
+		var hand := _lower_hand()
+		_queue_swing(tween, hand, _anchor_for(target, hand))
+		for foot in 2:
+			_queue_kick(tween, foot, _foot_for(to_local(_player.global_position), foot, FOOT_HIGH - (0.12 if foot == hand else 0.0)) )
 		tween.tween_property(_player, "global_position", to_global(target), step_time) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.finished.connect(func() -> void:
@@ -108,6 +161,71 @@ func climb_step() -> void:
 			_queued = false
 			climb_step()
 	)
+
+
+func _queue_swing(tween: Tween, hand: int, to: Vector3) -> void:
+	tween.tween_callback(func() -> void:
+		_swing_from[hand] = _anchor[hand]
+		_anchor[hand] = to
+		_swing_t[hand] = 0.0)
+	tween.tween_method(func(t: float) -> void: _swing_t[hand] = t, 0.0, 1.0, swing_time) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void: _impact(hand))
+
+
+func _queue_kick(tween: Tween, foot: int, to: Vector3) -> void:
+	tween.tween_callback(func() -> void:
+		_feet_from[foot] = _feet[foot]
+		_feet[foot] = to
+		_feet_t[foot] = 0.0)
+	tween.tween_method(func(t: float) -> void: _feet_t[foot] = t, 0.0, 1.0, KICK_TIME) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Oben: beide Pickel in die Oberkante, hochziehen, Füße nach, auf die Kante knien, aufstehen.
+func _mantle(tween: Tween, target: Vector3) -> void:
+	var top := _wall_top()
+	var feet := to_local(_player.global_position)
+	for hand in [_lower_hand(), 1 - _lower_hand()]:
+		var side := -1.0 if hand == 0 else 1.0
+		_queue_swing(tween, hand, Vector3(feet.x + side * HAND_SPREAD, top, ice_face - 0.35))
+	# Brust an die Kante
+	var chest := Vector3(feet.x, top - 1.15, hang_distance - 0.08)
+	tween.tween_property(_player, "global_position", to_global(chest), step_time * 1.2) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for foot in 2:
+		_queue_kick(tween, foot, _foot_for(chest, foot, 0.55 + 0.1 * foot))
+	# Hüfte über die Kante, die Pickel lösen, auf die Kante knien
+	var hips := Vector3(feet.x, top - 0.35, ice_face + 0.05)
+	tween.tween_property(_player, "global_position", to_global(hips), step_time) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(func() -> void:
+		_stow_axes()
+		_play(CROUCH_ANIM))
+	var kneel := Vector3(feet.x, top, ice_face - 0.45)
+	tween.tween_property(_player, "global_position", to_global(kneel), step_time * 1.1) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# Aufstehen und einen Schritt weg von der Kante
+	tween.tween_callback(func() -> void: _play("Idle_9"))
+	tween.tween_interval(0.15)
+	var stand := Vector3(feet.x, target.y, target.z)
+	tween.tween_property(_player, "global_position", to_global(stand), step_time * 1.3) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _play(anim: String) -> void:
+	var playback = _player.get("playback")
+	var tree := _player.get("animation_tree") as AnimationTree
+	if playback == null or tree == null or not tree.active:
+		return
+	if (tree.tree_root as AnimationNodeStateMachine).has_node(anim):
+		playback.travel(anim)
+
+
+## Fußpunkt (lokal) an der Eisfläche für die Körperfüße bei "body", "high" Meter darüber.
+func _foot_for(body: Vector3, foot: int, high: float) -> Vector3:
+	var side := -1.0 if foot == 0 else 1.0
+	return Vector3(body.x + side * FOOT_SPREAD, maxf(body.y + high, 0.08), ice_face + 0.06)
 
 
 ## Loslassen: Der Spieler fällt von der Wand ein Stück nach hinten weg.
@@ -132,10 +250,26 @@ func _grab() -> bool:
 	_step = 0
 	_player.velocity = Vector3.ZERO
 	_player.set_physics_process(false)
+	# An die Wand: Füße auf den Startpunkt des Wegs
+	var start := Vector3(_path[0].x, clampf(to_local(_player.global_position).y, 0.0, _path[0].y), hang_distance)
+	_player.global_position = to_global(start)
 	if _player.has_method("set_visual_orientation"):
 		_player.set_visual_orientation(Vector3.UP, -global_basis.z.normalized())
 	_hang_pose(true)
-	_show_axe(true)
+	# Beide Pickel stecken schon: rechts höher, links etwas tiefer
+	_anchor[1] = _anchor_for(start, 1)
+	_anchor[0] = _anchor_for(start, 0) + Vector3(0, -step_height * 0.5, 0)
+	for hand in 2:
+		_swing_from[hand] = _anchor[hand]
+		_swing_t[hand] = 1.0
+	for foot in 2:
+		_feet[foot] = _foot_for(start, foot, 0.12 + 0.1 * foot)
+		_feet_from[foot] = _feet[foot]
+		_feet_t[foot] = 1.0
+	_show_axes(true)
+	_set_ik(true)
+	_set_leg_ik(true)
+	_pose_axes()
 	_show()
 	return true
 
@@ -152,13 +286,17 @@ func _build_path() -> void:
 	if points.is_empty():
 		return
 	var start := to_local(_player.global_position)
-	var from := Vector3(0.0, clampf(start.y, 0.0, points[0].y), _hang_z())
+	# Dort hochklettern, wo der Spieler steht (innerhalb der Wandbreite), nicht seitlich springen
+	_x_offset = clampf(start.x - points[0].x, -_half_width() + 0.6, _half_width() - 0.6)
+	for k in points.size():
+		points[k].x += _x_offset
+	var from := Vector3(points[0].x, clampf(start.y, 0.0, points[0].y), hang_distance)
 	for i in points.size():
 		var to := points[i]
 		if i == points.size() - 1:
 			_path.append(to)
 			break
-		to.z = _hang_z()
+		to.z = hang_distance
 		var rise := to.y - from.y
 		var count := maxi(1, ceili(rise / step_height - 0.001))
 		for k in count:
@@ -166,8 +304,32 @@ func _build_path() -> void:
 		from = to
 
 
-func _hang_z() -> float:
-	return hang_distance
+## Hauen-Punkt (lokal) für die Füße bei "feet". Hand 0 = links von der Figur aus gesehen.
+## Die Figur schaut zur Wand (-z), ihre linke Hand liegt also bei -x der Wand.
+func _anchor_for(feet: Vector3, hand: int) -> Vector3:
+	var side := -1.0 if hand == 0 else 1.0
+	var top := _wall_top() - 0.25
+	return Vector3(feet.x + side * HAND_SPREAD, minf(feet.y + REACH_HIGH, top), ice_face - 0.04)
+
+
+func _lower_hand() -> int:
+	return 0 if _anchor[0].y <= _anchor[1].y else 1
+
+
+func _half_width() -> float:
+	for child in get_children():
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh is BoxMesh:
+			return ((child as MeshInstance3D).mesh as BoxMesh).size.x * 0.5
+	return 1.5
+
+
+func _wall_top() -> float:
+	var top := 0.0
+	for child in get_children():
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh is BoxMesh:
+			var mi := child as MeshInstance3D
+			top = maxf(top, mi.position.y + (mi.mesh as BoxMesh).size.y * 0.5)
+	return top if top > 0.0 else 3.0
 
 
 func _finish() -> void:
@@ -182,7 +344,7 @@ func _release() -> void:
 	_busy = false
 	_queued = false
 	_step = 0
-	_show_axe(false)
+	_stow_axes()
 	if is_instance_valid(_player):
 		_hang_pose(false)
 		_player.set_physics_process(true)
@@ -192,7 +354,68 @@ func _release() -> void:
 		_show()
 
 
-## Arme über dem Kopf wie an der Liane, solange er hängt.
+func _stow_axes() -> void:
+	_show_axes(false)
+	_set_ik(false)
+	_set_leg_ik(false)
+
+
+## Bein-IK (Steigeisen an der Wand). Wird einmal am Skelett des Spielers angelegt.
+func _set_leg_ik(on: bool) -> void:
+	if not is_instance_valid(_player):
+		return
+	if on and not is_instance_valid(_leg_ik):
+		_build_leg_ik()
+	if not is_instance_valid(_leg_ik):
+		return
+	if _leg_tween:
+		_leg_tween.kill()
+	if on:
+		_leg_ik.active = true
+	_leg_tween = create_tween()
+	_leg_tween.tween_property(_leg_ik, "influence", 1.0 if on else 0.0, 0.15)
+	if not on:
+		_leg_tween.tween_callback(func() -> void: _leg_ik.active = false)
+
+
+func _build_leg_ik() -> void:
+	var skeletons := _player.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		return
+	var skeleton := skeletons[0] as Skeleton3D
+	if skeleton.find_bone("mixamorig_LeftUpLeg") < 0:
+		return
+	_leg_ik = skeleton.get_node_or_null("SteigeisenIK") as TwoBoneIK3D
+	_leg_targets.clear()
+	_knee_poles.clear()
+	if _leg_ik == null:
+		_leg_ik = TwoBoneIK3D.new()
+		_leg_ik.name = "SteigeisenIK"
+		_leg_ik.active = false
+		_leg_ik.influence = 0.0
+		skeleton.add_child(_leg_ik)
+		_leg_ik.setting_count = 2
+		for i in 2:
+			var side: String = ["Left", "Right"][i]
+			var target := Marker3D.new()
+			var pole := Marker3D.new()
+			target.name = "Fuss%s" % side
+			pole.name = "Knie%s" % side
+			target.top_level = true
+			pole.top_level = true
+			_leg_ik.add_child(target)
+			_leg_ik.add_child(pole)
+			_leg_ik.set_root_bone_name(i, "mixamorig_%sUpLeg" % side)
+			_leg_ik.set_middle_bone_name(i, "mixamorig_%sLeg" % side)
+			_leg_ik.set_end_bone_name(i, "mixamorig_%sFoot" % side)
+			_leg_ik.set_target_node(i, _leg_ik.get_path_to(target))
+			_leg_ik.set_pole_node(i, _leg_ik.get_path_to(pole))
+	for side in ["Left", "Right"]:
+		_leg_targets.append(_leg_ik.get_node("Fuss%s" % side) as Marker3D)
+		_knee_poles.append(_leg_ik.get_node("Knie%s" % side) as Marker3D)
+
+
+## Arme über dem Kopf wie an der Liane, solange er hängt. Die IK legt die Hände an die Griffe.
 func _hang_pose(on: bool) -> void:
 	var playback = _player.get("playback")
 	if playback == null:
@@ -209,39 +432,128 @@ func _hang_pose(on: bool) -> void:
 		playback.travel("Idle_9")
 
 
-## Pickel in der rechten Hand, nur solange er an der Wand hängt.
-func _show_axe(on: bool) -> void:
-	if on and not is_instance_valid(_axe) and is_instance_valid(_player):
-		var skeletons := _player.find_children("*", "Skeleton3D", true, false)
-		if not skeletons.is_empty():
-			var skeleton := skeletons[0] as Skeleton3D
-			if skeleton.find_bone(HAND_BONE) >= 0:
-				var hand := BoneAttachment3D.new()
-				hand.name = "PickelHand"
-				hand.bone_name = HAND_BONE
-				skeleton.add_child(hand)
-				var model := AXE_MODEL.instantiate() as Node3D
-				model.position = Vector3(0, 0.05, 0.03)
-				model.rotation_degrees = Vector3(0, 0, 180)
-				hand.add_child(model)
-				_axe = hand
-	if is_instance_valid(_axe):
-		_axe.visible = on
-
-
-## Kleiner Ruck beim Einschlagen, damit jeder Zug spürbar ist.
-func _swing_axe() -> void:
-	if not is_instance_valid(_axe) or _axe.get_child_count() == 0:
+func _set_ik(on: bool) -> void:
+	if not is_instance_valid(_player) or _ik_on == on:
 		return
-	var model := _axe.get_child(0) as Node3D
-	var tween := create_tween()
-	tween.tween_property(model, "rotation_degrees:x", -35.0, step_time * 0.35)
-	tween.tween_property(model, "rotation_degrees:x", 0.0, step_time * 0.65)
+	if _player.get("arm_ik") == null or not _player.has_method("blend_arm_ik"):
+		return
+	_ik_on = on
+	_player.blend_arm_ik(on)
+
+
+func _show_axes(on: bool) -> void:
+	for hand in 2:
+		if on and not is_instance_valid(_axes[hand]):
+			_axes[hand] = _make_axe(hand)
+		if is_instance_valid(_axes[hand]):
+			_axes[hand].visible = on
+
+
+func _make_axe(hand: int) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "PickelLinks" if hand == 0 else "PickelRechts"
+	holder.top_level = true
+	add_child(holder)
+	var model: Node3D
+	var prop = load("res://scripts/prop_mesh.gd")
+	if prop.is_real_glb(AXE_GLB):
+		model = (load(AXE_GLB) as PackedScene).instantiate() as Node3D
+	else:
+		# Platzhalter (Kasten mit Stiel entlang y): so drehen, dass er wie die GLB liegt.
+		model = AXE_FALLBACK.instantiate() as Node3D
+		model.basis = Basis(Vector3.BACK, deg_to_rad(27.0))
+	holder.add_child(model)
+	return holder
+
+
+## Lage beider Pickel und der Hände aus den Hauen-Punkten und dem Schwung.
+func _pose_axes() -> void:
+	if not is_instance_valid(_player):
+		return
+	var normal := global_basis.z.normalized()      # aus dem Eis heraus
+	var across := global_basis.x.normalized()      # entlang der Wand
+	var feet := _player.global_position
+	var forward := -normal
+	var local := Basis(AXE_SHAFT.normalized(), AXE_PICK.normalized(), Vector3.BACK)
+	for hand in 2:
+		var axe := _axes[hand]
+		if not is_instance_valid(axe):
+			continue
+		var t := _swing_t[hand]
+		var tip := to_global(_swing_from[hand].lerp(_anchor[hand], t))
+		var lean := deg_to_rad(SHAFT_LEAN)
+		if t < 1.0:
+			# Ausholen und Einschlagen: der Kopf geht nach hinten weg und kommt im Bogen ins Eis
+			var arc := sin(t * PI)
+			tip += normal * arc * SWING_OUT
+			lean -= deg_to_rad(SWING_BACK) * arc
+		# Stiel: von der Hand zum Kopf, oben zur Wand geneigt; Haue zeigt ins Eis
+		var shaft := (Vector3.UP * cos(lean) - normal * sin(lean)).normalized()
+		var pick := (-normal * cos(lean) - Vector3.UP * sin(lean)).normalized()
+		var z_axis := shaft.cross(pick).normalized()
+		var world := Basis(shaft, pick, z_axis)
+		var b := (world * local.inverse()).orthonormalized().scaled(Vector3.ONE * AXE_SCALE)
+		var origin := tip - b * AXE_TIP
+		axe.global_transform = Transform3D(b, origin)
+		if not _ik_on:
+			continue
+		var grip := axe.global_transform * AXE_GRIP
+		var targets: Array = _player.get("hand_targets")
+		var poles: Array = _player.get("elbow_poles")
+		if targets.size() == 2 and poles.size() == 2:
+			(targets[hand] as Node3D).global_position = grip
+			var side := -1.0 if hand == 0 else 1.0
+			var shoulder := feet + Vector3.UP * 1.35 + across * side * 0.18
+			(poles[hand] as Node3D).global_position = shoulder + across * side * 0.55 + Vector3.DOWN * 0.35 - forward * 0.25
+	_pose_feet(normal, across)
+
+
+func _pose_feet(normal: Vector3, across: Vector3) -> void:
+	if not is_instance_valid(_leg_ik) or _leg_targets.size() != 2:
+		return
+	var feet := _player.global_position
+	for foot in 2:
+		var t := _feet_t[foot]
+		var point := to_global(_feet_from[foot].lerp(_feet[foot], t))
+		if t < 1.0:
+			point += normal * sin(t * PI) * KICK_OUT   # Fuß kurz von der Wand weg, dann eintreten
+		_leg_targets[foot].global_position = point
+		var side := -1.0 if foot == 0 else 1.0
+		# Knie zeigen zur Wand und leicht nach außen
+		_knee_poles[foot].global_position = feet + Vector3.UP * 0.6 - normal * 0.8 + across * side * 0.25
+
+
+## Einschlag: ein paar Eissplitter am Hauen-Punkt.
+func _impact(hand: int) -> void:
+	var chips := CPUParticles3D.new()
+	chips.one_shot = true
+	chips.amount = 14
+	chips.lifetime = 0.6
+	chips.explosiveness = 0.95
+	chips.direction = Vector3(0, 0.4, 1)
+	chips.spread = 55.0
+	chips.initial_velocity_min = 1.2
+	chips.initial_velocity_max = 2.6
+	chips.gravity = Vector3(0, -9.0, 0)
+	chips.scale_amount_min = 0.5
+	chips.scale_amount_max = 1.2
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.03, 0.03, 0.03)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.85, 0.95, 1.0)
+	mat.roughness = 0.2
+	mesh.material = mat
+	chips.mesh = mesh
+	add_child(chips)
+	chips.position = _anchor[hand] + Vector3(0, 0, 0.05)
+	chips.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(chips.queue_free)
 
 
 func _exit_tree() -> void:
-	if is_instance_valid(_axe):
-		_axe.queue_free()
+	for axe in _axes:
+		if is_instance_valid(axe):
+			axe.queue_free()
 
 
 func _show() -> void:

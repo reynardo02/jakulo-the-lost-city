@@ -149,7 +149,7 @@ const NOTES := {
 	},
 	"ice_axe": {
 		"title": "Der Eispickel",
-		"text": "Blankes Eis hält keine Liane. Vor der Wand R (Controller: R3) drücken: Jeder Schlag mit dem Pickel zieht mich einen Zug höher, oben geht es über die Kante. Springen lässt los. Der Pickel greift nur im Eis.",
+		"text": "Blankes Eis hält keine Liane. Zwei Pickel, einer pro Hand. Vor der Wand R (Controller: R3) drücken: Jeder Druck schlägt abwechselnd den linken oder rechten Pickel über dem anderen ins Eis und zieht mich einen Zug höher, oben geht es über die Kante. Springen lässt los. Der Pickel greift nur im Eis.",
 	},
 	"pass": {
 		"title": "Der Pass",

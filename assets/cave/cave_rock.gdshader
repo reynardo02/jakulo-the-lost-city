@@ -21,6 +21,14 @@ uniform float wet_strength = 1.0;
 uniform float mineral_strength = 0.5;
 uniform float normal_strength = 0.85;
 uniform float macro_contrast = 0.2;
+// Schnee (nur Level 6, Passwände): 0 = aus. Auf Absätzen und nach oben gerichteten Flächen
+// liegt er dicht, an steilen Flächen in Flecken. Entlang z wird er vom Stollenausgang
+// (snow_start_z) bis snow_full_z dichter.
+uniform float snow_strength = 0.0;
+uniform vec3 snow_color : source_color = vec3(0.93, 0.95, 1.0);
+uniform float snow_patches = 0.55;
+uniform float snow_start_z = 10.0;
+uniform float snow_full_z = -6.0;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -73,7 +81,7 @@ void fragment() {
 
 	float macro = vnoise(world_pos.xz * 0.08) * 0.65 + vnoise(world_pos.xz * 0.22 + 4.2) * 0.35;
 	alb *= mix(1.0 - macro_contrast, 1.0 + macro_contrast * 0.6, macro);
-	alb = mix(alb, moss_color * (0.5 + macro), clamp(COLOR.r, 0.0, 1.0) * moss_strength);
+	alb = mix(alb, moss_color * (0.5 + macro), clamp(COLOR.r, 0.0, 1.0) * moss_strength * (1.0 - snow_strength * 0.8));
 	alb = mix(alb, mineral_color, clamp(COLOR.b, 0.0, 1.0) * mineral_strength * 0.5);
 	float wet = clamp(COLOR.g, 0.0, 1.0) * wet_strength;
 	alb *= mix(1.0, 0.58, wet);
@@ -89,6 +97,19 @@ void fragment() {
 	vec3 nz = normalize(vec3(0.0, 0.0, sz) * tz.z + vec3(1.0, 0.0, 0.0) * tz.x + vec3(0.0, 1.0, 0.0) * tz.y);
 	vec3 mapped = normalize(nx * w.x + ny * w.y + nz * w.z);
 	vec3 world_n = normalize(mix(world_normal, mapped, normal_strength));
+	float snow = 0.0;
+	if (snow_strength > 0.0) {
+		float n1 = vnoise(world_pos.xz * 1.7 + world_pos.y * 0.61);
+		float n2 = vnoise(vec2(world_pos.x + world_pos.z, world_pos.y) * vec2(1.3, 3.4)) * 0.65
+				+ vnoise(vec2(world_pos.x - world_pos.z, world_pos.y) * vec2(4.1, 7.3)) * 0.35;
+		// Absätze: Normal-Map mit einbeziehen, damit der Schnee in den Felsstufen liegen bleibt
+		float ledge = smoothstep(0.08, 0.42, world_n.y + (n1 - 0.5) * 0.35);
+		// Steile Flächen: Flecken und waagrechte Bänder (angewehter Schnee)
+		float patch = smoothstep(0.5, 0.62, n2 * 0.75 + n1 * 0.25) * snow_patches;
+		float along = clamp((snow_start_z - world_pos.z) / max(snow_start_z - snow_full_z, 0.01), 0.0, 1.0);
+		snow = clamp(max(ledge, patch) * snow_strength * along, 0.0, 1.0);
+		world_n = normalize(mix(world_n, world_normal, snow * 0.7));
+	}
 	NORMAL = (VIEW_MATRIX * vec4(world_n, 0.0)).xyz;
 
 	float rough = mix(
@@ -97,8 +118,10 @@ void fragment() {
 			up);
 	rough = mix(rough, texture(wood_rough, world_pos.xz / wood_tile).r, timber);
 	rough = mix(rough, 0.055, wet);
-	ALBEDO = alb * tint;
+	vec3 snow_alb = snow_color * (0.86 + 0.14 * macro);
+	ALBEDO = mix(alb * tint, snow_alb, snow);
+	rough = mix(rough, 0.82, snow);
 	ROUGHNESS = clamp(rough, 0.04, 1.0);
-	SPECULAR = mix(0.32, 0.72, wet);
+	SPECULAR = mix(mix(0.32, 0.72, wet), 0.45, snow);
 	METALLIC = 0.0;
 }

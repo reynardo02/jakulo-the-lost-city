@@ -461,3 +461,16 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
 - Brocken, `assets/props/cave_boulders.glb`, Task `01a26f0d-8216-7505-b6c5-5bea673f0718`. Drei runde nasse Kalkbrocken. ×1,3, etwa 2,5 m.
 - Stalagmiten, `assets/props/stalagmites.glb`, Task `01a26f0d-8240-705d-9120-bdd3a7309f76`. Bündel auf kleiner Basis. ×1,05, etwa 2 m hoch.
 - Bodenschutt, `assets/props/cave_floor_rubble.glb`, Task `01a26f0d-82af-77be-aa10-4531d8afbe58`. Flaches Stück mit Platten, Kieseln und einer Pfütze. ×1,6, etwa 3 × 0,24 × 3 m. Keine Kollision.
+
+## Level 6 Pass (Eiswand, verschneiter Fels, Schneebrocken, vereister Baum)
+
+- Angelegt: 2026-12-13, für PR 26 (Level 6). Meshy CLI 0.4.0, text-to-3d, Standardmodell, Vorschau 20 + Refine 10 Credits je Modell (zusammen 120 Credits, Rest danach 1326).
+- Nachbearbeitung: gltf-transform 4 (optimize mit simplify, Texturen 1024 px, Farbe JPEG, dann simplify 0,25). Ergebnis je 3–5 MB statt 43–73 MB. Ablage `assets/level6/<name>.glb`, eingebaut über `tools/act2/build_pass_meshy.gd` → `scenes/level6/pass_meshy.tscn`.
+- eiswand: Vorschau `01a27056-fbb7-7196-ae8f-cb96731c512e`, Refine `01a2706c-e85d-707e-8a47-f107f1b7852f`
+  - Prompt: Climbable frozen waterfall ice wall section, a wide flat-fronted slab of glacial blue ice with vertical ripples, icicle drips along the top edge, bubbles and cracks inside, frosted snow on the top, about twice as wide as tall, flat back, single isolated object, game asset, realistic
+- schneefels: Vorschau `01a27057-0625-700a-ba1c-bf6ce867ee1b`, Refine `01a2706c-ebf8-77ab-839c-304c6c981709`
+  - Prompt: Tall snow-covered granite cliff segment for a mountain pass, grey layered rock face with cracks and ledges, thick snow caps on every ledge and on top, frost in the cracks, flat back side, wider than deep, single isolated object, game asset, realistic
+- schneebrocken: Vorschau `01a27057-17c4-77c7-b5cd-682355dfd173`, Refine `01a2706c-eece-712a-9b23-16032b9eb2bb`
+  - Prompt: Cluster of three snow-covered grey granite boulders, rounded and angular rocks with thick snow caps and icy patches, single isolated object, game asset, realistic
+- eisbaum: Vorschau `01a27057-22eb-70eb-b75e-f5a1c870c239`, Refine `01a2706c-f229-72ce-97da-24a11343fa23`
+  - Prompt: Dead frozen mountain pine tree, bare twisted trunk and branches covered in snow and hoarfrost, small icicles hanging from branches, single isolated object, game asset, realistic

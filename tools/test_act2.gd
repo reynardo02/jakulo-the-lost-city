@@ -378,6 +378,9 @@ func _test_ice_climb(level6: Node) -> void:
 	wall.climb_step()
 	presses += 1
 	check(wall.is_climbing, "Erster Druck greift die Wand")
+	var axes := wall.find_children("Pickel*", "Node3D", false, false)
+	check(axes.size() == 2 and axes.all(func(a): return a.visible), "Zwei Pickel an der Wand (%d)" % axes.size())
+	var hands_used := {}
 	var first_y := player.global_position.y
 	while wall.is_climbing and presses < 20:
 		while wall._busy:
@@ -390,12 +393,15 @@ func _test_ice_climb(level6: Node) -> void:
 		for i in 10:
 			await process_frame
 		check(absf(player.global_position.y - y) < 0.001, "Kein Hochgleiten ohne Tastendruck")
+		hands_used[wall._lower_hand()] = true
 		wall.climb_step()
 		presses += 1
 	while wall._busy:
 		await process_frame
 	check(not wall.is_climbing, "Oben angekommen")
 	check(presses >= 4, "Mehrere Züge bis oben (%d)" % presses)
+	check(hands_used.size() == 2, "Beide Hände schlagen abwechselnd ein")
+	check(axes.all(func(a): return not a.visible), "Pickel oben wieder weggesteckt")
 	check(player.global_position.distance_to(top) < 0.05, "Steht oben auf dem Absatz")
 	check(player.is_physics_processing(), "Physik nach dem Klettern wieder an")
 	# Loslassen mitten in der Wand

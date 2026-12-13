@@ -1,0 +1,251 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="1_xwyel"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l37uv"]
+size = Vector3(1.34496, 1.0404, 1.35936)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_asuek"]
+size = Vector3(1.19552, 0.92480004, 1.20832)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_le8pl"]
+size = Vector3(1.6438401, 1.2716, 1.6614401)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h6faa"]
+size = Vector3(1.34496, 1.0404, 1.35936)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uflnu"]
+size = Vector3(1.04608, 0.8092, 1.0572801)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2wu0v"]
+size = Vector3(0.35, 3.3510401, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mthim"]
+size = Vector3(0.35, 3.0464, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h41mj"]
+size = Vector3(0.35, 3.96032, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bgwwn"]
+size = Vector3(0.35, 3.6556802, 0.35)
+
+[node name="MeshyDeko" type="Node3D" unique_id=933628758]
+
+[node name="FassadeWand1" type="Node3D" parent="." unique_id=856449443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -27.8226)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/eiswand.glb"
+model_scale = Vector3(3.3648791, 4.5045047, 0.6)
+extra_offsets = PackedVector3Array()
+
+[node name="FassadeWand2" type="Node3D" parent="." unique_id=1873849928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, -69.8226)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/eiswand.glb"
+model_scale = Vector3(2.5236595, 5.4054055, 0.6)
+extra_offsets = PackedVector3Array()
+
+[node name="FassadeWandJuwel" type="Node3D" parent="." unique_id=99207867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 18, -91.8226)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/eiswand.glb"
+model_scale = Vector3(1.5772871, 3.6036036, 0.6)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels1" type="Node3D" parent="." unique_id=1017347316]
+transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 5.0448, 1.7192, -7)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(2.4, 2.4, 2.4)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels2" type="Node3D" parent="." unique_id=885154464]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -4.9744, 2.5426002, -12.5)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(2.2, 2.2, 2.2)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels3" type="Node3D" parent="." unique_id=494451567]
+transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, -5.1152, 3.8958, -21)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(2.6, 2.6, 2.6)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels4" type="Node3D" parent="." unique_id=981127391]
+transform = Transform3D(0.5877853, 0, -0.809017, 0, 1, 0, 0.809017, 0, 0.5877853, 6.1152, 8.8958, -35)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(2.6, 2.6, 2.6)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels5" type="Node3D" parent="." unique_id=2130909980]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -6.0448, 8.7192, -38.5)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(2.4, 2.4, 2.4)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels6" type="Node3D" parent="." unique_id=1782419270]
+transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, -6.1856, 18.0724, -79)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(2.8, 2.8, 2.8)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels7" type="Node3D" parent="." unique_id=1717193547]
+transform = Transform3D(0.4067366, 0, -0.9135455, 0, 1, 0, 0.9135455, 0, 0.4067366, 6.1152, 17.8958, -83)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(2.6, 2.6, 2.6)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels8" type="Node3D" parent="." unique_id=1660094886]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -10.256, 18.249, -97)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(3, 3, 3)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels9" type="Node3D" parent="." unique_id=620218654]
+transform = Transform3D(0.6156615, 0, -0.7880107, 0, 1, 0, 0.7880107, 0, 0.6156615, 10.356, 18.249, -101)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(3, 3, 3)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneebrocken1" type="Node3D" parent="." unique_id=440725118]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -2.2, 0, 7.5)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneebrocken.glb"
+model_scale = Vector3(0.9, 0.9, 0.9)
+model_offset = Vector3(0, 0.492, 0)
+extra_offsets = PackedVector3Array()
+
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken1" unique_id=50511087]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@2" type="CollisionShape3D" parent="Schneebrocken1/Kollision" unique_id=1272134950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5202, 0)
+shape = SubResource("BoxShape3D_l37uv")
+
+[node name="Schneebrocken2" type="Node3D" parent="." unique_id=887581699]
+transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, 3.2, 7, -40.6)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneebrocken.glb"
+model_scale = Vector3(0.8, 0.8, 0.8)
+model_offset = Vector3(0, 0.424, 0)
+extra_offsets = PackedVector3Array()
+
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken2" unique_id=1294541630]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="Schneebrocken2/Kollision" unique_id=1618676161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46240002, 0)
+shape = SubResource("BoxShape3D_asuek")
+
+[node name="Schneebrocken3" type="Node3D" parent="." unique_id=628465172]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -6.6, 16, -103)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneebrocken.glb"
+model_scale = Vector3(1.1, 1.1, 1.1)
+model_offset = Vector3(0, 0.628, 0)
+extra_offsets = PackedVector3Array()
+
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken3" unique_id=256873738]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@4" type="CollisionShape3D" parent="Schneebrocken3/Kollision" unique_id=338787836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6358, 0)
+shape = SubResource("BoxShape3D_le8pl")
+
+[node name="Schneebrocken4" type="Node3D" parent="." unique_id=1019984364]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 6.4, 16, -96.5)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneebrocken.glb"
+model_scale = Vector3(0.9, 0.9, 0.9)
+model_offset = Vector3(0, 0.492, 0)
+extra_offsets = PackedVector3Array()
+
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken4" unique_id=1019047587]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="Schneebrocken4/Kollision" unique_id=1931172385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5202, 0)
+shape = SubResource("BoxShape3D_h6faa")
+
+[node name="Schneebrocken5" type="Node3D" parent="." unique_id=2007249655]
+transform = Transform3D(0.76604444, 0, -0.6427876, 0, 1, 0, 0.6427876, 0, 0.76604444, -3.1, 16, -86)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneebrocken.glb"
+model_scale = Vector3(0.7, 0.7, 0.7)
+model_offset = Vector3(0, 0.356, 0)
+extra_offsets = PackedVector3Array()
+
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken5" unique_id=564594526]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@6" type="CollisionShape3D" parent="Schneebrocken5/Kollision" unique_id=1083062062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4046, 0)
+shape = SubResource("BoxShape3D_uflnu")
+
+[node name="Eisbaum1" type="Node3D" parent="." unique_id=893489410]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 2.5, 0, 8.5)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/eisbaum.glb"
+model_scale = Vector3(2.2, 2.2, 2.2)
+model_offset = Vector3(0, 2.0444, 0)
+extra_offsets = PackedVector3Array()
+
+[node name="Kollision" type="StaticBody3D" parent="Eisbaum1" unique_id=1920178041]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="Eisbaum1/Kollision" unique_id=1053951074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6755201, 0)
+shape = SubResource("BoxShape3D_2wu0v")
+
+[node name="Eisbaum2" type="Node3D" parent="." unique_id=1416020270]
+transform = Transform3D(0.64278764, 0, -0.76604444, 0, 1, 0, 0.76604444, 0, 0.64278764, -3.4, 7, -41)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/eisbaum.glb"
+model_scale = Vector3(2, 2, 2)
+model_offset = Vector3(0, 1.8540001, 0)
+extra_offsets = PackedVector3Array()
+
+[node name="Kollision" type="StaticBody3D" parent="Eisbaum2" unique_id=458203618]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@8" type="CollisionShape3D" parent="Eisbaum2/Kollision" unique_id=997623880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5232, 0)
+shape = SubResource("BoxShape3D_mthim")
+
+[node name="Eisbaum3" type="Node3D" parent="." unique_id=285761633]
+transform = Transform3D(-0.1736482, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, -0.1736482, -7, 16, -91)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/eisbaum.glb"
+model_scale = Vector3(2.6, 2.6, 2.6)
+model_offset = Vector3(0, 2.4252, 0)
+extra_offsets = PackedVector3Array()
+
+[node name="Kollision" type="StaticBody3D" parent="Eisbaum3" unique_id=1953431621]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@9" type="CollisionShape3D" parent="Eisbaum3/Kollision" unique_id=2139889852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.98016, 0)
+shape = SubResource("BoxShape3D_h41mj")
+
+[node name="Eisbaum4" type="Node3D" parent="." unique_id=37734603]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 7.2, 16, -107)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/eisbaum.glb"
+model_scale = Vector3(2.4, 2.4, 2.4)
+model_offset = Vector3(0, 2.2348, 0)
+extra_offsets = PackedVector3Array()
+
+[node name="Kollision" type="StaticBody3D" parent="Eisbaum4" unique_id=1628726617]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@10" type="CollisionShape3D" parent="Eisbaum4/Kollision" unique_id=184357750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8278401, 0)
+shape = SubResource("BoxShape3D_bgwwn")

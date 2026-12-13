@@ -13,6 +13,7 @@ const SHOTS := [
 	["grat", Vector3(0, 6.5, -45), 0.0, -10.0],
 	["schneebrett", Vector3(0, 1.8, -50), 0.0, -4.0],
 	["nach_bruecke", Vector3(0, 6.5, -60), 0.0, -4.0],
+	["brunnen", Vector3(0.5, 6.5, -62), 50.0, -10.0],
 	["vor_wand2", Vector3(0, 8.0, -66), 0.0, 6.0],
 	["aussicht", Vector3(0, 12.2, -90), 0.0, -2.0],
 	["stadtblick", Vector3(0, 12.2, -92), -8.0, 2.0],
