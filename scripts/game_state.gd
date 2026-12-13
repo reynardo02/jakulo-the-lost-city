@@ -149,7 +149,7 @@ const NOTES := {
 	},
 	"ice_axe": {
 		"title": "Der Eispickel",
-		"text": "Blankes Eis hält keine Liane. Mit dem Pickel klettert man an den Griffen hoch. Benutzen, solange man vor der Wand steht.",
+		"text": "Blankes Eis hält keine Liane. Vor der Wand R (Controller: R3) drücken: Jeder Schlag mit dem Pickel zieht mich einen Zug höher, oben geht es über die Kante. Springen lässt los. Der Pickel greift nur im Eis.",
 	},
 	"pass": {
 		"title": "Der Pass",
@@ -210,6 +210,7 @@ const ACTION_LABELS := {
 	"pages": ["A / D", "L1 / R1"],
 	"sling": ["F", "R2"],
 	"dynamite": ["G", "R1"],
+	"ice_axe": ["R", "R3"],
 }
 
 var _hud_label: Label
@@ -228,6 +229,8 @@ var _sling_box: HBoxContainer
 var _sling_label: Label
 var _dynamite_box: HBoxContainer
 var _dynamite_label: Label
+var _ice_axe_box: HBoxContainer
+var _ice_axe_label: Label
 var _flash_id := 0
 
 
@@ -258,6 +261,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("torch"):
 		toggle_torch()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ice_axe") and has_item("ice_axe"):
+		# Eine Eiswand in der Nähe nimmt den Druck vorher ab (ice_wall.gd).
+		flash_message("Der Pickel greift nur im Eis.", 1.4)
 		get_viewport().set_input_as_handled()
 
 
@@ -837,11 +844,13 @@ func _build_hud() -> void:
 	_torch_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_torch_box.add_child(_torch_label)
 
-	# Schlinge (ab Level 3) und Dynamit (Level 5) unter der Fackel, wie Flasche und Fackel.
+	# Schlinge (ab Level 3), Dynamit (Level 5) und Eispickel (Level 6) unter der Fackel.
 	_sling_box = _item_box(layer, SlingIcon.new(), Color(0.95, 0.85, 0.55))
 	_sling_label = _sling_box.get_child(1) as Label
 	_dynamite_box = _item_box(layer, DynamiteIcon.new(), Color(1.0, 0.55, 0.45))
 	_dynamite_label = _dynamite_box.get_child(1) as Label
+	_ice_axe_box = _item_box(layer, IceAxeIcon.new(), Color(0.7, 0.9, 1.0))
+	_ice_axe_label = _ice_axe_box.get_child(1) as Label
 
 
 ## Eine Zeile rechts oben: Symbol und zweizeiliger Text. Lage setzt _update_item_hud().
@@ -877,17 +886,20 @@ func _update_hud() -> void:
 	_update_item_hud()
 
 
-## Schlinge und Dynamit: sichtbar, sobald man sie hat; rücken unter Flasche und Fackel nach oben.
+## Schlinge, Dynamit und Eispickel: sichtbar, sobald man sie hat; rücken unter Flasche und
+## Fackel nach oben. Schlinge und Dynamit hält man zum Zielen, den Pickel drückt man je Zug.
 func _update_item_hud() -> void:
-	if _sling_box == null or _dynamite_box == null:
+	if _sling_box == null or _dynamite_box == null or _ice_axe_box == null:
 		return
 	var top := 142.0
-	for entry in [[_sling_box, _sling_label, "sling", "Schlinge"], [_dynamite_box, _dynamite_label, "dynamite", "Dynamit"]]:
+	for entry in [[_sling_box, _sling_label, "sling", "Schlinge", "halten"],
+			[_dynamite_box, _dynamite_label, "dynamite", "Dynamit", "halten"],
+			[_ice_axe_box, _ice_axe_label, "ice_axe", "Eispickel", "drücken"]]:
 		var box: HBoxContainer = entry[0]
 		box.visible = has_item(entry[2])
 		if not box.visible:
 			continue
-		(entry[1] as Label).text = "%s\n%s halten" % [entry[3], action_label(entry[2])]
+		(entry[1] as Label).text = "%s\n%s %s" % [entry[3], action_label(entry[2]), entry[4]]
 		box.offset_top = top
 		box.offset_bottom = top + 58.0
 		top += 64.0
@@ -1012,6 +1024,17 @@ class DynamiteIcon extends Control:
 		draw_rect(Rect2(3, 26, 20, 3), Color(0.62, 0.5, 0.32))
 		draw_line(Vector2(13, 14), Vector2(17, 5), Color(0.78, 0.66, 0.42), 2.0)
 		draw_circle(Vector2(17.5, 4.5), 2.2, Color(1.0, 0.75, 0.3))
+
+
+## Eispickel: Holzstiel, Stahlkopf mit Haue und Schaufel.
+class IceAxeIcon extends Control:
+	func _draw() -> void:
+		var wood := Color(0.5, 0.33, 0.17)
+		var steel := Color(0.72, 0.76, 0.8)
+		draw_line(Vector2(15, 42), Vector2(12, 8), wood, 3.5)
+		draw_line(Vector2(15, 42), Vector2(16, 37), steel, 3.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(12, 6), Vector2(24, 9), Vector2(20, 16), Vector2(19, 11), Vector2(12, 10)]), steel)
+		draw_colored_polygon(PackedVector2Array([Vector2(12, 6), Vector2(12, 10), Vector2(3, 10), Vector2(3, 6)]), steel.darkened(0.15))
 
 
 ## Kleine Fackel unter der Flasche: Holzstiel, Flamme nur wenn sie brennt.
