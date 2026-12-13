@@ -54,7 +54,7 @@ func _level_4() -> Node3D:
 	# Pflichtschacht ist offen (Strahl bei z=-84 trifft nichts).
 	_tunnel(shells, "VorSchacht", -2.0, 2.0, -78.0, -82.8, 0.0, 3.4, false, false)
 	_tunnel(shells, "NachSchacht", -2.0, 2.0, -85.2, -90.0, 0.0, 3.4, false, false)
-	_shaft(shells, "SchachtPflicht", 0.0, -84.0, 0.0, -6.0, 1.12)
+	_shaft(shells, "SchachtPflicht", 0.0, -84.0, 0.0, -6.0, 1.12, 3.2)
 	_rockfall(shells, "Geruell", _aabb(-2.1, 0.0, -89.8, 2.1, 3.35, -88.2))
 	_tunnel(shells, "UntereSohle", -2.0, 2.0, -86.0, -108.0, -6.0, 3.2, true, false)
 	_ramp(shells, "Rampe", -2.0, 2.0, -108.0, -6.0, -120.0, 0.0, 3.2, 5.0, true)
@@ -156,7 +156,8 @@ func _cap(parent: Node, node_name: String, z: float, facing: float, x0: float, x
 	_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
 
 
-func _shaft(parent: Node, node_name: String, x: float, z: float, y_top: float, y_bottom: float, half: float) -> void:
+## exit_height > 0: die Wand nach -z bleibt unten so hoch offen (Ausgang zur unteren Ebene).
+func _shaft(parent: Node, node_name: String, x: float, z: float, y_top: float, y_bottom: float, half: float, exit_height := 0.0) -> void:
 	_spec = {"wet": true, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": y_bottom, "ceil_y": y_top, "amp": 0.7, "x0": x - half, "x1": x + half}
 	var st := _new_tool()
 	var y0 := y_bottom
@@ -168,7 +169,8 @@ func _shaft(parent: Node, node_name: String, x: float, z: float, y_top: float, y
 	_grid(st, Vector3(x0, y0, z0), Vector3(0, 0, z1 - z0), Vector3(0, y1 - y0, 0), "wall", [], Vector3(-1, 0, 0))
 	_grid(st, Vector3(x1, y0, z1), Vector3(0, 0, z0 - z1), Vector3(0, y1 - y0, 0), "wall", [], Vector3(1, 0, 0))
 	_grid(st, Vector3(x0, y0, z1), Vector3(x1 - x0, 0, 0), Vector3(0, y1 - y0, 0), "wall", [], Vector3(0, 0, 1))
-	_grid(st, Vector3(x1, y0, z0), Vector3(x0 - x1, 0, 0), Vector3(0, y1 - y0, 0), "wall", [], Vector3(0, 0, -1))
+	var back_y0 := y0 + exit_height
+	_grid(st, Vector3(x1, back_y0, z0), Vector3(x0 - x1, 0, 0), Vector3(0, y1 - back_y0, 0), "wall", [], Vector3(0, 0, -1))
 	_add_mesh(parent, node_name, st, CAVE_MAT, 40.0, false)
 
 

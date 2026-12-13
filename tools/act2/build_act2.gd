@@ -507,10 +507,13 @@ func _level_4() -> Node3D:
 	# Ausgang nach -z: unten 3.2 m offen (Höhe der Unteren Sohle), sonst wäre der Schacht ein
 	# geschlossener Kasten ohne Boden und der Spieler fiele bis in den Abgrund.
 	_shaft(root, "SchachtPflicht", Vector3(0, 0, -84), -6, 3.2)
-	_slab(root, "SchachtPflichtBoden", Vector3(0, -6.5, -84.4), Vector3(4, 1, 3.4), "stone", STONE_DARK)
+	# Fels-Material (triplanar, Weltkoordinaten): passt zu den Schalen aus build_cave_shells.gd
+	var rock: Material = load("res://assets/cave/cave_rock.tres")
+	var floor_body := _static(root, "SchachtPflichtBoden", Vector3(0, -6.5, -84.4))
+	_shape_box(floor_body, Vector3(4, 1, 3.4), Vector3.ZERO, rock)
 	var cheeks := _static(root, "SchachtPflichtWangen", Vector3(0, -6, -85.6), "")
-	_shape_box(cheeks, Vector3(0.9, 3.2, 1.0), Vector3(-1.55, 1.6, 0), _mat(STONE_DARK))
-	_shape_box(cheeks, Vector3(0.9, 3.2, 1.0), Vector3(1.55, 1.6, 0), _mat(STONE_DARK))
+	_shape_box(cheeks, Vector3(0.9, 3.2, 1.0), Vector3(-1.55, 1.6, 0), rock)
+	_shape_box(cheeks, Vector3(0.9, 3.2, 1.0), Vector3(1.55, 1.6, 0), rock)
 	_slab(root, "Geruell", Vector3(0, 1.4, -89), Vector3(4.2, 2.8, 1.4), "", STONE_DARK)
 	_corridor(root, "UntereSohle", -86, -108, -2, 2, -6, 3.2, "water", Color(0.2, 0.18, 0.16))
 	_wet_stone(root.get_node("UntereSohle"))
@@ -534,7 +537,7 @@ func _level_4() -> Node3D:
 	# Stirnwände: wo ein breiter Raum an einen schmaleren Gang stößt, war der Rand offen
 	# und man (oder ein Skorpion) fiel neben dem Gang in den Abgrund.
 	var ends := _static(root, "Stirnwaende", Vector3.ZERO)
-	var end_mat := _mat(STONE_DARK)
+	var end_mat: Material = load("res://assets/cave/cave_rock.tres")
 	_shape_box(ends, Vector3(6.45, 4, 0.4), Vector3(0, 2, 8.2), end_mat)
 	_shape_box(ends, Vector3(1.2, 4, 0.4), Vector3(-2.6, 2, -14.2), end_mat)
 	_shape_box(ends, Vector3(1.2, 4, 0.4), Vector3(2.6, 2, -14.2), end_mat)
