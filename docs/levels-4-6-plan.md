@@ -73,7 +73,7 @@ Die eine bewusste Änderung an `scripts/player.gd` ist ein Schubs, den der Spiel
 var external_push := Vector3.ZERO
 
 func add_push(push: Vector3) -> void:
-    external_push += push
+	external_push += push
 ```
 
 Direkt vor `move_and_slide()` kommen `external_push.x/z` auf `velocity`, danach wird `external_push` genullt. Wind in Level 6 nutzt das. `knockback()` bleibt für Treffer.
