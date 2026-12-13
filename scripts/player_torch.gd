@@ -1,6 +1,7 @@
 extends Node3D
-## Getragene Fackel. Das Licht folgt dem Spieler (Position, nicht Drehung). Kein Brennstoff.
-## Level 4 und 5 legen einen Knoten an, Level 6 nicht.
+## Licht der getragenen Fackel. Das Licht folgt dem Spieler (Position, nicht Drehung). Kein Brennstoff.
+## Ob sie brennt, steht in GameState (Ausrüstung wie die Trinkflasche: has_torch, torch_on,
+## torch_wet). Taste "torch" schaltet an und aus. Level 4 und 5 legen einen Knoten an, Level 6 nicht.
 
 signal lit_changed(is_on: bool)
 
@@ -12,7 +13,10 @@ signal lit_changed(is_on: bool)
 ## an den Rand, sodass auch ein Gegner kurz vor 7 m noch lesbar bleibt.
 @export var attenuation: float = 1.0
 
-var is_lit := true
+## Nur lesen. Brennt die Fackel gerade (Besitz, an, nicht nass)?
+var is_lit: bool:
+	get:
+		return GameState.is_torch_lit()
 
 var _light: OmniLight3D
 var _player: Node3D
@@ -29,6 +33,9 @@ func _ready() -> void:
 	_light.shadow_enabled = false
 	_light.position.y = height
 	add_child(_light)
+	GameState.dry_torch()
+	_light.visible = is_lit
+	GameState.torch_changed.connect(_on_torch_changed)
 	_follow()
 
 
@@ -38,20 +45,19 @@ func _process(_delta: float) -> void:
 	_follow()
 
 
+## Tropfwasser (douse_zone.gd).
 func extinguish() -> void:
-	if not is_lit:
-		return
-	is_lit = false
-	_light.visible = false
-	lit_changed.emit(false)
+	GameState.douse_torch()
 
 
+## Brennende Wandfackel (wall_torch.gd).
 func relight() -> void:
-	if is_lit:
-		return
-	is_lit = true
-	_light.visible = true
-	lit_changed.emit(true)
+	GameState.relight_torch()
+
+
+func _on_torch_changed(lit: bool) -> void:
+	_light.visible = lit
+	lit_changed.emit(lit)
 
 
 func _follow() -> void:

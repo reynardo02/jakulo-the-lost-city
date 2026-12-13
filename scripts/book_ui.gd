@@ -36,8 +36,8 @@ Springen, Liane loslassen, aus dem Maul befreien: Leertaste
 Weiter Sprung: im Laufen zweimal Leertaste
 An der Liane klettern: Pfeil runter / W
 Schleichen an/aus: Strg oder C
-Trinken: Q
-Benutzen (Hebel, Käfig, Brunnen): E          Buch: B          Menü: Esc
+Trinken: Q          Fackel an/aus: T
+Benutzen (Hebel, Käfig, Brunnen, Wandfackel): E          Buch: B          Menü: Esc
 Schlinge: F oder linke Maustaste halten = zielen, loslassen = schießen
 
 [font_size=22][b]PS5-Controller[/b][/font_size]
@@ -47,8 +47,8 @@ Springen, Liane loslassen, aus dem Maul befreien: Kreuz
 Weiter Sprung: im Laufen zweimal Kreuz
 An der Liane klettern: linker Stick runter / hoch
 Schleichen an/aus: Kreis
-Trinken: L2
-Benutzen (Hebel, Käfig, Brunnen): Quadrat          Buch: Dreieck          Menü: Options
+Trinken: L2          Fackel an/aus: L3 (linken Stick drücken)
+Benutzen (Hebel, Käfig, Brunnen, Wandfackel): Quadrat          Buch: Dreieck          Menü: Options
 Schlinge: R2 halten = zielen, loslassen = schießen
 Im Buch: L1 / R1 blättern, Kreis schließen (Kreis duckt dabei nicht)
 """
@@ -183,6 +183,12 @@ func _inventory_bbcode() -> String:
 		text += "Trinkflasche: %s\nTrinken: %s    Am Brunnen auffüllen: %s\n" % [
 			"voll" if GameState.bottle_full else "leer",
 			GameState.action_label("use_item"), GameState.action_label("interact")]
+	if not GameState.has_torch:
+		text += "Fackel: noch nicht (Wandfackel im Höhlenmund von Level 4)\n"
+	else:
+		var torch_state := "an" if GameState.is_torch_lit() else ("nass" if GameState.torch_wet else "aus")
+		text += "Fackel: %s\nAn / aus: %s    Nass? An einer brennenden Fackel anzünden\n" % [
+			torch_state, GameState.action_label("torch")]
 	if GameState.items.is_empty():
 		text += "[i]Noch keine Gegenstände.[/i]\n"
 	else:
