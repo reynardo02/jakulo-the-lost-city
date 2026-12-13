@@ -208,26 +208,18 @@ func _checkpoint(parent: Node, id: String, pos: Vector3) -> void:
 	parent.add_child(node)
 
 
+## Münze: das Meshy-Modell aus Level 1–3 (scenes/coin.tscn, mit Klang).
+const COIN_SCENE := "res://scenes/coin.tscn"
+const JEWEL_GLB := "res://assets/level3/jewel_t2.glb"
+const COIN_LIFT := Vector3(0, 0.35, 0)
+
 func _coin(parent: Node, pos: Vector3) -> void:
-	var area := Area3D.new()
-	area.name = "Muenze"
-	area.position = pos
-	area.set_script(load("res://scripts/simple_coin.gd"))
-	var shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 0.5
-	shape.shape = sphere
-	area.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	var coin_mesh := CylinderMesh.new()
-	coin_mesh.top_radius = 0.16
-	coin_mesh.bottom_radius = 0.16
-	coin_mesh.height = 0.04
-	coin_mesh.material = _mat(Color(0.95, 0.75, 0.2), 0.35)
-	mesh.mesh = coin_mesh
-	mesh.rotation_degrees = Vector3(90, 0, 0)
-	area.add_child(mesh)
-	parent.add_child(area)
+	var coin := (load(COIN_SCENE) as PackedScene).instantiate() as Node3D
+	coin.name = "Muenze"
+	# Wie in Level 3 doppelt so groß und etwas höher (der Ursprung liegt in der Münzmitte)
+	coin.position = pos + COIN_LIFT
+	coin.scale = Vector3.ONE * 2.0
+	parent.add_child(coin)
 
 
 func _jewel(parent: Node, node_name: String, pos: Vector3, flag: String) -> void:
@@ -247,16 +239,23 @@ func _jewel(parent: Node, node_name: String, pos: Vector3, flag: String) -> void
 	sphere.radius = 0.7
 	shape.shape = sphere
 	area.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	var gem := SphereMesh.new()
-	gem.radius = 0.16
-	gem.height = 0.32
-	var material := _mat(Color(0.75, 0.05, 0.12), 0.2)
-	material.emission_enabled = true
-	material.emission = Color(0.8, 0.1, 0.15)
-	gem.material = material
-	mesh.mesh = gem
-	area.add_child(mesh)
+	# Rubin aus Level 3 (Meshy), wie dort leicht leuchtend
+	var model := Node3D.new()
+	model.name = "Model"
+	model.position = Vector3(0, -0.3, 0)
+	var gem := (load(JEWEL_GLB) as PackedScene).instantiate() as Node3D
+	gem.name = "Rubin"
+	gem.scale = Vector3.ONE * 0.73
+	gem.position = Vector3(0, 0.25, 0)
+	model.add_child(gem)
+	area.add_child(model)
+	var glow := OmniLight3D.new()
+	glow.name = "Glow"
+	glow.light_color = Color(1, 0.2, 0.25)
+	glow.light_energy = 1.2
+	glow.omni_range = 2.5
+	glow.position = Vector3(0, 0.3, 0)
+	area.add_child(glow)
 	parent.add_child(area)
 
 
@@ -482,7 +481,6 @@ func _level_4() -> Node3D:
 	_corridor(root, "Mund", 8, -14, -3, 3, 0, 4.0, "stone", DIRT)
 	_checkpoint(root, "l4_mund", Vector3(0, 0, -8))
 	_coin(root, Vector3(-1, 0.6, -6))
-	_coin(root, Vector3(1, 0.6, -12))
 	_hint(root, Vector3(0, 0, -4), "Dahinter wird es dunkel. Fackel an / aus: %s", "torch")
 	_wall_torch(root, "FackelMund", Vector3(-1.6, 0, -4), true)
 	# Lehre mit Übungsschacht
@@ -544,11 +542,8 @@ func _level_4() -> Node3D:
 	_ramp(root, "Rampe", -120, -108, 0, -6, -2, 2, "stone", STONE)
 	_corridor(root, "Stollenmund", -120, -134, -6, 6, 0, 5.0, "stone", STONE)
 	_checkpoint(root, "l4_stollen", Vector3(0, 0, -124))
-	_jewel(root, "Juwel3", Vector3(5, 0.6, -126), "jewel_l4_3")
 	var crate_note := _area_box(root, "NotizStollen", Vector3(-3, 1, -128), Vector3(2, 2, 2), "res://scripts/note_trigger.gd")
 	crate_note.set("note_id", "mine")
-	_coin(root, Vector3(0, 0.6, -122))
-	_coin(root, Vector3(-2, 0.6, -20))
 	_coin(root, Vector3(0, -5.4, -92))
 	_coin(root, Vector3(1, -5.4, -108))
 	# Dasselbe Portal wie in Level 1–3 (Stollen ist dafür 6,5 m hoch).
@@ -802,7 +797,6 @@ func _level_5() -> Node3D:
 	cart.name = "Hunt"
 	cart.position = Vector3(1.6, 0, -10)
 	root.add_child(cart)
-	_coin(root, Vector3(-1, 0.5, -4))
 	_coin(root, Vector3(0, 0.5, -14))
 	# Kapitänshöhle
 	_corridor(root, "Kreuzung", -16, -30, -12, 6, 0, 3.0, "stone", STONE)
@@ -886,11 +880,10 @@ func _maze(root: Node3D) -> void:
 	_hint(root, maze.cell(3, 0) + Vector3(0, 0, 1.0), "Große Skorpione lauern im Labyrinth. Schlinge (%s) oder Dynamit!", "sling")
 	_checkpoint(root, "l5_labyrinth", maze.cell(4, 4))
 	_checkpoint(root, "l5_tief", maze.cell(0, 7))
-	for cell in [Vector2i(4, 0), Vector2i(1, 1), Vector2i(0, 4), Vector2i(4, 6), Vector2i(2, 7), Vector2i(3, 3)]:
+	for cell in [Vector2i(4, 0), Vector2i(0, 4), Vector2i(2, 7)]:
 		_coin(root, maze.cell(cell.x, cell.y) + Vector3(0, 0.5, 0))
 	_jewel(root, "Juwel1", maze.cell(4, 5) + Vector3(0, 0.8, 0), "jewel_l5_1")
 	_jewel(root, "Juwel2", maze.cell(5, 7) + Vector3(0, 0.8, 0), "jewel_l5_2")
-	_jewel(root, "Juwel3", maze.cell(1, 3) + Vector3(0, 0.8, 0), "jewel_l5_3")
 
 
 ## Geröll mit rotem Kreuz in einer Kante des Labyrinths (blast_wall.gd).
@@ -1092,16 +1085,11 @@ func _level_6() -> Node3D:
 	_slab(root, "Windfels1", Vector3(3.2, 2.2, -17), Vector3(0.8, 2.2, 5), "", STONE)
 	_coin(root, Vector3(-1, 1.4, -10))
 	_coin(root, Vector3(1, 2.4, -20))
-	# Münzen für den Schamanen (15 für den Wirbel): bis zur Nische 12, im Seitenweg 6 weitere
-	for pos in [Vector3(0, 0.4, 6), Vector3(-1.5, 2.4, -24), Vector3(1.5, 2.4, -24), Vector3(-3, 7.4, -38),
-			Vector3(3, 7.4, -40), Vector3(-2, 7.6, -46), Vector3(-2, 8.2, -52), Vector3(1.5, 8.9, -63),
-			Vector3(0, 7.4, -36), Vector3(0, 8.9, -60)]:
-		_coin(root, pos)
+	_coin(root, Vector3(0, 8.9, -60))
 	_open_band(root, "VorWand1", -26, -34, -3, 3, 2.0, SNOW)
 	# Eiswände so breit wie der Pass (kein Umgehen) und hoch: Wand 1 5 m, Wand 2 6 m.
 	_ice_wall(root, "Wand1", Vector3(0, 2, -28), Vector3(6.4, 5, 2.35), 3)
 	_open_band(root, "Plateau1", -30, -42, -4, 4, 7.0, SNOW)
-	_jewel(root, "Juwel1", Vector3(3, 7.4, -32), "jewel_l6_1")
 	_checkpoint(root, "l6_wand1", Vector3(0, 7, -33))
 	# Statt Eisbrücke und Schneebrett (glitchten, Paul 13.12.): ein fester Schneehang über die
 	# ganze Passbreite vom Plateau hinauf zum Grat, oben ein breiter Auslauf. Kein Absturz möglich.
@@ -1282,8 +1270,8 @@ func _seitenweg(root: Node) -> void:
 	# Nur Kollision: sichtbar ist der Felsboden der Schalen
 	_collider_only(root, "SeitenwegBoden", Vector3((SIDE_X0 + SIDE_X1) * 0.5 - 0.3, SIDE_FLOOR - 0.25, SIDE_Z), Vector3(SIDE_X0 - SIDE_X1 + 0.6, 0.5, 2.6))
 	_collider_only(root, "HoehleBoden", Vector3((SIDE_X1 + CAVE_X1) * 0.5, SIDE_FLOOR - 0.25, SIDE_Z), Vector3(SIDE_X1 - CAVE_X1 + 0.6, 0.5, CAVE_HALF * 2.0 + 0.6))
-	for i in 6:
-		var x := lerpf(SIDE_X0 - 1.8, CAVE_X1 + 3.5, float(i) / 5.0)
+	for i in 4:
+		var x := lerpf(SIDE_X0 - 1.8, CAVE_X1 + 3.5, float(i) / 3.0)
 		_coin(root, Vector3(x, SIDE_FLOOR + 0.5, SIDE_Z + (0.5 if i % 2 == 0 else -0.5)))
 	# Feuerstelle des Schamanen (er selbst kommt im nächsten Schritt)
 	var fire := Node3D.new()
@@ -1364,8 +1352,7 @@ func _gletscherfeld(root: Node) -> void:
 		k += 1
 		_shape_box(col, Vector3(1.4, 3.2, 1.4), Vector3(0, 1.6, 0), _surface(ICE, 0.15))
 	_checkpoint(root, "l6_gletscher", Vector3(0, FIELD_Y, -92))
-	for pos in [Vector3(-6, 16.4, -98), Vector3(7.3, 16.4, -105.8), Vector3(0, 16.4, -118), Vector3(-7.3, 16.4, -125.8), Vector3(5, 16.4, -142)]:
-		_coin(root, pos)
+	_coin(root, Vector3(7.3, 16.4, -105.8))   # auf der Schneebrücke (Umweg)
 
 
 ## Eisfall: zwei Eiswände übereinander (je 4,5 m), dazwischen ein Absatz mit Juwel 3.
@@ -1393,7 +1380,6 @@ func _aussicht(root: Node) -> void:
 	vista.set("note_id", "lost_city_glimpse")
 	vista.set("line", "Im Tal stehen die Tore. Das ist die verlorene Stadt.")
 	_city_silhouette(root)
-	_coin(root, Vector3(0, VISTA_Y + 0.4, -166))
 	_portal(root, Vector3(0, VISTA_Y, -170), "res://scenes/act2_end.tscn")
 
 

@@ -216,7 +216,7 @@ func _test_level5_maze() -> void:
 			check(node.get("needs_sight") == true, "Level 5: %s braucht Sicht" % node.name)
 	check(scorpions == 3, "Level 5: drei große Skorpione (%d)" % scorpions)
 	check(level.get_node_or_null("KapitaenSzene/Camera") != null, "Level 5: Cutscene mit Kamera")
-	check(level.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.get("pickup_flag") != null and str(n.get("pickup_flag")).begins_with("jewel_l5")).size() == 3, "Level 5: drei Juwelen")
+	check(level.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.get("pickup_flag") != null and str(n.get("pickup_flag")).begins_with("jewel_l5")).size() == 2, "Level 5: zwei Juwelen")
 	# Kapitän übergibt das Dynamit (auch beim Überspringen der Cutscene)
 	check(state.has_item("sling"), "Level 5: Schlinge ist da (auch beim Direktstart)")
 	for name in ["SkorpionA", "SkorpionB", "SkorpionC"]:
@@ -356,15 +356,22 @@ func _test_level6() -> void:
 	check(walls == 4, "Level 6 hat vier Eiswände (Wand 1, 2 und den Eisfall) (%d)" % walls)
 	check(bridges == 0, "Level 6: Eisbrücke ersetzt durch festen Schneehang (%d)" % bridges)
 	check(level6.get_node_or_null("Schneehang") != null, "Level 6 hat den Schneehang zum Grat")
-	var coins_to_shaman := 0
+	# Paul 13.12.: weniger Münzen und Juwelen, Meshy-Modelle wie in Level 1–3
+	var coins := 0
+	var jewels := 0
 	for node in level6.find_children("*", "Area3D", true, false):
 		var script := node.get_script() as Script
-		if script == null or not script.resource_path.ends_with("simple_coin.gd"):
+		if script == null:
 			continue
-		var pos := (node as Node3D).global_position
-		if pos.z > -70.0:
-			coins_to_shaman += 1
-	check(coins_to_shaman >= 18, "Level 6: bis zum Schamanen mindestens 18 Münzen (%d)" % coins_to_shaman)
+		if script.resource_path.ends_with("simple_coin.gd"):
+			check(false, "Level 6: keine einfachen Münzen mehr (%s)" % node.name)
+		elif script.resource_path.ends_with("/coin.gd"):
+			coins += 1
+		elif str(node.get("item_id")) == "jewel":
+			jewels += 1
+			check(node.get_node_or_null("Model/Rubin") != null, "Level 6: Juwel %s ist der Meshy-Rubin" % node.name)
+	check(coins == 8, "Level 6: 8 Münzen (%d)" % coins)
+	check(jewels == 2, "Level 6: 2 Juwelen (%d)" % jewels)
 	var plate = level6.get_node_or_null("Eisplatte")
 	check(plate != null and plate.is_in_group("breakable_ice"), "Level 6: Eisplatte vor dem Seitenweg")
 	if plate:
