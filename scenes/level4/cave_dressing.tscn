@@ -1,28 +1,32 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/cave_dressing.gd" id="1_05dyj"]
-[ext_resource type="Material" path="res://assets/cave/cave_rock.tres" id="2_2yoyp"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_mund.res" id="3_4lduq"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_mundblend.res" id="4_iepc5"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_lehre.res" id="5_jop33"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_quelle.res" id="6_icilk"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_quellenord.res" id="7_nujwl"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_quellesued.res" id="8_tea7l"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_dunkelgang.res" id="9_15iwm"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_vorschacht.res" id="10_srhkp"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_schachtpflicht.res" id="11_61pdc"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_geruell.res" id="12_jrmm6"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_unteresohle.res" id="13_0i7e6"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_rampe.res" id="14_t4jed"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_stollenmund.res" id="15_k1yf0"]
-[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_stollennord.res" id="16_ijw2x"]
-[ext_resource type="PackedScene" path="res://scenes/props/cave_wall_rock.tscn" id="17_4h7u0"]
-[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="18_mrqrj"]
-[ext_resource type="PackedScene" path="res://scenes/props/cave_boulders.tscn" id="19_jaef5"]
-[ext_resource type="PackedScene" path="res://scenes/props/stalagmites.tscn" id="20_vs4sa"]
-[ext_resource type="PackedScene" path="res://scenes/props/cave_floor_rubble.tscn" id="21_yx0xy"]
+[ext_resource type="Script" path="res://scripts/cave_dressing.gd" id="1_jop33"]
+[ext_resource type="Material" path="res://assets/cave/cave_rock.tres" id="2_icilk"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_mund.res" id="3_nujwl"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_mundanfang.res" id="4_tea7l"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_mundblend.res" id="5_15iwm"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_lehre.res" id="6_srhkp"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_quelle.res" id="7_61pdc"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_quellenord.res" id="8_jrmm6"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_quellesued.res" id="9_0i7e6"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_dunkelgang.res" id="10_t4jed"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_vorschacht.res" id="11_k1yf0"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_dunkelende.res" id="12_ijw2x"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_schachtpflicht.res" id="13_4h7u0"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_geruell.res" id="14_mrqrj"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_unteresohle.res" id="15_jaef5"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_sohlenord.res" id="16_vs4sa"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_rampe.res" id="17_yx0xy"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_stollenmund.res" id="18_gcr2j"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_stollennord.res" id="19_2gql6"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_stollenende.res" id="20_qwm44"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_wall_rock.tscn" id="21_w1ly2"]
+[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="22_4fvs3"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_boulders.tscn" id="23_dvkdt"]
+[ext_resource type="PackedScene" path="res://scenes/props/stalagmites.tscn" id="24_2gsar"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_floor_rubble.tscn" id="25_gmry0"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gcr2j"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fxivg"]
 albedo_color = Color(0.16, 0.17, 0.16, 1)
 metallic_specular = 0.85
 roughness = 0.045
@@ -30,22 +34,22 @@ clearcoat_enabled = true
 clearcoat = 0.45
 clearcoat_roughness = 0.08
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_2gql6"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_mjuvp"]
 size = Vector2(1.8, 1.3)
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_qwm44"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_hfrpp"]
 size = Vector2(1.5, 1.1)
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_w1ly2"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_so821"]
 size = Vector2(1.2, 0.9)
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_4fvs3"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_dmn8u"]
 size = Vector2(1.7, 1.3)
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_dvkdt"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_m56gx"]
 size = Vector2(2.2, 1.2)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_2gsar"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ld1wf"]
 emission_shape = 3
 emission_box_extents = Vector3(0.35, 0.05, 0.35)
 direction = Vector3(0, -1, 0)
@@ -54,17 +58,17 @@ initial_velocity_min = 0.4
 initial_velocity_max = 1.1
 gravity = Vector3(0, -6, 0)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gmry0"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hqefj"]
 transparency = 1
 albedo_color = Color(0.65, 0.78, 0.85, 0.65)
 roughness = 0.15
 
-[sub_resource type="SphereMesh" id="SphereMesh_fxivg"]
-material = SubResource("StandardMaterial3D_gmry0")
+[sub_resource type="SphereMesh" id="SphereMesh_dssns"]
+material = SubResource("StandardMaterial3D_hqefj")
 radius = 0.025
 height = 0.07
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mjuvp"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_18amm"]
 emission_shape = 3
 emission_box_extents = Vector3(0.35, 0.05, 0.35)
 direction = Vector3(0, -1, 0)
@@ -73,17 +77,17 @@ initial_velocity_min = 0.4
 initial_velocity_max = 1.1
 gravity = Vector3(0, -6, 0)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hfrpp"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nafpf"]
 transparency = 1
 albedo_color = Color(0.65, 0.78, 0.85, 0.65)
 roughness = 0.15
 
-[sub_resource type="SphereMesh" id="SphereMesh_so821"]
-material = SubResource("StandardMaterial3D_hfrpp")
+[sub_resource type="SphereMesh" id="SphereMesh_wb1mq"]
+material = SubResource("StandardMaterial3D_nafpf")
 radius = 0.025
 height = 0.07
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dmn8u"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sn5ia"]
 emission_shape = 3
 emission_box_extents = Vector3(0.35, 0.05, 0.35)
 direction = Vector3(0, -1, 0)
@@ -92,39 +96,15 @@ initial_velocity_min = 0.4
 initial_velocity_max = 1.1
 gravity = Vector3(0, -6, 0)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m56gx"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_42j4a"]
 transparency = 1
 albedo_color = Color(0.65, 0.78, 0.85, 0.65)
 roughness = 0.15
 
-[sub_resource type="SphereMesh" id="SphereMesh_ld1wf"]
-material = SubResource("StandardMaterial3D_m56gx")
+[sub_resource type="SphereMesh" id="SphereMesh_367in"]
+material = SubResource("StandardMaterial3D_42j4a")
 radius = 0.025
 height = 0.07
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_hqefj"]
-size = Vector3(3.5, 2.05, 0.42)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_dssns"]
-size = Vector3(3.5, 2.05, 0.42)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_18amm"]
-size = Vector3(3.5, 2.05, 0.42)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_nafpf"]
-size = Vector3(3.5, 2.05, 0.42)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_wb1mq"]
-size = Vector3(3.5, 2.05, 0.42)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_sn5ia"]
-size = Vector3(3.5, 2.05, 0.42)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_42j4a"]
-size = Vector3(3.5, 2.05, 0.42)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_367in"]
-size = Vector3(3.5, 2.05, 0.42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xspvh"]
 size = Vector3(3.5, 2.05, 0.42)
@@ -136,546 +116,606 @@ size = Vector3(3.5, 2.05, 0.42)
 size = Vector3(3.5, 2.05, 0.42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_uyop4"]
-size = Vector3(2.05, 1.45, 1.85)
+size = Vector3(3.5, 2.05, 0.42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_onfcl"]
-size = Vector3(2.05, 1.45, 1.85)
+size = Vector3(3.5, 2.05, 0.42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_nw2ai"]
-size = Vector3(2.05, 1.45, 1.85)
+size = Vector3(3.5, 2.05, 0.42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gcx1x"]
-size = Vector3(2.05, 1.45, 1.85)
+size = Vector3(3.5, 2.05, 0.42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_se5xc"]
-size = Vector3(1.35, 1.8, 1.15)
+size = Vector3(3.5, 2.05, 0.42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_74do7"]
-size = Vector3(1.35, 1.8, 1.15)
+size = Vector3(3.5, 2.05, 0.42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qrwjv"]
-size = Vector3(1.35, 1.8, 1.15)
+size = Vector3(3.5, 2.05, 0.42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3tswh"]
+size = Vector3(3.5, 2.05, 0.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qjpvu"]
+size = Vector3(2.05, 1.45, 1.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lfeme"]
+size = Vector3(2.05, 1.45, 1.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_82r77"]
+size = Vector3(2.05, 1.45, 1.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2slb2"]
+size = Vector3(2.05, 1.45, 1.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_41rja"]
 size = Vector3(1.35, 1.8, 1.15)
 
-[node name="HoehlenFels" type="Node3D" unique_id=791680998]
-script = ExtResource("1_05dyj")
-hide_bodies = PackedStringArray("Mund", "LehreVorne", "LehreHinten", "LehreLinks", "LehreRechts", "LehreWaende", "Quelle", "Dunkelgang", "VorSchacht", "NachSchacht", "SchachtWaendeOben", "SchachtPflicht", "Geruell", "UntereSohle", "Rampe", "Stollenmund")
+[sub_resource type="BoxShape3D" id="BoxShape3D_s1wlm"]
+size = Vector3(1.35, 1.8, 1.15)
 
-[node name="Schalen" type="Node3D" parent="." unique_id=81957879]
+[sub_resource type="BoxShape3D" id="BoxShape3D_ytkws"]
+size = Vector3(1.35, 1.8, 1.15)
 
-[node name="Mund" type="MeshInstance3D" parent="Schalen" unique_id=1444220883]
-material_override = ExtResource("2_2yoyp")
+[sub_resource type="BoxShape3D" id="BoxShape3D_ll484"]
+size = Vector3(1.35, 1.8, 1.15)
+
+[node name="HoehlenFels" type="Node3D" unique_id=1415362560]
+script = ExtResource("1_jop33")
+hide_bodies = PackedStringArray("Mund", "LehreVorne", "LehreHinten", "LehreLinks", "LehreRechts", "LehreWaende", "Quelle", "Dunkelgang", "VorSchacht", "NachSchacht", "SchachtWaendeOben", "SchachtPflicht", "Geruell", "UntereSohle", "Rampe", "Stollenmund", "Stirnwaende", "SchachtPflichtBoden", "SchachtPflichtWangen")
+
+[node name="Schalen" type="Node3D" parent="." unique_id=1057825564]
+
+[node name="Mund" type="MeshInstance3D" parent="Schalen" unique_id=899875556]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("3_4lduq")
+mesh = ExtResource("3_nujwl")
 
-[node name="MundBlend" type="MeshInstance3D" parent="Schalen" unique_id=1472299700]
-material_override = ExtResource("2_2yoyp")
+[node name="MundAnfang" type="MeshInstance3D" parent="Schalen" unique_id=1643779122]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("4_iepc5")
+mesh = ExtResource("4_tea7l")
 
-[node name="Lehre" type="MeshInstance3D" parent="Schalen" unique_id=1291628844]
-material_override = ExtResource("2_2yoyp")
+[node name="MundBlend" type="MeshInstance3D" parent="Schalen" unique_id=1287743572]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("5_jop33")
+mesh = ExtResource("5_15iwm")
 
-[node name="Quelle" type="MeshInstance3D" parent="Schalen" unique_id=1554775285]
-material_override = ExtResource("2_2yoyp")
+[node name="Lehre" type="MeshInstance3D" parent="Schalen" unique_id=1336593119]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("6_icilk")
+mesh = ExtResource("6_srhkp")
 
-[node name="QuelleNord" type="MeshInstance3D" parent="Schalen" unique_id=12312749]
-material_override = ExtResource("2_2yoyp")
+[node name="Quelle" type="MeshInstance3D" parent="Schalen" unique_id=500944472]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("7_nujwl")
+mesh = ExtResource("7_61pdc")
 
-[node name="QuelleSued" type="MeshInstance3D" parent="Schalen" unique_id=619507295]
-material_override = ExtResource("2_2yoyp")
+[node name="QuelleNord" type="MeshInstance3D" parent="Schalen" unique_id=1914192745]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("8_tea7l")
+mesh = ExtResource("8_jrmm6")
 
-[node name="Dunkelgang" type="MeshInstance3D" parent="Schalen" unique_id=95585397]
-material_override = ExtResource("2_2yoyp")
+[node name="QuelleSued" type="MeshInstance3D" parent="Schalen" unique_id=708445694]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("9_15iwm")
+mesh = ExtResource("9_0i7e6")
 
-[node name="VorSchacht" type="MeshInstance3D" parent="Schalen" unique_id=87489402]
-material_override = ExtResource("2_2yoyp")
+[node name="Dunkelgang" type="MeshInstance3D" parent="Schalen" unique_id=1072048127]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("10_srhkp")
+mesh = ExtResource("10_t4jed")
 
-[node name="SchachtPflicht" type="MeshInstance3D" parent="Schalen" unique_id=1277877840]
-material_override = ExtResource("2_2yoyp")
+[node name="VorSchacht" type="MeshInstance3D" parent="Schalen" unique_id=1797967210]
+material_override = ExtResource("2_icilk")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("11_k1yf0")
+
+[node name="DunkelEnde" type="MeshInstance3D" parent="Schalen" unique_id=987641243]
+material_override = ExtResource("2_icilk")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("12_ijw2x")
+
+[node name="SchachtPflicht" type="MeshInstance3D" parent="Schalen" unique_id=695440076]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 40.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("11_61pdc")
+mesh = ExtResource("13_4h7u0")
 
-[node name="Geruell" type="MeshInstance3D" parent="Schalen" unique_id=882611487]
-material_override = ExtResource("2_2yoyp")
+[node name="Geruell" type="MeshInstance3D" parent="Schalen" unique_id=1475937636]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 40.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("12_jrmm6")
+mesh = ExtResource("14_mrqrj")
 
-[node name="UntereSohle" type="MeshInstance3D" parent="Schalen" unique_id=720053081]
-material_override = ExtResource("2_2yoyp")
+[node name="UntereSohle" type="MeshInstance3D" parent="Schalen" unique_id=2100266033]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("13_0i7e6")
+mesh = ExtResource("15_jaef5")
 
-[node name="Rampe" type="MeshInstance3D" parent="Schalen" unique_id=246052136]
-material_override = ExtResource("2_2yoyp")
+[node name="SohleNord" type="MeshInstance3D" parent="Schalen" unique_id=57177712]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("14_t4jed")
+mesh = ExtResource("16_vs4sa")
 
-[node name="Stollenmund" type="MeshInstance3D" parent="Schalen" unique_id=95274890]
-material_override = ExtResource("2_2yoyp")
+[node name="Rampe" type="MeshInstance3D" parent="Schalen" unique_id=1801178003]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("15_k1yf0")
+mesh = ExtResource("17_yx0xy")
 
-[node name="StollenNord" type="MeshInstance3D" parent="Schalen" unique_id=1497151255]
-material_override = ExtResource("2_2yoyp")
+[node name="Stollenmund" type="MeshInstance3D" parent="Schalen" unique_id=1123281619]
+material_override = ExtResource("2_icilk")
 cast_shadow = 0
 extra_cull_margin = 0.6
 visibility_range_end = 46.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
-mesh = ExtResource("16_ijw2x")
+mesh = ExtResource("18_gcr2j")
 
-[node name="Pfuetzen" type="Node3D" parent="." unique_id=1938486526]
+[node name="StollenNord" type="MeshInstance3D" parent="Schalen" unique_id=1073234728]
+material_override = ExtResource("2_icilk")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("19_2gql6")
 
-[node name="@MeshInstance3D@71" type="MeshInstance3D" parent="Pfuetzen" unique_id=1342047697]
+[node name="StollenEnde" type="MeshInstance3D" parent="Schalen" unique_id=1970861291]
+material_override = ExtResource("2_icilk")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 46.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("20_qwm44")
+
+[node name="Pfuetzen" type="Node3D" parent="." unique_id=825841175]
+
+[node name="@MeshInstance3D@71" type="MeshInstance3D" parent="Pfuetzen" unique_id=1540546240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -5.985, -94)
-material_override = SubResource("StandardMaterial3D_gcr2j")
+material_override = SubResource("StandardMaterial3D_fxivg")
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_2gql6")
+mesh = SubResource("PlaneMesh_mjuvp")
 
-[node name="@MeshInstance3D@72" type="MeshInstance3D" parent="Pfuetzen" unique_id=88946284]
+[node name="@MeshInstance3D@72" type="MeshInstance3D" parent="Pfuetzen" unique_id=918390918]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -5.985, -102)
-material_override = SubResource("StandardMaterial3D_gcr2j")
+material_override = SubResource("StandardMaterial3D_fxivg")
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_qwm44")
+mesh = SubResource("PlaneMesh_hfrpp")
 
-[node name="@MeshInstance3D@73" type="MeshInstance3D" parent="Pfuetzen" unique_id=570215263]
+[node name="@MeshInstance3D@73" type="MeshInstance3D" parent="Pfuetzen" unique_id=175903924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -5.985, -107)
-material_override = SubResource("StandardMaterial3D_gcr2j")
+material_override = SubResource("StandardMaterial3D_fxivg")
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_w1ly2")
+mesh = SubResource("PlaneMesh_so821")
 
-[node name="@MeshInstance3D@74" type="MeshInstance3D" parent="Pfuetzen" unique_id=487109902]
+[node name="@MeshInstance3D@74" type="MeshInstance3D" parent="Pfuetzen" unique_id=1349826192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -64)
-material_override = SubResource("StandardMaterial3D_gcr2j")
+material_override = SubResource("StandardMaterial3D_fxivg")
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_4fvs3")
+mesh = SubResource("PlaneMesh_dmn8u")
 
-[node name="@MeshInstance3D@75" type="MeshInstance3D" parent="Pfuetzen" unique_id=937938411]
+[node name="@MeshInstance3D@75" type="MeshInstance3D" parent="Pfuetzen" unique_id=374261237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.012, -47.5)
-material_override = SubResource("StandardMaterial3D_gcr2j")
+material_override = SubResource("StandardMaterial3D_fxivg")
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_dvkdt")
+mesh = SubResource("PlaneMesh_m56gx")
 
-[node name="Tropfen" type="GPUParticles3D" parent="." unique_id=1380147329]
+[node name="Tropfen" type="GPUParticles3D" parent="." unique_id=1457416191]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 3.05, -64)
 cast_shadow = 0
 amount = 10
 lifetime = 1.25
 visibility_aabb = AABB(-0.8, -3.2, -0.8, 1.6, 3.4, 1.6)
-process_material = SubResource("ParticleProcessMaterial_2gsar")
-draw_pass_1 = SubResource("SphereMesh_fxivg")
+process_material = SubResource("ParticleProcessMaterial_ld1wf")
+draw_pass_1 = SubResource("SphereMesh_dssns")
 
-[node name="@GPUParticles3D@76" type="GPUParticles3D" parent="." unique_id=1933344116]
+[node name="@GPUParticles3D@76" type="GPUParticles3D" parent="." unique_id=1628146393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 5.4, -46)
 cast_shadow = 0
 amount = 10
 lifetime = 1.25
 visibility_aabb = AABB(-0.8, -3.2, -0.8, 1.6, 3.4, 1.6)
-process_material = SubResource("ParticleProcessMaterial_mjuvp")
-draw_pass_1 = SubResource("SphereMesh_so821")
+process_material = SubResource("ParticleProcessMaterial_18amm")
+draw_pass_1 = SubResource("SphereMesh_wb1mq")
 
-[node name="@GPUParticles3D@77" type="GPUParticles3D" parent="." unique_id=1186413404]
+[node name="@GPUParticles3D@77" type="GPUParticles3D" parent="." unique_id=1860725286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -3.05, -100)
 cast_shadow = 0
 amount = 10
 lifetime = 1.25
 visibility_aabb = AABB(-0.8, -3.2, -0.8, 1.6, 3.4, 1.6)
-process_material = SubResource("ParticleProcessMaterial_dmn8u")
-draw_pass_1 = SubResource("SphereMesh_ld1wf")
+process_material = SubResource("ParticleProcessMaterial_sn5ia")
+draw_pass_1 = SubResource("SphereMesh_367in")
 
-[node name="Requisiten" type="Node3D" parent="." unique_id=1766775835]
+[node name="Requisiten" type="Node3D" parent="." unique_id=621747911]
 
-[node name="@StaticBody3D@79" type="StaticBody3D" parent="Requisiten" unique_id=1017607972]
+[node name="@StaticBody3D@79" type="StaticBody3D" parent="Requisiten" unique_id=1120984508]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.18, 0, -9)
 
-[node name="@CollisionShape3D@78" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@79" unique_id=1240561079]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
-shape = SubResource("BoxShape3D_hqefj")
-
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@79" unique_id=1474606328 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_wall_rock.glb"
-model_scale = Vector3(2.1, 2.1, 2.1)
-model_offset = Vector3(0, 1.8179, 0)
-extra_offsets = PackedVector3Array()
-visibility_end = 38.0
-
-[node name="@StaticBody3D@81" type="StaticBody3D" parent="Requisiten" unique_id=1838863739]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.22, 0, -2.5)
-
-[node name="@CollisionShape3D@80" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@81" unique_id=913008622]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
-shape = SubResource("BoxShape3D_dssns")
-
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@81" unique_id=634883808 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_wall_rock.glb"
-model_scale = Vector3(2.1, 2.1, 2.1)
-model_offset = Vector3(0, 1.8179, 0)
-extra_offsets = PackedVector3Array()
-visibility_end = 38.0
-
-[node name="@StaticBody3D@83" type="StaticBody3D" parent="Requisiten" unique_id=906838078]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.15, 0, -18)
-
-[node name="@CollisionShape3D@82" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@83" unique_id=1079242098]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
-shape = SubResource("BoxShape3D_18amm")
-
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@83" unique_id=453541238 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_wall_rock.glb"
-model_scale = Vector3(2.1, 2.1, 2.1)
-model_offset = Vector3(0, 1.8179, 0)
-extra_offsets = PackedVector3Array()
-visibility_end = 38.0
-
-[node name="@StaticBody3D@85" type="StaticBody3D" parent="Requisiten" unique_id=1363411615]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.18, 0, -27)
-
-[node name="@CollisionShape3D@84" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@85" unique_id=2111304072]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
-shape = SubResource("BoxShape3D_nafpf")
-
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@85" unique_id=337566255 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_wall_rock.glb"
-model_scale = Vector3(2.1, 2.1, 2.1)
-model_offset = Vector3(0, 1.8179, 0)
-extra_offsets = PackedVector3Array()
-visibility_end = 38.0
-
-[node name="@StaticBody3D@87" type="StaticBody3D" parent="Requisiten" unique_id=103200868]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.55, 0, -41)
-
-[node name="@CollisionShape3D@86" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@87" unique_id=448937124]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
-shape = SubResource("BoxShape3D_wb1mq")
-
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@87" unique_id=1435545066 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_wall_rock.glb"
-model_scale = Vector3(2.1, 2.1, 2.1)
-model_offset = Vector3(0, 1.8179, 0)
-extra_offsets = PackedVector3Array()
-visibility_end = 38.0
-
-[node name="@StaticBody3D@89" type="StaticBody3D" parent="Requisiten" unique_id=200217928]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.6, 0, -50)
-
-[node name="@CollisionShape3D@88" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@89" unique_id=1395884760]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
-shape = SubResource("BoxShape3D_sn5ia")
-
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@89" unique_id=1030904159 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_wall_rock.glb"
-model_scale = Vector3(2.1, 2.1, 2.1)
-model_offset = Vector3(0, 1.8179, 0)
-extra_offsets = PackedVector3Array()
-visibility_end = 38.0
-
-[node name="@StaticBody3D@91" type="StaticBody3D" parent="Requisiten" unique_id=299541379]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.95, 0, -57)
-
-[node name="@CollisionShape3D@90" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@91" unique_id=1968441605]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
-shape = SubResource("BoxShape3D_42j4a")
-
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@91" unique_id=559000380 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_wall_rock.glb"
-model_scale = Vector3(2.1, 2.1, 2.1)
-model_offset = Vector3(0, 1.8179, 0)
-extra_offsets = PackedVector3Array()
-visibility_end = 38.0
-
-[node name="@StaticBody3D@93" type="StaticBody3D" parent="Requisiten" unique_id=511672075]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.95, 0, -75)
-
-[node name="@CollisionShape3D@92" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@93" unique_id=1931485902]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
-shape = SubResource("BoxShape3D_367in")
-
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@93" unique_id=1633720328 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_wall_rock.glb"
-model_scale = Vector3(2.1, 2.1, 2.1)
-model_offset = Vector3(0, 1.8179, 0)
-extra_offsets = PackedVector3Array()
-visibility_end = 38.0
-
-[node name="@StaticBody3D@95" type="StaticBody3D" parent="Requisiten" unique_id=1342115173]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.12, -6, -93)
-
-[node name="@CollisionShape3D@94" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@95" unique_id=2048658491]
+[node name="@CollisionShape3D@78" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@79" unique_id=2011414596]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
 shape = SubResource("BoxShape3D_xspvh")
 
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@95" unique_id=1414566711 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@79" unique_id=304671632 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/cave_wall_rock.glb"
 model_scale = Vector3(2.1, 2.1, 2.1)
 model_offset = Vector3(0, 1.8179, 0)
 extra_offsets = PackedVector3Array()
 visibility_end = 38.0
 
-[node name="@StaticBody3D@97" type="StaticBody3D" parent="Requisiten" unique_id=1436630355]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.55, 0, -123)
+[node name="@StaticBody3D@81" type="StaticBody3D" parent="Requisiten" unique_id=424394919]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.22, 0, -2.5)
 
-[node name="@CollisionShape3D@96" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@97" unique_id=1549649060]
+[node name="@CollisionShape3D@80" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@81" unique_id=354973603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
 shape = SubResource("BoxShape3D_fgtkr")
 
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@97" unique_id=50032876 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@81" unique_id=292154763 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/cave_wall_rock.glb"
 model_scale = Vector3(2.1, 2.1, 2.1)
 model_offset = Vector3(0, 1.8179, 0)
 extra_offsets = PackedVector3Array()
 visibility_end = 38.0
 
-[node name="@StaticBody3D@99" type="StaticBody3D" parent="Requisiten" unique_id=39254380]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.6, 0, -129.5)
+[node name="@StaticBody3D@83" type="StaticBody3D" parent="Requisiten" unique_id=205786582]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.15, 0, -18)
 
-[node name="@CollisionShape3D@98" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@99" unique_id=1442997415]
+[node name="@CollisionShape3D@82" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@83" unique_id=1146486151]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
 shape = SubResource("BoxShape3D_y26bc")
 
-[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@99" unique_id=660164391 instance=ExtResource("17_4h7u0")]
-script = ExtResource("18_mrqrj")
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@83" unique_id=1507660940 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/cave_wall_rock.glb"
 model_scale = Vector3(2.1, 2.1, 2.1)
 model_offset = Vector3(0, 1.8179, 0)
 extra_offsets = PackedVector3Array()
 visibility_end = 38.0
 
-[node name="@StaticBody3D@101" type="StaticBody3D" parent="Requisiten" unique_id=1607407341]
-transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, -2.05, 0, 6.2)
+[node name="@StaticBody3D@85" type="StaticBody3D" parent="Requisiten" unique_id=637674090]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.18, 0, -27)
 
-[node name="@CollisionShape3D@100" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@101" unique_id=514714244]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+[node name="@CollisionShape3D@84" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@85" unique_id=1632469242]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
 shape = SubResource("BoxShape3D_uyop4")
 
-[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@101" unique_id=977926240 instance=ExtResource("19_jaef5")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_boulders.glb"
-model_scale = Vector3(1.3, 1.3, 1.3)
-model_offset = Vector3(0, 0.8704, 0)
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@85" unique_id=1296295212 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
 extra_offsets = PackedVector3Array()
-visibility_end = 34.0
+visibility_end = 38.0
 
-[node name="@StaticBody3D@103" type="StaticBody3D" parent="Requisiten" unique_id=667386766]
-transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, -5.6, 0, -40.2)
+[node name="@StaticBody3D@87" type="StaticBody3D" parent="Requisiten" unique_id=1992090402]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.55, 0, -41)
 
-[node name="@CollisionShape3D@102" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@103" unique_id=137411962]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+[node name="@CollisionShape3D@86" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@87" unique_id=97297768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
 shape = SubResource("BoxShape3D_onfcl")
 
-[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@103" unique_id=1031936749 instance=ExtResource("19_jaef5")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_boulders.glb"
-model_scale = Vector3(1.3, 1.3, 1.3)
-model_offset = Vector3(0, 0.8704, 0)
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@87" unique_id=256594246 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
 extra_offsets = PackedVector3Array()
-visibility_end = 34.0
+visibility_end = 38.0
 
-[node name="@StaticBody3D@105" type="StaticBody3D" parent="Requisiten" unique_id=1416991981]
-transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 5.4, 0, -50.5)
+[node name="@StaticBody3D@89" type="StaticBody3D" parent="Requisiten" unique_id=949763210]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.6, 0, -50)
 
-[node name="@CollisionShape3D@104" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@105" unique_id=593463170]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+[node name="@CollisionShape3D@88" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@89" unique_id=473733679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
 shape = SubResource("BoxShape3D_nw2ai")
 
-[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@105" unique_id=2108147704 instance=ExtResource("19_jaef5")]
-script = ExtResource("18_mrqrj")
-glb_path = "res://assets/props/cave_boulders.glb"
-model_scale = Vector3(1.3, 1.3, 1.3)
-model_offset = Vector3(0, 0.8704, 0)
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@89" unique_id=1337135983 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
 extra_offsets = PackedVector3Array()
-visibility_end = 34.0
+visibility_end = 38.0
 
-[node name="@StaticBody3D@107" type="StaticBody3D" parent="Requisiten" unique_id=1900139352]
-transform = Transform3D(0.64278764, 0, 0.76604444, 0, 1, 0, -0.76604444, 0, 0.64278764, -4.3, 0, -122.2)
+[node name="@StaticBody3D@91" type="StaticBody3D" parent="Requisiten" unique_id=614974569]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.95, 0, -57)
 
-[node name="@CollisionShape3D@106" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@107" unique_id=1021665460]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+[node name="@CollisionShape3D@90" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@91" unique_id=716537382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
 shape = SubResource("BoxShape3D_gcx1x")
 
-[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@107" unique_id=644090872 instance=ExtResource("19_jaef5")]
-script = ExtResource("18_mrqrj")
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@91" unique_id=718795201 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 38.0
+
+[node name="@StaticBody3D@93" type="StaticBody3D" parent="Requisiten" unique_id=2013846944]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.95, 0, -75)
+
+[node name="@CollisionShape3D@92" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@93" unique_id=1539422098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
+shape = SubResource("BoxShape3D_se5xc")
+
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@93" unique_id=1572796441 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 38.0
+
+[node name="@StaticBody3D@95" type="StaticBody3D" parent="Requisiten" unique_id=2134702741]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.12, -6, -93)
+
+[node name="@CollisionShape3D@94" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@95" unique_id=1035904678]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
+shape = SubResource("BoxShape3D_74do7")
+
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@95" unique_id=1770830701 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 38.0
+
+[node name="@StaticBody3D@97" type="StaticBody3D" parent="Requisiten" unique_id=2057707941]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.55, 0, -123)
+
+[node name="@CollisionShape3D@96" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@97" unique_id=1511187970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
+shape = SubResource("BoxShape3D_qrwjv")
+
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@97" unique_id=374348958 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 38.0
+
+[node name="@StaticBody3D@99" type="StaticBody3D" parent="Requisiten" unique_id=524658558]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.6, 0, -129.5)
+
+[node name="@CollisionShape3D@98" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@99" unique_id=1977645394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0.59)
+shape = SubResource("BoxShape3D_3tswh")
+
+[node name="cave_wall_rock" type="Node3D" parent="Requisiten/@StaticBody3D@99" unique_id=1910805780 instance=ExtResource("21_w1ly2")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_wall_rock.glb"
+model_scale = Vector3(2.1, 2.1, 2.1)
+model_offset = Vector3(0, 1.8179, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 38.0
+
+[node name="@StaticBody3D@101" type="StaticBody3D" parent="Requisiten" unique_id=628313389]
+transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, -2.05, 0, 6.2)
+
+[node name="@CollisionShape3D@100" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@101" unique_id=1472244079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("BoxShape3D_qjpvu")
+
+[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@101" unique_id=1185361414 instance=ExtResource("23_dvkdt")]
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/cave_boulders.glb"
 model_scale = Vector3(1.3, 1.3, 1.3)
 model_offset = Vector3(0, 0.8704, 0)
 extra_offsets = PackedVector3Array()
 visibility_end = 34.0
 
-[node name="@StaticBody3D@109" type="StaticBody3D" parent="Requisiten" unique_id=1323596211]
+[node name="@StaticBody3D@103" type="StaticBody3D" parent="Requisiten" unique_id=263687684]
+transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, -5.6, 0, -40.2)
+
+[node name="@CollisionShape3D@102" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@103" unique_id=1288365796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("BoxShape3D_lfeme")
+
+[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@103" unique_id=1598702122 instance=ExtResource("23_dvkdt")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
+
+[node name="@StaticBody3D@105" type="StaticBody3D" parent="Requisiten" unique_id=214819635]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 5.4, 0, -50.5)
+
+[node name="@CollisionShape3D@104" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@105" unique_id=1800884952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("BoxShape3D_82r77")
+
+[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@105" unique_id=415478085 instance=ExtResource("23_dvkdt")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
+
+[node name="@StaticBody3D@107" type="StaticBody3D" parent="Requisiten" unique_id=1503718804]
+transform = Transform3D(0.64278764, 0, 0.76604444, 0, 1, 0, -0.76604444, 0, 0.64278764, -4.3, 0, -122.2)
+
+[node name="@CollisionShape3D@106" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@107" unique_id=322061260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+shape = SubResource("BoxShape3D_2slb2")
+
+[node name="cave_boulders" type="Node3D" parent="Requisiten/@StaticBody3D@107" unique_id=594705977 instance=ExtResource("23_dvkdt")]
+script = ExtResource("22_4fvs3")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
+
+[node name="@StaticBody3D@109" type="StaticBody3D" parent="Requisiten" unique_id=373501771]
 transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, 3.1, 0, -44)
 
-[node name="@CollisionShape3D@108" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@109" unique_id=895145508]
+[node name="@CollisionShape3D@108" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@109" unique_id=2136670754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("BoxShape3D_se5xc")
+shape = SubResource("BoxShape3D_41rja")
 
-[node name="stalagmites" type="Node3D" parent="Requisiten/@StaticBody3D@109" unique_id=1592048107 instance=ExtResource("20_vs4sa")]
-script = ExtResource("18_mrqrj")
+[node name="stalagmites" type="Node3D" parent="Requisiten/@StaticBody3D@109" unique_id=1806831848 instance=ExtResource("24_2gsar")]
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/stalagmites.glb"
 model_scale = Vector3(1.05, 1.05, 1.05)
 model_offset = Vector3(0, 0.9996, 0)
 extra_offsets = PackedVector3Array()
 visibility_end = 32.0
 
-[node name="@StaticBody3D@111" type="StaticBody3D" parent="Requisiten" unique_id=1251417468]
+[node name="@StaticBody3D@111" type="StaticBody3D" parent="Requisiten" unique_id=40357758]
 transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, -4.4, 0, -49.2)
 
-[node name="@CollisionShape3D@110" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@111" unique_id=1325945037]
+[node name="@CollisionShape3D@110" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@111" unique_id=544935237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("BoxShape3D_74do7")
+shape = SubResource("BoxShape3D_s1wlm")
 
-[node name="stalagmites" type="Node3D" parent="Requisiten/@StaticBody3D@111" unique_id=1536023314 instance=ExtResource("20_vs4sa")]
-script = ExtResource("18_mrqrj")
+[node name="stalagmites" type="Node3D" parent="Requisiten/@StaticBody3D@111" unique_id=147214645 instance=ExtResource("24_2gsar")]
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/stalagmites.glb"
 model_scale = Vector3(1.05, 1.05, 1.05)
 model_offset = Vector3(0, 0.9996, 0)
 extra_offsets = PackedVector3Array()
 visibility_end = 32.0
 
-[node name="@StaticBody3D@113" type="StaticBody3D" parent="Requisiten" unique_id=1512705496]
+[node name="@StaticBody3D@113" type="StaticBody3D" parent="Requisiten" unique_id=646390845]
 transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -1.35, -6, -90.5)
 
-[node name="@CollisionShape3D@112" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@113" unique_id=594327749]
+[node name="@CollisionShape3D@112" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@113" unique_id=734823695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("BoxShape3D_qrwjv")
+shape = SubResource("BoxShape3D_ytkws")
 
-[node name="stalagmites" type="Node3D" parent="Requisiten/@StaticBody3D@113" unique_id=36691384 instance=ExtResource("20_vs4sa")]
-script = ExtResource("18_mrqrj")
+[node name="stalagmites" type="Node3D" parent="Requisiten/@StaticBody3D@113" unique_id=1116968672 instance=ExtResource("24_2gsar")]
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/stalagmites.glb"
 model_scale = Vector3(1.05, 1.05, 1.05)
 model_offset = Vector3(0, 0.9996, 0)
 extra_offsets = PackedVector3Array()
 visibility_end = 32.0
 
-[node name="@StaticBody3D@115" type="StaticBody3D" parent="Requisiten" unique_id=275147311]
+[node name="@StaticBody3D@115" type="StaticBody3D" parent="Requisiten" unique_id=55862922]
 transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, 2.6, 0, -121.4)
 
-[node name="@CollisionShape3D@114" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@115" unique_id=1417734853]
+[node name="@CollisionShape3D@114" type="CollisionShape3D" parent="Requisiten/@StaticBody3D@115" unique_id=1435434169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("BoxShape3D_3tswh")
+shape = SubResource("BoxShape3D_ll484")
 
-[node name="stalagmites" type="Node3D" parent="Requisiten/@StaticBody3D@115" unique_id=1119733827 instance=ExtResource("20_vs4sa")]
-script = ExtResource("18_mrqrj")
+[node name="stalagmites" type="Node3D" parent="Requisiten/@StaticBody3D@115" unique_id=11504022 instance=ExtResource("24_2gsar")]
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/stalagmites.glb"
 model_scale = Vector3(1.05, 1.05, 1.05)
 model_offset = Vector3(0, 0.9996, 0)
 extra_offsets = PackedVector3Array()
 visibility_end = 32.0
 
-[node name="cave_floor_rubble" type="Node3D" parent="Requisiten" unique_id=1623121931 instance=ExtResource("21_yx0xy")]
+[node name="cave_floor_rubble" type="Node3D" parent="Requisiten" unique_id=422322675 instance=ExtResource("25_gmry0")]
 transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, -1.55, 0, -6.5)
-script = ExtResource("18_mrqrj")
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/cave_floor_rubble.glb"
 model_scale = Vector3(1.6, 1.6, 1.6)
 model_offset = Vector3(0, 0.121, 0)
 extra_offsets = PackedVector3Array(0.3, 0, -3.2)
 visibility_end = 26.0
 
-[node name="@Node3D@116" type="Node3D" parent="Requisiten" unique_id=1763984785 instance=ExtResource("21_yx0xy")]
+[node name="@Node3D@116" type="Node3D" parent="Requisiten" unique_id=823445496 instance=ExtResource("25_gmry0")]
 transform = Transform3D(0.9848077, 0, -0.17364818, 0, 1, 0, 0.17364818, 0, 0.9848077, 4.8, 0, -43.5)
-script = ExtResource("18_mrqrj")
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/cave_floor_rubble.glb"
 model_scale = Vector3(1.6, 1.6, 1.6)
 model_offset = Vector3(0, 0.121, 0)
 extra_offsets = PackedVector3Array(-1.2, 0, -2.4)
 visibility_end = 26.0
 
-[node name="@Node3D@117" type="Node3D" parent="Requisiten" unique_id=1786828760 instance=ExtResource("21_yx0xy")]
+[node name="@Node3D@117" type="Node3D" parent="Requisiten" unique_id=960920737 instance=ExtResource("25_gmry0")]
 transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -4.2, 0, -46.8)
-script = ExtResource("18_mrqrj")
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/cave_floor_rubble.glb"
 model_scale = Vector3(1.6, 1.6, 1.6)
 model_offset = Vector3(0, 0.121, 0)
 extra_offsets = PackedVector3Array()
 visibility_end = 26.0
 
-[node name="@Node3D@118" type="Node3D" parent="Requisiten" unique_id=1077948973 instance=ExtResource("21_yx0xy")]
+[node name="@Node3D@118" type="Node3D" parent="Requisiten" unique_id=1725718868 instance=ExtResource("25_gmry0")]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 1.15, -6, -99)
-script = ExtResource("18_mrqrj")
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/cave_floor_rubble.glb"
 model_scale = Vector3(1.6, 1.6, 1.6)
 model_offset = Vector3(0, 0.121, 0)
 extra_offsets = PackedVector3Array(-0.4, 0, -3.5)
 visibility_end = 26.0
 
-[node name="@Node3D@119" type="Node3D" parent="Requisiten" unique_id=1962606644 instance=ExtResource("21_yx0xy")]
+[node name="@Node3D@119" type="Node3D" parent="Requisiten" unique_id=1806402301 instance=ExtResource("25_gmry0")]
 transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -3.6, 0, -125)
-script = ExtResource("18_mrqrj")
+script = ExtResource("22_4fvs3")
 glb_path = "res://assets/props/cave_floor_rubble.glb"
 model_scale = Vector3(1.6, 1.6, 1.6)
 model_offset = Vector3(0, 0.121, 0)
