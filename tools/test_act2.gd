@@ -113,6 +113,14 @@ func _test_level(path: String, next_scene: String, checkpoints: Array) -> void:
 			has_player = true
 	check(has_player, path + " hat den Spieler")
 	check(level.get_node_or_null("FelsDressing") != null, path + " FelsDressing")
+	if path.ends_with("level_5.tscn"):
+		var timber := level.get_node_or_null("Stollenausbau")
+		check(timber != null, "Level 5: Stollenausbau")
+		if timber != null:
+			var frames := timber.get_node("Kappen") as MultiMeshInstance3D
+			check(frames.multimesh.instance_count >= 10, "Level 5: Holzrahmen als MultiMesh (%d)" % frames.multimesh.instance_count)
+			check(timber.find_children("*", "CollisionObject3D", true, false).is_empty(), "Level 5: Rahmen ohne Physik-Körper")
+			check(timber.find_children("*", "OmniLight3D", true, false).size() >= 4, "Level 5: Lampen leuchten")
 	if path.ends_with("level_4.tscn"):
 		var mund_hidden := true
 		for child in level.get_node("Mund").get_children():
