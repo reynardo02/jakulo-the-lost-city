@@ -22,7 +22,7 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
 
 * Die **Krokodile aus Level 1** kehren schwieriger zurück: mehrere hintereinander und schnelleres Maul-Timing.
 * Spieler muss sich durch Dorf von Ureinwohnern schleichen ohne dass sie ihn bemerken
-* Die Trinkflasche gehört dem Spieler von Anfang an (eine Ladung, Taste Q / L2). Ein Brunnen im Dorf füllt sie wieder.
+* Die Trinkflasche liegt am Ende auf dem Podest vor dem Portal (nach der Befreiung). Eine Ladung, Taste Q / L2. Der Brunnen im Dorf füllt sie, sobald man sie hat.
 
 ### **Level 3 – Sumpf & der große Baum**
 
@@ -118,7 +118,7 @@ Akt 1 (Level 1 bis 3) wird komplett spielbar, bevor Akt 2 beginnt. Neu dazu komm
    - Entdeckungsanzeige, die langsam steigt
    - Ducken bzw. Schleichen beim Spieler
    - Folge bei Entdeckung festlegen (zurück zum Checkpoint?)
-5. **Trinkflasche:** Liegt im Game State (eine Ladung, startet voll), Taste trinken füllt ein Leben auf, Brunnen füllt die Flasche. Kein Pickup.
+5. **Trinkflasche:** Einmaliger Fund auf dem Podest vor dem Portal in Level 2 (nach `villager_freed`). Game State merkt sich Besitz und Ladung. Brunnen füllt nur, wer die Flasche hat.
 6. **Angreifende Tiere (Level 4):** einfacher Gegner, der auf den Spieler zuläuft und dem man ausweichen muss.
 
 ## **Prolog – Schiffbruch**
@@ -206,7 +206,7 @@ H = Hütte, G = hohes Gras, W = Wache, F = Lagerfeuer, K = Käfig, C = Checkpoin
 - **Mitte:** der kürzeste Weg, führt aber am Lagerfeuer und zwei Wachen vorbei.
 - **Rechte Route:** hinter den Hütten entlang zum Käfig mit dem gefangenen Dorfbewohner. Dort steht eine eigene Wache, die Befreiung ist also ein bewusster Umweg.
 - **Wachen:** fünf Stück. Die am Feuer und am Käfig stehen fest, die bei z −196 und z −216 patrouillieren quer, die am Einstieg ist die Übungswache.
-- **Ziel:** Das Portal. Die Trinkflasche ist kein Fundstück; der Brunnen im Dorf (links vom Checkpoint, bei etwa x −4, z −200) füllt sie.
+- **Ziel:** Das Portal bei z −232. Die Trinkflasche erscheint auf dem Podest davor (0, 1.5, −228), sobald der Gefangene frei ist. Der Brunnen (x −4, z −200) füllt sie danach.
 
 ### **Assets**
 

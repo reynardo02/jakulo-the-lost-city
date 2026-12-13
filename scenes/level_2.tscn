@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" uid="uid://dex7jkyfjckg1" path="res://assets/village/villager.glb" id="polish_villager"]
 [ext_resource type="PackedScene" uid="uid://edg7355cmviy" path="res://assets/props/barrel.glb" id="v_barrel"]
 [ext_resource type="PackedScene" path="res://scenes/brunnen.tscn" id="v_brunnen"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/bottle_reward.tscn" id="v_bottle"]
 [ext_resource type="PackedScene" path="res://scenes/village/cage.tscn" id="v_cage"]
 [ext_resource type="PackedScene" uid="uid://cjhp5653g7pn" path="res://assets/deco/campfire.glb" id="v_campfire"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="v_checkpoint"]
@@ -3345,6 +3346,10 @@ cutscene = NodePath("../Rettung")
 
 [node name="Podest" parent="Umgebung/Dorf" unique_id=2024759987 instance=ExtResource("v_pedestal")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -228)
+
+[node name="Trinkflasche" parent="Umgebung/Dorf" instance=ExtResource("v_bottle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -228)
+required_flag = "villager_freed"
 
 [node name="Brunnen" parent="Umgebung/Dorf" instance=ExtResource("v_brunnen")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -200)

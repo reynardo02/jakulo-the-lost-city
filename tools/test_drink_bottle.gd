@@ -35,6 +35,7 @@ func _run() -> void:
 	await _test_checkpoint(state)
 	await _test_book_crouch()
 	await _test_bottle(state)
+	await _test_reward(state)
 	await _test_levels(state)
 	print("LEVEL FIX TEST FAILURES: ", failures)
 	quit(1 if failures else 0)
@@ -138,10 +139,31 @@ func _test_book_crouch() -> void:
 	await frames(2)
 
 
+func bottle_hud_visible() -> bool:
+	var hud := root.get_node("GameState/HUD")
+	for child in hud.get_children():
+		if child is HBoxContainer:
+			return child.visible
+	return false
+
+
 func _test_bottle(state) -> void:
-	state.lives = state.MAX_LIVES
-	state.bottle_full = true
+	state.reset()
 	state._transitioning = false
+	check(not state.has_bottle and not state.bottle_full, "New game has no bottle")
+	check(not bottle_hud_visible(), "HUD bottle indicator stays hidden")
+	check(not state.drink(), "use_item does nothing useful without a bottle")
+	check(state.lives == state.MAX_LIVES, "Drinking without a bottle does not change lives")
+	check(hud_message() == "Du hast keine Trinkflasche.", "Missing bottle shows a short hint")
+	check(not state.refill_bottle(), "Well does nothing without a bottle")
+	check(hud_message() == "Dafür brauchst du eine Trinkflasche.", "Well says a bottle is required")
+
+	check(state.grant_bottle(), "Finding the bottle grants it once")
+	check(state.has_bottle and state.bottle_full, "Granted bottle starts full")
+	check(bottle_hud_visible(), "HUD shows the bottle after it is found")
+	check(not state.grant_bottle(), "A second grant does not stack")
+
+	state.lives = state.MAX_LIVES
 	check(not state.drink(), "Full health does not drink")
 	check(state.bottle_full and state.lives == state.MAX_LIVES, "Full health leaves the bottle full")
 	check(hud_message() == "Leben ist schon voll.", "Full health tells the player")
@@ -149,7 +171,7 @@ func _test_bottle(state) -> void:
 	state.lives = 1
 	state.lives_changed.emit(state.lives)
 	check(state.drink(), "Drinking at 1 life works")
-	check(state.lives == 2 and not state.bottle_full, "Drink restores one life and empties the bottle")
+	check(state.lives == 2 and not state.bottle_full and state.has_bottle, "Drink restores one life and empties the bottle")
 	check(hud_message() == "Getrunken.", "Drinking shows a message")
 	check(not state.drink(), "Empty bottle cannot be drunk")
 	check(state.lives == 2, "Empty drink does not change lives")
@@ -161,12 +183,54 @@ func _test_bottle(state) -> void:
 	check(hud_message() == "Die Flasche ist schon voll.", "Full bottle at the well tells the player")
 
 	state.bottle_full = false
-	var remembered: bool = state.bottle_full
+	var remembered_full: bool = state.bottle_full
+	var remembered_owned: bool = state.has_bottle
 	state.lives = 2
-	# Levelwechsel darf die Flasche nicht zurücksetzen (nur reset()).
-	check(remembered == false, "Bottle state is a GameState field, not a scene node")
+	check(remembered_owned and not remembered_full, "Bottle ownership is a GameState field")
 	state.reset()
-	check(state.bottle_full and state.lives == state.MAX_LIVES, "reset fills the bottle and the lives")
+	check(not state.has_bottle and not state.bottle_full and state.lives == state.MAX_LIVES, "reset removes the bottle")
+	check(not bottle_hud_visible(), "HUD hides the bottle after a new game")
+
+
+func _test_reward(state) -> void:
+	state.reset()
+	state._transitioning = false
+	var arena := Node3D.new()
+	root.add_child(arena)
+	var reward = load("res://scenes/pickups/bottle_reward.tscn").instantiate()
+	reward.required_flag = "villager_freed"
+	arena.add_child(reward)
+	await frames(3)
+	check(is_instance_valid(reward) and not reward.visible, "Reward waits until the villager is freed")
+	state.set_flag("villager_freed")
+	state.lives = 1
+	await frames(3)
+	check(reward.visible and reward.monitoring, "Reward appears on the pedestal flag")
+	var body := CharacterBody3D.new()
+	body.add_to_group("player")
+	body.collision_layer = 2
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.4
+	capsule.height = 1.6
+	shape.shape = capsule
+	shape.position = Vector3(0, 0.8, 0)
+	body.add_child(shape)
+	body.position = Vector3(0, 0, 4)
+	arena.add_child(body)
+	await frames(2)
+	body.global_position = Vector3.ZERO
+	await frames(8)
+	check(state.has_bottle and state.bottle_full, "Pedestal pickup grants a full bottle")
+	check(state.lives == 1, "Picking up the bottle is not a heal")
+	check(hud_message() == "Trinkflasche erhalten! Q / L2 zum Trinken", "Pickup names the drink keys")
+	check(not is_instance_valid(reward), "Collected reward is removed")
+	var again = load("res://scenes/pickups/bottle_reward.tscn").instantiate()
+	arena.add_child(again)
+	await frames(3)
+	check(not is_instance_valid(again), "Owned bottle does not respawn")
+	arena.queue_free()
+	await frames(2)
 
 
 func _test_levels(state) -> void:
@@ -183,15 +247,35 @@ func _test_levels(state) -> void:
 			_check_level_2(level)
 		level.queue_free()
 		await frames(3)
-	check(get_nodes_in_group("drink_bottle").is_empty(), "No drink-bottle pickups remain")
-	# Flasche überlebt den Szenenwechsel.
+	check(get_nodes_in_group("drink_bottle").is_empty(), "No heal-bottle pickups remain")
+	# Direkt Level 3 öffnen (current_scene), ohne Portal: Flasche zum Testen geben.
+	state.reset()
+	var direct = load("res://scenes/level_3.tscn").instantiate()
+	root.add_child(direct)
+	current_scene = direct
+	await frames(4)
+	check(state.has_bottle and state.bottle_full, "Opening level 3 directly grants a full bottle")
+	direct.queue_free()
+	await frames(2)
+	# Besitz und leere Ladung überleben einen Szenenwechsel. Level 3 reicht nicht nach.
 	state.bottle_full = false
 	state.lives = 2
 	var again = load("res://scenes/level_3.tscn").instantiate()
 	root.add_child(again)
+	current_scene = again
 	await frames(4)
-	check(not state.bottle_full and state.lives == 2, "Bottle and lives survive a level load")
+	check(state.has_bottle and not state.bottle_full and state.lives == 2, "Owned empty bottle survives a level load")
 	again.queue_free()
+	await frames(2)
+	# Portal ohne Fund: kein stilles Nachreichen.
+	state.reset()
+	state._skip_debug_bottle = true
+	var skipped = load("res://scenes/level_3.tscn").instantiate()
+	root.add_child(skipped)
+	current_scene = skipped
+	await frames(4)
+	check(not state.has_bottle, "Portal exit without the pedestal bottle does not grant one")
+	skipped.queue_free()
 	await frames(2)
 
 
@@ -217,7 +301,14 @@ func _check_level_1_coin(level: Node) -> void:
 
 func _check_level_2(level: Node) -> void:
 	check(level.get_node_or_null("Umgebung/Trinkflaschen") == null, "Level 2 has no Trinkflaschen pickups")
-	check(level.get_node_or_null("Umgebung/Dorf/Trinkflasche") == null, "Pedestal flask pickup is gone")
+	var reward = level.get_node_or_null("Umgebung/Dorf/Trinkflasche")
+	check(reward != null and reward.is_in_group("bottle_reward"), "Pedestal bottle is the one-time reward")
+	if reward:
+		check(reward.global_position.distance_to(Vector3(0, 1.5, -228)) < 0.05, "Reward sits on the pedestal before the portal")
+		check(reward.required_flag == "villager_freed", "Reward appears after the villager is freed")
+		check(not reward.visible, "Reward stays hidden until the villager is freed")
+	var state = root.get_node("GameState")
+	check(not state.has_bottle, "Loading level 2 does not grant the bottle")
 	var well := level.get_node_or_null("Umgebung/Dorf/Brunnen")
 	check(well != null and well.is_in_group("brunnen"), "Level 2 village has a Brunnen")
 	if well:

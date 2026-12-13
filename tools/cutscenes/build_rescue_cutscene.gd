@@ -50,7 +50,7 @@ func _build() -> void:
 	var own := anim.add_track(Animation.TYPE_METHOD)
 	anim.track_set_path(own, NodePath("."))
 	anim.track_insert_key(own, 0.9, {"method": &"say", "args": ["Dorfbewohner", "Danke, Fremder! Das werde ich dir nicht vergessen."]})
-	anim.track_insert_key(own, 4.8, {"method": &"say", "args": ["Dorfbewohner", "Das Portal steht dir jetzt offen. Deine Flasche füllst du am Brunnen."]})
+	anim.track_insert_key(own, 4.8, {"method": &"say", "args": ["Dorfbewohner", "Das Portal steht offen. Die Trinkflasche liegt auf dem Podest."]})
 	anim.track_insert_key(own, 8.9, {"method": &"clear_text", "args": []})
 
 	var cage := anim.add_track(Animation.TYPE_METHOD)
