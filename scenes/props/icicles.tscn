@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="1_gll41"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s656c"]
+transparency = 1
+albedo_color = Color(0.62, 0.78, 0.88, 0.85)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ompiv"]
+material = SubResource("StandardMaterial3D_s656c")
+top_radius = 0.02
+bottom_radius = 0.22
+height = 1.4
+
+[node name="icicles" type="Node3D" unique_id=1983725765]
+script = ExtResource("1_gll41")
+glb_path = "res://assets/props/icicles.glb"
+model_scale = Vector3(0.7357, 0.7357, 0.7357)
+model_offset = Vector3(0, -0.6996, 0)
+extra_offsets = PackedVector3Array(3.2, 0.4, -5, -3.6, 0.8, 3.5, 1.1, -0.2, 7)
+
+[node name="Placeholder" type="Node3D" parent="." unique_id=1991311897]
+
+[node name="@MeshInstance3D@73" type="MeshInstance3D" parent="Placeholder" unique_id=1702264451]
+mesh = SubResource("CylinderMesh_ompiv")

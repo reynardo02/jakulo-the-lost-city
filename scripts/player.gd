@@ -59,6 +59,8 @@ var vine_climb_up_armed: bool = false  # Hochklettern erst, nachdem VOR einmal l
 var air_momentum: Vector3 = Vector3.ZERO
 var jump_time: float = -1.0      # Zeit seit dem kurzen Sprung nach vorne (-1 = keiner, der noch verlängert werden kann)
 var hang_forward: Vector3 = Vector3.FORWARD  # Blickrichtung an der Liane (bleibt fest)
+## Wind und ähnliche Schübe. Gilt eine Physik-Frame, danach null.
+var external_push := Vector3.ZERO
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var spring_arm_3d: SpringArm3D = $CameraPivot/SpringArm3D
@@ -179,6 +181,10 @@ func _physics_process(delta: float) -> void:
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
 	
+	velocity.x += external_push.x
+	velocity.z += external_push.z
+	external_push = Vector3.ZERO
+
 	#Moving the player and avoiding collisions
 	var was_grounded := is_on_floor()
 	var impact_speed := maxf(0.0, -velocity.y)
@@ -192,6 +198,11 @@ func _physics_process(delta: float) -> void:
 			jump_time = -1.0
 
 	update_animation()
+
+
+## Zusätzliche Horizontalgeschwindigkeit (m/s) für diese Physik-Frame, z. B. Wind.
+func add_push(push: Vector3) -> void:
+	external_push += push
 
 # ---------- Schleichen ----------
 
