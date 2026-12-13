@@ -52,7 +52,9 @@ func _test_crawler_radius() -> void:
 func _test_glb_magic() -> void:
 	var script = load("res://scripts/prop_mesh.gd")
 	check(script.is_real_glb("res://assets/props/torch.glb"), "Fackel-GLB ist echt")
-	check(not script.is_real_glb("res://assets/animals/scorpion.glb"), "Skorpion-GLB fehlt noch, Platzhalter bleibt")
+	check(script.is_real_glb("res://assets/animals/scorpion.glb"), "Skorpion-GLB ist echt")
+	check(script.is_real_glb("res://assets/animals/cave_spider.glb"), "Spinnen-GLB ist echt")
+	check(not script.is_real_glb("res://assets/props/dynamite.glb"), "Dynamit bleibt prozedural")
 
 
 func _test_push() -> void:

@@ -14,6 +14,8 @@ height = 0.7
 [node name="scorpion" type="Node3D" unique_id=529973668]
 script = ExtResource("1_sqxwu")
 glb_path = "res://assets/animals/scorpion.glb"
+model_scale = Vector3(0.3943, 0.3943, 0.3943)
+model_offset = Vector3(0, 0.2492, 0)
 
 [node name="Placeholder" type="Node3D" parent="." unique_id=661589166]
 

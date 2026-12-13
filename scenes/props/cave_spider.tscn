@@ -14,6 +14,8 @@ height = 0.56
 [node name="cave_spider" type="Node3D" unique_id=151908006]
 script = ExtResource("1_mgjgh")
 glb_path = "res://assets/animals/cave_spider.glb"
+model_scale = Vector3(0.7513, 0.7513, 0.7513)
+model_offset = Vector3(0, -0.7144, 0)
 
 [node name="Placeholder" type="Node3D" parent="." unique_id=1232789098]
 

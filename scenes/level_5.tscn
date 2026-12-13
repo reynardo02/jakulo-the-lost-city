@@ -515,8 +515,6 @@ shape = SubResource("BoxShape3D_7tlif")
 
 [node name="Hunt" type="Node3D" parent="." unique_id=1695711877 instance=ExtResource("10_djvkm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -10)
-script = ExtResource("11_y0ury")
-glb_path = "res://assets/props/mine_cart.glb"
 
 [node name="Muenze" type="Area3D" parent="." unique_id=1637487219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.5, -4)
@@ -595,8 +593,6 @@ shape = SubResource("SphereShape3D_3qvkt")
 
 [node name="dynamite" type="Node3D" parent="Dynamit" unique_id=1278947933 instance=ExtResource("14_5j4t6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-script = ExtResource("11_y0ury")
-glb_path = "res://assets/props/dynamite.glb"
 
 [node name="Kapitaen" type="Node3D" parent="." unique_id=648046989]
 transform = Transform3D(0.9396926, 0.33682406, 0.059391186, 0, 0.17364822, -0.9848077, -0.34202012, 0.9254165, 0.16317596, -8, 0.3, -24)

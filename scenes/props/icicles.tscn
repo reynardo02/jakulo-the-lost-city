@@ -16,6 +16,9 @@ height = 1.4
 [node name="icicles" type="Node3D" unique_id=1983725765]
 script = ExtResource("1_gll41")
 glb_path = "res://assets/props/icicles.glb"
+model_scale = Vector3(0.7357, 0.7357, 0.7357)
+model_offset = Vector3(0, -0.6996, 0)
+extra_offsets = PackedVector3Array(3.2, 0.4, -5, -3.6, 0.8, 3.5, 1.1, -0.2, 7)
 
 [node name="Placeholder" type="Node3D" parent="." unique_id=1991311897]
 

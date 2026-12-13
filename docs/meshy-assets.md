@@ -441,3 +441,14 @@ Neue Laeufe: `assets/meshy_output/` ist nur Scratch waehrend des Asset-Branches.
   - Dateien (entfernt): `anims/throw.glb`
 - `01a1e672-c2fc-70c7-b266-2d337c5dce19`, animate, anim-idle, 3 Credits, SUCCEEDED
   - Dateien (entfernt): `anims/idle.glb`
+
+## Akt 2, geliefert 2026-12-13
+
+Die sechs GLBs kamen als signierte Download-URLs, nicht aus einem Lauf in diesem Repo. Credits stehen hier nicht. Die Prompts sind die aus `docs/levels-4-6-plan.md`. Texturen im GLB sind auf 1024 verkleinert (JPEG-Farbe, PNG-Karten). `doubleSided` ist aus. Godot hat die Karten daneben extrahiert. Dynamit gibt es nicht: der Filter hat es abgelehnt, die Szene `scenes/props/dynamite.tscn` ist prozedural.
+
+- Skorpion, `assets/animals/scorpion.glb`, Artefakt `01a26d05-1d63-7521-9d70-9d7c0927e50f`. Im Spiel 0,75 m lang, Boden auf y = 0. Kein Rig.
+- Höhlenspinne, `assets/animals/cave_spider.glb`, Artefakt `01a26d05-2de5-7281-bc27-eeb30df804f5`. Beinspanne 0,9 m, Aufhängepunkt oben. Kein Rig.
+- Eispickel, `assets/props/ice_axe.glb`, Artefakt `01a26d05-3b42-7584-9fcd-f74421776404`. 0,70 m, Boden auf y = 0. Kein Rig.
+- Stalaktiten, `assets/props/stalactites.glb`, Artefakt `01a26d05-4aa3-73c2-b289-337fc78fc414`. 1,6 m hoch, Origin an der Decke. Vier weitere Kopien als MultiMesh.
+- Eiszapfen, `assets/props/icicles.glb`, Artefakt `01a26d05-59a1-75ca-8739-ced308958acc`. 1,4 m hoch, Origin oben. Drei weitere Kopien als MultiMesh.
+- Hunt, `assets/props/mine_cart.glb`, Artefakt `01a26d05-6947-716e-adf2-dafa580b5ea2`. 1,2 m lang, Boden auf y = 0. Kein Rig. Nur Deko.

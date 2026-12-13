@@ -1,20 +1,56 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="1_f2w36"]
+[sub_resource type="StandardMaterial3D" id="Mat_Paper"]
+albedo_color = Color(0.72, 0.12, 0.1, 1)
+roughness = 0.72
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0wl0b"]
-albedo_color = Color(0.7, 0.12, 0.1, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_Twine"]
+albedo_color = Color(0.62, 0.5, 0.32, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_8j86g"]
-material = SubResource("StandardMaterial3D_0wl0b")
-size = Vector3(0.12, 0.12, 0.22)
+[sub_resource type="StandardMaterial3D" id="Mat_Fuse"]
+albedo_color = Color(0.78, 0.66, 0.42, 1)
+roughness = 0.85
 
-[node name="dynamite" type="Node3D" unique_id=1278947933]
-script = ExtResource("1_f2w36")
-glb_path = "res://assets/props/dynamite.glb"
+[sub_resource type="CylinderMesh" id="Mesh_Stick"]
+material = SubResource("Mat_Paper")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.2
+radial_segments = 10
 
-[node name="Placeholder" type="Node3D" parent="." unique_id=1694541238]
+[sub_resource type="TorusMesh" id="Mesh_Twine"]
+material = SubResource("Mat_Twine")
+inner_radius = 0.028
+outer_radius = 0.04
+rings = 8
+ring_segments = 10
 
-[node name="@MeshInstance3D@70" type="MeshInstance3D" parent="Placeholder" unique_id=919687021]
-mesh = SubResource("BoxMesh_8j86g")
+[sub_resource type="CylinderMesh" id="Mesh_Fuse"]
+material = SubResource("Mat_Fuse")
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.07
+radial_segments = 6
+
+[node name="dynamite" type="Node3D"]
+
+[node name="StickA" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 0, 0, 1, -0.028, 0.1, 0)
+mesh = SubResource("Mesh_Stick")
+
+[node name="StickB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("Mesh_Stick")
+
+[node name="StickC" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.984808, -0.173648, 0, 0.173648, 0.984808, 0, 0, 0, 1, 0.028, 0.1, 0)
+mesh = SubResource("Mesh_Stick")
+
+[node name="Twine" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("Mesh_Twine")
+
+[node name="Fuse" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 0.02, 0.22, 0)
+mesh = SubResource("Mesh_Fuse")

@@ -705,8 +705,6 @@ shape = SubResource("SphereShape3D_uaoku")
 
 [node name="ice_axe" type="Node3D" parent="Eispickel" unique_id=2020929224 instance=ExtResource("6_rd5uj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-script = ExtResource("7_t4jau")
-glb_path = "res://assets/props/ice_axe.glb"
 
 [node name="l6_axt" type="Node3D" parent="." unique_id=709642398 instance=ExtResource("8_7e2h5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -12)
@@ -1229,8 +1227,6 @@ next_scene = "res://scenes/act2_end.tscn"
 
 [node name="icicles" type="Node3D" parent="." unique_id=1983725765 instance=ExtResource("22_osq7y")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 16, -90)
-script = ExtResource("7_t4jau")
-glb_path = "res://assets/props/icicles.glb"
 
 [node name="Abgrund" type="Area3D" parent="." unique_id=1674195051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8, -50)
