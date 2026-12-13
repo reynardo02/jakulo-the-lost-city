@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" load_steps=9 format=3]
+
+[ext_resource type="Shader" path="res://assets/cave/cave_rock.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/cave/textures/rock_face_diffuse_1k.jpg" id="2_rock"]
+[ext_resource type="Texture2D" path="res://assets/cave/textures/rock_face_nor_gl_1k.jpg" id="3_nrm"]
+[ext_resource type="Texture2D" path="res://assets/cave/textures/rock_face_rough_1k.jpg" id="4_rgh"]
+[ext_resource type="Texture2D" path="res://assets/cave/textures/rocky_terrain_diffuse_1k.jpg" id="5_gnd"]
+[ext_resource type="Texture2D" path="res://assets/cave/textures/rocky_terrain_rough_1k.jpg" id="6_grg"]
+[ext_resource type="Texture2D" path="res://assets/cave/textures/wood_planks_diffuse_1k.jpg" id="7_wood"]
+[ext_resource type="Texture2D" path="res://assets/cave/textures/wood_planks_rough_1k.jpg" id="8_wrg"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/rock_albedo = ExtResource("2_rock")
+shader_parameter/rock_normal = ExtResource("3_nrm")
+shader_parameter/rock_rough = ExtResource("4_rgh")
+shader_parameter/ground_albedo = ExtResource("5_gnd")
+shader_parameter/ground_rough = ExtResource("6_grg")
+shader_parameter/wood_albedo = ExtResource("7_wood")
+shader_parameter/wood_rough = ExtResource("8_wrg")
+shader_parameter/tile_size = 2.35
+shader_parameter/wood_tile = 1.35
+shader_parameter/tint = Color(0.9, 0.86, 0.8, 1)
+shader_parameter/moss_color = Color(0.2, 0.3, 0.12, 1)
+shader_parameter/mineral_color = Color(0.55, 0.42, 0.24, 1)
+shader_parameter/moss_strength = 0.85
+shader_parameter/wet_strength = 1.0
+shader_parameter/mineral_strength = 0.55
+shader_parameter/normal_strength = 0.8
+shader_parameter/macro_contrast = 0.2

@@ -452,3 +452,12 @@ Die sechs GLBs kamen als signierte Download-URLs, nicht aus einem Lauf in diesem
 - Stalaktiten, `assets/props/stalactites.glb`, Artefakt `01a26d05-4aa3-73c2-b289-337fc78fc414`. 1,6 m hoch, Origin an der Decke. Vier weitere Kopien als MultiMesh.
 - Eiszapfen, `assets/props/icicles.glb`, Artefakt `01a26d05-59a1-75ca-8739-ced308958acc`. 1,4 m hoch, Origin oben. Drei weitere Kopien als MultiMesh.
 - Hunt, `assets/props/mine_cart.glb`, Artefakt `01a26d05-6947-716e-adf2-dafa580b5ea2`. 1,2 m lang, Boden auf y = 0. Kein Rig. Nur Deko.
+
+## Höhle, geliefert 2026-12-13
+
+Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Credits stehen im Task nicht. Texturen auf 1024 (JPEG-Farbe, PNG-Karten), `doubleSided` aus. Godot hat die Karten daneben extrahiert. Maß und Einbau: `docs/levels-4-6-visual-polish.md`.
+
+- Höhlenwand, `assets/props/cave_wall_rock.glb`, Task `01a26f0d-828b-7502-8e0a-9f7eef95d6bf`. Prompt: große verwitterte Kalkwand, Schichten, Risse, Moos, ockerfarbene Adern, flache Rückseite. Im Spiel ×2,1, etwa 4 × 3,6 × 1,6 m, Boden auf y = 0.
+- Brocken, `assets/props/cave_boulders.glb`, Task `01a26f0d-8216-7505-b6c5-5bea673f0718`. Drei runde nasse Kalkbrocken. ×1,3, etwa 2,5 m.
+- Stalagmiten, `assets/props/stalagmites.glb`, Task `01a26f0d-8240-705d-9120-bdd3a7309f76`. Bündel auf kleiner Basis. ×1,05, etwa 2 m hoch.
+- Bodenschutt, `assets/props/cave_floor_rubble.glb`, Task `01a26f0d-82af-77be-aa10-4531d8afbe58`. Flaches Stück mit Platten, Kieseln und einer Pfütze. ×1,6, etwa 3 × 0,24 × 3 m. Keine Kollision.
