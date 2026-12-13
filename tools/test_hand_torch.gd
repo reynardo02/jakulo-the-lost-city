@@ -1,5 +1,5 @@
 extends SceneTree
-## Fackel in der Hand: sichtbar wenn ausgerüstet, Flamme nur wenn sie brennt, weg wenn aus.
+## Fackel in der Hand: vom Dorfbewohner beim Betreten, senkrecht in der Hand, weg wenn aus.
 ## Aufruf: godot --headless --path . -s res://tools/test_hand_torch.gd
 
 var _failed := false
@@ -30,14 +30,16 @@ func _run() -> void:
 		return
 	var model := hand.get_node("Fackel") as Node3D
 	var flame := model.find_children("Flame*", "MeshInstance3D", true, false)[0] as Node3D
-	_check(not model.visible, "ohne Fackel nichts in der Hand")
-	state.grant_torch()
-	_check(model.visible and flame.is_visible_in_tree(), "genommen: in der Hand, brennt")
+	_check(state.has_torch and state.is_torch_lit(), "Level 4 gibt die Fackel beim Betreten")
+	_check(model.visible and flame.is_visible_in_tree(), "in der Hand, brennt")
+	for i in 20:
+		await process_frame
+	var up := model.global_basis.y.normalized()
+	_check(up.dot(Vector3.UP) > 0.999, "steht senkrecht (y-Achse %s)" % up)
+	var hand_pos := hand.global_position
+	_check(model.global_position.distance_to(hand_pos) < 0.3, "sitzt an der Hand (%.2f m)" % model.global_position.distance_to(hand_pos))
 	state.toggle_torch()
 	_check(not model.visible, "ausgeschaltet: weggesteckt")
 	state.toggle_torch()
-	state.douse_torch()
-	_check(model.visible and not flame.is_visible_in_tree(), "nass: in der Hand, ohne Flamme")
-	state.relight_torch()
-	_check(flame.is_visible_in_tree(), "wieder angezündet: Flamme da")
+	_check(model.visible and flame.is_visible_in_tree(), "wieder an: in der Hand, Flamme da")
 	quit(1 if _failed else 0)

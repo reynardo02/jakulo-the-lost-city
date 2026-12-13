@@ -1,12 +1,11 @@
 extends Node3D
-## Wandfackel. Benutzen zündet sie. Eine brennende Fackel zündet die getragene wieder an.
-## Wer noch keine Fackel hat (GameState.has_torch), nimmt an einer brennenden per Benutzen eine mit.
+## Wandfackel. Benutzen zündet sie, dann bleibt sie an. Die getragene Fackel bekommt der Spieler
+## vom Dorfbewohner (Level 4); sie hängt nicht an den Wandfackeln.
 
 signal lit
 
 @export var starts_lit: bool = false
 @export var hint: String = "%s: Fackel anzünden"
-@export var take_hint: String = "%s: Fackel nehmen"
 @export var range_m: float = 11.0
 @export var energy: float = 1.6
 
@@ -39,17 +38,10 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _player_near or not event.is_action_pressed("interact"):
+	if is_lit or not _player_near or not event.is_action_pressed("interact"):
 		return
 	get_viewport().set_input_as_handled()
-	if not is_lit:
-		_set_lit(true)
-		if not GameState.has_note("torch"):
-			GameState.unlock_note("torch")
-	elif not GameState.has_torch:
-		_take_torch()
-		return
-	_relight_carried()
+	_set_lit(true)
 
 
 func _set_lit(announce: bool) -> void:
@@ -63,33 +55,12 @@ func _set_lit(announce: bool) -> void:
 		GameState.flash_message("Fackel brennt.", 1.2)
 
 
-func _take_torch() -> void:
-	if not GameState.grant_torch():
-		return
-	if not GameState.has_note("torch"):
-		GameState.unlock_note("torch")
-	GameState.flash_message("Fackel genommen. %s: an / aus" % GameState.action_label("torch"), 2.4)
-
-
-func _relight_carried() -> void:
-	if not is_lit:
-		return
-	for node in get_tree().get_nodes_in_group("player_torch"):
-		if node.has_method("relight"):
-			node.relight()
-
-
 func _show_hint() -> void:
 	if not _player_near:
 		return
-	var template := ""
-	if not is_lit:
-		template = hint
-	elif not GameState.has_torch:
-		template = take_hint
-	else:
+	if is_lit:
 		return
-	var text := template % GameState.action_label("interact") if template.contains("%s") else template
+	var text := hint % GameState.action_label("interact") if hint.contains("%s") else hint
 	GameState.show_message(text)
 
 
@@ -98,11 +69,10 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	_player_near = true
 	_show_hint()
-	_relight_carried()
 
 
 func _on_body_exited(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		_player_near = false
-		if not is_lit or not GameState.has_torch:
+		if not is_lit:
 			GameState.show_message("")
