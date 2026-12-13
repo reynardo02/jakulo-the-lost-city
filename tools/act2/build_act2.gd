@@ -496,7 +496,13 @@ func _level_4() -> Node3D:
 	_slab(root, "VorSchacht", Vector3(0, -0.5, -80.4), Vector3(4, 1, 4.8), "stone", STONE)
 	_slab(root, "NachSchacht", Vector3(0, -0.5, -86.6), Vector3(4, 1, 2.8), "stone", STONE)
 	_walls_along(root, "SchachtWaendeOben", -78, -90, -2, 2, 0, 3.4)
-	_shaft(root, "SchachtPflicht", Vector3(0, 0, -84), -6)
+	# Ausgang nach -z: unten 3.2 m offen (Höhe der Unteren Sohle), sonst wäre der Schacht ein
+	# geschlossener Kasten ohne Boden und der Spieler fiele bis in den Abgrund.
+	_shaft(root, "SchachtPflicht", Vector3(0, 0, -84), -6, 3.2)
+	_slab(root, "SchachtPflichtBoden", Vector3(0, -6.5, -84.4), Vector3(4, 1, 3.4), "stone", STONE_DARK)
+	var cheeks := _static(root, "SchachtPflichtWangen", Vector3(0, -6, -85.6), "")
+	_shape_box(cheeks, Vector3(0.9, 3.2, 1.0), Vector3(-1.55, 1.6, 0), _mat(STONE_DARK))
+	_shape_box(cheeks, Vector3(0.9, 3.2, 1.0), Vector3(1.55, 1.6, 0), _mat(STONE_DARK))
 	_slab(root, "Geruell", Vector3(0, 1.4, -89), Vector3(4.2, 2.8, 1.4), "", STONE_DARK)
 	_corridor(root, "UntereSohle", -86, -108, -2, 2, -6, 3.2, "water", Color(0.2, 0.18, 0.16))
 	_wet_stone(root.get_node("UntereSohle"))
@@ -577,13 +583,15 @@ func _walls_along(parent: Node, node_name: String, z0: float, z1: float, x0: flo
 	_shape_box(body, Vector3(x1 - x0, 0.3, length), Vector3(0, ceiling, 0), wall)
 
 
-func _shaft(parent: Node, node_name: String, hole: Vector3, landing_y: float) -> void:
+## exit_height > 0 lässt die Wand nach -z unten so hoch offen (Durchgang zur unteren Ebene).
+func _shaft(parent: Node, node_name: String, hole: Vector3, landing_y: float, exit_height := 0.0) -> void:
 	var body := _static(parent, node_name, hole, "")
 	var wall := _mat(STONE_DARK)
 	var depth := hole.y - landing_y
 	_shape_box(body, Vector3(0.3, depth, 2.6), Vector3(-1.25, -depth * 0.5, 0), wall)
 	_shape_box(body, Vector3(0.3, depth, 2.6), Vector3(1.25, -depth * 0.5, 0), wall)
-	_shape_box(body, Vector3(2.6, depth, 0.3), Vector3(0, -depth * 0.5, -1.25), wall)
+	var back := depth - exit_height
+	_shape_box(body, Vector3(2.6, back, 0.3), Vector3(0, -back * 0.5, -1.25), wall)
 	_shape_box(body, Vector3(2.6, depth, 0.3), Vector3(0, -depth * 0.5, 1.25), wall)
 	var area := Area3D.new()
 	area.name = "Landung"

@@ -499,11 +499,11 @@ material = SubResource("StandardMaterial3D_3sn21")
 size = Vector3(0.3, 6, 2.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5c3q6"]
-size = Vector3(2.6, 6, 0.3)
+size = Vector3(2.6, 2.8, 0.3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_fb5um"]
 material = SubResource("StandardMaterial3D_3sn21")
-size = Vector3(2.6, 6, 0.3)
+size = Vector3(2.6, 2.8, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7ridw"]
 size = Vector3(2.6, 6, 0.3)
@@ -710,6 +710,20 @@ height = 0.04
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tiw4f"]
 size = Vector3(40, 2, 180)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pflboden"]
+size = Vector3(4, 1, 3.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pflboden"]
+material = SubResource("StandardMaterial3D_3sn21")
+size = Vector3(4, 1, 3.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pflwange"]
+size = Vector3(0.9, 3.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pflwange"]
+material = SubResource("StandardMaterial3D_3sn21")
+size = Vector3(0.9, 3.2, 1)
 
 [node name="Level4" type="Node3D" unique_id=838160049]
 script = ExtResource("1_hgnpj")
@@ -1280,11 +1294,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, -3, 0)
 mesh = SubResource("BoxMesh_w0mgp")
 
 [node name="@CollisionShape3D@172" type="CollisionShape3D" parent="SchachtPflicht" unique_id=889024726]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, -1.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.4, -1.25)
 shape = SubResource("BoxShape3D_5c3q6")
 
 [node name="@MeshInstance3D@173" type="MeshInstance3D" parent="SchachtPflicht" unique_id=1696374489]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, -1.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.4, -1.25)
 mesh = SubResource("BoxMesh_fb5um")
 
 [node name="@CollisionShape3D@174" type="CollisionShape3D" parent="SchachtPflicht" unique_id=243988543]
@@ -1303,6 +1317,35 @@ script = ExtResource("15_vj84f")
 
 [node name="@CollisionShape3D@176" type="CollisionShape3D" parent="SchachtPflicht/Landung" unique_id=30901830]
 shape = SubResource("BoxShape3D_pv0g8")
+
+[node name="SchachtPflichtBoden" type="StaticBody3D" parent="." unique_id=1730040501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.5, -84.4)
+metadata/footstep_surface = "stone"
+
+[node name="Form" type="CollisionShape3D" parent="SchachtPflichtBoden" unique_id=1730040502]
+shape = SubResource("BoxShape3D_pflboden")
+
+[node name="Mesh" type="MeshInstance3D" parent="SchachtPflichtBoden" unique_id=1730040503]
+mesh = SubResource("BoxMesh_pflboden")
+
+[node name="SchachtPflichtWangen" type="StaticBody3D" parent="." unique_id=1730040504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, -85.6)
+
+[node name="FormLinks" type="CollisionShape3D" parent="SchachtPflichtWangen" unique_id=1730040505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 1.6, 0)
+shape = SubResource("BoxShape3D_pflwange")
+
+[node name="MeshLinks" type="MeshInstance3D" parent="SchachtPflichtWangen" unique_id=1730040506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 1.6, 0)
+mesh = SubResource("BoxMesh_pflwange")
+
+[node name="FormRechts" type="CollisionShape3D" parent="SchachtPflichtWangen" unique_id=1730040507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 1.6, 0)
+shape = SubResource("BoxShape3D_pflwange")
+
+[node name="MeshRechts" type="MeshInstance3D" parent="SchachtPflichtWangen" unique_id=1730040508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 1.6, 0)
+mesh = SubResource("BoxMesh_pflwange")
 
 [node name="Geruell" type="StaticBody3D" parent="." unique_id=1227937380]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -89)
