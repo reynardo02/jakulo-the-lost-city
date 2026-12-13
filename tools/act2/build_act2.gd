@@ -840,6 +840,8 @@ func _level_5() -> Node3D:
 	_coin(root, Vector3(-12, -3.5, -54))
 	_kill(root, "Abgrund", Vector3(0, -20, -40), Vector3(50, 2, 120))
 	_dressing(root, "res://scenes/level5/mine_dressing.tscn", "FelsDressing")
+	# Holzrahmen und Lampen (Issue #10): tools/act2/build_mine_timber.gd
+	_dressing(root, "res://scenes/level5/mine_timber.tscn", "Stollenausbau")
 	return root
 
 
