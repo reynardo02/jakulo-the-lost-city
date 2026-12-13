@@ -100,7 +100,7 @@ Musik: derselbe Track, über einen Low-Pass auf dem Music-Bus (ein Knoten `scrip
 
 ### Mechanik
 
-Neu ist das kurze Licht, nicht ein Brennstoff-Timer. Die getragene Fackel geht nicht von selbst aus. In einem Abschnitt löscht Tropfwasser sie, eine brennende Wandfackel zündet sie wieder. Damit ist „begrenzt“ die Reichweite und eine einmalige Löschstelle, kein Zähler.
+Die Fackel ist Ausrüstung wie die Trinkflasche (`GameState.has_torch`, HUD oben rechts unter der Flasche, Buch-Inventar). Der Spieler nimmt sie im Mund per Benutzen von der brennenden Wandfackel und schaltet sie mit T / L3 an und aus. Tropfwasser macht sie nass, auch ausgeschaltet. Nass geht sie erst an einer brennenden Wandfackel wieder an. Besitz und Schalter bleiben über Tod und Levelwechsel, die Nässe nur bis zum nächsten Laden. Level 5 direkt geöffnet gibt sie wie die Flasche nach. Neu ist das kurze Licht, nicht ein Brennstoff-Timer. Die getragene Fackel geht nicht von selbst aus. In einem Abschnitt löscht Tropfwasser sie, eine brennende Wandfackel zündet sie wieder. Damit ist „begrenzt“ die Reichweite und eine einmalige Löschstelle, kein Zähler.
 
 Die Grube ist der Pitfall-Gedanke aus der Roadmap: ein Schacht von 2,2 × 2,2 m lässt den Spieler 6 m tief auf einen Boden fallen. Das kostet kein Leben. Die Wände des Schachts sind Kollision, die Landung ist 6 × 6 m. `scripts/drop_shaft.gd` meldet nur die Landung (Checkpoint, optional `hurt`). Töten tut weiterhin `scenes/kill_zone.tscn`, und nur im markierten Seitenriss.
 

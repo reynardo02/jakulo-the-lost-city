@@ -1,5 +1,6 @@
 extends Area3D
-## Löscht die getragene Fackel einmal pro Betreten.
+## Macht die getragene Fackel einmal pro Betreten nass (GameState.douse_torch).
+## Eine brennende Wandfackel zündet sie wieder an.
 
 @export var message: String = "Das Wasser löscht die Flamme."
 
@@ -17,13 +18,14 @@ func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("player") or _inside:
 		return
 	_inside = true
-	var any := false
-	for node in get_tree().get_nodes_in_group("player_torch"):
-		if node.has_method("extinguish") and node.get("is_lit"):
-			node.extinguish()
-			any = true
-	if any and message != "":
+	# Auch eine ausgeschaltete Fackel wird nass, sonst ließe sich das Wasser umgehen.
+	if not GameState.has_torch or GameState.torch_wet:
+		return
+	var was_lit := GameState.douse_torch()
+	if was_lit and message != "":
 		GameState.flash_message(message, 1.6)
+	elif not was_lit:
+		GameState.flash_message("Die Fackel wird nass.", 1.6)
 
 
 func _on_body_exited(body: Node3D) -> void:

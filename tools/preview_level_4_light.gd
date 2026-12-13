@@ -34,6 +34,8 @@ func _run() -> void:
 
 func _capture(shot: Array, quality: String) -> void:
 	root.get_node("GameState").clear_checkpoint()
+	# Fackel als Ausrüstung: für die Bilder brennt sie
+	root.get_node("GameState").grant_torch()
 	var scene: Node3D = load("res://scenes/level_4.tscn").instantiate()
 	for area in scene.find_children("*", "Area3D", true, false):
 		area.collision_mask = 0

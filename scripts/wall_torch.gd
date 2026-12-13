@@ -1,10 +1,12 @@
 extends Node3D
 ## Wandfackel. Benutzen zündet sie. Eine brennende Fackel zündet die getragene wieder an.
+## Wer noch keine Fackel hat (GameState.has_torch), nimmt an einer brennenden per Benutzen eine mit.
 
 signal lit
 
 @export var starts_lit: bool = false
 @export var hint: String = "%s: Fackel anzünden"
+@export var take_hint: String = "%s: Fackel nehmen"
 @export var range_m: float = 11.0
 @export var energy: float = 1.6
 
@@ -44,6 +46,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_lit(true)
 		if not GameState.has_note("torch"):
 			GameState.unlock_note("torch")
+	elif not GameState.has_torch:
+		_take_torch()
+		return
 	_relight_carried()
 
 
@@ -58,6 +63,14 @@ func _set_lit(announce: bool) -> void:
 		GameState.flash_message("Fackel brennt.", 1.2)
 
 
+func _take_torch() -> void:
+	if not GameState.grant_torch():
+		return
+	if not GameState.has_note("torch"):
+		GameState.unlock_note("torch")
+	GameState.flash_message("Fackel genommen. %s: an / aus" % GameState.action_label("torch"), 2.4)
+
+
 func _relight_carried() -> void:
 	if not is_lit:
 		return
@@ -67,9 +80,16 @@ func _relight_carried() -> void:
 
 
 func _show_hint() -> void:
-	if not _player_near or is_lit:
+	if not _player_near:
 		return
-	var text := hint % GameState.action_label("interact") if hint.contains("%s") else hint
+	var template := ""
+	if not is_lit:
+		template = hint
+	elif not GameState.has_torch:
+		template = take_hint
+	else:
+		return
+	var text := template % GameState.action_label("interact") if template.contains("%s") else template
 	GameState.show_message(text)
 
 
@@ -84,5 +104,5 @@ func _on_body_entered(body: Node3D) -> void:
 func _on_body_exited(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		_player_near = false
-		if not is_lit:
+		if not is_lit or not GameState.has_torch:
 			GameState.show_message("")
