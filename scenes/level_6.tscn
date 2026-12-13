@@ -322,24 +322,38 @@ size = Vector3(1.6, 0.02, 7.4)
 size = Vector3(2, 1.2, 8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_51tvr"]
-size = Vector3(6, 0.4, 10)
+size = Vector3(6.7, 0.4, 14.5)
 
 [sub_resource type="ShaderMaterial" id="StandardMaterial3D_knaqv"]
 shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_iy5qh"]
 material = SubResource("StandardMaterial3D_knaqv")
-size = Vector3(6, 0.4, 10)
+size = Vector3(6.7, 0.4, 14.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rand1"]
+size = Vector3(6.7, 1.2, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rand1"]
+material = SubResource("StandardMaterial3D_knaqv")
+size = Vector3(6.7, 1.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rand2"]
+size = Vector3(6.7, 3.4, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rand2"]
+material = SubResource("StandardMaterial3D_knaqv")
+size = Vector3(6.7, 3.4, 0.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_er51n"]
-size = Vector3(1.2, 0.45, 7.5)
+size = Vector3(1.2, 0.45, 9.928)
 
 [sub_resource type="ShaderMaterial" id="StandardMaterial3D_w2hey"]
 shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_toir6"]
 material = SubResource("StandardMaterial3D_w2hey")
-size = Vector3(1.2, 0.45, 7.5)
+size = Vector3(1.2, 0.45, 9.928)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_wkoph"]
 radius = 0.7
@@ -893,7 +907,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("BoxShape3D_q5s1r")
 
 [node name="Schneebrett" type="StaticBody3D" parent="." unique_id=996011454]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -52.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 3.8, -49.75)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@356" type="CollisionShape3D" parent="Schneebrett" unique_id=955492689]
@@ -902,8 +916,28 @@ shape = SubResource("BoxShape3D_51tvr")
 [node name="@MeshInstance3D@357" type="MeshInstance3D" parent="Schneebrett" unique_id=816558395]
 mesh = SubResource("BoxMesh_iy5qh")
 
+[node name="SchneebrettRand" type="StaticBody3D" parent="." unique_id=1468230117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 4.6, -57.2)
+metadata/footstep_surface = "stone"
+
+[node name="Form" type="CollisionShape3D" parent="SchneebrettRand" unique_id=1468230118]
+shape = SubResource("BoxShape3D_rand1")
+
+[node name="Mesh" type="MeshInstance3D" parent="SchneebrettRand" unique_id=1468230119]
+mesh = SubResource("BoxMesh_rand1")
+
+[node name="SchneebrettRandNord" type="StaticBody3D" parent="." unique_id=1468230120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 5.3, -42.3)
+metadata/footstep_surface = "stone"
+
+[node name="Form" type="CollisionShape3D" parent="SchneebrettRandNord" unique_id=1468230121]
+shape = SubResource("BoxShape3D_rand2")
+
+[node name="Mesh" type="MeshInstance3D" parent="SchneebrettRandNord" unique_id=1468230122]
+mesh = SubResource("BoxMesh_rand2")
+
 [node name="ZurueckVomEis" type="StaticBody3D" parent="." unique_id=697789490]
-transform = Transform3D(1, 0, 0, 0, 0.8, 0.6, 0, -0.6, 0.8, 2.8, 6.25, -49.0)
+transform = Transform3D(1, 0, 0, 0, 0.8058, 0.5923, 0, -0.5923, 0.8058, 2.8, 5.56, -50.0)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@358" type="CollisionShape3D" parent="ZurueckVomEis" unique_id=1773147828]

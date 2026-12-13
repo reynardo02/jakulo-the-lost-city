@@ -1102,8 +1102,12 @@ func _level_6() -> Node3D:
 	var wind2 := _area_box(root, "Wind2", Vector3(0, 9, -43), Vector3(4, 3, 6), "res://scripts/wind_gust.gd")
 	wind2.set("push", Vector3(7, 0, 0))
 	_ice_bridge(root)
-	_slab(root, "Schneebrett", Vector3(0, 3.8, -52), Vector3(6, 0.4, 10), "stone", SNOW)
-	_ramp(root, "ZurueckVomEis", -46, -52, 8.5, 4.0, 2.2, 3.4, "stone", SNOW)
+	# Schneebrett reicht bis unter den Grat (wer dort abrutscht, landet im Schnee statt im
+	# Abgrund) und hat am Ende einen Schneewall. Die Rampe zurück liegt bündig auf (keine Stufe).
+	_slab(root, "Schneebrett", Vector3(0.05, 3.8, -49.75), Vector3(6.7, 0.4, 14.5), "stone", SNOW)
+	_slab(root, "SchneebrettRand", Vector3(0.05, 4.6, -57.2), Vector3(6.7, 1.2, 0.4), "stone", SNOW)
+	_slab(root, "SchneebrettRandNord", Vector3(0.05, 5.3, -42.3), Vector3(6.7, 3.4, 0.4), "stone", SNOW)
+	_ramp(root, "ZurueckVomEis", -46, -54, 8.5, 2.62, 2.2, 3.4, "stone", SNOW)
 	_jewel(root, "Juwel2", Vector3(0, 4.3, -52), "jewel_l6_2")
 	var vine := Node3D.new()
 	vine.name = "LianeBrett"
