@@ -30,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/kill_zone.gd" id="28_mahq0"]
 [ext_resource type="PackedScene" path="res://scenes/act2/portal_gate.tscn" id="29_r0cbp"]
 [ext_resource type="Script" path="res://scripts/magic_portal.gd" id="30_rb70g"]
+[ext_resource type="PackedScene" path="res://scenes/level4/cave_dressing.tscn" id="31_fels"]
 
 [sub_resource type="Environment" id="Environment_e66bd"]
 background_mode = 1
@@ -1561,3 +1562,5 @@ script = ExtResource("28_mahq0")
 
 [node name="@CollisionShape3D@219" type="CollisionShape3D" parent="Abgrund" unique_id=993428091]
 shape = SubResource("BoxShape3D_tiw4f")
+
+[node name="FelsDressing" parent="." instance=ExtResource("31_fels")]

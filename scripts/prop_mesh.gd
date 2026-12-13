@@ -11,10 +11,13 @@ extends Node3D
 @export var model_rotation_degrees: Vector3 = Vector3.ZERO
 ## Weitere Kopien als MultiMesh, relativ zum gesetzten Modell. Ein Mesh, ein Draw-Call.
 @export var extra_offsets: PackedVector3Array = PackedVector3Array()
+## 0 lässt die Sichtweite aus. Sonst blendet das Modell mit dieser Distanz aus.
+@export var visibility_end: float = 0.0
 
 
 func _ready() -> void:
 	if not is_real_glb(glb_path):
+		_apply_visibility(self)
 		return
 	var packed := load(glb_path) as PackedScene
 	if packed == null:
@@ -29,6 +32,7 @@ func _ready() -> void:
 	if placeholder is Node3D:
 		(placeholder as Node3D).visible = false
 	_repeat(model)
+	_apply_visibility(self)
 
 
 func _repeat(model: Node3D) -> void:
@@ -50,6 +54,18 @@ func _repeat(model: Node3D) -> void:
 	repeat.multimesh = multi
 	repeat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(repeat)
+
+
+func _apply_visibility(node: Node) -> void:
+	if visibility_end <= 0.0:
+		return
+	if node is GeometryInstance3D:
+		var geom := node as GeometryInstance3D
+		geom.visibility_range_end = visibility_end
+		geom.visibility_range_end_margin = 4.0
+		geom.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	for child in node.get_children():
+		_apply_visibility(child)
 
 
 static func is_real_glb(path: String) -> bool:

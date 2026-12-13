@@ -110,6 +110,13 @@ func _test_level(path: String, next_scene: String, checkpoints: Array) -> void:
 		if node.is_in_group("player"):
 			has_player = true
 	check(has_player, path + " hat den Spieler")
+	check(level.get_node_or_null("FelsDressing") != null, path + " FelsDressing")
+	if path.ends_with("level_4.tscn"):
+		var mund_hidden := true
+		for child in level.get_node("Mund").get_children():
+			if child is MeshInstance3D and (child as MeshInstance3D).visible:
+				mund_hidden = false
+		check(mund_hidden, "Level 4: Kistenmesh Mund ist versteckt, Kollision bleibt")
 	level.queue_free()
 	await process_frame
 

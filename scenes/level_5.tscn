@@ -29,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://assets/props/torch.glb" id="27_84knd"]
 [ext_resource type="PackedScene" path="res://scenes/act2/portal_gate.tscn" id="28_lgitf"]
 [ext_resource type="Script" path="res://scripts/magic_portal.gd" id="29_c3y2j"]
+[ext_resource type="PackedScene" path="res://scenes/level5/mine_dressing.tscn" id="30_fels"]
 
 [sub_resource type="Environment" id="Environment_y4cop"]
 background_mode = 1
@@ -984,3 +985,5 @@ script = ExtResource("24_hw3il")
 
 [node name="@CollisionShape3D@298" type="CollisionShape3D" parent="Abgrund" unique_id=1107341092]
 shape = SubResource("BoxShape3D_8i3no")
+
+[node name="FelsDressing" parent="." instance=ExtResource("30_fels")]
