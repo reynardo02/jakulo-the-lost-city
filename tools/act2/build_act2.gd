@@ -1149,6 +1149,8 @@ func _level_6() -> Node3D:
 	root.add_child(icicle)
 	_kill(root, "Abgrund", Vector3(0, -8, -50), Vector3(40, 2, 140))
 	_dressing(root, "res://scenes/level6/pass_dressing.tscn", "FelsDressing")
+	# Meshy-Modelle (Eisfassaden, verschneite Felsen, Brocken, Bäume): tools/act2/build_pass_meshy.gd
+	_dressing(root, "res://scenes/level6/pass_meshy.tscn", "MeshyDeko")
 	var weather := Node3D.new()
 	weather.name = "PassWetter"
 	weather.set_script(load("res://scripts/pass_snow.gd"))

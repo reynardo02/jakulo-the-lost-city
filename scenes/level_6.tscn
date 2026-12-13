@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://assets/ruins/gate_realistic.glb" id="28_tor"]
 [ext_resource type="PackedScene" path="res://assets/ruins/pillar.glb" id="29_saeule"]
 [ext_resource type="PackedScene" path="res://assets/ruins/ruin_pillar_broken.glb" id="30_bruch"]
+[ext_resource type="PackedScene" path="res://scenes/level6/pass_meshy.tscn" id="31_meshy"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pass"]
 sky_top_color = Color(0.36, 0.52, 0.74, 1)
@@ -1253,6 +1254,8 @@ script = ExtResource("23_e1ou4")
 shape = SubResource("BoxShape3D_1uxba")
 
 [node name="FelsDressing" parent="." instance=ExtResource("24_fels")]
+
+[node name="MeshyDeko" parent="." instance=ExtResource("31_meshy")]
 
 [node name="PassWetter" type="Node3D" parent="."]
 script = ExtResource("27_wetter")
