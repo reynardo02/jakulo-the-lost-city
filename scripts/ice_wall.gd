@@ -84,7 +84,11 @@ var _leg_ik: TwoBoneIK3D
 var _leg_targets: Array[Marker3D] = []
 var _knee_poles: Array[Marker3D] = []
 var _leg_tween: Tween
-var _x_offset := 0.0   # seitlicher Versatz des Kletterwegs (wo der Spieler die Wand greift)
+var _x_offset := 0.0
+var _facade_ready := false
+var _facade_mesh: TriangleMesh
+var _facade_xf := Transform3D.IDENTITY
+var _facade_inv := Transform3D.IDENTITY   # seitlicher Versatz des Kletterwegs (wo der Spieler die Wand greift)
 
 @onready var _area: Area3D = $Area
 
@@ -188,7 +192,8 @@ func _mantle(tween: Tween, target: Vector3) -> void:
 	var feet := to_local(_player.global_position)
 	for hand in [_lower_hand(), 1 - _lower_hand()]:
 		var side := -1.0 if hand == 0 else 1.0
-		_queue_swing(tween, hand, Vector3(feet.x + side * HAND_SPREAD, top, ice_face - 0.35))
+		var hx: float = feet.x + side * HAND_SPREAD
+		_queue_swing(tween, hand, Vector3(hx, _top_y(hx, ice_face - 0.35) - 0.05, ice_face - 0.35))
 	# Brust an die Kante
 	var chest := Vector3(feet.x, top - 1.15, hang_distance - 0.08)
 	tween.tween_property(_player, "global_position", to_global(chest), step_time * 1.2) \
@@ -225,7 +230,9 @@ func _play(anim: String) -> void:
 ## Fußpunkt (lokal) an der Eisfläche für die Körperfüße bei "body", "high" Meter darüber.
 func _foot_for(body: Vector3, foot: int, high: float) -> Vector3:
 	var side := -1.0 if foot == 0 else 1.0
-	return Vector3(body.x + side * FOOT_SPREAD, maxf(body.y + high, 0.08), ice_face + 0.06)
+	var x := body.x + side * FOOT_SPREAD
+	var y := maxf(body.y + high, 0.08)
+	return Vector3(x, y, _face_z(x, y) + 0.02)
 
 
 ## Loslassen: Der Spieler fällt von der Wand ein Stück nach hinten weg.
@@ -309,7 +316,60 @@ func _build_path() -> void:
 func _anchor_for(feet: Vector3, hand: int) -> Vector3:
 	var side := -1.0 if hand == 0 else 1.0
 	var top := _wall_top() - 0.25
-	return Vector3(feet.x + side * HAND_SPREAD, minf(feet.y + REACH_HIGH, top), ice_face - 0.04)
+	var x := feet.x + side * HAND_SPREAD
+	var y := minf(feet.y + REACH_HIGH, top)
+	# Die Spitze steckt 6 cm tief in der echten Eisoberfläche (Meshy-Fassade mit Zapfen und
+	# Rinnen), nicht in der flachen Kiste dahinter: sonst schwebt der Pickel vor dem Eis.
+	return Vector3(x, y, _face_z(x, y) - 0.06)
+
+
+## Vorderseite des sichtbaren Eises (lokales z) an der Stelle x, y. Liest die Meshy-Fassade
+## "Fassade<Wandname>" (MeshyDeko). Ohne Fassade (LFS fehlt) gilt die flache Eiskiste.
+func _face_z(x: float, y: float) -> float:
+	if not _facade_ready:
+		_load_facade()
+	if _facade_mesh == null:
+		return ice_face
+	var from := _facade_inv * to_global(Vector3(x, y, ice_face + 2.0))
+	var dir := (_facade_inv.basis * global_basis * Vector3(0, 0, -1)).normalized()
+	var hit: Dictionary = _facade_mesh.intersect_ray(from, dir)
+	if hit.is_empty():
+		return ice_face
+	var z := to_local(_facade_xf * (hit["position"] as Vector3)).z
+	return clampf(z, ice_face - 0.25, ice_face + 0.35)
+
+
+## Oberkante des sichtbaren Eises (lokales y) bei x, z.
+func _top_y(x: float, z: float) -> float:
+	var top := _wall_top()
+	if not _facade_ready:
+		_load_facade()
+	if _facade_mesh == null:
+		return top
+	var from := _facade_inv * to_global(Vector3(x, top + 2.0, z))
+	var dir := (_facade_inv.basis * global_basis * Vector3(0, -1, 0)).normalized()
+	var hit: Dictionary = _facade_mesh.intersect_ray(from, dir)
+	if hit.is_empty():
+		return top
+	return clampf(to_local(_facade_xf * (hit["position"] as Vector3)).y, top - 0.1, top + 0.4)
+
+
+func _load_facade() -> void:
+	_facade_ready = true
+	var scene := get_tree().current_scene if is_inside_tree() else null
+	var root: Node = scene if scene else get_parent()
+	if root == null:
+		return
+	var facade := root.find_child("Fassade" + String(name), true, false)
+	if facade == null:
+		return
+	var meshes := facade.find_children("*", "MeshInstance3D", true, false)
+	if meshes.is_empty() or (meshes[0] as MeshInstance3D).mesh == null:
+		return
+	var mi := meshes[0] as MeshInstance3D
+	_facade_mesh = mi.mesh.generate_triangle_mesh()
+	_facade_xf = mi.global_transform
+	_facade_inv = _facade_xf.affine_inverse()
 
 
 func _lower_hand() -> int:
