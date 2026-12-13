@@ -93,6 +93,21 @@ func _mat(color: Color, rough: float = 0.9) -> StandardMaterial3D:
 	return material
 
 
+## Schnee und Eis in Level 6 als prozedurale Shader (assets/level6), alles andere wie _mat.
+func _surface(color: Color, rough: float = 0.9) -> Material:
+	if color == SNOW or color == SNOW.darkened(0.15):
+		var snow := ShaderMaterial.new()
+		snow.shader = load("res://assets/level6/snow.gdshader")
+		if color != SNOW:
+			snow.set_shader_parameter("darken", 0.14)
+		return snow
+	if color == ICE:
+		var ice := ShaderMaterial.new()
+		ice.shader = load("res://assets/level6/ice.gdshader")
+		return ice
+	return _mat(color, rough)
+
+
 func _add(parent: Node, node: Node) -> Node:
 	parent.add_child(node)
 	return node
@@ -140,7 +155,7 @@ func _corridor(parent: Node, node_name: String, z0: float, z1: float, x0: float,
 
 func _slab(parent: Node, node_name: String, center: Vector3, size: Vector3, surface: String, color: Color) -> StaticBody3D:
 	var body := _static(parent, node_name, center, surface)
-	_shape_box(body, size, Vector3.ZERO, _mat(color))
+	_shape_box(body, size, Vector3.ZERO, _surface(color))
 	return body
 
 
@@ -151,7 +166,7 @@ func _ramp(parent: Node, node_name: String, z_high: float, z_low: float, y_high:
 	var slope := sqrt(run * run + rise * rise)
 	var body := _static(parent, node_name, Vector3((x0 + x1) * 0.5, (y_high + y_low) * 0.5, (z_high + z_low) * 0.5), surface)
 	body.rotation.x = atan2(rise, run) if z_high < z_low else -atan2(rise, run)
-	_shape_box(body, Vector3(x1 - x0, 0.45, slope), Vector3.ZERO, _mat(color))
+	_shape_box(body, Vector3(x1 - x0, 0.45, slope), Vector3.ZERO, _surface(color))
 
 
 func _env(parent: Node, bg: Color, ambient: float, fog: Color, sun_energy: float) -> void:
@@ -1058,6 +1073,7 @@ func _level_6() -> Node3D:
 	root.set("villager", NodePath("Dorfbewohner"))
 	root.set("captain", NodePath("Kapitaen"))
 	_env(root, Color(0.62, 0.72, 0.82), 0.45, Color(0.75, 0.82, 0.9), 0.85)
+	_pass_sky(root)
 	var music := Node.new()
 	music.name = "MusikFilter"
 	music.set_script(load("res://scripts/music_filter.gd"))
@@ -1125,16 +1141,36 @@ func _level_6() -> Node3D:
 	root.add_child(icicle)
 	_kill(root, "Abgrund", Vector3(0, -8, -50), Vector3(40, 2, 140))
 	_dressing(root, "res://scenes/level6/pass_dressing.tscn", "FelsDressing")
+	var weather := Node3D.new()
+	weather.name = "PassWetter"
+	weather.set_script(load("res://scripts/pass_snow.gd"))
+	root.add_child(weather)
 	return root
+
+
+## Himmel mit Verlauf statt Einheitsfarbe, dünnerer Nebel, damit die Stadt im Tal lesbar bleibt.
+func _pass_sky(root: Node) -> void:
+	var world := root.get_node("Welt") as WorldEnvironment
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.36, 0.52, 0.74)
+	sky_mat.sky_horizon_color = Color(0.78, 0.84, 0.9)
+	sky_mat.ground_bottom_color = Color(0.5, 0.56, 0.6)
+	sky_mat.ground_horizon_color = Color(0.78, 0.84, 0.9)
+	sky_mat.sun_angle_max = 20.0
+	var sky := Sky.new()
+	sky.sky_material = sky_mat
+	world.environment.background_mode = Environment.BG_SKY
+	world.environment.sky = sky
+	world.environment.fog_density = 0.012
 
 
 func _open_band(parent: Node, node_name: String, z0: float, z1: float, x0: float, x1: float, floor_y: float, color: Color) -> void:
 	var length := absf(z0 - z1)
 	var width := x1 - x0
 	var body := _static(parent, node_name, Vector3((x0 + x1) * 0.5, floor_y - 0.25, (z0 + z1) * 0.5), "stone")
-	_shape_box(body, Vector3(width, 0.5, length), Vector3.ZERO, _mat(color))
+	_shape_box(body, Vector3(width, 0.5, length), Vector3.ZERO, _surface(color))
 	# Niedrige Kante, damit der Wind gegen Fels drückt und ein normaler Schritt nicht fällt.
-	var curb := _mat(color.darkened(0.15))
+	var curb := _surface(color.darkened(0.15))
 	_shape_box(body, Vector3(0.35, 0.4, length), Vector3(-width * 0.5, 0.4, 0), curb)
 	_shape_box(body, Vector3(0.35, 0.4, length), Vector3(width * 0.5, 0.4, 0), curb)
 
@@ -1158,7 +1194,7 @@ func _ice_wall(parent: Node, node_name: String, pos: Vector3, height: float, gri
 	var wall := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(3.0, height, 0.45)
-	mesh.material = _mat(ICE, 0.15)
+	mesh.material = _surface(ICE, 0.15)
 	wall.mesh = mesh
 	wall.position = Vector3(0, height * 0.5, 0)
 	node.add_child(wall)
@@ -1199,7 +1235,7 @@ func _ice_bridge(parent: Node) -> void:
 	var mesh := MeshInstance3D.new()
 	var box_mesh := BoxMesh.new()
 	box_mesh.size = box.size
-	box_mesh.material = _mat(ICE, 0.12)
+	box_mesh.material = _surface(ICE, 0.12)
 	mesh.mesh = box_mesh
 	body.add_child(mesh)
 	var cracks := MeshInstance3D.new()
@@ -1225,26 +1261,32 @@ func _ice_bridge(parent: Node) -> void:
 
 
 func _city_silhouette(parent: Node) -> void:
+	# Tor aus Level 1 als Umriss links neben dem Portal (dort ist die Sicht vom Aussichtspunkt
+	# frei), Säulen daneben, ein gedämpft grünes Tal darunter. Nur Kulisse, keine Kollision.
 	var holder := Node3D.new()
 	holder.name = "StadtFerne"
-	holder.position = Vector3(0, 0, -185)
+	holder.position = Vector3(0, 5, -185)
 	parent.add_child(holder)
-	var mat := _mat(Color(0.45, 0.42, 0.38))
-	for i in 3:
-		var mesh := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(2.2, 8.0 + i * 1.5, 2.2)
-		box.material = mat
-		mesh.mesh = box
-		mesh.position = Vector3(-8.0 + i * 8.0, 4.0, 0)
-		holder.add_child(mesh)
-	var lintel := MeshInstance3D.new()
-	var bar := BoxMesh.new()
-	bar.size = Vector3(18, 1.4, 2)
-	bar.material = mat
-	lintel.mesh = bar
-	lintel.position = Vector3(0, 9.2, 0)
-	holder.add_child(lintel)
+	for entry in [
+			["Tor", "res://assets/ruins/gate_realistic.glb", 18.0, Vector3(-15, 8.57, 0), 8.0],
+			["SaeuleL1", "res://assets/ruins/pillar.glb", 3.4, Vector3(-27, 0, 4), -4.0],
+			["SaeuleR1", "res://assets/ruins/pillar.glb", 3.4, Vector3(15, 0, -2), 6.0],
+			["SaeuleL2", "res://assets/ruins/pillar.glb", 2.6, Vector3(-36, 0, 10), -12.0],
+			["SaeuleR2", "res://assets/ruins/ruin_pillar_broken.glb", 10.0, Vector3(22, 4.76, 4), 20.0]]:
+		var model := (load(entry[1]) as PackedScene).instantiate() as Node3D
+		model.name = entry[0]
+		model.scale = Vector3.ONE * float(entry[2])
+		model.position = entry[3]
+		model.rotation_degrees.y = entry[4]
+		holder.add_child(model)
+	var valley := MeshInstance3D.new()
+	valley.name = "Tal"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(320, 170)
+	plane.material = _mat(Color(0.36, 0.45, 0.33), 1.0)
+	valley.mesh = plane
+	valley.position = Vector3(0, -0.3, 30)
+	holder.add_child(valley)
 
 
 # Hebel -> Steg, ohne das Hebel-Skript anzufassen.

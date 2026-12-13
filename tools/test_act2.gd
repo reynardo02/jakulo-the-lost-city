@@ -356,4 +356,55 @@ func _test_level6() -> void:
 	check(walls == 3, "Level 6 hat drei Eiswände (%d)" % walls)
 	check(bridges == 1, "Level 6 hat eine Eisbrücke")
 	check(gusts == 2, "Level 6 hat zwei Windzonen (%d)" % gusts)
+	await _test_ice_climb(level6)
 	level6.queue_free()
+
+
+## Eispickel: Item im HUD, ohne Pickel kein Klettern, jeder Druck ein Zug, oben über die Kante.
+func _test_ice_climb(level6: Node) -> void:
+	var state = root.get_node("GameState")
+	check(InputMap.has_action("ice_axe"), "Eingabe ice_axe existiert")
+	var wall = level6.get_node("Wand1")
+	var player := level6.find_children("*", "CharacterBody3D", true, false)[0] as CharacterBody3D
+	player.global_position = wall.to_global(Vector3(0, 0, 1.2))
+	state.items.erase("ice_axe")
+	state._update_item_hud()
+	check(not state._ice_axe_box.visible, "HUD: kein Eispickel, solange man ihn nicht hat")
+	state.add_item("ice_axe")
+	check(state._ice_axe_box.visible, "HUD: Eispickel sichtbar")
+	check(state._ice_axe_label.text.contains("drücken"), "HUD: Eispickel zeigt Taste (%s)" % state._ice_axe_label.text)
+	var top: Vector3 = (wall.get_node("Griff3") as Node3D).global_position
+	var presses := 0
+	wall.climb_step()
+	presses += 1
+	check(wall.is_climbing, "Erster Druck greift die Wand")
+	var first_y := player.global_position.y
+	while wall.is_climbing and presses < 20:
+		while wall._busy:
+			await process_frame
+		if not wall.is_climbing:
+			break
+		var y := player.global_position.y
+		check(y >= first_y - 0.01, "Hängt zwischen den Zügen, rutscht nicht")
+		# Ohne Druck passiert nichts
+		for i in 10:
+			await process_frame
+		check(absf(player.global_position.y - y) < 0.001, "Kein Hochgleiten ohne Tastendruck")
+		wall.climb_step()
+		presses += 1
+	while wall._busy:
+		await process_frame
+	check(not wall.is_climbing, "Oben angekommen")
+	check(presses >= 4, "Mehrere Züge bis oben (%d)" % presses)
+	check(player.global_position.distance_to(top) < 0.05, "Steht oben auf dem Absatz")
+	check(player.is_physics_processing(), "Physik nach dem Klettern wieder an")
+	# Loslassen mitten in der Wand
+	player.global_position = wall.to_global(Vector3(0, 0, 1.2))
+	wall.climb_step()
+	while wall._busy:
+		await process_frame
+	wall.climb_step()
+	while wall._busy:
+		await process_frame
+	wall.let_go()
+	check(not wall.is_climbing and player.is_physics_processing(), "Springen lässt die Wand los")

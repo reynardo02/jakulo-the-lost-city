@@ -24,25 +24,41 @@
 [ext_resource type="PackedScene" path="res://scenes/props/icicles.tscn" id="22_osq7y"]
 [ext_resource type="Script" path="res://scripts/kill_zone.gd" id="23_e1ou4"]
 [ext_resource type="PackedScene" path="res://scenes/level6/pass_dressing.tscn" id="24_fels"]
+[ext_resource type="Shader" path="res://assets/level6/snow.gdshader" id="25_snow"]
+[ext_resource type="Shader" path="res://assets/level6/ice.gdshader" id="26_ice"]
+[ext_resource type="Script" path="res://scripts/pass_snow.gd" id="27_wetter"]
+[ext_resource type="PackedScene" path="res://assets/ruins/gate_realistic.glb" id="28_tor"]
+[ext_resource type="PackedScene" path="res://assets/ruins/pillar.glb" id="29_saeule"]
+[ext_resource type="PackedScene" path="res://assets/ruins/ruin_pillar_broken.glb" id="30_bruch"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pass"]
+sky_top_color = Color(0.36, 0.52, 0.74, 1)
+sky_horizon_color = Color(0.78, 0.84, 0.9, 1)
+ground_bottom_color = Color(0.5, 0.56, 0.6, 1)
+ground_horizon_color = Color(0.78, 0.84, 0.9, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="Sky_pass"]
+sky_material = SubResource("ProceduralSkyMaterial_pass")
 
 [sub_resource type="Environment" id="Environment_apg4w"]
-background_mode = 1
+background_mode = 2
 background_color = Color(0.62, 0.72, 0.82, 1)
+sky = SubResource("Sky_pass")
 ambient_light_source = 2
 ambient_light_color = Color(0.62, 0.72, 0.82, 1)
 ambient_light_energy = 0.45
 tonemap_mode = 2
 fog_enabled = true
 fog_light_color = Color(0.75, 0.82, 0.9, 1)
-fog_density = 0.02
+fog_density = 0.012
 fog_aerial_perspective = 0.4
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_y1lcf"]
 size = Vector3(6, 0.5, 6)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dtcg2"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_dtcg2"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_axo06"]
 material = SubResource("StandardMaterial3D_dtcg2")
@@ -51,9 +67,9 @@ size = Vector3(6, 0.5, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_ny685"]
 size = Vector3(0.35, 0.4, 6)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vag4k"]
-albedo_color = Color(0.697, 0.731, 0.765, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_vag4k"]
+shader = ExtResource("25_snow")
+shader_parameter/darken = 0.14
 
 [sub_resource type="BoxMesh" id="BoxMesh_iltdc"]
 material = SubResource("StandardMaterial3D_vag4k")
@@ -69,9 +85,8 @@ size = Vector3(0.35, 0.4, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_0rowm"]
 size = Vector3(6, 0.5, 10)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e3k1r"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_e3k1r"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_7uy65"]
 material = SubResource("StandardMaterial3D_e3k1r")
@@ -80,9 +95,9 @@ size = Vector3(6, 0.5, 10)
 [sub_resource type="BoxShape3D" id="BoxShape3D_o5p8o"]
 size = Vector3(0.35, 0.4, 10)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vhs4m"]
-albedo_color = Color(0.697, 0.731, 0.765, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_vhs4m"]
+shader = ExtResource("25_snow")
+shader_parameter/darken = 0.14
 
 [sub_resource type="BoxMesh" id="BoxMesh_d1h3c"]
 material = SubResource("StandardMaterial3D_vhs4m")
@@ -98,9 +113,8 @@ size = Vector3(0.35, 0.4, 10)
 [sub_resource type="BoxShape3D" id="BoxShape3D_sm3xw"]
 size = Vector3(6, 0.5, 10)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k6ru8"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_k6ru8"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_5npx2"]
 material = SubResource("StandardMaterial3D_k6ru8")
@@ -109,9 +123,9 @@ size = Vector3(6, 0.5, 10)
 [sub_resource type="BoxShape3D" id="BoxShape3D_2d7tp"]
 size = Vector3(0.35, 0.4, 10)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qc36n"]
-albedo_color = Color(0.697, 0.731, 0.765, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_qc36n"]
+shader = ExtResource("25_snow")
+shader_parameter/darken = 0.14
 
 [sub_resource type="BoxMesh" id="BoxMesh_18fhr"]
 material = SubResource("StandardMaterial3D_qc36n")
@@ -127,9 +141,8 @@ size = Vector3(0.35, 0.4, 10)
 [sub_resource type="BoxShape3D" id="BoxShape3D_3ulmy"]
 size = Vector3(6, 0.45, 8.062258)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7p74a"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_7p74a"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_tbugk"]
 material = SubResource("StandardMaterial3D_7p74a")
@@ -138,9 +151,8 @@ size = Vector3(6, 0.45, 8.062258)
 [sub_resource type="BoxShape3D" id="BoxShape3D_t65u8"]
 size = Vector3(6, 0.45, 8.062258)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ubgfj"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_ubgfj"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_tyq2t"]
 material = SubResource("StandardMaterial3D_ubgfj")
@@ -190,9 +202,8 @@ height = 0.04
 [sub_resource type="BoxShape3D" id="BoxShape3D_ripfr"]
 size = Vector3(6, 0.5, 8)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xqww6"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_xqww6"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_dr2fx"]
 material = SubResource("StandardMaterial3D_xqww6")
@@ -201,9 +212,9 @@ size = Vector3(6, 0.5, 8)
 [sub_resource type="BoxShape3D" id="BoxShape3D_wxn6g"]
 size = Vector3(0.35, 0.4, 8)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h820l"]
-albedo_color = Color(0.697, 0.731, 0.765, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_h820l"]
+shader = ExtResource("25_snow")
+shader_parameter/darken = 0.14
 
 [sub_resource type="BoxMesh" id="BoxMesh_2ftpe"]
 material = SubResource("StandardMaterial3D_h820l")
@@ -219,10 +230,8 @@ size = Vector3(0.35, 0.4, 8)
 [sub_resource type="BoxShape3D" id="BoxShape3D_g8wmb"]
 size = Vector3(3.2, 2.2, 2.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bcf7y"]
-transparency = 1
-albedo_color = Color(0.62, 0.78, 0.88, 0.85)
-roughness = 0.15
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_bcf7y"]
+shader = ExtResource("26_ice")
 
 [sub_resource type="BoxMesh" id="BoxMesh_20sk6"]
 material = SubResource("StandardMaterial3D_bcf7y")
@@ -234,9 +243,8 @@ size = Vector3(3, 3, 0.45)
 [sub_resource type="BoxShape3D" id="BoxShape3D_w0113"]
 size = Vector3(8, 0.5, 12)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m86tp"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_m86tp"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_gyi6b"]
 material = SubResource("StandardMaterial3D_m86tp")
@@ -245,9 +253,9 @@ size = Vector3(8, 0.5, 12)
 [sub_resource type="BoxShape3D" id="BoxShape3D_0t1tk"]
 size = Vector3(0.35, 0.4, 12)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wvgyx"]
-albedo_color = Color(0.697, 0.731, 0.765, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_wvgyx"]
+shader = ExtResource("25_snow")
+shader_parameter/darken = 0.14
 
 [sub_resource type="BoxMesh" id="BoxMesh_rdsfi"]
 material = SubResource("StandardMaterial3D_wvgyx")
@@ -277,9 +285,8 @@ height = 0.32
 [sub_resource type="BoxShape3D" id="BoxShape3D_mkeic"]
 size = Vector3(4, 0.45, 6.1846585)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wcboa"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_wcboa"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_gao0t"]
 material = SubResource("StandardMaterial3D_wcboa")
@@ -302,10 +309,8 @@ size = Vector3(0.7, 2.4, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_f1b0a"]
 size = Vector3(2, 0.28, 8)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cpukq"]
-transparency = 1
-albedo_color = Color(0.62, 0.78, 0.88, 0.85)
-roughness = 0.12
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_cpukq"]
+shader = ExtResource("26_ice")
 
 [sub_resource type="BoxMesh" id="BoxMesh_gb83p"]
 material = SubResource("StandardMaterial3D_cpukq")
@@ -325,9 +330,8 @@ size = Vector3(2, 1.2, 8)
 [sub_resource type="BoxShape3D" id="BoxShape3D_51tvr"]
 size = Vector3(6, 0.4, 10)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_knaqv"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_knaqv"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_iy5qh"]
 material = SubResource("StandardMaterial3D_knaqv")
@@ -336,9 +340,8 @@ size = Vector3(6, 0.4, 10)
 [sub_resource type="BoxShape3D" id="BoxShape3D_er51n"]
 size = Vector3(1.2, 0.45, 7.5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w2hey"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_w2hey"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_toir6"]
 material = SubResource("StandardMaterial3D_w2hey")
@@ -361,9 +364,8 @@ height = 0.32
 [sub_resource type="BoxShape3D" id="BoxShape3D_0syfp"]
 size = Vector3(4.4, 0.5, 12)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rflvp"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_rflvp"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_ah1jd"]
 material = SubResource("StandardMaterial3D_rflvp")
@@ -372,9 +374,9 @@ size = Vector3(4.4, 0.5, 12)
 [sub_resource type="BoxShape3D" id="BoxShape3D_8osh6"]
 size = Vector3(0.35, 0.4, 12)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qpwwx"]
-albedo_color = Color(0.697, 0.731, 0.765, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_qpwwx"]
+shader = ExtResource("25_snow")
+shader_parameter/darken = 0.14
 
 [sub_resource type="BoxMesh" id="BoxMesh_kw5ex"]
 material = SubResource("StandardMaterial3D_qpwwx")
@@ -390,9 +392,8 @@ size = Vector3(0.35, 0.4, 12)
 [sub_resource type="BoxShape3D" id="BoxShape3D_316nt"]
 size = Vector3(4, 0.45, 10.111875)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xg7ha"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_xg7ha"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_x0p10"]
 material = SubResource("StandardMaterial3D_xg7ha")
@@ -412,10 +413,8 @@ size = Vector3(3.5, 2.6, 0.4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_m4un3"]
 size = Vector3(3.2, 2.2, 2.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iup6f"]
-transparency = 1
-albedo_color = Color(0.62, 0.78, 0.88, 0.85)
-roughness = 0.15
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_iup6f"]
+shader = ExtResource("26_ice")
 
 [sub_resource type="BoxMesh" id="BoxMesh_nqi31"]
 material = SubResource("StandardMaterial3D_iup6f")
@@ -427,9 +426,8 @@ size = Vector3(3, 4.2, 0.45)
 [sub_resource type="BoxShape3D" id="BoxShape3D_8kaj2"]
 size = Vector3(8, 0.5, 14)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_av7hy"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_av7hy"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_yj1mq"]
 material = SubResource("StandardMaterial3D_av7hy")
@@ -438,9 +436,9 @@ size = Vector3(8, 0.5, 14)
 [sub_resource type="BoxShape3D" id="BoxShape3D_46kid"]
 size = Vector3(0.35, 0.4, 14)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xr5d0"]
-albedo_color = Color(0.697, 0.731, 0.765, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_xr5d0"]
+shader = ExtResource("25_snow")
+shader_parameter/darken = 0.14
 
 [sub_resource type="BoxMesh" id="BoxMesh_u67i7"]
 material = SubResource("StandardMaterial3D_xr5d0")
@@ -456,9 +454,8 @@ size = Vector3(0.35, 0.4, 14)
 [sub_resource type="BoxShape3D" id="BoxShape3D_pyy1v"]
 size = Vector3(16, 0.5, 22)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vrx3m"]
-albedo_color = Color(0.82, 0.86, 0.9, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_vrx3m"]
+shader = ExtResource("25_snow")
 
 [sub_resource type="BoxMesh" id="BoxMesh_k87vk"]
 material = SubResource("StandardMaterial3D_vrx3m")
@@ -467,9 +464,9 @@ size = Vector3(16, 0.5, 22)
 [sub_resource type="BoxShape3D" id="BoxShape3D_31e20"]
 size = Vector3(0.35, 0.4, 22)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4484a"]
-albedo_color = Color(0.697, 0.731, 0.765, 1)
-roughness = 0.9
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_4484a"]
+shader = ExtResource("25_snow")
+shader_parameter/darken = 0.14
 
 [sub_resource type="BoxMesh" id="BoxMesh_lxbnu"]
 material = SubResource("StandardMaterial3D_4484a")
@@ -485,33 +482,19 @@ size = Vector3(0.35, 0.4, 22)
 [sub_resource type="BoxShape3D" id="BoxShape3D_ebrfc"]
 size = Vector3(8, 3, 3)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5esf0"]
-albedo_color = Color(0.45, 0.42, 0.38, 1)
-roughness = 0.9
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tal"]
+albedo_color = Color(0.36, 0.45, 0.33, 1)
+roughness = 1.0
 
-[sub_resource type="BoxMesh" id="BoxMesh_bci4m"]
-material = SubResource("StandardMaterial3D_5esf0")
-size = Vector3(2.2, 8, 2.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jvthq"]
-material = SubResource("StandardMaterial3D_5esf0")
-size = Vector3(2.2, 9.5, 2.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_3ljwc"]
-material = SubResource("StandardMaterial3D_5esf0")
-size = Vector3(2.2, 11, 2.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bjv8j"]
-material = SubResource("StandardMaterial3D_5esf0")
-size = Vector3(18, 1.4, 2)
+[sub_resource type="PlaneMesh" id="PlaneMesh_tal"]
+material = SubResource("StandardMaterial3D_tal")
+size = Vector2(320, 170)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vgihx"]
 size = Vector3(3.2, 2.2, 2.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_he8ri"]
-transparency = 1
-albedo_color = Color(0.62, 0.78, 0.88, 0.85)
-roughness = 0.15
+[sub_resource type="ShaderMaterial" id="StandardMaterial3D_he8ri"]
+shader = ExtResource("26_ice")
 
 [sub_resource type="BoxMesh" id="BoxMesh_e8q4t"]
 material = SubResource("StandardMaterial3D_he8ri")
@@ -1123,23 +1106,26 @@ note_id = "lost_city_glimpse"
 shape = SubResource("BoxShape3D_ebrfc")
 
 [node name="StadtFerne" type="Node3D" parent="." unique_id=1840486925]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -185)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -185)
 
-[node name="@MeshInstance3D@389" type="MeshInstance3D" parent="StadtFerne" unique_id=1652357078]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4, 0)
-mesh = SubResource("BoxMesh_bci4m")
+[node name="Tor" parent="StadtFerne" instance=ExtResource("28_tor")]
+transform = Transform3D(17.82, 0, -2.505, 0, 18, 0, 2.505, 0, 17.82, -15, 8.57, 0)
 
-[node name="@MeshInstance3D@390" type="MeshInstance3D" parent="StadtFerne" unique_id=38573324]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
-mesh = SubResource("BoxMesh_jvthq")
+[node name="SaeuleL1" parent="StadtFerne" instance=ExtResource("29_saeule")]
+transform = Transform3D(3.392, 0, 0.2372, 0, 3.4, 0, -0.2372, 0, 3.392, -27, 0, 4)
 
-[node name="@MeshInstance3D@391" type="MeshInstance3D" parent="StadtFerne" unique_id=753133730]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4, 0)
-mesh = SubResource("BoxMesh_3ljwc")
+[node name="SaeuleR1" parent="StadtFerne" instance=ExtResource("29_saeule")]
+transform = Transform3D(3.381, 0, -0.3554, 0, 3.4, 0, 0.3554, 0, 3.381, 15, 0, -2)
 
-[node name="@MeshInstance3D@392" type="MeshInstance3D" parent="StadtFerne" unique_id=479336462]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.2, 0)
-mesh = SubResource("BoxMesh_bjv8j")
+[node name="SaeuleL2" parent="StadtFerne" instance=ExtResource("29_saeule")]
+transform = Transform3D(2.543, 0, 0.5406, 0, 2.6, 0, -0.5406, 0, 2.543, -36, 0, 10)
+
+[node name="SaeuleR2" parent="StadtFerne" instance=ExtResource("30_bruch")]
+transform = Transform3D(9.397, 0, -3.42, 0, 10, 0, 3.42, 0, 9.397, 22, 4.76, 4)
+
+[node name="Tal" type="MeshInstance3D" parent="StadtFerne"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 30)
+mesh = SubResource("PlaneMesh_tal")
 
 [node name="WandJuwel" type="Node3D" parent="." unique_id=1443436439]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 12.2, -92)
@@ -1239,3 +1225,6 @@ script = ExtResource("23_e1ou4")
 shape = SubResource("BoxShape3D_1uxba")
 
 [node name="FelsDressing" parent="." instance=ExtResource("24_fels")]
+
+[node name="PassWetter" type="Node3D" parent="."]
+script = ExtResource("27_wetter")
