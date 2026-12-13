@@ -82,9 +82,9 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	spring_arm_3d.add_excluded_object(get_rid())
 
-	setup_sneak_animations()
-	animation_tree.active = true
-	playback.start("Idle_9")
+	if setup_sneak_animations():
+		animation_tree.active = true
+		playback.start("Idle_9")
 	setup_arm_ik()
 	_footsteps = preload("res://scripts/player_foley.gd").new()
 	add_child(_footsteps)
@@ -197,10 +197,20 @@ func _physics_process(delta: float) -> void:
 
 ## Hängt die Duck-Animationen in die Bibliothek "extra" und als Zustände in den AnimationTree.
 ## Passiert beim Start, damit scenes/player.tscn dafür nicht angefasst werden muss.
-func setup_sneak_animations() -> void:
-	var anim_player := animation_tree.get_node(animation_tree.anim_player) as AnimationPlayer
+## Gibt false zurück, wenn der Charakter-AnimationPlayer fehlt (GLB oder seine Texturen nicht geladen).
+func setup_sneak_animations() -> bool:
+	var anim_player := animation_tree.get_node_or_null(animation_tree.anim_player) as AnimationPlayer
+	if anim_player == null:
+		push_error("Spieler: AnimationPlayer fehlt (%s). Charakter-GLB oder die Texturen daneben wurden nicht geladen." % animation_tree.anim_player)
+		return false
 	var library := anim_player.get_animation_library(&"extra")
+	if library == null:
+		library = AnimationLibrary.new()
+		anim_player.add_animation_library(&"extra", library)
 	var machine := animation_tree.tree_root as AnimationNodeStateMachine
+	if machine == null:
+		push_error("Spieler: AnimationTree hat keinen State-Machine-Root.")
+		return false
 	for state in SNEAK_ANIMS:
 		if not library.has_animation(state):
 			library.add_animation(state, load(SNEAK_ANIMS[state]))
@@ -218,6 +228,7 @@ func setup_sneak_animations() -> void:
 			var transition := AnimationNodeStateMachineTransition.new()
 			transition.xfade_time = SNEAK_BLEND_TIME
 			machine.add_transition(from, to, transition)
+	return true
 
 
 
@@ -386,7 +397,11 @@ func escape(launch: Vector3) -> void:
 
 ## IK für beide Arme. Ist nur beim Aufstemmen aktiv und zieht die Hände an hand_targets.
 func setup_arm_ik() -> void:
-	var skeleton: Skeleton3D = visuals.find_children("*", "Skeleton3D", true, false)[0]
+	var skeletons := visuals.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		push_error("Spieler: kein Skeleton3D. Charakter-GLB wurde nicht geladen, Arm-IK entfällt.")
+		return
+	var skeleton: Skeleton3D = skeletons[0]
 	arm_ik = TwoBoneIK3D.new()
 	arm_ik.active = false
 	arm_ik.influence = 0.0
