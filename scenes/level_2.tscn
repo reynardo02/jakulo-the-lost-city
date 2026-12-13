@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" uid="uid://dex7jkyfjckg1" path="res://assets/village/villager.glb" id="polish_villager"]
 [ext_resource type="PackedScene" uid="uid://edg7355cmviy" path="res://assets/props/barrel.glb" id="v_barrel"]
 [ext_resource type="PackedScene" path="res://scenes/village/water_bottle.tscn" id="v_bottle"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/drink_bottle.tscn" id="v_drink"]
 [ext_resource type="PackedScene" path="res://scenes/village/cage.tscn" id="v_cage"]
 [ext_resource type="PackedScene" uid="uid://cjhp5653g7pn" path="res://assets/deco/campfire.glb" id="v_campfire"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="v_checkpoint"]
@@ -3636,3 +3637,17 @@ Vielleicht weiß der Gefangene im Käfig mehr."
 
 [node name="JungleAmbience" type="Node3D" parent="." unique_id=2065516171]
 script = ExtResource("polish_ambience")
+
+[node name="Trinkflaschen" type="Node3D" parent="Umgebung"]
+
+[node name="FlascheNachKrokodilen" parent="Umgebung/Trinkflaschen" instance=ExtResource("v_drink")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -60)
+
+[node name="FlascheVorGrubeLinks" parent="Umgebung/Trinkflaschen" instance=ExtResource("v_drink")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.9, -121.5)
+
+[node name="FlascheVorGrubeRechts" parent="Umgebung/Trinkflaschen" instance=ExtResource("v_drink")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.9, -121.5)
+
+[node name="FlascheVorDorf" parent="Umgebung/Trinkflaschen" instance=ExtResource("v_drink")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -172)
