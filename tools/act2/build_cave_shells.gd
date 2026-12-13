@@ -108,7 +108,7 @@ func _level_5() -> Node3D:
 	_maze(shells)
 	# Portalhalle: hoch genug für das große Portal aus Level 1–3.
 	var maze = load("res://tools/act2/level5_maze.gd")
-	var hall_z0: float = maze.z_south() - 0.4
+	var hall_z0: float = maze.z_south() - 0.7
 	_tunnel(shells, "Portalhalle", -6.0, 6.0, hall_z0, -80.0, 0.0, 6.5, false, false, 9999.0, 9999.0, [], 0.6, 0.6, 0.6)
 	var exit_x: float = (maze.exit_edge()["center"] as Vector3).x
 	_cap(shells, "HalleNord", hall_z0, -1, -6.0, 6.0, -0.6, 6.8, _aabb(exit_x - 1.7, -0.6, -1.0, exit_x + 1.7, 2.6, 1.0))
@@ -119,38 +119,44 @@ func _level_5() -> Node3D:
 
 
 ## Labyrinth: Boden und Decke über das ganze Raster, jede feste Kante ein Felsblock.
-## Die Blöcke sind dünner als die Kollision (0.8 m) und wölben sich bis zu ihr in den Gang.
+## Durchgehende Felsläufe (level5_maze.gd rock_runs), etwas dünner als die Kollision.
 func _maze(parent: Node) -> void:
 	var maze = load("res://tools/act2/level5_maze.gd")
 	var p: float = maze.PITCH
 	var west: float = maze.X_WEST
 	var east: float = maze.x_east()
 	var north: float = maze.Z_NORTH
-	var south: float = maze.z_south() - 0.4
+	var south: float = maze.z_south() - 0.7
 	var ceiling: float = maze.CEILING
 	_spec = {"wet": false, "timber": false, "wet_hi": -50.0, "wet_lo": -58.0, "floor_y": 0.0, "ceil_y": ceiling - 0.12, "amp": 1.0, "x0": west - 20.0, "x1": east + 20.0}
 	var st := _new_tool()
 	_grid(st, Vector3(west - 0.5, 0.0, south), Vector3(east - west + 1.0, 0, 0), Vector3(0, 0, north + 0.3 - south), "floor", [], Vector3.UP)
 	_grid(st, Vector3(west - 0.5, ceiling - 0.12, north + 0.3), Vector3(east - west + 1.0, 0, 0), Vector3(0, 0, south - north - 0.3), "ceil", [], Vector3.DOWN)
 	_add_mesh(parent, "LabyrinthBoden", st, CAVE_MAT, 46.0, false)
-	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": 0.0, "ceil_y": ceiling, "amp": 0.85, "x0": west, "x1": east}
+	# Durchgehende Läufe statt einzelner Kanten: keine Fugen zwischen geraden Stücken.
+	# Die Blöcke sind etwas dünner als die Kollision (1.0 m) und wölben sich bis zu ihr.
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": 0.0, "ceil_y": ceiling, "amp": 0.6, "x0": west, "x1": east}
 	st = _new_tool()
-	var half := 0.1
-	for edge in maze.rock_edges():
-		var c: Vector3 = edge["center"]
-		var size := Vector3(p + 2.0 * half, ceiling + 0.4, 2.0 * half) if edge["along_x"] else Vector3(2.0 * half, ceiling + 0.4, p + 2.0 * half)
-		_rock_faces(st, AABB(c + Vector3(-size.x * 0.5, -0.2, -size.z * 0.5), size))
+	var half := 0.3
+	for run in maze.rock_runs():
+		var a: Vector3 = run["from"]
+		var b: Vector3 = run["to"]
+		var mn := Vector3(minf(a.x, b.x), -0.2, minf(a.z, b.z)) - Vector3(half, 0, half)
+		var mx := Vector3(maxf(a.x, b.x), ceiling + 0.2, maxf(a.z, b.z)) + Vector3(half, 0, half)
+		_rock_faces(st, AABB(mn, mx - mn), 0.25)
 	_add_mesh(parent, "LabyrinthWaende", st, CAVE_MAT, 46.0, false)
 
 
 ## Vier Seitenflächen eines Felsblocks (oben deckt die Decke ab).
-func _rock_faces(st: SurfaceTool, box: AABB) -> void:
+## o: jede Fläche reicht so weit über die Ecken hinaus. Jede wölbt sich in ihre eigene
+## Richtung; ohne Überstand klafften an den Kanten senkrechte Schlitze.
+func _rock_faces(st: SurfaceTool, box: AABB, o: float = 0.0) -> void:
 	var p: Vector3 = box.position
 	var s: Vector3 = box.size
-	_grid(st, Vector3(p.x, p.y, p.z), Vector3(0, 0, s.z), Vector3(0, s.y, 0), "wall", [], Vector3(-1, 0, 0))
-	_grid(st, Vector3(p.x + s.x, p.y, p.z + s.z), Vector3(0, 0, -s.z), Vector3(0, s.y, 0), "wall", [], Vector3(1, 0, 0))
-	_grid(st, Vector3(p.x, p.y, p.z + s.z), Vector3(s.x, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, 1))
-	_grid(st, Vector3(p.x + s.x, p.y, p.z), Vector3(-s.x, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, -1))
+	_grid(st, Vector3(p.x, p.y, p.z - o), Vector3(0, 0, s.z + 2.0 * o), Vector3(0, s.y, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(p.x + s.x, p.y, p.z + s.z + o), Vector3(0, 0, -s.z - 2.0 * o), Vector3(0, s.y, 0), "wall", [], Vector3(1, 0, 0))
+	_grid(st, Vector3(p.x - o, p.y, p.z + s.z), Vector3(s.x + 2.0 * o, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, 1))
+	_grid(st, Vector3(p.x + s.x + o, p.y, p.z), Vector3(-s.x - 2.0 * o, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, -1))
 
 
 ## Geröllpfropfen der Sprengwände (blast_wall.gd), um den Ursprung, Unterkante knapp im Boden.

@@ -38,7 +38,7 @@ const PITCH := 4.5
 const Z_NORTH := -30.0
 const X_WEST := -15.75
 ## Felswand: Kollisionsdicke. Die Felsoptik ist dünner und wölbt sich in den Gang.
-const WALL_THICK := 0.8
+const WALL_THICK := 1.0
 const CEILING := 3.0
 
 
@@ -80,6 +80,34 @@ static func edges() -> Array:
 ## Nur die festen Felswände.
 static func rock_edges() -> Array:
 	return edges().filter(func(e: Dictionary) -> bool: return e["kind"] == "#")
+
+
+## Feste Felswände, gerade Stücke zu durchgehenden Läufen zusammengefasst (keine Fugen):
+## [{"from": Vector3, "to": Vector3, "along_x": bool}], from/to = Mitte der Endpfosten.
+static func rock_runs() -> Array:
+	var lines := {}
+	for e in rock_edges():
+		var c: Vector3 = e["center"]
+		var key := "x%.2f" % c.z if e["along_x"] else "z%.2f" % c.x
+		if not lines.has(key):
+			lines[key] = []
+		lines[key].append(c)
+	var runs := []
+	for key in lines:
+		var along_x: bool = (key as String).begins_with("x")
+		var centers: Array = lines[key]
+		centers.sort_custom(func(a: Vector3, b: Vector3) -> bool: return (a.x < b.x) if along_x else (a.z > b.z))
+		var axis := Vector3(PITCH * 0.5, 0, 0) if along_x else Vector3(0, 0, -PITCH * 0.5)
+		var start: Vector3 = centers[0] - axis
+		var last: Vector3 = centers[0]
+		for i in range(1, centers.size()):
+			var c: Vector3 = centers[i]
+			if c.distance_to(last) > PITCH * 1.01:
+				runs.append({"from": start, "to": last + axis, "along_x": along_x})
+				start = c - axis
+			last = c
+		runs.append({"from": start, "to": last + axis, "along_x": along_x})
+	return runs
 
 
 ## Sprengwände nach Nummer: {"1": edge, ...}

@@ -758,7 +758,7 @@ func _portal(parent: Node, pos: Vector3, next_scene: String, scene_path := "res:
 # mit Sprengwänden und am Ende die Portalhalle.
 
 const CAPTAIN_POS := Vector3(-10.6, 0.45, -22.6)
-const HALL_Z0 := -66.4
+const HALL_Z0 := -66.7
 const HALL_Z1 := -80.0
 const HALL_HALF := 6.0
 const HALL_CEILING := 6.5
@@ -846,10 +846,12 @@ func _maze(root: Node3D) -> void:
 	_shape_box(body, size, center + Vector3(0, -0.5, 0), _mat(STONE))
 	_shape_box(body, Vector3(size.x, 0.35, size.z), center + Vector3(0, ceiling, 0), _mat(STONE_DARK))
 	var wall_mat := _mat(STONE_DARK)
-	for edge in maze.rock_edges():
-		var c: Vector3 = edge["center"]
-		var wall_size := Vector3(p + t, ceiling, t) if edge["along_x"] else Vector3(t, ceiling, p + t)
-		_shape_box(body, wall_size, c + Vector3(0, ceiling * 0.5, 0), wall_mat)
+	for run in maze.rock_runs():
+		var a: Vector3 = run["from"]
+		var b: Vector3 = run["to"]
+		var length := a.distance_to(b) + t
+		var wall_size := Vector3(length, ceiling, t) if run["along_x"] else Vector3(t, ceiling, length)
+		_shape_box(body, wall_size, (a + b) * 0.5 + Vector3(0, ceiling * 0.5, 0), wall_mat)
 	# Sprengwände
 	var blasts: Dictionary = maze.blast_edges()
 	for key in blasts:
