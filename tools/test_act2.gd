@@ -23,7 +23,7 @@ func _run() -> void:
 	await _test_player_torch()
 	await _test_level("res://scenes/level_4.tscn", "res://scenes/level_5.tscn", ["l4_mund", "l4_tropf", "l4_untere", "l4_stollen"])
 	await _test_level("res://scenes/level_5.tscn", "res://scenes/level_6.tscn", ["l5_einfahrt", "l5_hoehle", "l5_labyrinth", "l5_tief"])
-	await _test_level("res://scenes/level_6.tscn", "res://scenes/act2_end.tscn", ["l6_axt", "l6_wand1", "l6_grat", "l6_wand2"])
+	await _test_level("res://scenes/level_6.tscn", "res://scenes/act2_end.tscn", ["l6_axt", "l6_wand1", "l6_grat", "l6_wand2", "l6_schamane", "l6_gletscher", "l6_eisfall"])
 	_test_level3_portal()
 	await _test_level5_maze()
 	await _test_level6()
@@ -353,9 +353,26 @@ func _test_level6() -> void:
 			bridges += 1
 		if node.is_in_group("wind_gust"):
 			gusts += 1
-	check(walls == 3, "Level 6 hat drei Eiswände (%d)" % walls)
+	check(walls == 4, "Level 6 hat vier Eiswände (Wand 1, 2 und den Eisfall) (%d)" % walls)
 	check(bridges == 0, "Level 6: Eisbrücke ersetzt durch festen Schneehang (%d)" % bridges)
 	check(level6.get_node_or_null("Schneehang") != null, "Level 6 hat den Schneehang zum Grat")
+	var coins_to_shaman := 0
+	for node in level6.find_children("*", "Area3D", true, false):
+		var script := node.get_script() as Script
+		if script == null or not script.resource_path.ends_with("simple_coin.gd"):
+			continue
+		var pos := (node as Node3D).global_position
+		if pos.z > -70.0:
+			coins_to_shaman += 1
+	check(coins_to_shaman >= 18, "Level 6: bis zum Schamanen mindestens 18 Münzen (%d)" % coins_to_shaman)
+	var plate = level6.get_node_or_null("Eisplatte")
+	check(plate != null and plate.is_in_group("breakable_ice"), "Level 6: Eisplatte vor dem Seitenweg")
+	if plate:
+		check(not plate.hit(), "Eisplatte: erster Schlag reißt sie nur an")
+		check(plate.hit(), "Eisplatte: zweiter Schlag bricht sie")
+		check(root.get_node("GameState").has_flag("l6_eisplatte_offen"), "Eisplatte bleibt offen (Flag)")
+	var jewel3 := level6.get_node_or_null("Juwel3") as Node3D
+	check(jewel3 != null and jewel3.global_position.z < -147.0, "Juwel 3 liegt am Eisfall")
 	check(gusts == 2, "Level 6 hat zwei Windzonen (%d)" % gusts)
 	await _test_ice_climb(level6)
 	level6.queue_free()

@@ -18,104 +18,142 @@ size = Vector3(1.34496, 1.0404, 1.35936)
 size = Vector3(1.04608, 0.8092, 1.0572801)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2wu0v"]
-size = Vector3(0.35, 3.3510401, 0.35)
+size = Vector3(1.34496, 1.0404, 1.35936)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mthim"]
-size = Vector3(0.35, 3.0464, 0.35)
+size = Vector3(0.35, 3.3510401, 0.35)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_h41mj"]
-size = Vector3(0.35, 3.96032, 0.35)
+size = Vector3(0.35, 3.0464, 0.35)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bgwwn"]
+size = Vector3(0.35, 3.96032, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wmsk7"]
 size = Vector3(0.35, 3.6556802, 0.35)
 
-[node name="MeshyDeko" type="Node3D" unique_id=933628758]
+[node name="MeshyDeko" type="Node3D" unique_id=1399183767]
 
-[node name="FassadeWand1" type="Node3D" parent="." unique_id=856449443]
+[node name="FassadeWand1" type="Node3D" parent="." unique_id=1100009074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -27.8226)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/eiswand.glb"
 model_scale = Vector3(3.3648791, 4.5045047, 0.6)
 extra_offsets = PackedVector3Array()
 
-[node name="FassadeWand2" type="Node3D" parent="." unique_id=1873849928]
+[node name="FassadeWand2" type="Node3D" parent="." unique_id=648692702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, -69.8226)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/eiswand.glb"
 model_scale = Vector3(2.5236595, 5.4054055, 0.6)
 extra_offsets = PackedVector3Array()
 
-[node name="FassadeWandJuwel" type="Node3D" parent="." unique_id=99207867]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 18, -91.8226)
+[node name="FassadeWand3" type="Node3D" parent="." unique_id=1465977674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.25, -147.8226)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/eiswand.glb"
-model_scale = Vector3(1.5772871, 3.6036036, 0.6)
+model_scale = Vector3(4.9421663, 4.054054, 0.6)
 extra_offsets = PackedVector3Array()
 
-[node name="Schneefels1" type="Node3D" parent="." unique_id=1017347316]
+[node name="FassadeWand4" type="Node3D" parent="." unique_id=8195647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 22.75, -150.1226)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/eiswand.glb"
+model_scale = Vector3(4.9421663, 4.054054, 0.6)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels1" type="Node3D" parent="." unique_id=646328157]
 transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 5.0448, 1.7192, -7)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneefels.glb"
 model_scale = Vector3(2.4, 2.4, 2.4)
 extra_offsets = PackedVector3Array()
 
-[node name="Schneefels2" type="Node3D" parent="." unique_id=885154464]
+[node name="Schneefels2" type="Node3D" parent="." unique_id=882258777]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -4.9744, 2.5426002, -12.5)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneefels.glb"
 model_scale = Vector3(2.2, 2.2, 2.2)
 extra_offsets = PackedVector3Array()
 
-[node name="Schneefels3" type="Node3D" parent="." unique_id=494451567]
+[node name="Schneefels3" type="Node3D" parent="." unique_id=798640560]
 transform = Transform3D(0.6156615, 0, 0.7880107, 0, 1, 0, -0.7880107, 0, 0.6156615, -5.1152, 3.8958, -21)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneefels.glb"
 model_scale = Vector3(2.6, 2.6, 2.6)
 extra_offsets = PackedVector3Array()
 
-[node name="Schneefels4" type="Node3D" parent="." unique_id=981127391]
+[node name="Schneefels4" type="Node3D" parent="." unique_id=1151368242]
 transform = Transform3D(0.5877853, 0, -0.809017, 0, 1, 0, 0.809017, 0, 0.5877853, 6.1152, 8.8958, -35)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneefels.glb"
 model_scale = Vector3(2.6, 2.6, 2.6)
 extra_offsets = PackedVector3Array()
 
-[node name="Schneefels5" type="Node3D" parent="." unique_id=2130909980]
+[node name="Schneefels5" type="Node3D" parent="." unique_id=1486018887]
 transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -6.0448, 8.7192, -38.5)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneefels.glb"
 model_scale = Vector3(2.4, 2.4, 2.4)
 extra_offsets = PackedVector3Array()
 
-[node name="Schneefels6" type="Node3D" parent="." unique_id=1782419270]
+[node name="Schneefels6" type="Node3D" parent="." unique_id=1194912039]
 transform = Transform3D(0.42261824, 0, 0.9063078, 0, 1, 0, -0.9063078, 0, 0.42261824, -6.1856, 18.0724, -79)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneefels.glb"
 model_scale = Vector3(2.8, 2.8, 2.8)
 extra_offsets = PackedVector3Array()
 
-[node name="Schneefels7" type="Node3D" parent="." unique_id=1717193547]
+[node name="Schneefels7" type="Node3D" parent="." unique_id=2134621806]
 transform = Transform3D(0.4067366, 0, -0.9135455, 0, 1, 0, 0.9135455, 0, 0.4067366, 6.1152, 17.8958, -83)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneefels.glb"
 model_scale = Vector3(2.6, 2.6, 2.6)
 extra_offsets = PackedVector3Array()
 
-[node name="Schneefels8" type="Node3D" parent="." unique_id=1660094886]
+[node name="Schneefels8" type="Node3D" parent="." unique_id=1139816692]
 transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -10.256, 18.249, -97)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneefels.glb"
 model_scale = Vector3(3, 3, 3)
 extra_offsets = PackedVector3Array()
 
-[node name="Schneefels9" type="Node3D" parent="." unique_id=620218654]
+[node name="Schneefels9" type="Node3D" parent="." unique_id=905859106]
 transform = Transform3D(0.6156615, 0, -0.7880107, 0, 1, 0, 0.7880107, 0, 0.6156615, 10.356, 18.249, -101)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneefels.glb"
 model_scale = Vector3(3, 3, 3)
 extra_offsets = PackedVector3Array()
 
-[node name="Schneebrocken1" type="Node3D" parent="." unique_id=440725118]
+[node name="Schneefels10" type="Node3D" parent="." unique_id=1667123613]
+transform = Transform3D(0.5591929, 0, 0.82903755, 0, 1, 0, -0.82903755, 0, 0.5591929, -10.256, 18.249, -131)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(3, 3, 3)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels11" type="Node3D" parent="." unique_id=763505991]
+transform = Transform3D(0.5591929, 0, -0.82903755, 0, 1, 0, 0.82903755, 0, 0.5591929, 10.2856, 18.0724, -138)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(2.8, 2.8, 2.8)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels12" type="Node3D" parent="." unique_id=1192793723]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -9.356, 27.249, -160)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(3, 3, 3)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneefels13" type="Node3D" parent="." unique_id=1998727550]
+transform = Transform3D(0.5877853, 0, -0.809017, 0, 1, 0, 0.809017, 0, 0.5877853, 9.2856, 27.0724, -166)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneefels.glb"
+model_scale = Vector3(2.8, 2.8, 2.8)
+extra_offsets = PackedVector3Array()
+
+[node name="Schneebrocken1" type="Node3D" parent="." unique_id=1558212307]
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -2.2, 0, 7.5)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneebrocken.glb"
@@ -123,14 +161,14 @@ model_scale = Vector3(0.9, 0.9, 0.9)
 model_offset = Vector3(0, 0.492, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="Kollision" type="StaticBody3D" parent="Schneebrocken1" unique_id=50511087]
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken1" unique_id=1399156681]
 metadata/footstep_surface = "stone"
 
-[node name="@CollisionShape3D@2" type="CollisionShape3D" parent="Schneebrocken1/Kollision" unique_id=1272134950]
+[node name="@CollisionShape3D@2" type="CollisionShape3D" parent="Schneebrocken1/Kollision" unique_id=1541884709]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5202, 0)
 shape = SubResource("BoxShape3D_l37uv")
 
-[node name="Schneebrocken2" type="Node3D" parent="." unique_id=887581699]
+[node name="Schneebrocken2" type="Node3D" parent="." unique_id=1743615758]
 transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, 3.2, 7, -40.6)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneebrocken.glb"
@@ -138,14 +176,14 @@ model_scale = Vector3(0.8, 0.8, 0.8)
 model_offset = Vector3(0, 0.424, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="Kollision" type="StaticBody3D" parent="Schneebrocken2" unique_id=1294541630]
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken2" unique_id=158227078]
 metadata/footstep_surface = "stone"
 
-[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="Schneebrocken2/Kollision" unique_id=1618676161]
+[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="Schneebrocken2/Kollision" unique_id=1710026571]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46240002, 0)
 shape = SubResource("BoxShape3D_asuek")
 
-[node name="Schneebrocken3" type="Node3D" parent="." unique_id=628465172]
+[node name="Schneebrocken3" type="Node3D" parent="." unique_id=1653157948]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -6.6, 16, -103)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneebrocken.glb"
@@ -153,14 +191,14 @@ model_scale = Vector3(1.1, 1.1, 1.1)
 model_offset = Vector3(0, 0.628, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="Kollision" type="StaticBody3D" parent="Schneebrocken3" unique_id=256873738]
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken3" unique_id=937333765]
 metadata/footstep_surface = "stone"
 
-[node name="@CollisionShape3D@4" type="CollisionShape3D" parent="Schneebrocken3/Kollision" unique_id=338787836]
+[node name="@CollisionShape3D@4" type="CollisionShape3D" parent="Schneebrocken3/Kollision" unique_id=2108035969]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6358, 0)
 shape = SubResource("BoxShape3D_le8pl")
 
-[node name="Schneebrocken4" type="Node3D" parent="." unique_id=1019984364]
+[node name="Schneebrocken4" type="Node3D" parent="." unique_id=1741980789]
 transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 6.4, 16, -96.5)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneebrocken.glb"
@@ -168,14 +206,14 @@ model_scale = Vector3(0.9, 0.9, 0.9)
 model_offset = Vector3(0, 0.492, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="Kollision" type="StaticBody3D" parent="Schneebrocken4" unique_id=1019047587]
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken4" unique_id=1470551836]
 metadata/footstep_surface = "stone"
 
-[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="Schneebrocken4/Kollision" unique_id=1931172385]
+[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="Schneebrocken4/Kollision" unique_id=639146650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5202, 0)
 shape = SubResource("BoxShape3D_h6faa")
 
-[node name="Schneebrocken5" type="Node3D" parent="." unique_id=2007249655]
+[node name="Schneebrocken5" type="Node3D" parent="." unique_id=1817958502]
 transform = Transform3D(0.76604444, 0, -0.6427876, 0, 1, 0, 0.6427876, 0, 0.76604444, -3.1, 16, -86)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/schneebrocken.glb"
@@ -183,14 +221,29 @@ model_scale = Vector3(0.7, 0.7, 0.7)
 model_offset = Vector3(0, 0.356, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="Kollision" type="StaticBody3D" parent="Schneebrocken5" unique_id=564594526]
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken5" unique_id=325359787]
 metadata/footstep_surface = "stone"
 
-[node name="@CollisionShape3D@6" type="CollisionShape3D" parent="Schneebrocken5/Kollision" unique_id=1083062062]
+[node name="@CollisionShape3D@6" type="CollisionShape3D" parent="Schneebrocken5/Kollision" unique_id=993549657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4046, 0)
 shape = SubResource("BoxShape3D_uflnu")
 
-[node name="Eisbaum1" type="Node3D" parent="." unique_id=893489410]
+[node name="Schneebrocken6" type="Node3D" parent="." unique_id=1359658381]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, 5.6, 25, -158)
+script = ExtResource("1_xwyel")
+glb_path = "res://assets/level6/schneebrocken.glb"
+model_scale = Vector3(0.9, 0.9, 0.9)
+model_offset = Vector3(0, 0.492, 0)
+extra_offsets = PackedVector3Array()
+
+[node name="Kollision" type="StaticBody3D" parent="Schneebrocken6" unique_id=1030844061]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="Schneebrocken6/Kollision" unique_id=294423023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5202, 0)
+shape = SubResource("BoxShape3D_2wu0v")
+
+[node name="Eisbaum1" type="Node3D" parent="." unique_id=163987441]
 transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 2.5, 0, 8.5)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/eisbaum.glb"
@@ -198,14 +251,14 @@ model_scale = Vector3(2.2, 2.2, 2.2)
 model_offset = Vector3(0, 2.0444, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="Kollision" type="StaticBody3D" parent="Eisbaum1" unique_id=1920178041]
+[node name="Kollision" type="StaticBody3D" parent="Eisbaum1" unique_id=1554479107]
 metadata/footstep_surface = "stone"
 
-[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="Eisbaum1/Kollision" unique_id=1053951074]
+[node name="@CollisionShape3D@8" type="CollisionShape3D" parent="Eisbaum1/Kollision" unique_id=1769988243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6755201, 0)
-shape = SubResource("BoxShape3D_2wu0v")
+shape = SubResource("BoxShape3D_mthim")
 
-[node name="Eisbaum2" type="Node3D" parent="." unique_id=1416020270]
+[node name="Eisbaum2" type="Node3D" parent="." unique_id=961712656]
 transform = Transform3D(0.64278764, 0, -0.76604444, 0, 1, 0, 0.76604444, 0, 0.64278764, -3.4, 7, -41)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/eisbaum.glb"
@@ -213,14 +266,14 @@ model_scale = Vector3(2, 2, 2)
 model_offset = Vector3(0, 1.8540001, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="Kollision" type="StaticBody3D" parent="Eisbaum2" unique_id=458203618]
+[node name="Kollision" type="StaticBody3D" parent="Eisbaum2" unique_id=780504585]
 metadata/footstep_surface = "stone"
 
-[node name="@CollisionShape3D@8" type="CollisionShape3D" parent="Eisbaum2/Kollision" unique_id=997623880]
+[node name="@CollisionShape3D@9" type="CollisionShape3D" parent="Eisbaum2/Kollision" unique_id=837672417]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5232, 0)
-shape = SubResource("BoxShape3D_mthim")
+shape = SubResource("BoxShape3D_h41mj")
 
-[node name="Eisbaum3" type="Node3D" parent="." unique_id=285761633]
+[node name="Eisbaum3" type="Node3D" parent="." unique_id=1372347218]
 transform = Transform3D(-0.1736482, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, -0.1736482, -7, 16, -91)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/eisbaum.glb"
@@ -228,24 +281,24 @@ model_scale = Vector3(2.6, 2.6, 2.6)
 model_offset = Vector3(0, 2.4252, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="Kollision" type="StaticBody3D" parent="Eisbaum3" unique_id=1953431621]
+[node name="Kollision" type="StaticBody3D" parent="Eisbaum3" unique_id=1485873106]
 metadata/footstep_surface = "stone"
 
-[node name="@CollisionShape3D@9" type="CollisionShape3D" parent="Eisbaum3/Kollision" unique_id=2139889852]
+[node name="@CollisionShape3D@10" type="CollisionShape3D" parent="Eisbaum3/Kollision" unique_id=860451040]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.98016, 0)
-shape = SubResource("BoxShape3D_h41mj")
+shape = SubResource("BoxShape3D_bgwwn")
 
-[node name="Eisbaum4" type="Node3D" parent="." unique_id=37734603]
-transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 7.2, 16, -107)
+[node name="Eisbaum4" type="Node3D" parent="." unique_id=720006902]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 7.2, 16, -114)
 script = ExtResource("1_xwyel")
 glb_path = "res://assets/level6/eisbaum.glb"
 model_scale = Vector3(2.4, 2.4, 2.4)
 model_offset = Vector3(0, 2.2348, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="Kollision" type="StaticBody3D" parent="Eisbaum4" unique_id=1628726617]
+[node name="Kollision" type="StaticBody3D" parent="Eisbaum4" unique_id=1911279862]
 metadata/footstep_surface = "stone"
 
-[node name="@CollisionShape3D@10" type="CollisionShape3D" parent="Eisbaum4/Kollision" unique_id=184357750]
+[node name="@CollisionShape3D@11" type="CollisionShape3D" parent="Eisbaum4/Kollision" unique_id=1442652529]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8278401, 0)
-shape = SubResource("BoxShape3D_bgwwn")
+shape = SubResource("BoxShape3D_wmsk7")

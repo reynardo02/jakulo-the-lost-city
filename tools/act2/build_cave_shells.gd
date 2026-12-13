@@ -193,6 +193,7 @@ func _level_6() -> Node3D:
 	# Die Windfelsen reichen bis in die Passwand und über Kopfhöhe (früher dünne Finnen mit Spalt
 	# dahinter und flacher Moosplatte oben).
 	_crag(shells, "Windfels1", _aabb(2.7, 1.05, -19.7, 4.6, 6.5, -14.3))
+	_side_cave(shells)
 	_props_level_6(root)
 	return root
 
@@ -223,9 +224,20 @@ const PASS_PROFILE := [
 	[-74.0, 2.8, 2.8, 16.0, 16.0],     # hinter Wand 2 weitet sich der Pass schräg (keine Stufe)
 	[-76.0, 4.0, 4.0, 16.0, 16.0],
 	[-86.5, 4.0, 4.0, 16.0, 16.0],
-	[-88.5, 8.0, 8.2, 16.0, 16.0],   # Aussicht, rechts mit der Juwel-Eiswand bei x = 8
-	[-112.0, 8.0, 8.2, 16.0, 16.0],
+	[-88.5, 9.0, 9.0, 16.0, 16.0],     # Gletscherfeld (zwei Spalten, siehe build_act2.gd)
+	[-145.5, 9.0, 9.0, 16.0, 16.0],
+	[-147.2, 4.4, 4.4, 16.0, 16.0],    # Eisfall: Wand 3 (bis y 20,5), Absatz, Wand 4 (bis y 25)
+	[-147.8, 4.4, 4.4, 16.0, 20.5],
+	[-150.1, 4.4, 4.4, 20.5, 25.0],
+	[-154.3, 4.4, 4.4, 25.0, 25.0],
+	[-156.0, 8.0, 8.0, 25.0, 25.0],    # Aussicht mit Portal
+	[-180.0, 8.0, 8.0, 25.0, 25.0],
 ]
+const PASS_Z_END := -180.0
+## Durchgang in der linken Passwand zum Seitenweg (Schamane), als AABB in Weltkoordinaten.
+const SIDE_DOOR := AABB(Vector3(-8.5, 9.3, -65.4), Vector3(3.0, 3.3, 2.4))
+## Lücken in den unsichtbaren Passgrenzen: [Seite, z oben, z unten].
+const LIMIT_GAPS := [[-1.0, -62.75, -65.65]]   # Boxen ragen 0,25 m über ihr Ende
 ## Abstand Bodenkante -> Felsfuß und Höhe der Wand über dem höchsten Boden.
 const PASS_GAP := 0.75
 const PASS_RISE := 7.5
@@ -246,25 +258,56 @@ func _pass_limits(parent: Node) -> void:
 			var a: Array = rows[i - 1]
 			var b: Array = rows[i]
 			var col := 1 if side < 0.0 else 2
-			var pa := Vector2(side * (float(a[col]) + 0.3), float(a[0]))
-			var pb := Vector2(side * (float(b[col]) + 0.3), float(b[0]))
-			var length := pa.distance_to(pb)
-			if length < 0.01:
-				continue
 			var lo := minf(float(a[3]), float(b[3])) - 1.0
 			var hi := maxf(float(a[4]), float(b[4])) + 12.0
-			var shape := CollisionShape3D.new()
-			var box := BoxShape3D.new()
-			box.size = Vector3(0.5, hi - lo, length + 0.5)
-			shape.shape = box
-			var mid := (pa + pb) * 0.5
-			var dir := (pb - pa).normalized()
-			# Box liegt mit der Innenseite auf der Linie (0,3 m hinter der Bodenkante)
-			var outward := Vector2(side, 0.0)
-			var center := mid + outward * 0.25
-			shape.position = Vector3(center.x, (lo + hi) * 0.5, center.y)
-			shape.rotation.y = atan2(dir.x, dir.y)
-			body.add_child(shape)
+			var pa_full := Vector2(side * (float(a[col]) + 0.3), float(a[0]))
+			var pb_full := Vector2(side * (float(b[col]) + 0.3), float(b[0]))
+			for piece in _limit_pieces(side, pa_full, pb_full):
+				_limit_box(body, side, piece[0], piece[1], lo, hi)
+
+
+## Teilstücke einer Grenze ohne die Lücken aus LIMIT_GAPS.
+func _limit_pieces(side: float, pa: Vector2, pb: Vector2) -> Array:
+	var pieces := [[pa, pb]]
+	for gap in LIMIT_GAPS:
+		if float(gap[0]) != side:
+			continue
+		var g_hi := float(gap[1])
+		var g_lo := float(gap[2])
+		var out := []
+		for p in pieces:
+			var a: Vector2 = p[0]
+			var b: Vector2 = p[1]
+			var z_hi := maxf(a.y, b.y)
+			var z_lo := minf(a.y, b.y)
+			if g_lo >= z_hi or g_hi <= z_lo:
+				out.append(p)
+				continue
+			var at := func(z: float) -> Vector2: return a.lerp(b, (z - a.y) / (b.y - a.y))
+			if z_hi > g_hi:
+				out.append([at.call(z_hi), at.call(g_hi)])
+			if z_lo < g_lo:
+				out.append([at.call(g_lo), at.call(z_lo)])
+		pieces = out
+	return pieces
+
+
+func _limit_box(body: Node3D, side: float, pa: Vector2, pb: Vector2, lo: float, hi: float) -> void:
+	var length := pa.distance_to(pb)
+	if length < 0.01:
+		return
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, hi - lo, length + 0.5)
+	shape.shape = box
+	var mid := (pa + pb) * 0.5
+	var dir := (pb - pa).normalized()
+	# Box liegt mit der Innenseite auf der Linie (0,3 m hinter der Bodenkante)
+	var outward := Vector2(side, 0.0)
+	var center := mid + outward * 0.25
+	shape.position = Vector3(center.x, (lo + hi) * 0.5, center.y)
+	shape.rotation.y = atan2(dir.x, dir.y)
+	body.add_child(shape)
 
 
 func _pass_row(z: float) -> Array:
@@ -306,7 +349,7 @@ func _pass_floor(z: float) -> float:
 ## in den Abgrund zwischen Weg und Wand), läuft schräg zum Wandfuß und dann senkrecht hoch.
 func _pass_wall(parent: Node, node_name: String, side: float) -> void:
 	var z_start := 9.6
-	var z_end := -112.0
+	var z_end := PASS_Z_END
 	var nu := _steps(z_start - z_end)
 	var rows_wall := 24
 	var nv := rows_wall + 2
@@ -344,8 +387,23 @@ func _pass_wall(parent: Node, node_name: String, side: float) -> void:
 			positions[idx] = base + _displace(base, "wall") * damp
 			colors[idx] = _color(base, "wall")
 	var st := _new_tool()
-	_commit_grid(st, positions, colors, nu, nv, [])
+	_commit_grid(st, positions, colors, nu, nv, [SIDE_DOOR] if side < 0.0 else [])
 	_add_mesh(parent, node_name, st, MOUNTAIN_MAT, 140.0, true)
+
+
+## Seitenweg zum Schamanen: Spalte nach Westen und Höhle (Maße wie in build_act2.gd _seitenweg).
+## Die Röhren laufen im Builder entlang z; der Knoten ist um 90° gedreht (lokal z = Welt x).
+func _side_cave(parent: Node) -> void:
+	var side := Node3D.new()
+	side.name = "Seitenweg"
+	side.position = Vector3(-6.4, 0.0, -64.2)
+	side.rotation_degrees.y = 90.0
+	parent.add_child(side)
+	var floor_y := 9.7
+	_tunnel(side, "Spalte", -1.15, 1.15, -0.5, -11.6, floor_y, 2.9, false, false, 9999.0, 9999.0, [], 0.0, 0.6)
+	_tunnel(side, "Schamanenhoehle", -4.0, 4.0, -11.6, -21.6, floor_y, 5.0, false, false, 9999.0, 9999.0, [], 0.6, 0.6)
+	_cap(side, "HoehleNord", -11.6, -1, -4.0, 4.0, floor_y - 0.4, floor_y + 5.3, _door(1.0, floor_y, floor_y + 2.65), floor_y)
+	_cap(side, "HoehleEnde", -21.6, 1, -4.0, 4.0, floor_y - 0.4, floor_y + 5.3, AABB(), floor_y)
 
 
 ## Rückwand hinter dem Start: Fels quer über den Pass, damit man nicht ins Leere schaut.

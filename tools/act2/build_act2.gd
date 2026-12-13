@@ -1092,6 +1092,11 @@ func _level_6() -> Node3D:
 	_slab(root, "Windfels1", Vector3(3.2, 2.2, -17), Vector3(0.8, 2.2, 5), "", STONE)
 	_coin(root, Vector3(-1, 1.4, -10))
 	_coin(root, Vector3(1, 2.4, -20))
+	# Münzen für den Schamanen (15 für den Wirbel): bis zur Nische 12, im Seitenweg 6 weitere
+	for pos in [Vector3(0, 0.4, 6), Vector3(-1.5, 2.4, -24), Vector3(1.5, 2.4, -24), Vector3(-3, 7.4, -38),
+			Vector3(3, 7.4, -40), Vector3(-2, 7.6, -46), Vector3(-2, 8.2, -52), Vector3(1.5, 8.9, -63),
+			Vector3(0, 7.4, -36), Vector3(0, 8.9, -60)]:
+		_coin(root, pos)
 	_open_band(root, "VorWand1", -26, -34, -3, 3, 2.0, SNOW)
 	# Eiswände so breit wie der Pass (kein Umgehen) und hoch: Wand 1 5 m, Wand 2 6 m.
 	_ice_wall(root, "Wand1", Vector3(0, 2, -28), Vector3(6.4, 5, 2.35), 3)
@@ -1120,32 +1125,20 @@ func _level_6() -> Node3D:
 	_ice_wall(root, "Wand2", Vector3(0, 10, -70), Vector3(4.8, 6, 4.25), 4)
 	_open_band(root, "NachWand2", -74, -88, -4, 4, 16.0, SNOW)
 	_checkpoint(root, "l6_wand2", Vector3(0, 16.0, -84))
-	_open_band(root, "Aussicht", -88, -110, -8, 8, 16.0, SNOW)
-	_character(root, "Dorfbewohner", Vector3(2, 16.0, -96), "res://assets/village/villager.glb", Vector3(0, 160, 0), 1.7)
-	_character(root, "Kapitaen", Vector3(-2, 16.0, -96), "res://assets/prolog/captain.glb", Vector3(0, 200, 0), 1.8)
-	var vista := _area_box(root, "AussichtTrigger", Vector3(0, 17.0, -94), Vector3(8, 3, 3), "res://scripts/line_moment.gd")
-	vista.set("once_flag", "l6_vista_seen")
-	vista.set("note_id", "lost_city_glimpse")
-	vista.set("line", "Im Tal stehen die Tore. Das ist die verlorene Stadt.")
-	_city_silhouette(root)
-	_ice_wall(root, "WandJuwel", Vector3(8, 16.0, -92), Vector3(3, 4, 2.5), 3)
-	_jewel(root, "Juwel3", Vector3(8, 20.3, -93.2), "jewel_l6_3")
-	_coin(root, Vector3(0, 7.4, -36))
-	_coin(root, Vector3(0, 8.9, -60))
-	_coin(root, Vector3(0, 16.4, -100))
-	_portal(root, Vector3(0, 16.0, -104), "res://scenes/act2_end.tscn")
-	var icicle := (load("res://scenes/props/icicles.tscn") as PackedScene).instantiate()
-	# Eiszapfen hängen an der Oberkante der Juwel-Eiswand (früher schwebten sie über dem Weg)
-	icicle.position = Vector3(7.2, 19.95, -91.7)
-	icicle.set("extra_offsets", PackedVector3Array([Vector3(1.6, 0.05, 0)]))
-	root.add_child(icicle)
-	_kill(root, "Abgrund", Vector3(0, -8, -50), Vector3(40, 2, 140))
+	_seitenweg(root)
+	_gletscherfeld(root)
+	_eisfall(root)
+	_aussicht(root)
+	_kill(root, "Abgrund", Vector3(0, -8, -85), Vector3(60, 2, 210))
 	_dressing(root, "res://scenes/level6/pass_dressing.tscn", "FelsDressing")
 	# Meshy-Modelle (Eisfassaden, verschneite Felsen, Brocken, Bäume): tools/act2/build_pass_meshy.gd
 	_dressing(root, "res://scenes/level6/pass_meshy.tscn", "MeshyDeko")
 	var weather := Node3D.new()
 	weather.name = "PassWetter"
 	weather.set_script(load("res://scripts/pass_snow.gd"))
+	# Kein Schnee in Spalte und Schamanenhöhle
+	var shelters: Array[AABB] = [AABB(Vector3(CAVE_X1 - 1.0, SIDE_FLOOR - 2.0, SIDE_Z - CAVE_HALF - 1.0), Vector3(SIDE_X0 - 0.8 - CAVE_X1 + 1.0, 9.0, CAVE_HALF * 2.0 + 2.0))]
+	weather.set("shelters", shelters)
 	root.add_child(weather)
 	return root
 
@@ -1225,19 +1218,199 @@ func _ice_wall(parent: Node, node_name: String, pos: Vector3, size: Vector3, gri
 	parent.add_child(node)
 
 
+## Unsichtbarer Block (nur Kollision).
+func _collider_only(parent: Node, node_name: String, center: Vector3, size: Vector3) -> void:
+	var body := _static(parent, node_name, center, "stone")
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+
+
+## Seitenweg zum Schamanen: hinter einer rissigen Eisplatte neben dem Brunnen eine Spalte nach
+## Westen (x < 0), dahinter eine Höhle mit Feuerstelle. Fels und Decke: build_cave_shells.gd.
+const SIDE_Z := -64.2         # Mitte der Spalte (z)
+const SIDE_FLOOR := 9.7       # Boden von Spalte und Höhle
+const SIDE_X0 := -6.4         # Spalte beginnt in der Passwand
+const SIDE_X1 := -18.0        # Spalte endet, Höhle beginnt
+const CAVE_X1 := -28.0        # Rückwand der Höhle
+const CAVE_HALF := 4.0        # halbe Breite der Höhle (z)
+
+func _seitenweg(root: Node) -> void:
+	var plate := StaticBody3D.new()
+	plate.name = "Eisplatte"
+	plate.position = Vector3(-6.45, SIDE_FLOOR, SIDE_Z)
+	plate.rotation_degrees.y = 90.0   # lokales +z zeigt in den Pass (+x)
+	plate.set_script(load("res://scripts/breakable_ice.gd"))
+	plate.set("flag_name", "l6_eisplatte_offen")
+	var form := CollisionShape3D.new()
+	form.name = "Form"
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.6, 2.9, 0.4)
+	form.shape = box
+	form.position = Vector3(0, 1.45, 0)
+	plate.add_child(form)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Platte"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(2.7, 3.0, 0.35)
+	bm.material = _surface(ICE, 0.12)
+	mesh.mesh = bm
+	mesh.position = Vector3(0, 1.45, 0)
+	plate.add_child(mesh)
+	var area := Area3D.new()
+	area.name = "Bereich"
+	area.collision_layer = 0
+	area.collision_mask = 2
+	var ashape := CollisionShape3D.new()
+	var abox := BoxShape3D.new()
+	abox.size = Vector3(2.8, 2.4, 1.8)
+	ashape.shape = abox
+	ashape.position = Vector3(0, 1.2, 1.0)
+	area.add_child(ashape)
+	plate.add_child(area)
+	var glow := OmniLight3D.new()
+	glow.name = "Schimmer"
+	glow.light_color = Color(1.0, 0.62, 0.3)
+	glow.light_energy = 1.6
+	glow.omni_range = 4.5
+	glow.position = Vector3(0, 1.3, -1.4)
+	plate.add_child(glow)
+	root.add_child(plate)
+	# Boden der Spalte und der Höhle (Wände und Decke sind die Felsschalen)
+	# Nur Kollision: sichtbar ist der Felsboden der Schalen
+	_collider_only(root, "SeitenwegBoden", Vector3((SIDE_X0 + SIDE_X1) * 0.5 - 0.3, SIDE_FLOOR - 0.25, SIDE_Z), Vector3(SIDE_X0 - SIDE_X1 + 0.6, 0.5, 2.6))
+	_collider_only(root, "HoehleBoden", Vector3((SIDE_X1 + CAVE_X1) * 0.5, SIDE_FLOOR - 0.25, SIDE_Z), Vector3(SIDE_X1 - CAVE_X1 + 0.6, 0.5, CAVE_HALF * 2.0 + 0.6))
+	for i in 6:
+		var x := lerpf(SIDE_X0 - 1.8, CAVE_X1 + 3.5, float(i) / 5.0)
+		_coin(root, Vector3(x, SIDE_FLOOR + 0.5, SIDE_Z + (0.5 if i % 2 == 0 else -0.5)))
+	# Feuerstelle des Schamanen (er selbst kommt im nächsten Schritt)
+	var fire := Node3D.new()
+	fire.name = "Feuerstelle"
+	fire.position = Vector3(CAVE_X1 + 4.0, SIDE_FLOOR, SIDE_Z)
+	var flame := OmniLight3D.new()
+	flame.name = "Feuer"
+	flame.light_color = Color(1.0, 0.55, 0.25)
+	flame.light_energy = 2.2
+	flame.omni_range = 9.0
+	flame.shadow_enabled = true
+	flame.position = Vector3(0, 0.8, 0)
+	fire.add_child(flame)
+	var embers := MeshInstance3D.new()
+	embers.name = "Glut"
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.45
+	cyl.bottom_radius = 0.55
+	cyl.height = 0.18
+	var ember_mat := StandardMaterial3D.new()
+	ember_mat.albedo_color = Color(0.2, 0.08, 0.04)
+	ember_mat.emission_enabled = true
+	ember_mat.emission = Color(1.0, 0.35, 0.1)
+	ember_mat.emission_energy_multiplier = 1.5
+	cyl.material = ember_mat
+	embers.mesh = cyl
+	embers.position = Vector3(0, 0.09, 0)
+	fire.add_child(embers)
+	root.add_child(fire)
+	_checkpoint(root, "l6_schamane", Vector3(SIDE_X1 - 2.0, SIDE_FLOOR, SIDE_Z))
+
+
+## Gletscherfeld: 56 m offenes Eis auf y 16, zwei Gletscherspalten quer über das Feld.
+## Direkt geht es über schmale Eiszungen in der Mitte (dort stehen später die Eiswichte),
+## außen über Schneebrücken (Umweg, im Zickzack).
+const FIELD_Z0 := -88.0
+const FIELD_Z1 := -147.0
+const FIELD_HALF := 9.0
+const FIELD_Y := 16.0
+const CREVASSES := [
+	# [z Nordrand, z Südrand, Schneebrücke x0, x1]
+	[-104.0, -107.5, 6.0, 8.6],
+	[-124.0, -127.5, -8.6, -6.0],
+]
+
+func _gletscherfeld(root: Node) -> void:
+	var edges: Array[float] = [FIELD_Z0]
+	for c in CREVASSES:
+		edges.append(float(c[0]))
+		edges.append(float(c[1]))
+	edges.append(FIELD_Z1)
+	var piece := 0
+	var i := 0
+	while i < edges.size():
+		_open_band(root, "Gletscher%d" % piece, edges[i], edges[i + 1], -FIELD_HALF, FIELD_HALF, FIELD_Y, SNOW)
+		piece += 1
+		i += 2
+	var n := 1
+	for c in CREVASSES:
+		var z0 := float(c[0])
+		var z1 := float(c[1])
+		var mid := (z0 + z1) * 0.5
+		var gap := z0 - z1
+		# Eiszunge in der Mitte (direkter Weg) und Schneebrücke außen (Umweg)
+		_slab(root, "Eiszunge%d" % n, Vector3(0, FIELD_Y - 0.25, mid), Vector3(2.0, 0.5, gap + 0.2), "stone", ICE)
+		var bx0 := float(c[2])
+		var bx1 := float(c[3])
+		_slab(root, "Schneebruecke%d" % n, Vector3((bx0 + bx1) * 0.5, FIELD_Y - 0.25, mid), Vector3(bx1 - bx0, 0.5, gap + 0.2), "stone", SNOW)
+		# Spaltenwände aus Eis bis tief hinunter, unten der Tod
+		_slab(root, "SpalteNord%d" % n, Vector3(0, FIELD_Y - 4.0, z0 - 0.2), Vector3(FIELD_HALF * 2.0 + 1.5, 7.5, 0.4), "", ICE)
+		_slab(root, "SpalteSued%d" % n, Vector3(0, FIELD_Y - 4.0, z1 + 0.2), Vector3(FIELD_HALF * 2.0 + 1.5, 7.5, 0.4), "", ICE)
+		_kill(root, "SpalteGrund%d" % n, Vector3(0, FIELD_Y - 5.5, mid), Vector3(FIELD_HALF * 2.0 + 2.0, 2.0, gap))
+		n += 1
+	# Eissäulen gliedern das Feld; aus ihnen brechen später die Eiswichte
+	var k := 1
+	for p in [Vector3(-3.5, FIELD_Y, -96), Vector3(3.0, FIELD_Y, -116), Vector3(-2.5, FIELD_Y, -136), Vector3(4.5, FIELD_Y, -139)]:
+		var col := _static(root, "Eissaeule%d" % k, p, "")
+		k += 1
+		_shape_box(col, Vector3(1.4, 3.2, 1.4), Vector3(0, 1.6, 0), _surface(ICE, 0.15))
+	_checkpoint(root, "l6_gletscher", Vector3(0, FIELD_Y, -92))
+	for pos in [Vector3(-6, 16.4, -98), Vector3(7.3, 16.4, -105.8), Vector3(0, 16.4, -118), Vector3(-7.3, 16.4, -125.8), Vector3(5, 16.4, -142)]:
+		_coin(root, pos)
+
+
+## Eisfall: zwei Eiswände übereinander (je 4,5 m), dazwischen ein Absatz mit Juwel 3.
+func _eisfall(root: Node) -> void:
+	_ice_wall(root, "Wand3", Vector3(0, FIELD_Y, -148), Vector3(9.4, 4.5, 2.75), 3)
+	_jewel(root, "Juwel3", Vector3(2.6, FIELD_Y + 4.9, -149.4), "jewel_l6_3")
+	_ice_wall(root, "Wand4", Vector3(0, FIELD_Y + 4.5, -150.3), Vector3(9.4, 4.5, 4.0), 3)
+	_checkpoint(root, "l6_eisfall", Vector3(0, FIELD_Y, -144))
+
+
+## Aussicht mit Portal hinter dem Eisfall (Boden y 25).
+const VISTA_Y := 25.0
+const VISTA_Z0 := -154.2
+const VISTA_Z1 := -178.0
+
+func _aussicht(root: Node) -> void:
+	_open_band(root, "Aussicht", VISTA_Z0, VISTA_Z1, -8, 8, VISTA_Y, SNOW)
+	# Kante zum Tal: niedriger Schneewall, darüber eine unsichtbare Grenze (Blick bleibt frei)
+	_slab(root, "AussichtRand", Vector3(0, VISTA_Y + 0.4, VISTA_Z1 - 0.2), Vector3(16.6, 0.8, 0.4), "stone", SNOW)
+	_collider_only(root, "AussichtGrenze", Vector3(0, VISTA_Y + 2.5, VISTA_Z1 - 0.2), Vector3(16.6, 5.0, 0.4))
+	_character(root, "Dorfbewohner", Vector3(2, VISTA_Y, -162), "res://assets/village/villager.glb", Vector3(0, 160, 0), 1.7)
+	_character(root, "Kapitaen", Vector3(-2, VISTA_Y, -162), "res://assets/prolog/captain.glb", Vector3(0, 200, 0), 1.8)
+	var vista := _area_box(root, "AussichtTrigger", Vector3(0, VISTA_Y + 1.0, -160), Vector3(8, 3, 3), "res://scripts/line_moment.gd")
+	vista.set("once_flag", "l6_vista_seen")
+	vista.set("note_id", "lost_city_glimpse")
+	vista.set("line", "Im Tal stehen die Tore. Das ist die verlorene Stadt.")
+	_city_silhouette(root)
+	_coin(root, Vector3(0, VISTA_Y + 0.4, -166))
+	_portal(root, Vector3(0, VISTA_Y, -170), "res://scenes/act2_end.tscn")
+
+
 func _city_silhouette(parent: Node) -> void:
 	# Tor aus Level 1 als Umriss links neben dem Portal (dort ist die Sicht vom Aussichtspunkt
 	# frei), Säulen daneben, ein gedämpft grünes Tal darunter. Nur Kulisse, keine Kollision.
 	var holder := Node3D.new()
 	holder.name = "StadtFerne"
-	holder.position = Vector3(0, 5, -185)
+	# Wie früher 7,2 m unter der Aussicht und 81 m hinter ihrem Anfang
+	holder.position = Vector3(0, VISTA_Y - 7.2, VISTA_Z0 - 97.0)
 	parent.add_child(holder)
 	for entry in [
-			["Tor", "res://assets/ruins/gate_realistic.glb", 18.0, Vector3(-15, 8.57, 0), 8.0],
-			["SaeuleL1", "res://assets/ruins/pillar.glb", 3.4, Vector3(-27, 0, 4), -4.0],
-			["SaeuleR1", "res://assets/ruins/pillar.glb", 3.4, Vector3(15, 0, -2), 6.0],
-			["SaeuleL2", "res://assets/ruins/pillar.glb", 2.6, Vector3(-36, 0, 10), -12.0],
-			["SaeuleR2", "res://assets/ruins/ruin_pillar_broken.glb", 10.0, Vector3(22, 4.76, 4), 20.0]]:
+			["Tor", "res://assets/ruins/gate_realistic.glb", 18.0, Vector3(-15, 8.57, 0), -8.0],
+			["SaeuleL1", "res://assets/ruins/pillar.glb", 3.4, Vector3(-27, 0, 4), 4.0],
+			["SaeuleR1", "res://assets/ruins/pillar.glb", 3.4, Vector3(15, 0, -2), -6.0],
+			["SaeuleL2", "res://assets/ruins/pillar.glb", 2.6, Vector3(-36, 0, 10), 12.0],
+			["SaeuleR2", "res://assets/ruins/ruin_pillar_broken.glb", 10.0, Vector3(22, 4.76, 4), -20.0]]:
 		var model := (load(entry[1]) as PackedScene).instantiate() as Node3D
 		model.name = entry[0]
 		model.scale = Vector3.ONE * float(entry[2])

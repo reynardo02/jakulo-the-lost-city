@@ -21,7 +21,7 @@ func _initialize() -> void:
 	root.name = "MeshyDeko"
 	# Eisfassaden: [Position der Eiswand, Breite, Höhe]. Die Vorderseite steht 7 cm vor der
 	# Eisfläche (z = 0,225), die Zapfen oben hängen über die Kante.
-	for wall in [["Wand1", Vector3(0, 2, -28), 6.4, 5.0], ["Wand2", Vector3(0, 10, -70), 4.8, 6.0], ["WandJuwel", Vector3(8, 16, -92), 3.0, 4.0]]:
+	for wall in [["Wand1", Vector3(0, 2, -28), 6.4, 5.0], ["Wand2", Vector3(0, 10, -70), 4.8, 6.0], ["Wand3", Vector3(0, 16, -148), 9.4, 4.5], ["Wand4", Vector3(0, 20.5, -150.3), 9.4, 4.5]]:
 		var size := Vector3(float(wall[2]) / (EISWAND_HALF.x * 2.0), float(wall[3]) / (EISWAND_HALF.y * 2.0), 0.6)
 		var pos: Vector3 = wall[1] + Vector3(0, float(wall[3]) * 0.5, 0.225 + 0.07 - EISWAND_HALF.z * size.z)
 		_prop(root, "Fassade" + String(wall[0]), EISWAND, pos, size, 0.0, Vector3.ZERO)
@@ -36,6 +36,10 @@ func _initialize() -> void:
 		[4.9, 16.0, -83.0, 1, 2.6, -6.0],
 		[-8.9, 16.0, -97.0, -1, 3.0, 0.0],
 		[9.0, 16.0, -101.0, 1, 3.0, 8.0],
+		[-8.9, 16.0, -131.0, -1, 3.0, -4.0],
+		[9.0, 16.0, -138.0, 1, 2.8, 4.0],
+		[-8.0, 25.0, -160.0, -1, 3.0, 0.0],
+		[8.0, 25.0, -166.0, 1, 2.8, 6.0],
 	]
 	var n := 1
 	for r in rocks:
@@ -53,6 +57,7 @@ func _initialize() -> void:
 		[Vector3(-6.6, 16.0, -103.0), 1.1, 70.0],
 		[Vector3(6.4, 16.0, -96.5), 0.9, 15.0],
 		[Vector3(-3.1, 16.0, -86.0), 0.7, -40.0],
+		[Vector3(5.6, 25.0, -158.0), 0.9, 10.0],
 	]
 	n = 1
 	for b in boulders:
@@ -65,7 +70,7 @@ func _initialize() -> void:
 		[Vector3(2.5, 0.0, 8.5), 2.2, 20.0],
 		[Vector3(-3.4, 7.0, -41.0), 2.0, -50.0],
 		[Vector3(-7.0, 16.0, -91.0), 2.6, 100.0],
-		[Vector3(7.2, 16.0, -107.0), 2.4, -30.0],
+		[Vector3(7.2, 16.0, -114.0), 2.4, -30.0],
 	]
 	n = 1
 	for t in trees:
