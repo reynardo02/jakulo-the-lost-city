@@ -191,6 +191,9 @@ func villager_say(index: int) -> void:
 			else "Trotzdem: Zwischen den Wurzeln liegt jetzt ein Gang frei.",
 		"Er führt tief unter den Dschungel. Dort beginnt der Weg zur Stadt. Viel Glück!" if freed
 			else "Geh schon. Was dich da unten erwartet, ist nicht mehr meine Sache.",
+		# Beide Wege: Er kündigt das Wiedersehen in Level 4 an (dort gibt er die Fackel).
+		"Wir sehen uns wieder, Fremder. Darauf kannst du dich verlassen." if freed
+			else "Aber glaub nicht, dass du mich los bist. Wir sehen uns wieder.",
 	]
 	var cutscene := get_node(end_cutscene)
 	if index >= 0 and index < lines.size():
