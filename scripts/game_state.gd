@@ -173,11 +173,11 @@ const NOTES := {
 	},
 	"shaman_hint": {
 		"title": "Spuren im Schnee",
-		"text": "Beim Brunnen führen halb verwehte Fußspuren vom Weg weg, zu einer rissigen Eisplatte in der Felswand. Eine Hälfte steht schon halb offen, durch den Spalt flackert es warm, und Rauch quillt heraus. Wohnt da oben jemand? Rissiges Eis gibt unter dem Pickel nach.",
+		"text": "Beim Brunnen führen halb verwehte Fußspuren vom Weg weg, zu einem verschütteten Durchgang in der Felswand. Jemand hat ein rotes Kreuz auf das Geröll gemalt, durch die Ritzen flackert es warm, und Rauch quillt heraus. Wohnt da oben jemand? Ein Kreuz heißt: Hier hilft Dynamit.",
 	},
 	"shaman": {
 		"title": "Der Schamane",
-		"text": "Hinter der Eisplatte am Brunnen wohnt ein alter Schamane an seinem Feuer. Er nimmt Münzen und gibt dafür Tränke und lehrt mich Dinge. Was ich kaufe, behalte ich.",
+		"text": "Hinter dem gesprengten Geröll am Brunnen wohnt ein alter Schamane an seinem Feuer. Er nimmt Münzen und gibt dafür Tränke und lehrt mich Dinge. Was ich kaufe, behalte ich.",
 	},
 	"spin_attack": {
 		"title": "Der Pickel-Wirbel",

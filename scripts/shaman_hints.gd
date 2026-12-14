@@ -1,10 +1,10 @@
 extends Node3D
 ## Versteckte Hinweise auf die Höhle des Schamanen (Level 6, Paul 14.12.): Wer genau hinsieht,
 ## soll sie finden können, ohne dass ein Schild hinzeigt.
-## - Halb verwehte Fußspuren führen vom Weg (`trail_from`) zur rissigen Eisplatte (`trail_to`).
-## - Hinter der Platte flackert warmes Licht (das Licht "Schimmer" der Platte, `glow_light`).
-## - Aus dem Riss der halb offenen Platte (`smoke_at`) quillt Rauch vom Feuer dahinter, und
-##   warmes Licht fällt durch den Spalt auf den Schnee davor (`crack_light_at`).
+## - Halb verwehte Fußspuren führen vom Weg (`trail_from`) zum verschütteten Durchgang mit rotem Kreuz (`trail_to`).
+## - Hinter dem Geröll flackert warmes Licht (das Licht "Schimmer" der Sprengwand, `glow_light`).
+## - Aus einer Ritze oben im Geröll (`smoke_at`) quillt Rauch vom Feuer dahinter, und
+##   warmes Licht fällt durch die Ritzen auf den Schnee davor (`crack_light_at`).
 ## - Wer bei den Spuren steht, schreibt eine Notiz ins Buch (`note_id`).
 ## Alles wird zur Laufzeit gebaut; die Szene enthält nur diesen Knoten.
 
@@ -12,13 +12,13 @@ extends Node3D
 @export var trail_to := Vector3(-5.6, 9.7, -64.2)
 @export var steps := 10
 @export var glow_light: NodePath
-## Riss in der Mitte der Eisplatte; die Passwände sind zu hoch, um Rauch über der Höhle zu sehen.
-@export var smoke_at := Vector3(-6.2, 11.0, -64.2)
+## Ritze oben im Geröll; die Passwände sind zu hoch, um Rauch über der Höhle zu sehen.
+@export var smoke_at := Vector3(-5.9, 12.3, -64.2)
 ## Warmes Licht im Spalt, fällt auf den Schnee vor der Platte.
 @export var crack_light_at := Vector3(-5.7, 10.6, -64.2)
 @export var note_id := "shaman_hint"
 @export var note_radius := 2.5
-## Mesh der Eisplatte: bekommt einen warm flackernden Schein (Feuer dahinter).
+## Optional: Mesh, das einen warm flackernden Schein bekommt (Feuer dahinter). Leer = keiner.
 @export var plate_mesh: NodePath
 
 var _warm: StandardMaterial3D
@@ -64,7 +64,7 @@ func _process(delta: float) -> void:
 	_warm.albedo_color = Color(1.0, 0.42, 0.12) * (0.14 + 0.16 * f)
 
 
-## Abwechselnd linke und rechte Sohle, flach auf den Schnee gelegt, zur Platte hin dünner.
+## Abwechselnd linke und rechte Sohle, flach auf den Schnee gelegt, zum Durchgang hin dünner.
 func _footprints() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -125,7 +125,7 @@ func _smoke() -> void:
 	smoke.lifetime = 4.5
 	smoke.preprocess = 4.5
 	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	smoke.emission_box_extents = Vector3(0.15, 1.3, 0.2)   # entlang des Risses
+	smoke.emission_box_extents = Vector3(0.15, 0.2, 0.9)   # entlang der Ritze oben im Geröll
 	smoke.direction = Vector3.UP
 	smoke.spread = 8.0
 	smoke.initial_velocity_min = 0.45

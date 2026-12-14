@@ -1,5 +1,5 @@
 extends SceneTree
-## Bilder vom Schamanen (Level 6, Höhle hinter der Eisplatte), seinem Laden und dem Pickel-Wirbel.
+## Bilder vom Schamanen (Level 6, Höhle hinter der Sprengwand), seinem Laden und dem Pickel-Wirbel.
 ## Aufruf: xvfb-run -a godot --path . --script res://tools/preview_shaman.gd -- <ordner>
 
 func _initialize() -> void:
@@ -28,7 +28,7 @@ func _run() -> void:
 	state.coins = 27
 	state.grant_bottle()
 	state.add_item("ice_axe")
-	state.set_flag("l6_eisplatte_offen")
+	state.set_flag("l6_schamane_gesprengt")
 	var scene: Node3D = load("res://scenes/level_6.tscn").instantiate()
 	root.add_child(scene)
 	current_scene = scene

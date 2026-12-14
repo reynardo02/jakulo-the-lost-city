@@ -1,5 +1,5 @@
 extends Node3D
-## Schamane mit Laden (Level 6, Höhle hinter der Eisplatte; später auch woanders).
+## Schamane mit Laden (Level 6, Höhle hinter der Sprengwand; später auch woanders).
 ## Wer in seiner Nähe "interact" drückt, öffnet den Laden (shop_dialog.gd). Nach jedem Kauf
 ## öffnet er sich wieder, bis man "Gehen" wählt.
 ## Angebote (`offers`): spin_attack (Pickel-Wirbel), bottle_potion (Flasche auf 2 Schlucke),
