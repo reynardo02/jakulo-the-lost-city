@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" path="res://scenes/level6/pass_meshy.tscn" id="34_18fhr"]
 [ext_resource type="Script" path="res://scripts/pass_snow.gd" id="35_normp"]
 [ext_resource type="Script" path="res://scripts/shaman_hints.gd" id="36_shint"]
+[ext_resource type="ArrayMesh" path="res://assets/level6/eisplatte_riss.res" id="37_eriss"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_j2nue"]
 sky_top_color = Color(0.36, 0.52, 0.74, 1)
@@ -567,17 +568,8 @@ size = Vector3(0.35, 0.4, 14)
 [sub_resource type="BoxShape3D" id="BoxShape3D_bci4m"]
 size = Vector3(2.6, 2.9, 0.4)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_jvthq"]
-render_priority = 0
-shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
-
-[sub_resource type="BoxMesh" id="BoxMesh_3ljwc"]
-material = SubResource("ShaderMaterial_jvthq")
-size = Vector3(2.7, 3, 0.35)
+[sub_resource type="BoxShape3D" id="BoxShape3D_fluegel"]
+size = Vector3(1.4, 2.9, 0.25)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bjv8j"]
 size = Vector3(2.8, 2.4, 1.8)
@@ -1625,9 +1617,13 @@ flag_name = "l6_eisplatte_offen"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 shape = SubResource("BoxShape3D_bci4m")
 
+[node name="FormFluegel" type="CollisionShape3D" parent="Eisplatte" unique_id=1780149533]
+transform = Transform3D(0.9135, 0, 0.4067, 0, 1, 0, -0.4067, 0, 0.9135, 0.798, 1.45, 0.293)
+shape = SubResource("BoxShape3D_fluegel")
+
 [node name="Platte" type="MeshInstance3D" parent="Eisplatte" unique_id=192743985]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
-mesh = SubResource("BoxMesh_3ljwc")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+mesh = ExtResource("37_eriss")
 
 [node name="Bereich" type="Area3D" parent="Eisplatte" unique_id=1921964467]
 collision_layer = 0

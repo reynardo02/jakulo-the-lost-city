@@ -3,7 +3,8 @@ extends Node3D
 ## soll sie finden können, ohne dass ein Schild hinzeigt.
 ## - Halb verwehte Fußspuren führen vom Weg (`trail_from`) zur rissigen Eisplatte (`trail_to`).
 ## - Hinter der Platte flackert warmes Licht (das Licht "Schimmer" der Platte, `glow_light`).
-## - Aus der Ritze über der Platte (`smoke_at`) zieht dünner Rauch vom Feuer dahinter.
+## - Aus dem Riss der halb offenen Platte (`smoke_at`) quillt Rauch vom Feuer dahinter, und
+##   warmes Licht fällt durch den Spalt auf den Schnee davor (`crack_light_at`).
 ## - Wer bei den Spuren steht, schreibt eine Notiz ins Buch (`note_id`).
 ## Alles wird zur Laufzeit gebaut; die Szene enthält nur diesen Knoten.
 
@@ -11,8 +12,10 @@ extends Node3D
 @export var trail_to := Vector3(-5.6, 9.7, -64.2)
 @export var steps := 10
 @export var glow_light: NodePath
-## Oberkante der Eisplatte; die Passwände sind zu hoch, um Rauch über der Höhle zu sehen.
-@export var smoke_at := Vector3(-6.35, 12.5, -64.2)
+## Riss in der Mitte der Eisplatte; die Passwände sind zu hoch, um Rauch über der Höhle zu sehen.
+@export var smoke_at := Vector3(-6.2, 11.0, -64.2)
+## Warmes Licht im Spalt, fällt auf den Schnee vor der Platte.
+@export var crack_light_at := Vector3(-5.7, 10.6, -64.2)
 @export var note_id := "shaman_hint"
 @export var note_radius := 2.5
 ## Mesh der Eisplatte: bekommt einen warm flackernden Schein (Feuer dahinter).
@@ -21,7 +24,7 @@ extends Node3D
 var _warm: StandardMaterial3D
 var _t := 0.0
 
-const PRINT_COLOR := Color(0.42, 0.55, 0.72, 0.55)
+const PRINT_COLOR := Color(0.36, 0.48, 0.66, 0.75)
 
 
 func _ready() -> void:
@@ -32,13 +35,14 @@ func _ready() -> void:
 	var light := get_node_or_null(glow_light) as Light3D
 	if light and light.get_script() == null:
 		light.set_script(load("res://scripts/flicker_light.gd"))
-		light.set("strength", 0.35)
+		light.set("strength", 0.45)
 		light.set("speed", 7.0)
 		light.set("wobble", 0.08)
 		# set_script setzt _ready nicht neu in Gang, wenn der Knoten schon im Baum ist
 		if light.is_inside_tree():
 			light.call("_ready")
 	_note_area()
+	_crack_light()
 	var plate := get_node_or_null(plate_mesh) as MeshInstance3D
 	if plate:
 		_warm = StandardMaterial3D.new()
@@ -57,7 +61,7 @@ func _process(delta: float) -> void:
 		return
 	_t += delta * 6.0
 	var f := 0.5 + 0.3 * sin(_t) + 0.2 * sin(_t * 2.7 + 1.3)
-	_warm.albedo_color = Color(1.0, 0.42, 0.12) * (0.1 + 0.12 * f)
+	_warm.albedo_color = Color(1.0, 0.42, 0.12) * (0.14 + 0.16 * f)
 
 
 ## Abwechselnd linke und rechte Sohle, flach auf den Schnee gelegt, zur Platte hin dünner.
@@ -117,16 +121,16 @@ func _sole_texture() -> ImageTexture:
 func _smoke() -> void:
 	var smoke := CPUParticles3D.new()
 	smoke.name = "Rauch"
-	smoke.amount = 14
+	smoke.amount = 34
 	smoke.lifetime = 4.5
 	smoke.preprocess = 4.5
 	smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	smoke.emission_box_extents = Vector3(0.1, 0.05, 1.1)
+	smoke.emission_box_extents = Vector3(0.15, 1.3, 0.2)   # entlang des Risses
 	smoke.direction = Vector3.UP
 	smoke.spread = 8.0
-	smoke.initial_velocity_min = 0.35
-	smoke.initial_velocity_max = 0.55
-	smoke.gravity = Vector3(0.12, 0.08, 0.0)   # zieht leicht in den Pass
+	smoke.initial_velocity_min = 0.45
+	smoke.initial_velocity_max = 0.75
+	smoke.gravity = Vector3(0.35, 0.12, 0.0)   # zieht aus dem Riss in den Pass
 	smoke.scale_amount_min = 1.0
 	smoke.scale_amount_max = 1.6
 	var grow := Curve.new()
@@ -135,11 +139,11 @@ func _smoke() -> void:
 	smoke.scale_amount_curve = grow
 	var fade := Gradient.new()
 	fade.set_color(0, Color(0.9, 0.88, 0.86, 0.0))
-	fade.add_point(0.15, Color(0.88, 0.86, 0.84, 0.75))
+	fade.add_point(0.12, Color(0.78, 0.76, 0.74, 0.95))
 	fade.set_color(fade.get_point_count() - 1, Color(0.92, 0.92, 0.94, 0.0))
 	smoke.color_ramp = fade
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.8, 0.8)
+	quad.size = Vector2(1.1, 1.1)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -150,6 +154,21 @@ func _smoke() -> void:
 	smoke.mesh = quad
 	add_child(smoke)
 	smoke.global_position = smoke_at
+
+
+func _crack_light() -> void:
+	var light := OmniLight3D.new()
+	light.name = "SpaltLicht"
+	light.light_color = Color(1.0, 0.55, 0.25)
+	light.light_energy = 1.4
+	light.omni_range = 3.2
+	light.set_script(load("res://scripts/flicker_light.gd"))
+	light.set("strength", 0.4)
+	light.set("speed", 8.0)
+	light.set("wobble", 0.06)
+	add_child(light)
+	light.global_position = crack_light_at
+	light.call("_ready")   # Grundlage fürs Flackern erst nach dem Platzieren
 
 
 func _puff_texture() -> GradientTexture2D:

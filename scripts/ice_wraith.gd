@@ -352,7 +352,7 @@ func _strike(player: CharacterBody3D) -> void:
 	var dy := absf(to_player.y)
 	to_player.y = 0.0
 	# Wer während des Ausholens aus dem Ring gegangen ist, wird verfehlt.
-	if to_player.length() <= strike_radius + 0.35 and dy < 2.0:
+	if to_player.length() <= strike_radius + 0.35 and dy < 2.0 and not _rolling(player):
 		GameState.hurt(player, "Der Eiswicht schlägt zu!")
 		var push := player.global_position - global_position
 		push.y = 0.0
@@ -590,7 +590,7 @@ static func _icicle_lands(level: Node, at: Vector3, radius: float) -> void:
 	var flat := player.global_position - at
 	var dy := absf(flat.y)
 	flat.y = 0.0
-	if flat.length() <= radius + 0.3 and dy < 1.8:
+	if flat.length() <= radius + 0.3 and dy < 1.8 and not (player.has_method("is_dodging") and player.is_dodging()):
 		GameState.hurt(player, "Ein Eiszapfen trifft dich!")
 		if player.has_method("knockback"):
 			var push := flat.normalized() if flat.length() > 0.05 else Vector3.FORWARD
@@ -1097,3 +1097,8 @@ func _fallback_model() -> Node3D:
 	core.position = Vector3(0, 1.25, 0.3)
 	root.add_child(core)
 	return root
+
+
+## Der Spieler rollt gerade unter dem Schlag weg.
+func _rolling(player: Node) -> bool:
+	return player.has_method("is_dodging") and player.is_dodging()

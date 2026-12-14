@@ -242,6 +242,7 @@ const ACTION_LABELS := {
 	"dynamite": ["G", "R1"],
 	"ice_axe": ["R", "R3"],
 	"kick": ["V", "L1"],
+	"dodge": ["UMSCHALT", "TOUCHPAD"],
 }
 
 var _hud_label: Label

@@ -15,7 +15,7 @@ const ANIM_RES := "res://assets/character/anims/roundhouse_kick.res"
 ## Die Animation dauert 2,7 s; vor TRIM steht er nur. Der Rest läuft SPEED-fach schneller.
 const SOURCE_LENGTH := 2.7
 const TRIM := 0.55
-const SPEED := 1.25
+const SPEED := 1.7
 const SOURCE_IMPACT := 1.47
 const KICK_TIME := (SOURCE_LENGTH - TRIM) / SPEED
 const IMPACT := (SOURCE_IMPACT - TRIM) / SPEED

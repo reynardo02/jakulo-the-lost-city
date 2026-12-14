@@ -1367,13 +1367,20 @@ func _seitenweg(root: Node) -> void:
 	form.shape = box
 	form.position = Vector3(0, 1.45, 0)
 	plate.add_child(form)
+	# Die halb offene rechte Hälfte (24° um ihre Außenkante zum Pass hin aufgeschwenkt)
+	var wing := CollisionShape3D.new()
+	wing.name = "FormFluegel"
+	var wing_box := BoxShape3D.new()
+	wing_box.size = Vector3(1.4, 2.9, 0.25)
+	wing.shape = wing_box
+	wing.rotation_degrees.y = 24.0
+	wing.position = Vector3(1.456, 1.45, 0) + Basis(Vector3.UP, deg_to_rad(24.0)) * Vector3(-0.72, 0, 0)
+	plate.add_child(wing)
 	var mesh := MeshInstance3D.new()
 	mesh.name = "Platte"
-	var bm := BoxMesh.new()
-	bm.size = Vector3(2.7, 3.0, 0.35)
-	bm.material = _surface(ICE, 0.12)
-	mesh.mesh = bm
-	mesh.position = Vector3(0, 1.45, 0)
+	# Meshy-Eisplatte, mittig gerissen, rechte Hälfte halb offen (tools/act2/extract_ice_plate.gd)
+	mesh.mesh = load("res://assets/level6/eisplatte_riss.res")
+	mesh.position = Vector3(0, -0.04, 0)
 	plate.add_child(mesh)
 	var area := Area3D.new()
 	area.name = "Bereich"

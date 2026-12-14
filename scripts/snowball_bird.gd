@@ -294,6 +294,8 @@ func _splat(point: Vector3, hits: bool) -> void:
 
 
 func _hit_player(dir: Vector3, wall: Node) -> void:
+	if _player.has_method("is_dodging") and _player.is_dodging():
+		return   # unter dem Ball weggerollt
 	var flat := Vector3(dir.x, 0, dir.z)
 	if flat.length() < 0.5:
 		flat = _player.global_position - global_position

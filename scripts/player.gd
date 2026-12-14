@@ -103,6 +103,10 @@ func _ready() -> void:
 	var kick := preload("res://scripts/kick_attack.gd").new()
 	kick.name = "Tritt"
 	add_child(kick)
+	# Ausweichrolle (Taste UMSCHALT / Touchpad)
+	var roll := preload("res://scripts/dodge_roll.gd").new()
+	roll.name = "Rolle"
+	add_child(roll)
 	
 func _unhandled_input(event: InputEvent) -> void:	
 	if event is InputEventMouseMotion:
@@ -301,6 +305,12 @@ func stagger(push: Vector3, time: float) -> void:
 
 
 ## Geduckt in einem Versteck (hohes Gras): Wachen sehen den Spieler dann nicht.
+## Mitten in der Ausweichrolle: Schneebälle, Eiswicht-Schläge und Eiszapfen treffen nicht.
+func is_dodging() -> bool:
+	var roll := get_node_or_null("Rolle")
+	return roll != null and roll.is_invulnerable()
+
+
 func is_hidden() -> bool:
 	return is_sneaking and hiding_zones > 0
 
