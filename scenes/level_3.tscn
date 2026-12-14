@@ -730,7 +730,7 @@ _data = {
 }
 
 [sub_resource type="Animation" id="Animation_ln7p6"]
-length = 13.6
+length = 16.6
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -738,10 +738,10 @@ tracks/0/path = NodePath("Camera:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 3.98, 4, 13.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 3.98, 4, 13.6, 16.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 22, -122), Vector3(0, 23, -121), Vector3(4.6, 2.2, -147), Vector3(3.6, 1.9, -145)]
+"values": [Vector3(0, 22, -122), Vector3(0, 23, -121), Vector3(4.6, 2.2, -147), Vector3(3.6, 1.9, -145), Vector3(3.3, 1.85, -144.4)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -750,10 +750,10 @@ tracks/1/path = NodePath("Camera:quaternion")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 3.98, 4, 13.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 3.98, 4, 13.6, 16.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Quaternion(0, 0.85989887, 0.5104645, 0), Quaternion(0, 0.85915166, 0.5117211, 0), Quaternion(-0.0070148264, 0.97396535, 0.030428078, 0.22453596), Quaternion(-0.004353236, 0.9725926, 0.018268881, 0.23175618)]
+"values": [Quaternion(0, 0.85989887, 0.5104645, 0), Quaternion(0, 0.85915166, 0.5117211, 0), Quaternion(-0.0070148264, 0.97396535, 0.030428078, 0.22453596), Quaternion(-0.004353236, 0.9725926, 0.018268881, 0.23175618), Quaternion(-0.004353236, 0.9725926, 0.018268881, 0.23175618)]
 }
 tracks/2/type = "method"
 tracks/2/imported = false
@@ -762,7 +762,7 @@ tracks/2/path = NodePath(".")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0.3, 3.9, 13.4),
+"times": PackedFloat32Array(0.3, 3.9, 16.4),
 "transitions": PackedFloat32Array(1, 1, 1),
 "values": [{
 "args": ["", "Die Schleusen schließen sich – das Wasser fließt ab."],
@@ -782,8 +782,8 @@ tracks/3/path = NodePath("../Ablauf")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(4, 4.4, 7.4, 10.4),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(4, 4.4, 7.4, 10.4, 13.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "values": [{
 "args": [],
 "method": &"show_ending"
@@ -795,6 +795,9 @@ tracks/3/keys = {
 "method": &"villager_say"
 }, {
 "args": [2],
+"method": &"villager_say"
+}, {
+"args": [3],
 "method": &"villager_say"
 }]
 }

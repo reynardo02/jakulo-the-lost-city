@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4_eopq1"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="5_sn22s"]
 [ext_resource type="PackedScene" path="res://assets/village/villager.glb" id="6_xcitd"]
-[ext_resource type="Script" path="res://scripts/line_moment.gd" id="7_okyxo"]
+[ext_resource type="Script" path="res://scripts/cutscene.gd" id="7_okyxo"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="8_qjmhf"]
 [ext_resource type="Script" path="res://scripts/checkpoint.gd" id="9_xs4lr"]
 [ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="10_oiyts"]
@@ -652,6 +652,75 @@ size = Vector3(2, 2, 2)
 [sub_resource type="BoxShape3D" id="BoxShape3D_tiw4f"]
 size = Vector3(40, 2, 180)
 
+[sub_resource type="Animation" id="Animation_l4gruss"]
+length = 11.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 11),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(1, 1.7, 5.6), Vector3(1.2, 1.65, 4.9)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera:quaternion")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 11),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Quaternion(-0.04002, -0.12208, -0.00493, 0.9917), Quaternion(-0.03289, -0.1341, -0.00445, 0.99041)]
+}
+tracks/2/type = "method"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(10.8),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"clear_text"
+}]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("..")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.2, 3.6, 5, 7.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"values": [{
+"args": [0],
+"method": &"villager_say"
+}, {
+"args": [1],
+"method": &"villager_say"
+}, {
+"args": [],
+"method": &"hand_over_torch"
+}, {
+"args": [2],
+"method": &"villager_say"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_l4gruss"]
+_data = {
+&"cutscene": SubResource("Animation_l4gruss")
+}
+
 [node name="Level4" type="Node3D" unique_id=838160049]
 script = ExtResource("1_hgnpj")
 
@@ -680,11 +749,15 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2, 0
 [node name="Model" type="Node3D" parent="Dorfbewohner" unique_id=299744961 instance=ExtResource("6_xcitd")]
 transform = Transform3D(1.0298328, 0, 0, 0, 1.0298328, 0, 0, 0, 1.0298328, 0, 0, 0)
 
-[node name="Begruessung" type="Node" parent="." unique_id=1990356184]
+[node name="Begruessung" type="Node3D" parent="." unique_id=1990356184]
 script = ExtResource("7_okyxo")
-once_flag = "l4_mouth_seen"
-line = "Hier, nimm meine Fackel. Sie geht nicht aus. Ich warte hier, unter der Erde kenne ich mich nicht aus."
-speaker = "Dorfbewohner"
+
+[node name="Camera" type="Camera3D" parent="Begruessung" unique_id=1990356185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.7, 5.6)
+fov = 55.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Begruessung" unique_id=1990356186]
+libraries/ = SubResource("AnimationLibrary_l4gruss")
 
 [node name="Mund" type="StaticBody3D" parent="." unique_id=1967621374]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
