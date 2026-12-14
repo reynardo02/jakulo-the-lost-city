@@ -77,6 +77,10 @@ const CROUCH_ANIM := "Crouch_Idle"
 ## Hände (Pickel) und Füße (Steigeisen) setzt danach die IK auf die echten Punkte an der Wand.
 const CLIMB_ANIM := "Ice_Climb"
 const CLIMB_ANIM_RES := "res://assets/character/anims/ice_climb.res"
+## Seitwärts an der Wand (links/rechts, um Schneebällen auszuweichen): so weit pro Druck (m).
+## Ein Schritt reicht aus dem Zielring des Geiers (snowball_bird.gd hit_radius 1,1 m).
+const TRAVERSE_STEP := 1.3
+const TRAVERSE_TIME := 0.4
 
 var _near := false
 var _climbing := false
@@ -111,6 +115,7 @@ var _facade_ready := false
 var _facade_mesh: TriangleMesh
 var _facade_xf := Transform3D.IDENTITY
 var _facade_inv := Transform3D.IDENTITY   # seitlicher Versatz des Kletterwegs (wo der Spieler die Wand greift)
+var _tween: Tween
 
 @onready var _area: Area3D = $Area
 
@@ -136,9 +141,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		let_go()
 		return
+	if _climbing and (event.is_action_pressed("move_left") or event.is_action_pressed("move_right")):
+		get_viewport().set_input_as_handled()
+		traverse(-1.0 if event.is_action_pressed("move_left") else 1.0)
+		return
 	if not event.is_action_pressed("ice_axe"):
 		return
 	if not _climbing and not _near:
+		return
+	# Zwei Wände übereinander (Eisfall): Während der Spieler noch über die Kante der unteren
+	# zieht, steht er schon im Bereich der oberen. Ein Druck dann darf die obere nicht greifen
+	# lassen, sonst gibt die untere ihn beim Aufstehen frei und die oberen Pickel bleiben in
+	# der Luft hängen (Paul, 14.12.). Der Druck gehört der Wand, an der er gerade hängt.
+	if not _climbing and _other_wall_busy():
 		return
 	get_viewport().set_input_as_handled()
 	if not GameState.has_item(required_item):
@@ -152,13 +167,20 @@ func _process(_delta: float) -> void:
 		_pose_axes()
 
 
+func _other_wall_busy() -> bool:
+	for wall in get_tree().get_nodes_in_group("ice_wall"):
+		if wall != self and wall.get("is_climbing"):
+			return true
+	return false
+
+
 ## Ein Zug nach oben. Beim ersten Mal greift der Spieler die Wand mit beiden Pickeln.
 func climb_step() -> void:
 	if _busy:
 		_queued = true
 		return
 	if not _climbing:
-		if not _grab():
+		if _other_wall_busy() or not _grab():
 			return
 	if _step >= _path.size():
 		return
@@ -167,6 +189,7 @@ func climb_step() -> void:
 	_busy = true
 	var last := _step >= _path.size()
 	var tween := create_tween()
+	_tween = tween
 	if last:
 		_mantle(tween, target)
 	else:
@@ -301,6 +324,67 @@ func let_go() -> void:
 	if is_instance_valid(_player):
 		_player.velocity = global_basis.z.normalized() * 1.5
 	_show()
+
+
+## Ein Schneeball trifft den Kletterer: Er fällt von der Wand, verliert aber kein Leben
+## (Paul, 14.12.). `push` = Stoß in Weltkoordinaten. Gibt true zurück, wenn er abfällt.
+func snowball_hit(push: Vector3) -> bool:
+	if not _climbing:
+		return false
+	_throw_off(push)
+	return true
+
+
+## Seitwärts an der Wand umgreifen (dir -1 = links, +1 = rechts, vom Spieler aus gesehen):
+## erst ein Pickel, dann der andere, der Körper schwingt mit. Nur zwischen zwei Zügen.
+func traverse(dir: float) -> bool:
+	if not _climbing or _busy or _step >= _path.size():
+		return false
+	var limit := _half_width() - 0.6
+	var target := clampf(_x_offset + dir * TRAVERSE_STEP, -limit, limit)
+	var delta := target - _x_offset
+	if absf(delta) < 0.05:
+		return false
+	_x_offset = target
+	for i in _path.size():
+		_path[i].x += delta
+	var feet := to_local(_player.global_position) + Vector3(delta, 0.0, 0.0)
+	_busy = true
+	var tween := create_tween()
+	_tween = tween
+	# Der Pickel in Laufrichtung greift zuerst um, der Körper schwingt hinüber, dann der andere.
+	var lead := 1 if dir > 0.0 else 0
+	var high := _anchor_for(feet, lead)
+	var low := _anchor_for(feet, 1 - lead) + Vector3(0, -step_height * 0.5, 0)
+	low.z = _face_z(low.x, low.y) - 0.06
+	_queue_swing(tween, lead, high)
+	tween.parallel().tween_property(_player, "global_position", to_global(feet), TRAVERSE_TIME) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for foot in 2:
+		_queue_kick(tween, foot, _foot_for(feet, foot, 0.12 + 0.1 * foot))
+	_queue_swing(tween, 1 - lead, low)
+	tween.finished.connect(func() -> void:
+		_busy = false
+		if _queued:
+			_queued = false
+			climb_step()
+	)
+	return true
+
+
+func _throw_off(push: Vector3) -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	_release()
+	if is_instance_valid(_player):
+		var out := global_basis.z.normalized() * 2.0
+		if _player.has_method("stagger"):
+			_player.stagger(push + out, 0.8)
+		elif _player.has_method("knockback"):
+			_player.knockback(push + out)
+		else:
+			_player.velocity = push + out
+	GameState.flash_message("Vom Schneeball abgeworfen!", 1.5)
 
 
 func _grab() -> bool:

@@ -24,6 +24,10 @@ const SNEAK_ANIMS := {
 	SNEAK_WALK_ANIM: "res://assets/character/anims/crouch_walk.res",
 }
 const SNEAK_BLEND_TIME = 0.2      # Überblenden zwischen aufrecht und geduckt
+## Sprinten (Taste "sprint": Alt, Controller L3): einmal drücken, gilt bis man stehen bleibt.
+const SPRINT_FACTOR = 1.7
+const SPRINT_ANIM = "Sprint"      # Meshy "Run Fast", tools/ice_climb_anim/retarget.gd ... 1 strip
+const SPRINT_ANIM_RES = "res://assets/character/anims/sprint.res"
 const AIR_CONTROL = 0.3
 
 # Sprung nach vorne: einmal SPRINGEN = kurzer Sprung (etwa 2/3 der Weite), ein zweites
@@ -54,6 +58,7 @@ var current_vine: Node3D = null
 var last_vine: Node3D = null     # zuletzt losgelassene Liane – erst nach Landung wieder greifbar
 var vine_cooldown: float = 0.0
 var is_sneaking: bool = false   # geduckt: langsamer, leiser, schwerer zu sehen
+var is_sprinting: bool = false  # schneller laufen, bis man stehen bleibt oder sich duckt
 var hiding_zones: int = 0       # in so vielen Verstecken (hohes Gras) steht der Spieler gerade
 var vine_climb_up_armed: bool = false  # Hochklettern erst, nachdem VOR einmal losgelassen wurde
 var air_momentum: Vector3 = Vector3.ZERO
@@ -61,6 +66,11 @@ var jump_time: float = -1.0      # Zeit seit dem kurzen Sprung nach vorne (-1 = 
 var hang_forward: Vector3 = Vector3.FORWARD  # Blickrichtung an der Liane (bleibt fest)
 ## Wind und ähnliche Schübe. Gilt eine Physik-Frame, danach null.
 var external_push := Vector3.ZERO
+## Taumeln nach einem Treffer (z. B. Schneeball): so lange (s) keine Steuerung und kein Sprung.
+var stagger_left := 0.0
+## Läuft gerade eine eigene Aktion (z. B. "Kick" aus kick_attack.gd), zeigt update_animation
+## diesen Zustand statt Stehen/Gehen.
+var action_anim := ""
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var spring_arm_3d: SpringArm3D = $CameraPivot/SpringArm3D
@@ -90,6 +100,18 @@ func _ready() -> void:
 	setup_arm_ik()
 	_footsteps = preload("res://scripts/player_foley.gd").new()
 	add_child(_footsteps)
+	# Pickel-Wirbel (erst nach dem Kauf beim Schamanen nutzbar)
+	var spin := preload("res://scripts/spin_attack.gd").new()
+	spin.name = "Wirbel"
+	add_child(spin)
+	# Tritt (Taste V / L1)
+	var kick := preload("res://scripts/kick_attack.gd").new()
+	kick.name = "Tritt"
+	add_child(kick)
+	# Ausweichrolle (Taste UMSCHALT / Touchpad)
+	var roll := preload("res://scripts/dodge_roll.gd").new()
+	roll.name = "Rolle"
+	add_child(roll)
 	
 func _unhandled_input(event: InputEvent) -> void:	
 	if event is InputEventMouseMotion:
@@ -140,6 +162,10 @@ func _physics_process(delta: float) -> void:
 		"move_right",
 		"move_forward",
 		"move_backward")
+	var staggered := stagger_left > 0.0
+	if staggered:
+		stagger_left -= delta
+		input_dir = Vector2.ZERO
 		
 	#Convert direction to 3D
 	var camera_basis = camera_pivot.global_transform.basis
@@ -156,7 +182,7 @@ func _physics_process(delta: float) -> void:
 		jump_time += delta
 	_coyote_left = COYOTE_TIME if is_on_floor() and velocity.y <= 0.0 else maxf(0.0, _coyote_left - delta)
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
-	if Input.is_action_just_pressed("jump"):
+	if Input.is_action_just_pressed("jump") and not staggered and not GameState.ui_just_closed():
 		if not is_on_floor() and jump_time >= 0.0 and jump_time <= LONG_JUMP_WINDOW:
 			extend_jump()
 		else:
@@ -177,7 +203,8 @@ func _physics_process(delta: float) -> void:
 		velocity.x = air_momentum.x + direction.x * SPEED * AIR_CONTROL
 		velocity.z = air_momentum.z + direction.z * SPEED * AIR_CONTROL
 	else:
-		var speed := SPEED * (SNEAK_SPEED_FACTOR if is_sneaking else 1.0)
+		_update_sprint(input_dir, staggered)
+		var speed := SPEED * (SNEAK_SPEED_FACTOR if is_sneaking else (SPRINT_FACTOR if is_sprinting else 1.0))
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
 	
@@ -229,6 +256,19 @@ func setup_sneak_animations() -> bool:
 			var node := AnimationNodeAnimation.new()
 			node.animation = "extra/" + state
 			machine.add_node(state, node)
+	if ResourceLoader.exists(SPRINT_ANIM_RES) and not machine.has_node(SPRINT_ANIM):
+		if not library.has_animation(SPRINT_ANIM):
+			library.add_animation(SPRINT_ANIM, load(SPRINT_ANIM_RES))
+		var sprint_node := AnimationNodeAnimation.new()
+		sprint_node.animation = "extra/" + SPRINT_ANIM
+		machine.add_node(SPRINT_ANIM, sprint_node)
+		for other in ["Idle_9", "Walking", SNEAK_IDLE_ANIM, SNEAK_WALK_ANIM, "Jump_with_Arms_Open"]:
+			if not machine.has_node(other):
+				continue
+			for pair in [[other, SPRINT_ANIM], [SPRINT_ANIM, other]]:
+				var sprint_blend := AnimationNodeStateMachineTransition.new()
+				sprint_blend.xfade_time = 0.15
+				machine.add_transition(pair[0], pair[1], sprint_blend)
 	# weiche Übergänge zwischen allen Steh-/Geh-Zuständen, aufrecht wie geduckt
 	var states := ["Idle_9", "Walking", SNEAK_IDLE_ANIM, SNEAK_WALK_ANIM]
 	for from in states:
@@ -243,10 +283,21 @@ func setup_sneak_animations() -> bool:
 
 
 
+## Sprinten an mit "sprint"; aus, wenn man stehen bleibt, sich duckt oder noch mal drückt.
+func _update_sprint(input_dir: Vector2, staggered: bool) -> void:
+	if staggered:
+		return   # Tritt, Rolle, Treffer: Sprint bleibt, wie er war
+	if Input.is_action_just_pressed("sprint"):
+		is_sprinting = not is_sprinting
+		if is_sprinting:
+			is_sneaking = false
+	if is_sneaking or input_dir.length() < 0.2:
+		is_sprinting = false
+
+
 ## Ducken an/aus mit "crouch". An der Liane und in der Luft steht die Figur immer aufrecht.
-## Kreis schließt das Buch und ist dieselbe Taste wie Ducken: dieser Druck zählt nicht noch einmal.
 func update_sneak(_delta: float) -> void:
-	var crouch_consumed := Book.take_suppressed_crouch()
+	var crouch_consumed := GameState.ui_just_closed()
 	if current_vine or not is_on_floor():
 		is_sneaking = false
 	elif Input.is_action_just_pressed("crouch") and not crouch_consumed:
@@ -277,7 +328,19 @@ func knockback(push: Vector3) -> void:
 	jump_time = -1.0
 
 
+## Treffer, der umwirft: Rückstoß wie knockback, danach `time` Sekunden ohne Steuerung.
+func stagger(push: Vector3, time: float) -> void:
+	knockback(push)
+	stagger_left = maxf(stagger_left, time)
+
+
 ## Geduckt in einem Versteck (hohes Gras): Wachen sehen den Spieler dann nicht.
+## Mitten in der Ausweichrolle: Schneebälle, Eiswicht-Schläge und Eiszapfen treffen nicht.
+func is_dodging() -> bool:
+	var roll := get_node_or_null("Rolle")
+	return roll != null and roll.is_invulnerable()
+
+
 func is_hidden() -> bool:
 	return is_sneaking and hiding_zones > 0
 
@@ -459,8 +522,15 @@ func update_animation() -> void:
 		target_state = VINE_ANIM
 	elif current_vine or not is_on_floor():
 		target_state = "Jump_with_Arms_Open"
+	elif action_anim != "":
+		target_state = action_anim
 	elif Vector2(velocity.x, velocity.z).length() > 0.1:
-		target_state = SNEAK_WALK_ANIM if is_sneaking else "Walking"
+		if is_sneaking:
+			target_state = SNEAK_WALK_ANIM
+		elif is_sprinting and (animation_tree.tree_root as AnimationNodeStateMachine).has_node(SPRINT_ANIM):
+			target_state = SPRINT_ANIM
+		else:
+			target_state = "Walking"
 	else:
 		target_state = SNEAK_IDLE_ANIM if is_sneaking else "Idle_9"
 

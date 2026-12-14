@@ -10,8 +10,9 @@
 [ext_resource type="Script" path="res://scripts/note_trigger.gd" id="8_y0ury"]
 [ext_resource type="PackedScene" path="res://scenes/props/mine_cart.tscn" id="9_ix2r8"]
 [ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="10_w2ohj"]
-[ext_resource type="Script" path="res://scripts/simple_coin.gd" id="11_5j4t6"]
+[ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="11_p5exd"]
 [ext_resource type="PackedScene" path="res://assets/prolog/captain.glb" id="12_jskkq"]
+[ext_resource type="Script" path="res://scripts/coin.gd" id="12_uucwl"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="13_hf2rb"]
 [ext_resource type="Script" path="res://scripts/cutscene.gd" id="14_k58mw"]
 [ext_resource type="Script" path="res://scripts/blast_wall.gd" id="15_q14mj"]
@@ -26,6 +27,7 @@
 [ext_resource type="Script" path="res://scripts/item_pickup.gd" id="24_84knd"]
 [ext_resource type="PackedScene" path="res://scenes/brunnen.tscn" id="25_lgitf"]
 [ext_resource type="Script" path="res://scripts/brunnen.gd" id="26_c3y2j"]
+[ext_resource type="PackedScene" path="res://assets/level3/jewel_t2.glb" id="26_l4icv"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="27_y4cop"]
 [ext_resource type="Script" path="res://scripts/magic_portal.gd" id="28_y5nxt"]
 [ext_resource type="Script" path="res://scripts/kill_zone.gd" id="29_rwci2"]
@@ -83,30 +85,6 @@ size = Vector3(5, 0.35, 24)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1grl4"]
 size = Vector3(3, 2, 2)
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_l3im3"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xqqoo"]
-albedo_color = Color(0.95, 0.75, 0.2, 1)
-roughness = 0.35
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_qu6sf"]
-material = SubResource("StandardMaterial3D_xqqoo")
-top_radius = 0.16
-bottom_radius = 0.16
-height = 0.04
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_rwtwb"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lpola"]
-albedo_color = Color(0.95, 0.75, 0.2, 1)
-roughness = 0.35
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_dx7mr"]
-material = SubResource("StandardMaterial3D_lpola")
-top_radius = 0.16
-bottom_radius = 0.16
-height = 0.04
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mcgsj"]
 size = Vector3(18, 1, 14)
@@ -770,119 +748,11 @@ height = 2.8
 radius = 0.8
 height = 2.8
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_rsi61"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dd3qs"]
-albedo_color = Color(0.95, 0.75, 0.2, 1)
-roughness = 0.35
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_4hplm"]
-material = SubResource("StandardMaterial3D_dd3qs")
-top_radius = 0.16
-bottom_radius = 0.16
-height = 0.04
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_jpjlg"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mcb81"]
-albedo_color = Color(0.95, 0.75, 0.2, 1)
-roughness = 0.35
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_ueio1"]
-material = SubResource("StandardMaterial3D_mcb81")
-top_radius = 0.16
-bottom_radius = 0.16
-height = 0.04
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_8urh2"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e1xl8"]
-albedo_color = Color(0.95, 0.75, 0.2, 1)
-roughness = 0.35
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_e3k08"]
-material = SubResource("StandardMaterial3D_e1xl8")
-top_radius = 0.16
-bottom_radius = 0.16
-height = 0.04
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_qoqdw"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qiby5"]
-albedo_color = Color(0.95, 0.75, 0.2, 1)
-roughness = 0.35
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_xg2jq"]
-material = SubResource("StandardMaterial3D_qiby5")
-top_radius = 0.16
-bottom_radius = 0.16
-height = 0.04
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_l8b1y"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vftjg"]
-albedo_color = Color(0.95, 0.75, 0.2, 1)
-roughness = 0.35
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_7wggj"]
-material = SubResource("StandardMaterial3D_vftjg")
-top_radius = 0.16
-bottom_radius = 0.16
-height = 0.04
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_1q454"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o85je"]
-albedo_color = Color(0.95, 0.75, 0.2, 1)
-roughness = 0.35
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_41uj6"]
-material = SubResource("StandardMaterial3D_o85je")
-top_radius = 0.16
-bottom_radius = 0.16
-height = 0.04
-
 [sub_resource type="SphereShape3D" id="SphereShape3D_fku6t"]
 radius = 0.7
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rbi6"]
-albedo_color = Color(0.75, 0.05, 0.12, 1)
-roughness = 0.2
-emission_enabled = true
-emission = Color(0.8, 0.1, 0.15, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_8ovy5"]
-material = SubResource("StandardMaterial3D_8rbi6")
-radius = 0.16
-height = 0.32
-
 [sub_resource type="SphereShape3D" id="SphereShape3D_lhtxw"]
 radius = 0.7
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2mygb"]
-albedo_color = Color(0.75, 0.05, 0.12, 1)
-roughness = 0.2
-emission_enabled = true
-emission = Color(0.8, 0.1, 0.15, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_fftmo"]
-material = SubResource("StandardMaterial3D_2mygb")
-radius = 0.16
-height = 0.32
-
-[sub_resource type="SphereShape3D" id="SphereShape3D_hrh70"]
-radius = 0.7
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8c2x3"]
-albedo_color = Color(0.75, 0.05, 0.12, 1)
-roughness = 0.2
-emission_enabled = true
-emission = Color(0.8, 0.1, 0.15, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_2654j"]
-material = SubResource("StandardMaterial3D_8c2x3")
-radius = 0.16
-height = 0.32
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8jihh"]
 size = Vector3(12, 1, 13.3)
@@ -1092,29 +962,15 @@ shape = SubResource("BoxShape3D_1grl4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -10)
 script = ExtResource("10_w2ohj")
 glb_path = "res://assets/props/mine_cart.glb"
+model_scale = Vector3(0.6296, 0.6296, 0.6296)
+model_offset = Vector3(0, 0.4986, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="Muenze" type="Area3D" parent="." unique_id=452639989]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.5, -4)
-script = ExtResource("11_5j4t6")
-
-[node name="@CollisionShape3D@100" type="CollisionShape3D" parent="Muenze" unique_id=1371145493]
-shape = SubResource("SphereShape3D_l3im3")
-
-[node name="@MeshInstance3D@101" type="MeshInstance3D" parent="Muenze" unique_id=2019759723]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-mesh = SubResource("CylinderMesh_qu6sf")
-
-[node name="@Area3D@104" type="Area3D" parent="." unique_id=1788831361]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -14)
-script = ExtResource("11_5j4t6")
-
-[node name="@CollisionShape3D@102" type="CollisionShape3D" parent="@Area3D@104" unique_id=833648808]
-shape = SubResource("SphereShape3D_rwtwb")
-
-[node name="@MeshInstance3D@103" type="MeshInstance3D" parent="@Area3D@104" unique_id=1403007818]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-mesh = SubResource("CylinderMesh_dx7mr")
+[node name="_Area3D_104" type="Area3D" parent="." unique_id=360820887 instance=ExtResource("11_p5exd")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.85, -14)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("12_uucwl")
 
 [node name="Kreuzung" type="StaticBody3D" parent="." unique_id=1663408855]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -23)
@@ -2015,6 +1871,8 @@ shape = SubResource("CapsuleShape3D_vn50b")
 transform = Transform3D(-1.7484555e-07, 0, 4, 0, 4, 0, -4, 0, -1.7484555e-07, 0, 0.45, 0)
 script = ExtResource("10_w2ohj")
 glb_path = "res://assets/animals/scorpion.glb"
+model_scale = Vector3(0.3943, 0.3943, 0.3943)
+model_offset = Vector3(0, 0.2492, 0)
 extra_offsets = PackedVector3Array()
 
 [node name="SkorpionB" type="CharacterBody3D" parent="." unique_id=1112731110]
@@ -2031,6 +1889,8 @@ shape = SubResource("CapsuleShape3D_xko3o")
 transform = Transform3D(-1.7484555e-07, 0, 4, 0, 4, 0, -4, 0, -1.7484555e-07, 0, 0.45, 0)
 script = ExtResource("10_w2ohj")
 glb_path = "res://assets/animals/scorpion.glb"
+model_scale = Vector3(0.3943, 0.3943, 0.3943)
+model_offset = Vector3(0, 0.2492, 0)
 extra_offsets = PackedVector3Array()
 
 [node name="SkorpionC" type="CharacterBody3D" parent="." unique_id=1380557067]
@@ -2047,6 +1907,8 @@ shape = SubResource("CapsuleShape3D_hcqd3")
 transform = Transform3D(-1.7484555e-07, 0, -4, 0, 4, 0, 4, 0, -1.7484555e-07, 0, 0.45, 0)
 script = ExtResource("10_w2ohj")
 glb_path = "res://assets/animals/scorpion.glb"
+model_scale = Vector3(0.3943, 0.3943, 0.3943)
+model_offset = Vector3(0, 0.2492, 0)
 extra_offsets = PackedVector3Array()
 
 [node name="HintZone" type="Area3D" parent="." unique_id=1559082590 instance=ExtResource("22_5ssta")]
@@ -2069,71 +1931,23 @@ script = ExtResource("7_djvkm")
 checkpoint_id = "l5_tief"
 show_marker = true
 
-[node name="@Area3D@182" type="Area3D" parent="." unique_id=443231990]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.5, -32.25)
-script = ExtResource("11_5j4t6")
+[node name="_Area3D_182" type="Area3D" parent="." unique_id=896800375 instance=ExtResource("11_p5exd")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.5, 0.85, -32.25)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("12_uucwl")
 
-[node name="@CollisionShape3D@180" type="CollisionShape3D" parent="@Area3D@182" unique_id=476050931]
-shape = SubResource("SphereShape3D_rsi61")
+[node name="_Area3D_188" type="Area3D" parent="." unique_id=541810249 instance=ExtResource("11_p5exd")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -13.5, 0.85, -50.25)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("12_uucwl")
 
-[node name="@MeshInstance3D@181" type="MeshInstance3D" parent="@Area3D@182" unique_id=62251869]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-mesh = SubResource("CylinderMesh_4hplm")
-
-[node name="@Area3D@185" type="Area3D" parent="." unique_id=1651863992]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.5, -36.75)
-script = ExtResource("11_5j4t6")
-
-[node name="@CollisionShape3D@183" type="CollisionShape3D" parent="@Area3D@185" unique_id=1976061052]
-shape = SubResource("SphereShape3D_jpjlg")
-
-[node name="@MeshInstance3D@184" type="MeshInstance3D" parent="@Area3D@185" unique_id=1399199441]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-mesh = SubResource("CylinderMesh_ueio1")
-
-[node name="@Area3D@188" type="Area3D" parent="." unique_id=1127575872]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.5, -50.25)
-script = ExtResource("11_5j4t6")
-
-[node name="@CollisionShape3D@186" type="CollisionShape3D" parent="@Area3D@188" unique_id=445998621]
-shape = SubResource("SphereShape3D_8urh2")
-
-[node name="@MeshInstance3D@187" type="MeshInstance3D" parent="@Area3D@188" unique_id=1161928752]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-mesh = SubResource("CylinderMesh_e3k08")
-
-[node name="@Area3D@191" type="Area3D" parent="." unique_id=1292984649]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.5, -59.25)
-script = ExtResource("11_5j4t6")
-
-[node name="@CollisionShape3D@189" type="CollisionShape3D" parent="@Area3D@191" unique_id=762547477]
-shape = SubResource("SphereShape3D_qoqdw")
-
-[node name="@MeshInstance3D@190" type="MeshInstance3D" parent="@Area3D@191" unique_id=1041935442]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-mesh = SubResource("CylinderMesh_xg2jq")
-
-[node name="@Area3D@194" type="Area3D" parent="." unique_id=262986248]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.5, -63.75)
-script = ExtResource("11_5j4t6")
-
-[node name="@CollisionShape3D@192" type="CollisionShape3D" parent="@Area3D@194" unique_id=1424966157]
-shape = SubResource("SphereShape3D_l8b1y")
-
-[node name="@MeshInstance3D@193" type="MeshInstance3D" parent="@Area3D@194" unique_id=1799827407]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-mesh = SubResource("CylinderMesh_7wggj")
-
-[node name="@Area3D@197" type="Area3D" parent="." unique_id=227838465]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -45.75)
-script = ExtResource("11_5j4t6")
-
-[node name="@CollisionShape3D@195" type="CollisionShape3D" parent="@Area3D@197" unique_id=808036738]
-shape = SubResource("SphereShape3D_1q454")
-
-[node name="@MeshInstance3D@196" type="MeshInstance3D" parent="@Area3D@197" unique_id=634137067]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
-mesh = SubResource("CylinderMesh_41uj6")
+[node name="_Area3D_194" type="Area3D" parent="." unique_id=188062612 instance=ExtResource("11_p5exd")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.5, 0.85, -63.75)
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("12_uucwl")
 
 [node name="Juwel1" type="Area3D" parent="." unique_id=553503720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.8, -54.75)
@@ -2147,8 +1961,17 @@ pickup_flag = "jewel_l5_1"
 [node name="@CollisionShape3D@198" type="CollisionShape3D" parent="Juwel1" unique_id=4169997]
 shape = SubResource("SphereShape3D_fku6t")
 
-[node name="@MeshInstance3D@199" type="MeshInstance3D" parent="Juwel1" unique_id=1003247447]
-mesh = SubResource("SphereMesh_8ovy5")
+[node name="Model" type="Node3D" parent="Juwel1" unique_id=920860104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+
+[node name="Rubin" type="Node3D" parent="Juwel1/Model" unique_id=1938526319 instance=ExtResource("26_l4icv")]
+transform = Transform3D(0.73, 0, 0, 0, 0.73, 0, 0, 0, 0.73, 0, 0.25, 0)
+
+[node name="Glow" type="OmniLight3D" parent="Juwel1" unique_id=1845864553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.2, 0.25, 1)
+light_energy = 1.2
+omni_range = 2.5
 
 [node name="Juwel2" type="Area3D" parent="." unique_id=992555074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.8, -63.75)
@@ -2162,23 +1985,17 @@ pickup_flag = "jewel_l5_2"
 [node name="@CollisionShape3D@200" type="CollisionShape3D" parent="Juwel2" unique_id=1149797787]
 shape = SubResource("SphereShape3D_lhtxw")
 
-[node name="@MeshInstance3D@201" type="MeshInstance3D" parent="Juwel2" unique_id=1052598897]
-mesh = SubResource("SphereMesh_fftmo")
+[node name="Model" type="Node3D" parent="Juwel2" unique_id=319819111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
 
-[node name="Juwel3" type="Area3D" parent="." unique_id=66862095]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.8, -45.75)
-collision_layer = 0
-collision_mask = 2
-script = ExtResource("24_84knd")
-item_id = "jewel"
-message = "Juwel gefunden!"
-pickup_flag = "jewel_l5_3"
+[node name="Rubin" type="Node3D" parent="Juwel2/Model" unique_id=502130276 instance=ExtResource("26_l4icv")]
+transform = Transform3D(0.73, 0, 0, 0, 0.73, 0, 0, 0, 0.73, 0, 0.25, 0)
 
-[node name="@CollisionShape3D@202" type="CollisionShape3D" parent="Juwel3" unique_id=702056333]
-shape = SubResource("SphereShape3D_hrh70")
-
-[node name="@MeshInstance3D@203" type="MeshInstance3D" parent="Juwel3" unique_id=545025677]
-mesh = SubResource("SphereMesh_2654j")
+[node name="Glow" type="OmniLight3D" parent="Juwel2" unique_id=1274953501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(1, 0.2, 0.25, 1)
+light_energy = 1.2
+omni_range = 2.5
 
 [node name="Portalhalle" type="StaticBody3D" parent="." unique_id=469487021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -73.35)

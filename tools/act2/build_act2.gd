@@ -208,26 +208,20 @@ func _checkpoint(parent: Node, id: String, pos: Vector3) -> void:
 	parent.add_child(node)
 
 
+## Münze: das Meshy-Modell aus Level 1–3 (scenes/coin.tscn, mit Klang).
+const COIN_SCENE := "res://scenes/coin.tscn"
+const JEWEL_GLB := "res://assets/level3/jewel_t2.glb"
+const COIN_LIFT := Vector3(0, 0.35, 0)
+
 func _coin(parent: Node, pos: Vector3) -> void:
-	var area := Area3D.new()
-	area.name = "Muenze"
-	area.position = pos
-	area.set_script(load("res://scripts/simple_coin.gd"))
-	var shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 0.5
-	shape.shape = sphere
-	area.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	var coin_mesh := CylinderMesh.new()
-	coin_mesh.top_radius = 0.16
-	coin_mesh.bottom_radius = 0.16
-	coin_mesh.height = 0.04
-	coin_mesh.material = _mat(Color(0.95, 0.75, 0.2), 0.35)
-	mesh.mesh = coin_mesh
-	mesh.rotation_degrees = Vector3(90, 0, 0)
-	area.add_child(mesh)
-	parent.add_child(area)
+	# GEN_EDIT_STATE_INSTANCE: Die Signalverbindung aus coin.tscn bleibt dort und wird nicht
+	# ein zweites Mal in die Levelszene geschrieben (sonst "already connected").
+	var coin := (load(COIN_SCENE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+	coin.name = "Muenze"
+	# Wie in Level 3 doppelt so groß und etwas höher (der Ursprung liegt in der Münzmitte)
+	coin.position = pos + COIN_LIFT
+	coin.scale = Vector3.ONE * 2.0
+	parent.add_child(coin)
 
 
 func _jewel(parent: Node, node_name: String, pos: Vector3, flag: String) -> void:
@@ -247,16 +241,23 @@ func _jewel(parent: Node, node_name: String, pos: Vector3, flag: String) -> void
 	sphere.radius = 0.7
 	shape.shape = sphere
 	area.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	var gem := SphereMesh.new()
-	gem.radius = 0.16
-	gem.height = 0.32
-	var material := _mat(Color(0.75, 0.05, 0.12), 0.2)
-	material.emission_enabled = true
-	material.emission = Color(0.8, 0.1, 0.15)
-	gem.material = material
-	mesh.mesh = gem
-	area.add_child(mesh)
+	# Rubin aus Level 3 (Meshy), wie dort leicht leuchtend
+	var model := Node3D.new()
+	model.name = "Model"
+	model.position = Vector3(0, -0.3, 0)
+	var gem := (load(JEWEL_GLB) as PackedScene).instantiate() as Node3D
+	gem.name = "Rubin"
+	gem.scale = Vector3.ONE * 0.73
+	gem.position = Vector3(0, 0.25, 0)
+	model.add_child(gem)
+	area.add_child(model)
+	var glow := OmniLight3D.new()
+	glow.name = "Glow"
+	glow.light_color = Color(1, 0.2, 0.25)
+	glow.light_energy = 1.2
+	glow.omni_range = 2.5
+	glow.position = Vector3(0, 0.3, 0)
+	area.add_child(glow)
 	parent.add_child(area)
 
 
@@ -482,7 +483,6 @@ func _level_4() -> Node3D:
 	_corridor(root, "Mund", 8, -14, -3, 3, 0, 4.0, "stone", DIRT)
 	_checkpoint(root, "l4_mund", Vector3(0, 0, -8))
 	_coin(root, Vector3(-1, 0.6, -6))
-	_coin(root, Vector3(1, 0.6, -12))
 	_hint(root, Vector3(0, 0, -4), "Dahinter wird es dunkel. Fackel an / aus: %s", "torch")
 	_wall_torch(root, "FackelMund", Vector3(-1.6, 0, -4), true)
 	# Lehre mit Übungsschacht
@@ -544,11 +544,8 @@ func _level_4() -> Node3D:
 	_ramp(root, "Rampe", -120, -108, 0, -6, -2, 2, "stone", STONE)
 	_corridor(root, "Stollenmund", -120, -134, -6, 6, 0, 5.0, "stone", STONE)
 	_checkpoint(root, "l4_stollen", Vector3(0, 0, -124))
-	_jewel(root, "Juwel3", Vector3(5, 0.6, -126), "jewel_l4_3")
 	var crate_note := _area_box(root, "NotizStollen", Vector3(-3, 1, -128), Vector3(2, 2, 2), "res://scripts/note_trigger.gd")
 	crate_note.set("note_id", "mine")
-	_coin(root, Vector3(0, 0.6, -122))
-	_coin(root, Vector3(-2, 0.6, -20))
 	_coin(root, Vector3(0, -5.4, -92))
 	_coin(root, Vector3(1, -5.4, -108))
 	# Dasselbe Portal wie in Level 1–3 (Stollen ist dafür 6,5 m hoch).
@@ -802,7 +799,6 @@ func _level_5() -> Node3D:
 	cart.name = "Hunt"
 	cart.position = Vector3(1.6, 0, -10)
 	root.add_child(cart)
-	_coin(root, Vector3(-1, 0.5, -4))
 	_coin(root, Vector3(0, 0.5, -14))
 	# Kapitänshöhle
 	_corridor(root, "Kreuzung", -16, -30, -12, 6, 0, 3.0, "stone", STONE)
@@ -886,11 +882,10 @@ func _maze(root: Node3D) -> void:
 	_hint(root, maze.cell(3, 0) + Vector3(0, 0, 1.0), "Große Skorpione lauern im Labyrinth. Schlinge (%s) oder Dynamit!", "sling")
 	_checkpoint(root, "l5_labyrinth", maze.cell(4, 4))
 	_checkpoint(root, "l5_tief", maze.cell(0, 7))
-	for cell in [Vector2i(4, 0), Vector2i(1, 1), Vector2i(0, 4), Vector2i(4, 6), Vector2i(2, 7), Vector2i(3, 3)]:
+	for cell in [Vector2i(4, 0), Vector2i(0, 4), Vector2i(2, 7)]:
 		_coin(root, maze.cell(cell.x, cell.y) + Vector3(0, 0.5, 0))
 	_jewel(root, "Juwel1", maze.cell(4, 5) + Vector3(0, 0.8, 0), "jewel_l5_1")
 	_jewel(root, "Juwel2", maze.cell(5, 7) + Vector3(0, 0.8, 0), "jewel_l5_2")
-	_jewel(root, "Juwel3", maze.cell(1, 3) + Vector3(0, 0.8, 0), "jewel_l5_3")
 
 
 ## Geröll mit rotem Kreuz in einer Kante des Labyrinths (blast_wall.gd).
@@ -1092,11 +1087,15 @@ func _level_6() -> Node3D:
 	_slab(root, "Windfels1", Vector3(3.2, 2.2, -17), Vector3(0.8, 2.2, 5), "", STONE)
 	_coin(root, Vector3(-1, 1.4, -10))
 	_coin(root, Vector3(1, 2.4, -20))
+	_coin(root, Vector3(0, 8.9, -60))
 	_open_band(root, "VorWand1", -26, -34, -3, 3, 2.0, SNOW)
 	# Eiswände so breit wie der Pass (kein Umgehen) und hoch: Wand 1 5 m, Wand 2 6 m.
 	_ice_wall(root, "Wand1", Vector3(0, 2, -28), Vector3(6.4, 5, 2.35), 3)
 	_open_band(root, "Plateau1", -30, -42, -4, 4, 7.0, SNOW)
-	_jewel(root, "Juwel1", Vector3(3, 7.4, -32), "jewel_l6_1")
+	# Erster Eiswicht: Säule auf dem Plateau, man kann links an ihm vorbei
+	var col0 := _static(root, "Eissaeule0", Vector3(2.0, 7.0, -37.5), "")
+	_shape_box(col0, Vector3(1.4, 3.2, 1.4), Vector3(0, 1.6, 0), _surface(ICE, 0.15))
+	_ice_wraith(root, "Eiswicht0", "Eissaeule0", 3.0)
 	_checkpoint(root, "l6_wand1", Vector3(0, 7, -33))
 	# Statt Eisbrücke und Schneebrett (glitchten, Paul 13.12.): ein fester Schneehang über die
 	# ganze Passbreite vom Plateau hinauf zum Grat, oben ein breiter Auslauf. Kein Absturz möglich.
@@ -1120,32 +1119,28 @@ func _level_6() -> Node3D:
 	_ice_wall(root, "Wand2", Vector3(0, 10, -70), Vector3(4.8, 6, 4.25), 4)
 	_open_band(root, "NachWand2", -74, -88, -4, 4, 16.0, SNOW)
 	_checkpoint(root, "l6_wand2", Vector3(0, 16.0, -84))
-	_open_band(root, "Aussicht", -88, -110, -8, 8, 16.0, SNOW)
-	_character(root, "Dorfbewohner", Vector3(2, 16.0, -96), "res://assets/village/villager.glb", Vector3(0, 160, 0), 1.7)
-	_character(root, "Kapitaen", Vector3(-2, 16.0, -96), "res://assets/prolog/captain.glb", Vector3(0, 200, 0), 1.8)
-	var vista := _area_box(root, "AussichtTrigger", Vector3(0, 17.0, -94), Vector3(8, 3, 3), "res://scripts/line_moment.gd")
-	vista.set("once_flag", "l6_vista_seen")
-	vista.set("note_id", "lost_city_glimpse")
-	vista.set("line", "Im Tal stehen die Tore. Das ist die verlorene Stadt.")
-	_city_silhouette(root)
-	_ice_wall(root, "WandJuwel", Vector3(8, 16.0, -92), Vector3(3, 4, 2.5), 3)
-	_jewel(root, "Juwel3", Vector3(8, 20.3, -93.2), "jewel_l6_3")
-	_coin(root, Vector3(0, 7.4, -36))
-	_coin(root, Vector3(0, 8.9, -60))
-	_coin(root, Vector3(0, 16.4, -100))
-	_portal(root, Vector3(0, 16.0, -104), "res://scenes/act2_end.tscn")
-	var icicle := (load("res://scenes/props/icicles.tscn") as PackedScene).instantiate()
-	# Eiszapfen hängen an der Oberkante der Juwel-Eiswand (früher schwebten sie über dem Weg)
-	icicle.position = Vector3(7.2, 19.95, -91.7)
-	icicle.set("extra_offsets", PackedVector3Array([Vector3(1.6, 0.05, 0)]))
-	root.add_child(icicle)
-	_kill(root, "Abgrund", Vector3(0, -8, -50), Vector3(40, 2, 140))
+	_seitenweg(root)
+	# Versteckte Hinweise auf die Schamanenhöhle: Spuren, warmes Flackern, Rauch, Notiz
+	var hints := Node3D.new()
+	hints.name = "SchamanenHinweise"
+	hints.set_script(load("res://scripts/shaman_hints.gd"))
+	hints.set("glow_light", NodePath("../Eisplatte/Schimmer"))
+	hints.set("plate_mesh", NodePath("../Eisplatte/Platte"))
+	root.add_child(hints)
+	_gletscherfeld(root)
+	_eisfall(root)
+	_aussicht(root)
+	_geier(root)
+	_kill(root, "Abgrund", Vector3(0, -8, -85), Vector3(60, 2, 210))
 	_dressing(root, "res://scenes/level6/pass_dressing.tscn", "FelsDressing")
 	# Meshy-Modelle (Eisfassaden, verschneite Felsen, Brocken, Bäume): tools/act2/build_pass_meshy.gd
 	_dressing(root, "res://scenes/level6/pass_meshy.tscn", "MeshyDeko")
 	var weather := Node3D.new()
 	weather.name = "PassWetter"
 	weather.set_script(load("res://scripts/pass_snow.gd"))
+	# Kein Schnee in Spalte und Schamanenhöhle
+	var shelters: Array[AABB] = [AABB(Vector3(CAVE_X1 - 1.0, SIDE_FLOOR - 2.0, SIDE_Z - CAVE_HALF - 1.0), Vector3(SIDE_X0 - 0.8 - CAVE_X1 + 1.0, 9.0, CAVE_HALF * 2.0 + 2.0))]
+	weather.set("shelters", shelters)
 	root.add_child(weather)
 	return root
 
@@ -1225,19 +1220,327 @@ func _ice_wall(parent: Node, node_name: String, pos: Vector3, size: Vector3, gri
 	parent.add_child(node)
 
 
+## Schneegeier (scripts/snowball_bird.gd): einer über Schneehang und Wand 2, zwei über dem
+## Gletscherfeld. Vor dem Eisfall endet ihre Zone, dort fliegen sie davon.
+func _geier(root: Node) -> void:
+	var birds := [
+		["GeierGrat", AABB(Vector3(-5, 4, -74), Vector3(10, 26, 34)), 0.0, 2.0],
+		["GeierGletscher1", AABB(Vector3(-FIELD_HALF, FIELD_Y - 4, FIELD_Z1), Vector3(FIELD_HALF * 2, 24, FIELD_Z0 - FIELD_Z1)), 0.0, 2.0],
+		["GeierGletscher2", AABB(Vector3(-FIELD_HALF, FIELD_Y - 4, FIELD_Z1), Vector3(FIELD_HALF * 2, 24, FIELD_Z0 - FIELD_Z1)), PI, 4.0],
+	]
+	for b in birds:
+		var bird := Node3D.new()
+		bird.name = b[0]
+		bird.set_script(load("res://scripts/snowball_bird.gd"))
+		bird.set("zone", b[1])
+		bird.set("start_angle", b[2])
+		bird.set("first_delay", b[3])
+		root.add_child(bird)
+
+
+## Feuerstelle: Steinkranz, gekreuzte Scheite und Flammen (Partikel) über der Glut.
+func _campfire_dressing(fire: Node3D) -> void:
+	var stone_mat := _mat(Color(0.2, 0.19, 0.18))
+	for i in 9:
+		var a := TAU * float(i) / 9.0
+		var stone := MeshInstance3D.new()
+		stone.name = "Stein%d" % i
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.16
+		sphere.height = 0.2
+		sphere.material = stone_mat
+		stone.mesh = sphere
+		stone.position = Vector3(cos(a) * 0.62, 0.07, sin(a) * 0.62)
+		stone.scale = Vector3(1.0 + 0.2 * sin(a * 3.0), 1.0, 1.0)
+		fire.add_child(stone)
+	var wood := _mat(Color(0.22, 0.13, 0.07))
+	for i in 3:
+		var piece := MeshInstance3D.new()
+		piece.name = "Scheit%d" % i
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.06
+		cyl.bottom_radius = 0.07
+		cyl.height = 0.85
+		cyl.material = wood
+		piece.mesh = cyl
+		piece.position = Vector3(0, 0.16, 0)
+		piece.rotation_degrees = Vector3(0, 60.0 * i, 72.0)
+		fire.add_child(piece)
+	var flames := CPUParticles3D.new()
+	flames.name = "Flammen"
+	flames.amount = 36
+	flames.lifetime = 0.8
+	flames.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	flames.emission_sphere_radius = 0.2
+	flames.direction = Vector3.UP
+	flames.spread = 12.0
+	flames.gravity = Vector3(0, 1.2, 0)
+	flames.initial_velocity_min = 0.5
+	flames.initial_velocity_max = 1.0
+	flames.scale_amount_min = 0.6
+	flames.scale_amount_max = 1.1
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 1))
+	curve.add_point(Vector2(1, 0.1))
+	flames.scale_amount_curve = curve
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.75, 0.25, 0.9))
+	ramp.set_color(1, Color(0.85, 0.18, 0.04, 0.0))
+	flames.color_ramp = ramp
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.32, 0.42)
+	var flame_mat := StandardMaterial3D.new()
+	flame_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flame_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# weicher runder Fleck statt Rechteck
+	var soft := Gradient.new()
+	soft.set_color(0, Color(1, 1, 1, 1))
+	soft.set_color(1, Color(1, 1, 1, 0))
+	var blob := GradientTexture2D.new()
+	blob.gradient = soft
+	blob.fill = GradientTexture2D.FILL_RADIAL
+	blob.fill_from = Vector2(0.5, 0.5)
+	blob.fill_to = Vector2(0.5, 0.0)
+	blob.width = 64
+	blob.height = 64
+	flame_mat.albedo_texture = blob
+	flame_mat.vertex_color_use_as_albedo = true
+	flame_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	quad.material = flame_mat
+	flames.mesh = quad
+	flames.position = Vector3(0, 0.25, 0)
+	fire.add_child(flames)
+
+
+## Eiswicht (scripts/ice_wraith.gd) in einer Eissäule: steht in ihr, bis er herausbricht.
+func _ice_wraith(root: Node, node_name: String, column_name: String, leash := 5.0) -> void:
+	var col := root.get_node(column_name) as Node3D
+	var body := CharacterBody3D.new()
+	body.name = node_name
+	body.position = col.position + Vector3(0, 0.05, 0)
+	body.set_script(load("res://scripts/ice_wraith.gd"))
+	body.set("column", NodePath("../" + column_name))
+	body.set("leash", leash)
+	var shape := CollisionShape3D.new()
+	shape.name = "Form"
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.55
+	capsule.height = 2.0
+	shape.shape = capsule
+	shape.position.y = 1.0
+	body.add_child(shape)
+	root.add_child(body)
+
+
+## Unsichtbarer Block (nur Kollision).
+func _collider_only(parent: Node, node_name: String, center: Vector3, size: Vector3) -> void:
+	var body := _static(parent, node_name, center, "stone")
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+
+
+## Seitenweg zum Schamanen: hinter einer rissigen Eisplatte neben dem Brunnen eine Spalte nach
+## Westen (x < 0), dahinter eine Höhle mit Feuerstelle. Fels und Decke: build_cave_shells.gd.
+const SIDE_Z := -64.2         # Mitte der Spalte (z)
+const SIDE_FLOOR := 9.7       # Boden von Spalte und Höhle
+const SIDE_X0 := -6.4         # Spalte beginnt in der Passwand
+const SIDE_X1 := -18.0        # Spalte endet, Höhle beginnt
+const CAVE_X1 := -28.0        # Rückwand der Höhle
+const CAVE_HALF := 4.0        # halbe Breite der Höhle (z)
+
+const SHAMAN_GLB := "res://assets/level6/schamane.glb"
+
+func _seitenweg(root: Node) -> void:
+	var plate := StaticBody3D.new()
+	plate.name = "Eisplatte"
+	plate.position = Vector3(-6.45, SIDE_FLOOR, SIDE_Z)
+	plate.rotation_degrees.y = 90.0   # lokales +z zeigt in den Pass (+x)
+	plate.set_script(load("res://scripts/breakable_ice.gd"))
+	plate.set("flag_name", "l6_eisplatte_offen")
+	var form := CollisionShape3D.new()
+	form.name = "Form"
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.6, 2.9, 0.4)
+	form.shape = box
+	form.position = Vector3(0, 1.45, 0)
+	plate.add_child(form)
+	# Die halb offene rechte Hälfte (24° um ihre Außenkante zum Pass hin aufgeschwenkt)
+	var wing := CollisionShape3D.new()
+	wing.name = "FormFluegel"
+	var wing_box := BoxShape3D.new()
+	wing_box.size = Vector3(1.4, 2.9, 0.25)
+	wing.shape = wing_box
+	wing.rotation_degrees.y = 24.0
+	wing.position = Vector3(1.456, 1.45, 0) + Basis(Vector3.UP, deg_to_rad(24.0)) * Vector3(-0.72, 0, 0)
+	plate.add_child(wing)
+	var mesh := MeshInstance3D.new()
+	mesh.name = "Platte"
+	# Meshy-Eisplatte, mittig gerissen, rechte Hälfte halb offen (tools/act2/extract_ice_plate.gd)
+	mesh.mesh = load("res://assets/level6/eisplatte_riss.res")
+	mesh.position = Vector3(0, -0.04, 0)
+	plate.add_child(mesh)
+	var area := Area3D.new()
+	area.name = "Bereich"
+	area.collision_layer = 0
+	area.collision_mask = 2
+	var ashape := CollisionShape3D.new()
+	var abox := BoxShape3D.new()
+	abox.size = Vector3(2.8, 2.4, 1.8)
+	ashape.shape = abox
+	ashape.position = Vector3(0, 1.2, 1.0)
+	area.add_child(ashape)
+	plate.add_child(area)
+	var glow := OmniLight3D.new()
+	glow.name = "Schimmer"
+	glow.light_color = Color(1.0, 0.62, 0.3)
+	glow.light_energy = 1.6
+	glow.omni_range = 4.5
+	glow.position = Vector3(0, 1.3, -1.4)
+	plate.add_child(glow)
+	root.add_child(plate)
+	# Boden der Spalte und der Höhle (Wände und Decke sind die Felsschalen)
+	# Nur Kollision: sichtbar ist der Felsboden der Schalen
+	_collider_only(root, "SeitenwegBoden", Vector3((SIDE_X0 + SIDE_X1) * 0.5 - 0.3, SIDE_FLOOR - 0.25, SIDE_Z), Vector3(SIDE_X0 - SIDE_X1 + 0.6, 0.5, 2.6))
+	_collider_only(root, "HoehleBoden", Vector3((SIDE_X1 + CAVE_X1) * 0.5, SIDE_FLOOR - 0.25, SIDE_Z), Vector3(SIDE_X1 - CAVE_X1 + 0.6, 0.5, CAVE_HALF * 2.0 + 0.6))
+	for i in 4:
+		var x := lerpf(SIDE_X0 - 1.8, SIDE_X1 - 1.5, float(i) / 3.0)   # nicht ins Feuer
+		_coin(root, Vector3(x, SIDE_FLOOR + 0.5, SIDE_Z + (0.5 if i % 2 == 0 else -0.5)))
+	# Feuerstelle des Schamanen
+	var fire := Node3D.new()
+	fire.name = "Feuerstelle"
+	fire.position = Vector3(CAVE_X1 + 4.0, SIDE_FLOOR, SIDE_Z)
+	var flame := OmniLight3D.new()
+	flame.name = "Feuer"
+	flame.light_color = Color(1.0, 0.55, 0.25)
+	flame.light_energy = 2.2
+	flame.omni_range = 9.0
+	flame.shadow_enabled = true
+	flame.position = Vector3(0, 0.8, 0)
+	fire.add_child(flame)
+	var embers := MeshInstance3D.new()
+	embers.name = "Glut"
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.38
+	cyl.bottom_radius = 0.45
+	cyl.height = 0.1
+	var ember_mat := StandardMaterial3D.new()
+	ember_mat.albedo_color = Color(0.2, 0.08, 0.04)
+	ember_mat.emission_enabled = true
+	ember_mat.emission = Color(1.0, 0.35, 0.1)
+	ember_mat.emission_energy_multiplier = 1.5
+	cyl.material = ember_mat
+	embers.mesh = cyl
+	embers.position = Vector3(0, 0.06, 0)
+	fire.add_child(embers)
+	_campfire_dressing(fire)
+	root.add_child(fire)
+	_checkpoint(root, "l6_schamane", Vector3(SIDE_X1 - 2.0, SIDE_FLOOR, SIDE_Z))
+	# Der Schamane hinter seinem Feuer, Blick zum Eingang (+x). Laden: scripts/shaman.gd
+	var shaman_glb := SHAMAN_GLB if ResourceLoader.exists(SHAMAN_GLB) else "res://assets/village/villager.glb"
+	var shaman := _character(root, "Schamane", Vector3(CAVE_X1 + 2.2, SIDE_FLOOR, SIDE_Z), shaman_glb, Vector3(0, 90, 0), 1.75)
+	shaman.set_script(load("res://scripts/shaman.gd"))
+	shaman.set("talk_radius", 3.8)   # man steht vor dem Feuer, er dahinter
+
+
+## Gletscherfeld: 56 m offenes Eis auf y 16, zwei Gletscherspalten quer über das Feld.
+## Direkt geht es über schmale Eiszungen in der Mitte (dort stehen später die Eiswichte),
+## außen über Schneebrücken (Umweg, im Zickzack).
+const FIELD_Z0 := -88.0
+const FIELD_Z1 := -147.0
+const FIELD_HALF := 9.0
+const FIELD_Y := 16.0
+const CREVASSES := [
+	# [z Nordrand, z Südrand, Schneebrücke x0, x1]
+	[-104.0, -107.5, 6.0, 8.6],
+	[-124.0, -127.5, -8.6, -6.0],
+]
+
+func _gletscherfeld(root: Node) -> void:
+	var edges: Array[float] = [FIELD_Z0]
+	for c in CREVASSES:
+		edges.append(float(c[0]))
+		edges.append(float(c[1]))
+	edges.append(FIELD_Z1)
+	var piece := 0
+	var i := 0
+	while i < edges.size():
+		_open_band(root, "Gletscher%d" % piece, edges[i], edges[i + 1], -FIELD_HALF, FIELD_HALF, FIELD_Y, SNOW)
+		piece += 1
+		i += 2
+	var n := 1
+	for c in CREVASSES:
+		var z0 := float(c[0])
+		var z1 := float(c[1])
+		var mid := (z0 + z1) * 0.5
+		var gap := z0 - z1
+		# Eiszunge in der Mitte (direkter Weg) und Schneebrücke außen (Umweg)
+		_slab(root, "Eiszunge%d" % n, Vector3(0, FIELD_Y - 0.25, mid), Vector3(2.0, 0.5, gap + 0.2), "stone", ICE)
+		var bx0 := float(c[2])
+		var bx1 := float(c[3])
+		_slab(root, "Schneebruecke%d" % n, Vector3((bx0 + bx1) * 0.5, FIELD_Y - 0.25, mid), Vector3(bx1 - bx0, 0.5, gap + 0.2), "stone", SNOW)
+		# Spaltenwände aus Eis bis tief hinunter, unten der Tod
+		_slab(root, "SpalteNord%d" % n, Vector3(0, FIELD_Y - 4.0, z0 - 0.2), Vector3(FIELD_HALF * 2.0 + 1.5, 7.5, 0.4), "", ICE)
+		_slab(root, "SpalteSued%d" % n, Vector3(0, FIELD_Y - 4.0, z1 + 0.2), Vector3(FIELD_HALF * 2.0 + 1.5, 7.5, 0.4), "", ICE)
+		_kill(root, "SpalteGrund%d" % n, Vector3(0, FIELD_Y - 5.5, mid), Vector3(FIELD_HALF * 2.0 + 2.0, 2.0, gap))
+		n += 1
+	# Eissäulen gliedern das Feld; aus ihnen brechen später die Eiswichte
+	var k := 1
+	for p in [Vector3(-3.5, FIELD_Y, -96), Vector3(3.0, FIELD_Y, -116), Vector3(-2.5, FIELD_Y, -136), Vector3(4.5, FIELD_Y, -139)]:
+		var col := _static(root, "Eissaeule%d" % k, p, "")
+		k += 1
+		_shape_box(col, Vector3(1.4, 3.2, 1.4), Vector3(0, 1.6, 0), _surface(ICE, 0.15))
+	# In jeder Säule ein Eiswicht (Paul, 14.12.: auch die letzten beiden, schwerer)
+	for e in [["Eiswicht1", 1], ["Eiswicht2", 2], ["Eiswicht3", 3], ["Eiswicht4", 4]]:
+		_ice_wraith(root, e[0], "Eissaeule%d" % e[1])
+	_checkpoint(root, "l6_gletscher", Vector3(0, FIELD_Y, -92))
+	_coin(root, Vector3(7.3, 16.4, -105.8))   # auf der Schneebrücke (Umweg)
+
+
+## Eisfall: zwei Eiswände übereinander (je 4,5 m), dazwischen ein Absatz mit Juwel 3.
+func _eisfall(root: Node) -> void:
+	_ice_wall(root, "Wand3", Vector3(0, FIELD_Y, -148), Vector3(9.4, 4.5, 2.75), 3)
+	_jewel(root, "Juwel3", Vector3(2.6, FIELD_Y + 4.9, -149.4), "jewel_l6_3")
+	_ice_wall(root, "Wand4", Vector3(0, FIELD_Y + 4.5, -150.3), Vector3(9.4, 4.5, 4.0), 3)
+	_checkpoint(root, "l6_eisfall", Vector3(0, FIELD_Y, -144))
+
+
+## Aussicht mit Portal hinter dem Eisfall (Boden y 25).
+const VISTA_Y := 25.0
+const VISTA_Z0 := -154.2
+const VISTA_Z1 := -178.0
+
+func _aussicht(root: Node) -> void:
+	_open_band(root, "Aussicht", VISTA_Z0, VISTA_Z1, -8, 8, VISTA_Y, SNOW)
+	# Kante zum Tal: niedriger Schneewall, darüber eine unsichtbare Grenze (Blick bleibt frei)
+	_slab(root, "AussichtRand", Vector3(0, VISTA_Y + 0.4, VISTA_Z1 - 0.2), Vector3(16.6, 0.8, 0.4), "stone", SNOW)
+	_collider_only(root, "AussichtGrenze", Vector3(0, VISTA_Y + 2.5, VISTA_Z1 - 0.2), Vector3(16.6, 5.0, 0.4))
+	_character(root, "Dorfbewohner", Vector3(2, VISTA_Y, -162), "res://assets/village/villager.glb", Vector3(0, 160, 0), 1.7)
+	_character(root, "Kapitaen", Vector3(-2, VISTA_Y, -162), "res://assets/prolog/captain.glb", Vector3(0, 200, 0), 1.8)
+	var vista := _area_box(root, "AussichtTrigger", Vector3(0, VISTA_Y + 1.0, -160), Vector3(8, 3, 3), "res://scripts/line_moment.gd")
+	vista.set("once_flag", "l6_vista_seen")
+	vista.set("note_id", "lost_city_glimpse")
+	vista.set("line", "Im Tal stehen die Tore. Das ist die verlorene Stadt.")
+	_city_silhouette(root)
+	_portal(root, Vector3(0, VISTA_Y, -170), "res://scenes/act2_end.tscn")
+
+
 func _city_silhouette(parent: Node) -> void:
 	# Tor aus Level 1 als Umriss links neben dem Portal (dort ist die Sicht vom Aussichtspunkt
 	# frei), Säulen daneben, ein gedämpft grünes Tal darunter. Nur Kulisse, keine Kollision.
 	var holder := Node3D.new()
 	holder.name = "StadtFerne"
-	holder.position = Vector3(0, 5, -185)
+	# Wie früher 7,2 m unter der Aussicht und 81 m hinter ihrem Anfang
+	holder.position = Vector3(0, VISTA_Y - 7.2, VISTA_Z0 - 97.0)
 	parent.add_child(holder)
 	for entry in [
-			["Tor", "res://assets/ruins/gate_realistic.glb", 18.0, Vector3(-15, 8.57, 0), 8.0],
-			["SaeuleL1", "res://assets/ruins/pillar.glb", 3.4, Vector3(-27, 0, 4), -4.0],
-			["SaeuleR1", "res://assets/ruins/pillar.glb", 3.4, Vector3(15, 0, -2), 6.0],
-			["SaeuleL2", "res://assets/ruins/pillar.glb", 2.6, Vector3(-36, 0, 10), -12.0],
-			["SaeuleR2", "res://assets/ruins/ruin_pillar_broken.glb", 10.0, Vector3(22, 4.76, 4), 20.0]]:
+			["Tor", "res://assets/ruins/gate_realistic.glb", 18.0, Vector3(-15, 8.57, 0), -8.0],
+			["SaeuleL1", "res://assets/ruins/pillar.glb", 3.4, Vector3(-27, 0, 4), 4.0],
+			["SaeuleR1", "res://assets/ruins/pillar.glb", 3.4, Vector3(15, 0, -2), -6.0],
+			["SaeuleL2", "res://assets/ruins/pillar.glb", 2.6, Vector3(-36, 0, 10), 12.0],
+			["SaeuleR2", "res://assets/ruins/ruin_pillar_broken.glb", 10.0, Vector3(22, 4.76, 4), -20.0]]:
 		var model := (load(entry[1]) as PackedScene).instantiate() as Node3D
 		model.name = entry[0]
 		model.scale = Vector3.ONE * float(entry[2])

@@ -116,11 +116,11 @@ func _test_book_crouch() -> void:
 	circle.pressed = true
 	book._unhandled_input(circle)
 	check(not book.is_open, "Circle closes the book")
-	Input.action_press("crouch")
-	player.update_sneak(0.016)
-	check(not player.is_sneaking, "Closing the book with Circle does not toggle crouch")
-	check(not book.take_suppressed_crouch(), "The shared press is consumed once")
-	Input.action_release("crouch")
+	check(root.get_node("GameState").ui_just_closed(), "Closing the book is noted")
+	Input.action_press("dodge")
+	await frames(1)
+	check(not player.get_node("Rolle").rolling, "Closing the book with Circle does not roll")
+	Input.action_release("dodge")
 
 	book.open()
 	var escape := InputEventKey.new()
@@ -129,7 +129,8 @@ func _test_book_crouch() -> void:
 	escape.pressed = true
 	book._unhandled_input(escape)
 	check(not book.is_open, "Escape still closes the book")
-	check(not book.take_suppressed_crouch(), "Keyboard close does not consume crouch")
+	await frames(6)
+	check(not root.get_node("GameState").ui_just_closed(), "A few frames later the press is over")
 	Input.action_press("crouch")
 	player.update_sneak(0.016)
 	check(player.is_sneaking, "Keyboard crouch still toggles")

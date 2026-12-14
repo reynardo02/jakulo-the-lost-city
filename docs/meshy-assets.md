@@ -480,3 +480,37 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
 - 2026-12-13, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`, je 3 Credits.
 - `01a27128-aca5-74e5-b70b-066b4f3c24ce`, animate, action 444 "Climbing Up Wall", 3 Credits, SUCCEEDED. Mit `tools/ice_climb_anim/retarget.gd` aufs Spielerskelett (mixamorig) übertragen → `assets/character/anims/ice_climb.res`, genutzt von `scripts/ice_wall.gd`.
 - `01a27128-b0cd-70dc-98c5-b9f27e5c70f7`, animate, action 482 "Grab Wall Midair Idle", 3 Credits, SUCCEEDED. Nicht verwendet (Sprung an die Wand, kein Hängen).
+
+## Schneegeier (Level 6, Schneeball-Vogel)
+
+- 2026-12-13, für PR 29 (Level-6-Ausbau Teil 2). Meshy CLI 0.4.0, text-to-3d, Standardmodell. Vorschau 20 + Refine 10 Credits (Textur 2k, PBR), Rest danach 1290.
+- Vorschau `01a2719c-6099-74e8-84d9-93ed3310dc31`, Refine `01a271a8-c535-739a-930b-9c233f295b57`.
+  - Prompt: large snow vulture in flight, wings fully spread horizontally, white and pale grey feathers with frost-blue tips, bald pale head, hooked beak, talons tucked, stylized fantasy game creature, low poly friendly, symmetric, top view readable silhouette
+  - Texturprompt: white and pale grey vulture feathers, frost-blue feather tips on wings and tail, bald pale pinkish-grey head, dark grey hooked beak, yellow-grey talons
+- Nachbearbeitung: gltf-transform 4 (optimize ohne Texturkompression, resize 1024, Farbe JPEG, simplify 0,25, dann simplify 0,12 mit error 0,01, zuletzt `dequantize`, weil Godot `KHR_mesh_quantization` nicht lädt). 25 000 Dreiecke, 2,9 MB statt 37 MB. Ablage `assets/level6/schneegeier.glb`.
+- Kein Rig (Meshy riggt keine Vögel). Das Modell steht aufrecht (Kopf +y, Bauch +z) und wird in `scripts/snowball_bird.gd` um 90° gekippt. Den Flügelschlag macht `assets/level6/bird_flap.gdshader` im Vertex-Shader.
+
+## Schamane (Level 6, Laden in der Höhle)
+
+- 2026-12-14, für PR 29 (Level-6-Ausbau Teil 3). Meshy CLI 0.4.0. Vorschau 20, Refine 10 (Textur 2k), Remesh 5 (Rig verlangt unter 380 000 Dreiecke, auf 20 000), Rig 5, Animation 3 Credits. Rest danach 1247.
+- Vorschau `01a27365-39b9-769a-b578-f0d964e9f1ea` (A-Pose), Refine `01a27367-867f-747d-81fb-535415daf427`, Remesh `01a27369-8d8f-7464-a905-68b882263ad9`, Rig `01a2736a-3dad-74f9-8260-d0da145f375b`, Animation `01a2736a-de34-74b3-a36b-d886f22a1b45` (action 0 "Idle").
+  - Prompt: old mountain shaman, full body standing, thick grey fur coat with hood down, long white braided beard, weathered face, bone and tooth necklace, leather belts with small pouches, holding a carved wooden staff with feathers and a blue crystal on top, fur boots, stylized realistic adventure game character (der Stab fiel durch die A-Pose weg)
+  - Texturprompt: old mountain shaman: thick grey and brown wolf fur coat, white braided beard, tanned weathered skin, bone and wolf tooth necklace, dark brown leather belts and pouches, fur boots, muted earthy colors with small red and blue painted patterns
+- Nachbearbeitung: gltf-transform 4 resize 1024, Farbe JPEG (keine Quantisierung, Skin bleibt). 6,9 MB. Ablage `assets/level6/schamane.glb` mit Idle-Animation, gesetzt von `tools/act2/build_act2.gd` (Knoten "Schamane", Skript `scripts/shaman.gd`).
+
+## Eiswicht (Level 6, Gegner)
+
+- 2026-12-14, für PR 29 (Level-6-Ausbau Teil 4). Meshy CLI 0.4.0. Vorschau 20, Refine 10 (Textur 2k), Remesh 5 (auf 20 000), Rig 5 (mit Gehen), Animation 3 Credits. Rest danach 1204.
+- Vorschau `01a27393-8e5a-7765-a360-ad45de0f7520` (A-Pose), Refine `01a273a3-f5c9-73dd-af9d-0cd3df3f91de`, Remesh `01a273a5-0154-7628-a24c-a37d0c4e342e`, Rig `01a273a5-8f9f-76ff-8baf-e2cc7cb7564d`, Animation `01a273a6-08d0-70d9-aa88-cb5d4a913225` (action 127 "Charged Ground Slam").
+  - Prompt: ice golem creature about 2 meters tall, humanoid body built from jagged blue glacier ice chunks and packed snow, glowing pale cyan core in the chest, heavy fists of ice, small head with two glowing eyes, frost crystals on shoulders, standing, stylized fantasy game enemy
+  - Texturprompt: translucent pale blue glacier ice with white frost and packed snow in the cracks, darker deep blue ice in the core, glowing cyan crystal in the chest and two glowing cyan eyes
+- Dateien: `assets/level6/eiswicht.glb` (Mesh, Rig, Schlag; gltf-transform resize 1024, Farbe JPEG, 5,9 MB) und `assets/level6/eiswicht_gehen.glb` (nur Skelett mit Gehanimation aus dem Rig, 88 KB). `scripts/ice_wraith.gd` kopiert das Gehen in den AnimationPlayer und spielt den Schlag so schnell, dass der Aufschlag (1,85 s) am Ende des Ausholens liegt.
+- 2026-12-14 (Paul: Ideen umsetzen), Meshy CLI 0.4.0, je 3 Credits auf dem Eiswicht-Rig `01a273a5-8f9f-76ff-8baf-e2cc7cb7564d`: `01a27481-ce3c-768c-a636-c3ee3bb88508` action 0 "Idle", `01a27481-d283-74b4-b754-ad5474a229db` action 178 "Hit Reaction", `01a27481-d680-75d5-93b7-95c2b7dda41a` action 189 "Dying Backwards", `01a27481-da75-7298-b4d4-f1fe5a68a85a` action 421 "Over Shoulder Throw". Ohne Mesh als AnimationLibrary gespeichert: `assets/level6/eiswicht_anims.res` (tools/act2/extract_wraith_anims.gd). Rest danach 1189.
+
+## Tritt des Spielers
+
+- 2026-12-14, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`: `01a27481-c9e7-7429-a061-4485386458c2` action 206 "Spartan Kick", 3 Credits. Mit `tools/ice_climb_anim/retarget.gd` aufs Spielerskelett übertragen → `assets/character/anims/spartan_kick.res` (vorher kick.res, für später aufgehoben).
+- 2026-12-14, Meshy CLI 0.4.0, animate auf demselben Rig: `01a2749d-0e31-713c-be6d-c3791a699400` action 207 "Roundhouse Kick", 3 Credits. Mit `retarget.gd ... strip` übertragen (Hüfte waagrecht fest, Wurzelbewegung als Tabelle in `scripts/kick_attack.gd`) → `assets/character/anims/roundhouse_kick.res`. Guthaben danach 1186.
+- 2026-12-14, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig: `01a274ca-7614-74f5-aa30-68d5db9c4b77` action 158 "Roll Dodge", 3 Credits. Mit `retarget.gd ... strip` übertragen → `assets/character/anims/roll_dodge.res`, genutzt von `scripts/dodge_roll.gd` (Wurzelweg als Tabelle ROOT).
+- 2026-12-14, Meshy CLI 0.4.0, text-to-3d preview `01a274ca-66a8-7062-9535-3022a9bba342`, 20 Credits. Prompt: "A thick slab of cracked blue glacier ice blocking a narrow rock passage, split down the middle by a wide jagged crack, the right half broken and tilted outward so it stands half open with a dark gap behind, ice shards at the base, flat back side, game asset, stylized realistic". Ohne Textur (Eisshader), gltf-transform weld + simplify 0,04 + dequantize, dann `tools/act2/extract_ice_plate.gd` (Skalierung, rechte Hälfte 24° aufgeschwenkt) → `assets/level6/eisplatte_riss.res`. Roh-GLB gelöscht. Guthaben danach 1163.
+- 2026-12-14, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig: `01a274e3-ff73-7541-bfdd-75c625a54c12` action 16 "Run Fast", 3 Credits. Mit `retarget.gd ... Sprint 1 strip` übertragen → `assets/character/anims/sprint.res` (Schleife 0,5 s, am Platz), genutzt von `scripts/player.gd` (Sprinten). Guthaben danach 1160.

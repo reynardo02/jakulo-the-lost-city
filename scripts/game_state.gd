@@ -155,17 +155,47 @@ const NOTES := {
 		"title": "Der Pass",
 		"text": "Der Wind schiebt zur Felswand. Wer sich duckt, steht fester. Die Eisbrücke trägt einen Lauf, aber kein langes Stehen.",
 	},
+	"shaman_hint": {
+		"title": "Spuren im Schnee",
+		"text": "Beim Brunnen führen halb verwehte Fußspuren vom Weg weg, zu einer rissigen Eisplatte in der Felswand. Eine Hälfte steht schon halb offen, durch den Spalt flackert es warm, und Rauch quillt heraus. Wohnt da oben jemand? Rissiges Eis gibt unter dem Pickel nach.",
+	},
+	"shaman": {
+		"title": "Der Schamane",
+		"text": "Hinter der Eisplatte am Brunnen wohnt ein alter Schamane an seinem Feuer. Er nimmt Münzen und gibt dafür Tränke und lehrt mich Dinge. Was ich kaufe, behalte ich.",
+	},
+	"spin_attack": {
+		"title": "Der Pickel-Wirbel",
+		"text": "Pickel-Taste R gedrückt halten und loslassen (Controller: Viereck lang halten): Ich drehe mich einmal mit beiden Pickeln im Kreis und treffe alles, was nah um mich steht. Danach kurz verschnaufen. An Eiswänden bleibt der Druck ein Kletterzug.",
+	},
+	"ice_wraith": {
+		"title": "Eiswichte",
+		"text": "Sie stecken in den Eissäulen und brechen heraus, wenn man nahe kommt. Langsam, aber vor jedem Hieb holen sie aus: dann zurück! Schlinge und Dynamit betäuben sie nur. Vor dem Hieb und bevor sie Eiszapfen werfen, zeigt ein roter Ring, wo es einschlägt: raus da! Schlinge und Dynamit betäuben sie nur. Wer im Ring steht, rollt sich weg (Umschalt, Controller: Kreis). Drei Tritte (V, Controller: Viereck) zerschlagen einen Eiswicht, am besten, während er sich nach dem Hieb aufrichtet. Der Pickel-Wirbel schafft es mit einem Treffer.",
+	},
+	"lost_city_story": {
+		"title": "Die verlorene Stadt",
+		"text": "Der Schamane sagt, die Stadt im Tal hieß einmal anders. Ihre Leute trugen Münzen mit einem Auge darauf, wie die, die ich finde. Als das Eis kam, gingen sie hinunter, nicht hinauf. Wer die Tore öffnen will, braucht die Juwelen, die sie auf dem Weg versteckt haben.",
+	},
 	"lost_city_glimpse": {
 		"title": "Die Stadt",
 		"text": "Im Tal, hinter dem Nebel, stehen die Tore. Der Pass ist der letzte Weg von Akt 2. Hinunter führt noch kein Steg.",
 	},
 }
 
+## Höchstzahl der Leben. Der Lebenstrank des Schamanen hebt sie auf 4 (bleibt bis reset()).
+var max_lives: int = MAX_LIVES
 var lives: int = MAX_LIVES
-## Trinkflasche: erst am Ende von Level 2 (Podest vor dem Portal). Eine Ladung.
+## Trinkflasche: erst am Ende von Level 2 (Podest vor dem Portal). Brunnenwasser ist eine
+## Ladung, der Flaschentrank des Schamanen füllt sie auf 2. Jeder Schluck gibt ein Leben.
 ## Besitz und Füllstand bleiben über Tod und Levelwechsel erhalten. reset() nimmt sie weg.
+const BOTTLE_POTION_CHARGES := 2
+const MAX_LIVES_POTION := 4
 var has_bottle := false
-var bottle_full := false
+var bottle_charges := 0
+var bottle_full: bool:
+	get:
+		return bottle_charges > 0
+	set(value):
+		bottle_charges = maxi(bottle_charges, 1) if value else 0
 ## Portal nach Level 2 ohne Flasche: kein stilles Nachreichen beim direkten Laden von Level 3.
 var _skip_debug_bottle := false
 ## Fackel: Ausrüstung wie die Flasche, der Dorfbewohner gibt sie am Anfang von Level 4.
@@ -197,20 +227,37 @@ var _transitioning := false
 
 ## true, sobald zuletzt ein Controller benutzt wurde - Hinweise zeigen dann dessen Tasten.
 var using_gamepad := false
+## Bild, in dem zuletzt ein Menü, Buch oder Dialog zuging (ui_just_closed).
+var ui_closed_frame := -100
+
+## Ein Menü, das Buch oder ein Dialog geht zu (Kreis bzw. Kreuz am Controller).
+func note_ui_closed() -> void:
+	ui_closed_frame = Engine.get_process_frames()
+
+
+## true kurz nachdem ein Menü zuging: Derselbe Tastendruck (Kreis = Rolle, Kreuz = Sprung)
+## soll im Spiel nicht noch einmal zählen.
+func ui_just_closed() -> bool:
+	return Engine.get_process_frames() - ui_closed_frame <= 3
+
 
 ## Anzeigenamen der Tasten je Aktion: [Tastatur, PS5-Controller]
 const ACTION_LABELS := {
 	"jump": ["LEERTASTE", "KREUZ"],
-	"interact": ["E", "QUADRAT"],
-	"open_book": ["B", "DREIECK"],
+	"interact": ["E", "DREIECK"],
+	"open_book": ["B", "TOUCHPAD"],
 	"close": ["E", "KREIS"],
-	"crouch": ["STRG", "KREIS"],
+	"crouch": ["STRG", "L1"],
 	"use_item": ["Q", "L2"],
-	"torch": ["T", "L3"],
+	"torch": ["T", "DREIECK HALTEN"],
 	"pages": ["A / D", "L1 / R1"],
 	"sling": ["F", "R2"],
 	"dynamite": ["G", "R1"],
 	"ice_axe": ["R", "R3"],
+	"kick": ["V", "VIERECK"],
+	"spin": ["R HALTEN", "VIERECK HALTEN"],
+	"dodge": ["UMSCHALT", "KREIS"],
+	"sprint": ["ALT", "L3"],
 }
 
 var _hud_label: Label
@@ -301,9 +348,9 @@ func add_coin(amount: int = 1) -> void:
 	_update_hud()
 
 
-## Füllt Leben auf (z. B. Trinkflasche), höchstens bis MAX_LIVES.
+## Füllt Leben auf (z. B. Trinkflasche), höchstens bis max_lives.
 func heal(amount: int = 1) -> void:
-	lives = mini(lives + amount, MAX_LIVES)
+	lives = mini(lives + amount, max_lives)
 	lives_changed.emit(lives)
 	_update_hud()
 
@@ -331,19 +378,20 @@ func drink() -> bool:
 		flash_message("Die Flasche ist leer.", 1.4)
 		_play_cue(DENY_SOUND, 1.0)
 		return false
-	if lives <= 0 or lives >= MAX_LIVES:
+	if lives <= 0 or lives >= max_lives:
 		flash_message("Leben ist schon voll.", 1.4)
 		_play_cue(DENY_SOUND, 1.0)
 		return false
-	bottle_full = false
-	bottle_changed.emit(false)
+	bottle_charges -= 1
+	bottle_changed.emit(bottle_full)
 	heal(1)
 	flash_message("Getrunken.", 1.4)
 	_play_cue(DRINK_SOUND, 1.15)
 	return true
 
 
-## Brunnen: füllt die eine Ladung wieder. false ohne Flasche oder wenn sie schon voll war.
+## Brunnen: füllt die eine Ladung wieder. false ohne Flasche oder wenn sie schon voll war
+## (auch mit dem Trank des Schamanen darin: Wasser verdünnt ihn nicht).
 func refill_bottle() -> bool:
 	if not has_bottle:
 		flash_message("Dafür brauchst du eine Trinkflasche.", 1.4)
@@ -406,9 +454,10 @@ func _play_cue(stream: AudioStream, pitch: float) -> void:
 
 
 func reset() -> void:
+	max_lives = MAX_LIVES
 	lives = MAX_LIVES
 	has_bottle = false
-	bottle_full = false
+	bottle_charges = 0
 	_skip_debug_bottle = false
 	bottle_changed.emit(false)
 	has_torch = false
@@ -431,6 +480,55 @@ func reset() -> void:
 	score_changed.emit(score)
 	items_changed.emit(items)
 	_update_hud()
+
+
+# ---------- Laden (Schamane) ----------
+
+const SPIN_ITEM := "spin_attack"
+
+## Bezahlt `price` Münzen. Gekauft ist gekauft: Auch nach einem Tod oder Game Over (beide
+## setzen die Münzen auf den Levelanfang zurück) bleibt das Geld ausgegeben.
+func spend_coins(price: int) -> bool:
+	if price < 0 or coins < price:
+		return false
+	coins -= price
+	_level_start_coins = maxi(0, _level_start_coins - price)
+	coins_changed.emit(coins)
+	_update_hud()
+	return true
+
+
+## Gekaufte Fähigkeit (z. B. der Pickel-Wirbel): bleibt auch nach einem Game Over.
+func grant_purchase(id: String) -> void:
+	add_item(id)
+	if _level_start_state.has("items"):
+		var start_items: Dictionary = _level_start_state.items
+		start_items[id] = maxi(int(start_items.get(id, 0)), 1)
+	_update_item_hud()
+
+
+## Flaschentrank: Flasche auf 2 Schlucke. Bleibt auch nach einem Game Over gefüllt.
+func fill_bottle_potion() -> bool:
+	if not has_bottle or bottle_charges >= BOTTLE_POTION_CHARGES:
+		return false
+	bottle_charges = BOTTLE_POTION_CHARGES
+	if _level_start_state.has("bottle_charges"):
+		_level_start_state.bottle_charges = maxi(int(_level_start_state.bottle_charges), BOTTLE_POTION_CHARGES)
+	bottle_changed.emit(true)
+	_update_bottle_hud()
+	_play_cue(DRINK_SOUND, 0.7)
+	return true
+
+
+## Lebenstrank: höchstens 4 Leben, und gleich alle voll.
+func raise_max_lives() -> bool:
+	if max_lives >= MAX_LIVES_POTION:
+		return false
+	max_lives = MAX_LIVES_POTION
+	lives = max_lives
+	lives_changed.emit(lives)
+	_update_hud()
+	return true
 
 
 # ---------- Items ----------
@@ -557,7 +655,7 @@ func _capture_level_start(level_id: String) -> void:
 	_level_start_score = score
 	_level_start_state = {
 		"has_bottle": has_bottle,
-		"bottle_full": bottle_full,
+		"bottle_charges": bottle_charges,
 		"has_torch": has_torch,
 		"torch_on": torch_on,
 		"items": items.duplicate(true),
@@ -574,11 +672,11 @@ func restore_level_start() -> bool:
 	if index < 0 or LEVELS[index].id != _level_start_id or _level_start_state.is_empty():
 		return false
 	var start := _level_start_state
-	lives = MAX_LIVES
+	lives = max_lives
 	coins = _level_start_coins
 	score = _level_start_score
 	has_bottle = start.has_bottle
-	bottle_full = start.bottle_full
+	bottle_charges = start.bottle_charges
 	has_torch = start.has_torch
 	torch_on = start.torch_on
 	items = (start.items as Dictionary).duplicate(true)
@@ -899,7 +997,10 @@ func _update_item_hud() -> void:
 		box.visible = has_item(entry[2])
 		if not box.visible:
 			continue
-		(entry[1] as Label).text = "%s\n%s %s" % [entry[3], action_label(entry[2]), entry[4]]
+		var how: String = entry[4]
+		if entry[2] == "ice_axe" and has_item(SPIN_ITEM):
+			how = "/ VIERECK halten: Wirbel" if using_gamepad else "/ halten: Wirbel"
+		(entry[1] as Label).text = "%s\n%s %s" % [entry[3], action_label(entry[2]), how]
 		box.offset_top = top
 		box.offset_bottom = top + 58.0
 		top += 64.0
@@ -941,8 +1042,12 @@ func _update_bottle_hud() -> void:
 		_bottle_icon.full = bottle_full
 		_bottle_icon.queue_redraw()
 	if _bottle_label:
-		_bottle_label.text = "Flasche: %s\n%s" % [
-			"voll" if bottle_full else "leer", action_label("use_item")]
+		var fill := "leer"
+		if bottle_charges >= 2:
+			fill = "%d Schlucke" % bottle_charges
+		elif bottle_full:
+			fill = "voll"
+		_bottle_label.text = "Flasche: %s\n%s" % [fill, action_label("use_item")]
 		_bottle_label.add_theme_color_override(
 			"font_color", Color(0.65, 0.88, 1.0) if bottle_full else Color(0.82, 0.82, 0.82))
 

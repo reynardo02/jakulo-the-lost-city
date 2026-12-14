@@ -5,7 +5,10 @@ extends SceneTree
 ## Ruhepose des Spielerknochens legen, dann in lokale Drehungen zurückrechnen. Die Hüfte
 ## bekommt die Bewegung relativ zur Ruhepose (auf die Spielergröße skaliert), ohne das
 ## Hochwandern der Kletter-Schleife (das macht ice_wall.gd selbst).
-## Aufruf: godot --headless --path . -s res://tools/ice_climb_anim/retarget.gd -- <quelle.glb> <ziel.res> <Name> [schleife 0|1]
+## Mit [wurzel] = "strip" bleibt die Hüfte waagrecht an ihrem Platz (nur die Höhe bewegt sich),
+## und das Skript gibt die waagrechte Hüftbewegung als Tabelle aus (Spieler-Meter, Blick +z):
+## Die Bewegung wendet dann das Spielskript selbst auf den Spieler an (Rundhauskick).
+## Aufruf: godot --headless --path . -s res://tools/ice_climb_anim/retarget.gd -- <quelle.glb> <ziel.res> <Name> [schleife 0|1] [strip]
 
 const REF := "res://assets/character/Meshy_AI_Adventure_Scout_All_Animations(1).glb"
 const FPS := 30.0
@@ -47,6 +50,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var loop := args.size() > 3 and args[3] == "1"
+	var strip := args.size() > 4 and args[4] == "strip"
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	if doc.append_from_file(args[0], state) != OK:
@@ -124,6 +128,7 @@ func _run() -> void:
 		samples.append([time, world_rot, hip_pos])
 
 	var tgt_world_rot := tgt_world.basis.orthonormalized().get_rotation_quaternion()
+	var root_table: Array[String] = []
 	for sample in samples:
 		var time: float = sample[0]
 		var world_rot: Dictionary = sample[1]
@@ -146,9 +151,15 @@ func _run() -> void:
 		# Hüfte: Bewegung gegenüber der Ruhepose, Drift der Schleife linear abgezogen
 		var t01 := time / maxf(out.length, 0.001)
 		var hip: Vector3 = (sample[2] as Vector3) - hip_start.lerp(hip_end, t01)
+		if strip:
+			var moved: Vector3 = ((sample[2] as Vector3) - hip_start) * hip_ratio
+			root_table.append("[%.3f, %.3f, %.3f]" % [time, moved.x, moved.z])
+			hip = Vector3(0.0, (sample[2] as Vector3).y - hip_start.y, 0.0)
 		var hip_skel := tgt.get_bone_rest(tgt.find_bone("mixamorig_Hips")).origin + tgt_world.basis.inverse() * (hip * hip_ratio)
 		out.position_track_insert_key(hip_track, time, hip_skel)
 
+	if strip:
+		print("WURZEL := [" + ", ".join(root_table) + "]")
 	out.resource_name = args[2]
 	print("%s: %d Tracks, %.2fs, Drift %s -> %s" % [args[2], out.get_track_count(), out.length, (hip_end - hip_start).snapped(Vector3.ONE * 0.01), args[1]])
 	print(ResourceSaver.save(out, args[1]))

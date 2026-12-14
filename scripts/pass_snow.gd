@@ -9,6 +9,8 @@ extends Node3D
 @export var drift_seed: int = 6
 ## Breite Bänder (Snow-Material, BoxMesh breiter als das) bekommen Wehen an beiden Kanten.
 @export var min_band_width: float = 3.5
+## Bereiche unter Fels (Höhlen): steht die Kamera darin, fällt kein Schnee.
+@export var shelters: Array[AABB] = []
 
 const SNOW_SHADER := preload("res://assets/level6/snow.gdshader")
 
@@ -24,6 +26,12 @@ func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera and _snow:
 		_snow.global_position = camera.global_position + Vector3(0, 4, 0)
+		var inside := false
+		for box in shelters:
+			if box.has_point(camera.global_position):
+				inside = true
+				break
+		_snow.visible = not inside
 
 
 func _build_snowfall() -> void:

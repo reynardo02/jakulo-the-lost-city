@@ -3,6 +3,8 @@
 python tools/generate_foley.py                 # alles
 python tools/generate_foley.py --foley-only    # nur die 24 Schritt-/Landeclips
 python tools/generate_foley.py --stones-only   # Schritte + Steinwurf der Affen
+python tools/generate_foley.py --bird-only     # nur Schneegeier (Schrei, Schneeball-Aufprall)
+python tools/generate_foley.py --wraith-only   # nur Eiswicht (Knurren beim Ausholen, Bodenschlag)
 """
 from pathlib import Path
 import math
@@ -181,6 +183,59 @@ def stone_effects():
     effect('stone_splash', .45, splash, 31)
 
 
+def bird_effects():
+    """Snow vulture (level 6): hoarse falling screech when it throws, soft thud of a snowball."""
+    band, hiss = Biquad('band', 1800, 1.2), Biquad('high', 2500)
+
+    def screech(t, rng):
+        # falls from 1350 to 700 Hz, with a throaty wobble
+        phase = math.tau * (1350 * t - 325 * t * t / .9) + 60 / 55 * (1 - math.cos(t * 55))
+        tone = sum(math.sin(phase * h) / h for h in (1, 2, 3, 4)) * .55
+        rasp = band(rng.uniform(-1, 1)) * (.6 + .4 * math.sin(math.tau * 70 * t))
+        env = min(1.0, t / .03) * math.exp(-max(0.0, t - .15) / .35)
+        return (tone * (.7 + .3 * math.sin(math.tau * 31 * t)) + rasp * .8 + hiss(rng.uniform(-1, 1)) * .1) * env
+    effect('bird_screech', .9, screech, 41)
+
+    lo, crunch = Biquad('low', 300), Biquad('band', 2200, .9)
+
+    def thump(t, rng):
+        n = rng.uniform(-1, 1)
+        body = lo(n) * 2.2 * min(1.0, t / .004) * math.exp(-t / .05)
+        grit = crunch(n) * .35 * math.exp(-t / .09) * (.5 + .5 * math.sin(t * 900) ** 2)
+        return body + grit
+    effect('snow_thump', .3, thump, 43)
+
+
+def wraith_effects():
+    """Ice wraith (level 6): rising grinding growl while it winds up, heavy ice slam on impact."""
+    grind, rumble = Biquad('band', 420, 1.5), Biquad('low', 160)
+
+    def growl(t, rng):
+        k = min(t / 1.2, 1.0)
+        # low voice rising from 55 to 85 Hz, roughened by creaking ice
+        phase = math.tau * (55 * t + 12.5 * t * t) + 1.5 * math.sin(t * 23)
+        voice = sum(math.sin(phase * h) / h for h in (1, 2, 3, 5)) * .5
+        creak = grind(rng.uniform(-1, 1)) * (.5 + .5 * math.sin(math.tau * 9 * t) ** 8) * 1.4
+        env = min(1.0, t / .15) * (.45 + .55 * k) * min(1.0, (1.3 - t) / .1)
+        return (voice + creak + rumble(rng.uniform(-1, 1)) * .8) * env
+    effect('wraith_growl', 1.3, growl, 51)
+
+    boom, crack, debris = Biquad('low', 120), Biquad('band', 2600, 1.1), Biquad('band', 5200, 2.0)
+
+    def slam(t, rng):
+        n = rng.uniform(-1, 1)
+        body = boom(n) * 5.0 * min(1.0, t / .003) * math.exp(-t / .18)
+        thud = math.sin(math.tau * 48 * t * (1 - t)) * math.exp(-t / .12) * .9
+        shatter = crack(n) * .7 * math.exp(-t / .05)
+        tinkle = 0.0
+        for at, f in [(.09, 3100), (.14, 4300), (.2, 3700), (.27, 5100), (.35, 2900), (.42, 4700)]:
+            dt = t - at
+            if 0 <= dt < .05:
+                tinkle += .18 * math.sin(math.tau * f * dt) * math.exp(-dt / .012)
+        return body + thud + shatter + debris(n) * .12 * math.exp(-t / .3) + tinkle
+    effect('wraith_slam', .8, slam, 53)
+
+
 def write(name, seconds, sample):
     rng = random.Random(731)
     data = bytearray()
@@ -195,6 +250,12 @@ def write(name, seconds, sample):
 
 if __name__ == "__main__":
     ROOT.mkdir(parents=True, exist_ok=True)
+    if '--bird-only' in sys.argv:
+        bird_effects()
+        sys.exit(0)
+    if '--wraith-only' in sys.argv:
+        wraith_effects()
+        sys.exit(0)
     for surface in ['earth', 'wood', 'stone', 'water']:
         for variant in range(3):
             foley(surface, variant)
@@ -204,5 +265,7 @@ if __name__ == "__main__":
     stone_effects()
     if '--stones-only' in sys.argv:
         sys.exit(0)
+    bird_effects()
+    wraith_effects()
     write("jungle_call", 1.4, lambda t, r: math.sin(math.tau*(1600*t+95*math.sin(t*18))) * max(0, math.sin(t*13))**8 * math.sin(math.pi*t/1.4)**2 * .14)
     write("water_flow", 4.0, lambda t, r: r.uniform(-1,1)*.18*(.75+.15*math.sin(t*3)+.1*math.sin(t*7)))

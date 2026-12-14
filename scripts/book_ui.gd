@@ -36,11 +36,13 @@ Springen, Liane loslassen, aus dem Maul befreien: Leertaste
 Weiter Sprung: im Laufen zweimal Leertaste
 An der Liane klettern: Pfeil runter / W
 Schleichen an/aus: Strg oder C
+Sprinten: Alt (bis man stehen bleibt)
 Trinken: Q          Fackel an/aus: T
 Benutzen (Hebel, Käfig, Brunnen, Wandfackel): E          Buch: B          Menü: Esc
 Schlinge: F oder linke Maustaste halten = zielen, loslassen = schießen
 Dynamit: G oder rechte Maustaste halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R drücken, jeder Druck ein Zug nach oben, Leertaste lässt los
+Tritt: V          Ausweichrolle: Umschalt (in Laufrichtung)          Pickel-Wirbel: R halten und loslassen
 
 [font_size=22][b]PS5-Controller[/b][/font_size]
 Laufen: linker Stick oder Steuerkreuz
@@ -48,18 +50,20 @@ Kamera: rechter Stick
 Springen, Liane loslassen, aus dem Maul befreien: Kreuz
 Weiter Sprung: im Laufen zweimal Kreuz
 An der Liane klettern: linker Stick runter / hoch
-Schleichen an/aus: Kreis
-Trinken: L2          Fackel an/aus: L3 (linken Stick drücken)
-Benutzen (Hebel, Käfig, Brunnen, Wandfackel): Quadrat          Buch: Dreieck          Menü: Options
+Sprinten: L3 (linken Stick drücken, bis man stehen bleibt)
+Schleichen an/aus: L1
+Trinken: L2          Fackel an/aus: Dreieck lang halten
+Benutzen (Hebel, Käfig, Brunnen, Wandfackel, Schamane): Dreieck kurz          Buch: Touchpad          Menü: Options
+Im Menü: Kreuz wählt, Kreis zurück ins Spiel
 Schlinge: R2 halten = zielen, loslassen = schießen
 Dynamit: R1 halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R3 (rechten Stick drücken), jeder Druck ein Zug nach oben, Kreuz lässt los
-Im Buch: L1 / R1 blättern, Kreis schließen (Kreis duckt dabei nicht)
+Tritt: Viereck kurz          Pickel-Wirbel: Viereck lang halten          Ausweichrolle: Kreis (in Laufrichtung)
+Im Buch: L1 / R1 blättern, Kreis schließen
 """
 
 var is_open := false
 ## Kreis ist Schließen und Ducken. Dieser Druck soll das Buch zu machen, nicht auch noch ducken.
-var _ate_crouch_press := false
 
 var _root: Control
 var _tabs: TabContainer
@@ -85,10 +89,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("book_close") \
 				or event.is_action_pressed("open_book") \
 				or event.is_action_pressed("interact"):
-			# Dieselbe Controller-Taste ist auch "crouch". Der Spieler liest die Taste
-			# über den Input-Zustand, nicht über dieses Event – also hier merken.
-			if event.is_action("book_close"):
-				_ate_crouch_press = true
+			# Kreis ist im Spiel die Ausweichrolle: das verhindert GameState.ui_just_closed().
 			close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("move_left") or event.is_action_pressed("book_prev"):
@@ -115,18 +116,12 @@ func open(tab: int = -1) -> void:
 	opened.emit()
 
 
-## true genau einmal, wenn das Buch mit der Ducken-Taste geschlossen wurde.
-func take_suppressed_crouch() -> bool:
-	var ate := _ate_crouch_press
-	_ate_crouch_press = false
-	return ate
-
-
 func close() -> void:
 	if not is_open:
 		return
 	is_open = false
 	_root.hide()
+	GameState.note_ui_closed()
 	GameState.mark_notes_read()
 	get_tree().paused = false
 	Input.mouse_mode = _mouse_mode_before
@@ -180,7 +175,7 @@ func _notes_bbcode() -> String:
 func _inventory_bbcode() -> String:
 	var text := "[font_size=22][b]Ausrüstung[/b][/font_size]\n"
 	text += "Leben: %d / %d\nMünzen: %d\nPunkte: %d\n" % [
-		GameState.lives, GameState.MAX_LIVES, GameState.coins, GameState.score]
+		GameState.lives, GameState.max_lives, GameState.coins, GameState.score]
 	if not GameState.has_bottle:
 		text += "Trinkflasche: noch nicht (Podest am Ende von Level 2)\n"
 	else:
