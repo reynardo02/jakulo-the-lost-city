@@ -157,7 +157,7 @@ const NOTES := {
 	},
 	"shaman_hint": {
 		"title": "Spuren im Schnee",
-		"text": "Beim Brunnen führen halb verwehte Fußspuren vom Weg weg, zu einer rissigen Eisplatte in der Felswand. Dahinter flackert es warm, und über dem Fels steigt dünner Rauch auf. Wohnt da oben jemand? Rissiges Eis gibt unter dem Pickel nach.",
+		"text": "Beim Brunnen führen halb verwehte Fußspuren vom Weg weg, zu einer rissigen Eisplatte in der Felswand. Eine Hälfte steht schon halb offen, durch den Spalt flackert es warm, und Rauch quillt heraus. Wohnt da oben jemand? Rissiges Eis gibt unter dem Pickel nach.",
 	},
 	"shaman": {
 		"title": "Der Schamane",
@@ -165,11 +165,11 @@ const NOTES := {
 	},
 	"spin_attack": {
 		"title": "Der Pickel-Wirbel",
-		"text": "Pickel-Taste (R, Controller: R3) gedrückt halten und loslassen: Ich drehe mich einmal mit beiden Pickeln im Kreis und treffe alles, was nah um mich steht. Danach kurz verschnaufen. An Eiswänden bleibt der Druck ein Kletterzug.",
+		"text": "Pickel-Taste R gedrückt halten und loslassen (Controller: Viereck lang halten): Ich drehe mich einmal mit beiden Pickeln im Kreis und treffe alles, was nah um mich steht. Danach kurz verschnaufen. An Eiswänden bleibt der Druck ein Kletterzug.",
 	},
 	"ice_wraith": {
 		"title": "Eiswichte",
-		"text": "Sie stecken in den Eissäulen und brechen heraus, wenn man nahe kommt. Langsam, aber vor jedem Hieb holen sie aus: dann zurück! Schlinge und Dynamit betäuben sie nur. Vor dem Hieb und bevor sie Eiszapfen werfen, zeigt ein roter Ring, wo es einschlägt: raus da! Schlinge und Dynamit betäuben sie nur. Drei Tritte (V, Controller: L1) zerschlagen einen Eiswicht, am besten, während er sich nach dem Hieb aufrichtet. Der Pickel-Wirbel schafft es mit einem Treffer.",
+		"text": "Sie stecken in den Eissäulen und brechen heraus, wenn man nahe kommt. Langsam, aber vor jedem Hieb holen sie aus: dann zurück! Schlinge und Dynamit betäuben sie nur. Vor dem Hieb und bevor sie Eiszapfen werfen, zeigt ein roter Ring, wo es einschlägt: raus da! Schlinge und Dynamit betäuben sie nur. Wer im Ring steht, rollt sich weg (Umschalt, Controller: Kreis). Drei Tritte (V, Controller: Viereck) zerschlagen einen Eiswicht, am besten, während er sich nach dem Hieb aufrichtet. Der Pickel-Wirbel schafft es mit einem Treffer.",
 	},
 	"lost_city_story": {
 		"title": "Die verlorene Stadt",
@@ -227,22 +227,37 @@ var _transitioning := false
 
 ## true, sobald zuletzt ein Controller benutzt wurde - Hinweise zeigen dann dessen Tasten.
 var using_gamepad := false
+## Bild, in dem zuletzt ein Menü, Buch oder Dialog zuging (ui_just_closed).
+var ui_closed_frame := -100
+
+## Ein Menü, das Buch oder ein Dialog geht zu (Kreis bzw. Kreuz am Controller).
+func note_ui_closed() -> void:
+	ui_closed_frame = Engine.get_process_frames()
+
+
+## true kurz nachdem ein Menü zuging: Derselbe Tastendruck (Kreis = Rolle, Kreuz = Sprung)
+## soll im Spiel nicht noch einmal zählen.
+func ui_just_closed() -> bool:
+	return Engine.get_process_frames() - ui_closed_frame <= 3
+
 
 ## Anzeigenamen der Tasten je Aktion: [Tastatur, PS5-Controller]
 const ACTION_LABELS := {
 	"jump": ["LEERTASTE", "KREUZ"],
-	"interact": ["E", "QUADRAT"],
-	"open_book": ["B", "DREIECK"],
+	"interact": ["E", "DREIECK"],
+	"open_book": ["B", "TOUCHPAD"],
 	"close": ["E", "KREIS"],
-	"crouch": ["STRG", "KREIS"],
+	"crouch": ["STRG", "L1"],
 	"use_item": ["Q", "L2"],
-	"torch": ["T", "L3"],
+	"torch": ["T", "DREIECK HALTEN"],
 	"pages": ["A / D", "L1 / R1"],
 	"sling": ["F", "R2"],
 	"dynamite": ["G", "R1"],
 	"ice_axe": ["R", "R3"],
-	"kick": ["V", "L1"],
-	"dodge": ["UMSCHALT", "TOUCHPAD"],
+	"kick": ["V", "VIERECK"],
+	"spin": ["R HALTEN", "VIERECK HALTEN"],
+	"dodge": ["UMSCHALT", "KREIS"],
+	"sprint": ["ALT", "L3"],
 }
 
 var _hud_label: Label
@@ -984,7 +999,7 @@ func _update_item_hud() -> void:
 			continue
 		var how: String = entry[4]
 		if entry[2] == "ice_axe" and has_item(SPIN_ITEM):
-			how = "/ halten: Wirbel"
+			how = "/ VIERECK halten: Wirbel" if using_gamepad else "/ halten: Wirbel"
 		(entry[1] as Label).text = "%s\n%s %s" % [entry[3], action_label(entry[2]), how]
 		box.offset_top = top
 		box.offset_bottom = top + 58.0

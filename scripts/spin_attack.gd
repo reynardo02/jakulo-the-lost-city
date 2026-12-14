@@ -57,6 +57,12 @@ func _physics_process(delta: float) -> void:
 		_held = 0.0
 		_armed = false
 		return
+	# Controller: Viereck lang halten (pad_buttons.gd) = sofort wirbeln
+	if Input.is_action_just_pressed("spin"):
+		start_spin()
+		_held = 0.0
+		_armed = false
+		return
 	if Input.is_action_pressed("ice_axe"):
 		_held += delta
 		if _held >= HOLD_TIME and not _armed:

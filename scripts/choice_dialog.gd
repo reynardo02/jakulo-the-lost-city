@@ -41,6 +41,7 @@ func _pick(yes: bool) -> void:
 	_open = false
 	visible = false
 	get_tree().paused = false
+	GameState.note_ui_closed()
 	for child in get_children():
 		child.queue_free()
 	chosen.emit(yes)

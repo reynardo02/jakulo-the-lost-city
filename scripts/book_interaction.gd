@@ -3,7 +3,7 @@ extends Node3D
 ## erscheint ein Hinweis, mit "interact" (E) wird das Buch geöffnet.
 ## Beim ersten Lesen werden die Flags "book_found" und "book_read" gesetzt.
 
-## %s wird durch die Taste des gerade benutzten Eingabegeräts ersetzt (E bzw. QUADRAT).
+## %s wird durch die Taste des gerade benutzten Eingabegeräts ersetzt (E bzw. DREIECK).
 @export var hint: String = "%s drücken, um das Buch zu lesen"
 
 @onready var _area: Area3D = $Area

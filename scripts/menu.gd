@@ -82,6 +82,7 @@ func open_pause() -> void:
 
 
 func close() -> void:
+	GameState.note_ui_closed()
 	if mode == Mode.PAUSE:
 		get_tree().paused = false
 		Input.mouse_mode = _mouse_before

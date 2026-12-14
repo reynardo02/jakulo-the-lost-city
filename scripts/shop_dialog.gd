@@ -53,6 +53,7 @@ func _pick(id: String) -> void:
 	_open = false
 	visible = false
 	get_tree().paused = false
+	GameState.note_ui_closed()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	for child in get_children():
 		child.queue_free()

@@ -14,10 +14,10 @@ const ANIM_RES := "res://assets/character/anims/roll_dodge.res"
 ## Die Animation dauert 1,87 s; vor TRIM steht er, nach END geht er nur noch weiter.
 const TRIM := 0.35
 const END := 1.6
-const SPEED := 1.4
+const SPEED := 2.8
 const ROLL_TIME := (END - TRIM) / SPEED
 ## Unverwundbar zwischen diesen Zeitpunkten (Spielzeit ab Start).
-const INVULNERABLE := Vector2(0.05, 0.75)
+const INVULNERABLE := Vector2(0.03, 0.4)
 const COOLDOWN := 0.35
 ## Hüftweg nach vorn (m, Blick +z) alle 0,1 s der Originalzeit (seitliche Drift weggelassen).
 const ROOT: Array[float] = [0.000, -0.007, -0.021, -0.027, -0.012, 0.059, 0.171, 0.301, 0.534, 0.868, 1.457, 2.044, 2.389, 2.539, 2.667, 2.797, 2.982, 3.184, 3.376]
@@ -109,7 +109,7 @@ func is_invulnerable() -> bool:
 func _physics_process(delta: float) -> void:
 	_cool = maxf(0.0, _cool - delta)
 	if not rolling:
-		if Input.is_action_just_pressed("dodge"):
+		if Input.is_action_just_pressed("dodge") and not GameState.ui_just_closed():
 			start_roll()
 		return
 	_t += delta
