@@ -487,7 +487,7 @@ func _level_4() -> Node3D:
 	_checkpoint(root, "l4_mund", Vector3(0, 0, -8))
 	_coin(root, Vector3(-1, 0.6, -6))
 	_hint(root, Vector3(0, 0, -4), "Dahinter wird es dunkel. Fackel an / aus: %s", "torch")
-	_wall_torch(root, "FackelMund", Vector3(-1.6, 0, -4), true)
+	_wall_lantern(root, "LaterneMund", Vector3(-2.48, 0, -4), 90)
 	# Lehre mit Übungsschacht
 	_slab(root, "LehreVorne", Vector3(0, -0.5, -23.55), Vector3(4, 1, 18.9), "stone", STONE)
 	_slab(root, "LehreHinten", Vector3(0, -0.5, -33.45), Vector3(4, 1, 5.1), "stone", STONE)
@@ -519,8 +519,8 @@ func _level_4() -> Node3D:
 	_hint(root, Vector3(0, 0, -37), "Große Skorpione kriechen auf dich zu. Schieß sie mit der Schlinge ab: %s", "sling")
 	# Dunkelgang
 	_corridor(root, "Dunkelgang", -52, -78, -1.75, 1.75, 0, 3.2, "stone", STONE_DARK)
-	_wall_torch(root, "FackelDunkel1", Vector3(-1.4, 0, -60), true)
-	_wall_torch(root, "FackelDunkel2", Vector3(1.4, 0, -72), true)
+	_wall_lantern(root, "LaterneDunkel1", Vector3(-1.81, 0, -60), 89.8)
+	_wall_lantern(root, "LaterneDunkel2", Vector3(1.71, 0, -72), -88.6)
 	# Höchstens drei große Skorpione: Quelle, Dunkelgang, Untere Sohle
 	_scorpion(root, "SkorpionDunkel", Vector3(0, 0.2, -72))
 	# Pflichtschacht
@@ -553,12 +553,16 @@ func _level_4() -> Node3D:
 	_coin(root, Vector3(1, -5.4, -108))
 	# Dasselbe Portal wie in Level 1–3 (Stollen ist dafür 6,5 m hoch).
 	_portal(root, Vector3(0, 0, -131), "res://scenes/level_5.tscn", "res://scenes/ruins/magic_portal.tscn", Vector3(1.15, 1.15, 1.15))
-	# Brennende Wandfackeln entlang des Wegs (Pauls Wunsch: Level heller)
-	for torch_spec in [["FackelLehre", Vector3(-1.5, 0, -27)], ["FackelQuelle1", Vector3(-7.5, 0, -40)],
-			["FackelQuelle2", Vector3(7.5, 0, -50)], ["FackelVorSchacht", Vector3(1.6, 0, -79)],
-			["FackelUnten1", Vector3(-1.6, -6, -92)], ["FackelUnten2", Vector3(1.6, -6, -102)],
-			["FackelStollen1", Vector3(-5.5, 0, -122)], ["FackelStollen2", Vector3(5.5, 0, -130)]]:
-		_wall_torch(root, torch_spec[0], torch_spec[1], true)
+	# Wandlaternen (Grubenlampe aus Level 5) entlang des Wegs, hängen an der Felswand.
+	# Wandpunkte aus tools/act2/find_level4_lantern_walls.gd (Felsschalen, nicht Kollision).
+	_wall_lantern(root, "LaterneLehre", Vector3(-1.44, 0, -27), 90)
+	_wall_lantern(root, "LaterneQuelle1", Vector3(-6.81, 0, -40), 90)
+	_wall_lantern(root, "LaterneQuelle2", Vector3(6.86, 0, -50), -90)
+	_wall_lantern(root, "LaterneVorSchacht", Vector3(2.09, 0, -79), -86.3)
+	_wall_lantern(root, "LaterneUnten1", Vector3(-2.04, -6, -92), 94.3)
+	_wall_lantern(root, "LaterneUnten2", Vector3(2.02, -6, -102), -93.3)
+	_wall_lantern(root, "LaterneStollen1", Vector3(-4.81, 0, -122), 90)
+	_wall_lantern(root, "LaterneStollen2", Vector3(4.86, 0, -130), -90)
 	# Stirnwände: wo ein breiter Raum an einen schmaleren Gang stößt, war der Rand offen
 	# und man (oder ein Skorpion) fiel neben dem Gang in den Abgrund.
 	var ends := _static(root, "Stirnwaende", Vector3.ZERO)
@@ -604,11 +608,6 @@ func _cave_mood(root: Node3D) -> void:
 	environment.ssr_max_steps = 48
 	environment.ssr_fade_in = 0.3
 	environment.ssr_fade_out = 1.5
-	# Wandfackel-Flammen über die Glow-Schwelle heben. Die Omnis bleiben ohne Schatten.
-	for node in root.get_children():
-		if node.get_script() == load("res://scripts/wall_torch.gd"):
-			var flame := node.get_node("Flame") as MeshInstance3D
-			(flame.mesh.material as StandardMaterial3D).emission_energy_multiplier = 4.0
 
 
 ## Nasser Stein: dunkler und glatt, damit Fackellicht Glanzlichter wirft.
@@ -659,42 +658,13 @@ func _shaft(parent: Node, node_name: String, hole: Vector3, landing_y: float, ex
 	body.add_child(area)
 
 
-func _wall_torch(parent: Node, node_name: String, pos: Vector3, starts_lit: bool) -> void:
-	var node := Node3D.new()
+## Wandlaterne (scenes/props/wall_lantern.tscn): Halter an der Wand, Grubenlampe aus Level 5,
+## flackerndes Licht ohne Schatten. pos = Fuß an der Wand, yaw = Richtung von der Wand weg (Grad).
+func _wall_lantern(parent: Node, node_name: String, pos: Vector3, yaw: float) -> void:
+	var node := (load("res://scenes/props/wall_lantern.tscn") as PackedScene).instantiate() as Node3D
 	node.name = node_name
 	node.position = pos
-	node.set_script(load("res://scripts/wall_torch.gd"))
-	node.set("starts_lit", starts_lit)
-	var area := Area3D.new()
-	area.name = "Area"
-	area.collision_layer = 0
-	area.collision_mask = 2
-	var shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 1.4
-	shape.shape = sphere
-	shape.position = Vector3(0, 1.2, 0)
-	area.add_child(shape)
-	node.add_child(area)
-	var flame := MeshInstance3D.new()
-	flame.name = "Flame"
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.12
-	mesh.height = 0.24
-	var material := _mat(Color(1, 0.55, 0.15), 0.3)
-	material.emission_enabled = true
-	material.emission = Color(1, 0.45, 0.1)
-	mesh.material = material
-	flame.mesh = mesh
-	flame.position = Vector3(0, 1.45, 0)
-	node.add_child(flame)
-	var stick := (load("res://assets/props/torch.glb") as PackedScene)
-	if stick:
-		var model := stick.instantiate()
-		model.name = "Modell"
-		model.position = Vector3(0, 1.0, 0)
-		model.scale = Vector3(0.35, 0.35, 0.35)
-		node.add_child(model)
+	node.rotation.y = deg_to_rad(yaw)
 	parent.add_child(node)
 
 

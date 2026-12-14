@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/props/pit_lamp.glb" id="1_lamp"]
+[ext_resource type="Script" path="res://scripts/flicker_light.gd" id="2_flicker"]
+
+[sub_resource type="StandardMaterial3D" id="Eisen"]
+albedo_color = Color(0.1, 0.09, 0.08, 1)
+metallic = 0.6
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="Platte"]
+material = SubResource("Eisen")
+size = Vector3(0.12, 0.26, 0.03)
+
+[sub_resource type="BoxMesh" id="Arm"]
+material = SubResource("Eisen")
+size = Vector3(0.03, 0.03, 0.34)
+
+[sub_resource type="BoxMesh" id="Strebe"]
+material = SubResource("Eisen")
+size = Vector3(0.022, 0.022, 0.3)
+
+[sub_resource type="BoxMesh" id="Haken"]
+material = SubResource("Eisen")
+size = Vector3(0.016, 0.06, 0.016)
+
+[node name="WandLaterne" type="Node3D"]
+
+[node name="Halter" type="Node3D" parent="."]
+
+[node name="Platte" type="MeshInstance3D" parent="Halter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.94, 0.015)
+cast_shadow = 0
+mesh = SubResource("Platte")
+
+[node name="Arm" type="MeshInstance3D" parent="Halter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, 0.17)
+cast_shadow = 0
+mesh = SubResource("Arm")
+
+[node name="Strebe" type="MeshInstance3D" parent="Halter"]
+transform = Transform3D(1, 0, 0, 0, 0.7071068, -0.7071068, 0, 0.7071068, 0.7071068, 0, 1.92, 0.1)
+cast_shadow = 0
+mesh = SubResource("Strebe")
+
+[node name="Haken" type="MeshInstance3D" parent="Halter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.99, 0.31)
+cast_shadow = 0
+mesh = SubResource("Haken")
+
+[node name="Grubenlampe" parent="." instance=ExtResource("1_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.31)
+
+[node name="Licht" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0.42)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 1.6
+omni_range = 11.0
+script = ExtResource("2_flicker")
+strength = 0.08
+speed = 4.0
+wobble = 0.01
