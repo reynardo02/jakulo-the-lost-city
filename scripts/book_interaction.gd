@@ -13,11 +13,23 @@ var _player_near := false
 
 
 func _ready() -> void:
+	if GameState.has_flag("book_read"):
+		_remove_book()
+		return
 	_area.body_entered.connect(_on_body_entered)
 	_area.body_exited.connect(_on_body_exited)
 	Book.closed.connect(_on_book_closed)
 	GameState.input_device_changed.connect(_on_input_device_changed)
-	_glow.visible = not GameState.has_flag("book_read")
+
+
+func _remove_book() -> void:
+	var model := get_node_or_null("../old_book") as Node3D
+	if model:
+		model.hide()
+	_player_near = false
+	_glow.hide()
+	_area.set_deferred("monitoring", false)
+	queue_free()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -53,9 +65,9 @@ func _on_body_exited(body: Node3D) -> void:
 func _on_book_closed() -> void:
 	if not _player_near:
 		return
-	if not GameState.has_flag("book_read"):
+	if GameState.has_flag("book_found") and not GameState.has_flag("book_read"):
 		GameState.set_flag("book_read")
-		_glow.visible = false
+		_remove_book()
 		GameState.flash_message("Das Portal ist erwacht!\n(%s: Buch jederzeit öffnen)" % GameState.action_label("open_book"), 3.0)
 	else:
 		GameState.show_message(_hint_text())

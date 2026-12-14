@@ -167,6 +167,9 @@ func _ramp(parent: Node, node_name: String, z_high: float, z_low: float, y_high:
 	var body := _static(parent, node_name, Vector3((x0 + x1) * 0.5, (y_high + y_low) * 0.5, (z_high + z_low) * 0.5), surface)
 	body.rotation.x = atan2(rise, run) if z_high < z_low else -atan2(rise, run)
 	_shape_box(body, Vector3(x1 - x0, 0.45, slope), Vector3.ZERO, _surface(color))
+	# Die Endhöhen der Schneerampen bezeichnen die Oberseite der 45 cm dicken Box.
+	if color == SNOW:
+		body.position -= body.basis.y * 0.225
 
 
 func _env(parent: Node, bg: Color, ambient: float, fog: Color, sun_energy: float) -> void:
@@ -1083,7 +1086,7 @@ func _level_6() -> Node3D:
 	_pickup_prop(root, "Eispickel", Vector3(0, 0.5, -3), "res://scenes/props/ice_axe.tscn", "ice_axe", "Zwei Eispickel aufgenommen.")
 	_checkpoint(root, "l6_axt", Vector3(0, 1, -12))
 	var wind1 := _area_box(root, "Wind1", Vector3(0, 2.5, -17), Vector3(5, 3, 4), "res://scripts/wind_gust.gd")
-	wind1.set("push", Vector3(5, 0, 0))
+	wind1.set("push", Vector3.ZERO)
 	_slab(root, "Windfels1", Vector3(3.2, 2.2, -17), Vector3(0.8, 2.2, 5), "", STONE)
 	_coin(root, Vector3(-1, 1.4, -10))
 	_coin(root, Vector3(1, 2.4, -20))
@@ -1099,10 +1102,10 @@ func _level_6() -> Node3D:
 	_checkpoint(root, "l6_wand1", Vector3(0, 7, -33))
 	# Statt Eisbrücke und Schneebrett (glitchten, Paul 13.12.): ein fester Schneehang über die
 	# ganze Passbreite vom Plateau hinauf zum Grat, oben ein breiter Auslauf. Kein Absturz möglich.
-	_ramp(root, "Schneehang", -56, -42, 8.274, 6.774, -3.3, 3.7, "stone", SNOW)
+	_ramp(root, "Schneehang", -56, -42, 8.5, 7.0, -3.3, 3.7, "stone", SNOW)
 	_slab(root, "GratAuslauf", Vector3(0.2, 8.25, -57.75), Vector3(7.0, 0.5, 3.5), "stone", SNOW)
 	var wind2 := _area_box(root, "Wind2", Vector3(0, 9.5, -49), Vector3(6, 3, 8), "res://scripts/wind_gust.gd")
-	wind2.set("push", Vector3(7, 0, 0))
+	wind2.set("push", Vector3.ZERO)
 	_jewel(root, "Juwel2", Vector3(3.0, 8.5, -53), "jewel_l6_2")
 	_open_band(root, "NachBruecke", -56, -68, -2.2, 2.2, 8.5, SNOW)
 	_ramp(root, "ZumPass", -68, -58, 10.0, 8.5, -2, 2, "stone", SNOW)
@@ -1166,7 +1169,7 @@ func _open_band(parent: Node, node_name: String, z0: float, z1: float, x0: float
 	var width := x1 - x0
 	var body := _static(parent, node_name, Vector3((x0 + x1) * 0.5, floor_y - 0.25, (z0 + z1) * 0.5), "stone")
 	_shape_box(body, Vector3(width, 0.5, length), Vector3.ZERO, _surface(color))
-	# Niedrige Kante, damit der Wind gegen Fels drückt und ein normaler Schritt nicht fällt.
+	# Niedrige Kante als seitliche Begrenzung des Pfades.
 	var curb := _surface(color.darkened(0.15))
 	_shape_box(body, Vector3(0.35, 0.4, length), Vector3(-width * 0.5, 0.4, 0), curb)
 	_shape_box(body, Vector3(0.35, 0.4, length), Vector3(width * 0.5, 0.4, 0), curb)

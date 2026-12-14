@@ -47,7 +47,7 @@ func _run() -> void:
 	_check(not roll.rolling and not player.is_dodging(), "Rolle ist vorbei")
 	var moved := player.global_position - start
 	moved.y = 0.0
-	_check(moved.length() > 2.0 and moved.length() < 3.2 and moved.z < -1.9, "rollt 2–3 m in die gewünschte Richtung (%.2f m)" % moved.length())
+	_check(absf(moved.length() - 4.0) < 0.15 and moved.z < -3.85, "rollt ca. 4 m in die gewünschte Richtung (%.2f m)" % moved.length())
 	_check(player.get("action_anim") == "", "danach wieder normale Animation")
 	await _frames(30)
 	# ohne Rolle trifft der Schneeball

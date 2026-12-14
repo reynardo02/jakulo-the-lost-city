@@ -19,7 +19,7 @@ signal climbed
 ## Dauer des Nachziehens (Sekunden).
 @export var step_time: float = 0.3
 ## Dauer eines Pickelschwungs (Sekunden).
-@export var swing_time: float = 0.24
+@export var swing_time: float = 0.36
 ## So weit hängt der Spieler vor der Wandmitte (lokal +z).
 @export var hang_distance: float = 0.62
 ## Vorderseite des Eises (lokal +z). Die Haue des Pickels sitzt knapp dahinter.
@@ -63,8 +63,8 @@ const HAND_SPREAD := 0.24
 ## Neigung des Stiels von der Senkrechten (oben zur Wand hin), Grad.
 const SHAFT_LEAN := 22.0
 ## Schwung: so weit holt der Pickel nach hinten aus (Grad) und so weit kommt er von der Wand weg.
-const SWING_BACK := 75.0
-const SWING_OUT := 0.35
+const SWING_BACK := 46.0
+const SWING_OUT := 0.39
 ## Füße: so hoch über den Füßen des Körpers setzt ein Fuß neu an (vor dem Nachziehen), so weit
 ## stehen sie auseinander, und so lange dauert ein Tritt.
 const FOOT_HIGH := 0.45
@@ -107,10 +107,11 @@ var _anim_player: AnimationPlayer
 var _skel: Skeleton3D
 var _unplug: Array[bool] = [false, false]   # Pickel gelöst und bereitgehalten
 var _lean: Array[float] = [SHAFT_LEAN, SHAFT_LEAN]  # Stielneigung zur Wand je Pickel (Grad)
+var _start_lean: Array[float] = [SHAFT_LEAN, SHAFT_LEAN]
 var _free := -1                              # Hand mit gelöstem Pickel (-1: beide stecken)
 var _reach: Array[float] = [0.0, 0.0]
 var _anim_on := false
-var _anim_tween: Tween
+var _anim_phase := 0.0
 var _facade_ready := false
 var _facade_mesh: TriangleMesh
 var _facade_xf := Transform3D.IDENTITY
@@ -196,17 +197,20 @@ func climb_step() -> void:
 		# Die untere Hand schwingt ihren Pickel über den anderen, die Füße treten höher,
 		# dann zieht der Körper nach (die Beine strecken sich).
 		var hand := _lower_hand()
-		_advance_anim(swing_time + KICK_TIME * 2.0 + step_time)
+		_advance_anim(0.16, swing_time)
 		# Eingeschlagen wird, solange der Körper noch unten hängt: nur so hoch, wie der Arm
 		# von hier reicht. Danach zieht sich der Spieler an den Pickeln hoch.
 		_queue_swing(tween, hand, _anchor_for(to_local(_player.global_position), hand))
+		tween.tween_callback(_advance_anim.bind(0.14, KICK_TIME * 2.0))
 		for foot in 2:
 			_queue_kick(tween, foot, _foot_for(to_local(_player.global_position), foot, FOOT_HIGH - (0.12 if foot == hand else 0.0)) )
+		tween.tween_callback(_advance_anim.bind(0.20, step_time))
 		tween.tween_property(_player, "global_position", to_global(target), step_time) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		# Beim Hochziehen käme der untere Pickel außer Reichweite: die Hand zieht ihn aus dem Eis
 		# und hält ihn bereit für den nächsten Schlag.
 		_queue_unplug(tween, 1 - hand, _ready_for(target, 1 - hand))
+		tween.tween_callback(_pause_climb)
 	tween.finished.connect(func() -> void:
 		_busy = false
 		_show()
@@ -220,6 +224,7 @@ func climb_step() -> void:
 
 func _queue_swing(tween: Tween, hand: int, to: Vector3, lean := SHAFT_LEAN) -> void:
 	tween.tween_callback(func() -> void:
+		_start_lean[hand] = _lean[hand] - (UNPLUG_TILT if _unplug[hand] else 0.0)
 		_lean[hand] = lean
 		_unplug[hand] = false
 		if _free == hand:
@@ -228,7 +233,7 @@ func _queue_swing(tween: Tween, hand: int, to: Vector3, lean := SHAFT_LEAN) -> v
 		_anchor[hand] = to
 		_swing_t[hand] = 0.0)
 	tween.tween_method(func(t: float) -> void: _swing_t[hand] = t, 0.0, 1.0, swing_time) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_callback(func() -> void: _impact(hand))
 
 
@@ -636,7 +641,7 @@ func _build_leg_ik() -> void:
 
 ## Arme über dem Kopf wie an der Liane, solange er hängt. Die IK legt die Hände an die Griffe.
 ## Kletteranimation an/aus. Solange sie läuft, ist der AnimationTree des Spielers aus und
-## _process stellt den AnimationPlayer auf _anim_t (jeder Zug spielt eine halbe Schleife).
+## jeder Zug spielt eine halbe Schleife in drei Phasen.
 func _climb_anim(on: bool) -> bool:
 	if not is_instance_valid(_player):
 		return false
@@ -649,8 +654,6 @@ func _climb_anim(on: bool) -> bool:
 	if not on:
 		if _anim_on:
 			_anim_on = false
-			if _anim_tween:
-				_anim_tween.kill()
 			anim_player.speed_scale = 1.0
 			anim_player.stop()
 			tree.active = true
@@ -668,28 +671,27 @@ func _climb_anim(on: bool) -> bool:
 	anim_player.play("extra/" + CLIMB_ANIM)
 	anim_player.seek(0.0, true)
 	anim_player.pause()
+	_anim_phase = 0.0
 	_anim_on = true
 	return true
 
 
-## Spielt eine halbe Kletterschleife über "duration" Sekunden. Der AnimationPlayer läuft dafür
-## selbst (Tempo angepasst) und hält danach an. Kein seek() aus _process: das überschrieb die
-## Arm-IK, und die Hände blieben neben den Pickeln stehen.
-func _advance_anim(duration: float) -> void:
+## Schlag, Fußarbeit und Hochziehen folgen demselben Tween wie die IK-Ziele.
+## Nur am Phasenanfang korrigieren, damit die IK die letzte Pose des Frames bestimmt.
+func _advance_anim(fraction: float, duration: float) -> void:
 	if not _anim_on or not is_instance_valid(_anim_player):
 		return
-	var anim := _anim_player.get_animation("extra/" + CLIMB_ANIM)
-	if anim == null:
-		return
-	if _anim_tween:
-		_anim_tween.kill()
-	_anim_player.speed_scale = anim.length * 0.5 / maxf(duration, 0.05)
-	_anim_player.play()
-	_anim_tween = create_tween()
-	_anim_tween.tween_interval(duration)
-	_anim_tween.tween_callback(func() -> void:
-		if _anim_on and is_instance_valid(_anim_player):
-			_anim_player.pause())
+	var length := _anim_player.get_animation("extra/" + CLIMB_ANIM).length
+	_anim_player.speed_scale = length * fraction / maxf(duration, 0.05)
+	if not _anim_player.is_playing():
+		_anim_player.play()
+	_anim_player.seek(_anim_phase * length, false)
+	_anim_phase = fposmod(_anim_phase + fraction, 1.0)
+
+
+func _pause_climb() -> void:
+	if _anim_on and is_instance_valid(_anim_player):
+		_anim_player.pause()
 
 
 func _hang_pose(on: bool) -> void:
@@ -783,7 +785,6 @@ func _pose_axes() -> void:
 		return
 	var normal := global_basis.z.normalized()      # aus dem Eis heraus
 	var across := global_basis.x.normalized()      # entlang der Wand
-	var feet := _player.global_position
 	var forward := -normal
 	var local := Basis(AXE_SHAFT.normalized(), AXE_PICK.normalized(), Vector3.BACK)
 	for hand in 2:
@@ -799,6 +800,9 @@ func _pose_axes() -> void:
 		elif t < 1.0:
 			# Ausholen und Einschlagen: der Kopf geht nach hinten weg und kommt im Bogen ins Eis
 			var arc := sin(t * PI)
+			lean = lerpf(deg_to_rad(_start_lean[hand]), lean, t)
+			tip += Vector3.UP * 0.075 * arc
+			tip += across * (-0.09 if hand == 0 else 0.09) * arc
 			tip += normal * arc * SWING_OUT
 			lean -= deg_to_rad(SWING_BACK) * arc
 		# Stiel: von der Hand zum Kopf, oben zur Wand geneigt; Haue zeigt ins Eis
@@ -808,34 +812,26 @@ func _pose_axes() -> void:
 		var world := Basis(shaft, pick, z_axis)
 		var b := (world * local.inverse()).orthonormalized().scaled(Vector3.ONE * AXE_SCALE)
 		var origin := tip - b * AXE_TIP
-		# Die Hand hält den Pickel immer: liegt der Griff außer Reichweite der Schulter (Ausholen,
-		# Hochziehen, Animation), rückt der ganze Pickel zur Hand hin, statt frei zu schweben.
-		var reach := _arm_reach(hand)
-		if _ik_on and reach > 0.0:
-			var shoulder_pos := _shoulder_pos(hand)
-			var grip_try := b * AXE_GRIP + origin
-			var off := grip_try - shoulder_pos
-			if off.length() > reach:
-				origin -= off - off.normalized() * reach
+		# Das Handgelenk liegt hinter dem Griff. Die feste Achse am Stiel verhindert,
+		# dass die Faust bei einem senkrechten Zug um 180 Grad umschlägt.
+		var wrist := b * AXE_GRIP + origin - pick * FIST_DEPTH
+		if _ik_on:
+			var shoulder := _shoulder_pos(hand)
+			var reach := _arm_reach(hand)
+			if reach > 0.0:
+				var limited := shoulder + (wrist - shoulder).limit_length(reach)
+				origin += limited - wrist
+				wrist = limited
+			var targets: Array = _player.get("hand_targets")
+			var poles: Array = _player.get("elbow_poles")
+			if targets.size() == 2 and poles.size() == 2:
+				var side := -1.0 if hand == 0 else 1.0
+				var thumb := -side * shaft
+				_set_hand_basis(hand, Basis(thumb, pick, thumb.cross(pick)))
+				(targets[hand] as Node3D).global_position = wrist
+				# Ellbogen bleiben unter den Händen und leicht seitlich vom Rumpf.
+				(poles[hand] as Node3D).global_position = shoulder + across * side * 0.32 + Vector3.DOWN * 0.5 - forward * 0.28
 		axe.global_transform = Transform3D(b, origin)
-		if not _ik_on:
-			continue
-		var grip := axe.global_transform * AXE_GRIP
-		var targets: Array = _player.get("hand_targets")
-		var poles: Array = _player.get("elbow_poles")
-		if targets.size() == 2 and poles.size() == 2:
-			# Faust um den Stiel: die Handlängsachse steht quer zum Stiel (von der Schulter her),
-			# der Daumen zeigt zum Kopf des Pickels; das Handgelenk liegt eine Handbreite davor.
-			var up_shaft := (axe.global_basis * AXE_SHAFT).normalized()
-			var long := grip - _shoulder_pos(hand)
-			long = (long - up_shaft * long.dot(up_shaft)).normalized()
-			var thumb := (up_shaft - long * long.dot(up_shaft)).normalized()
-			var x_axis := thumb if hand == 0 else -thumb
-			_set_hand_basis(hand, Basis(x_axis, long, x_axis.cross(long).normalized()))
-			(targets[hand] as Node3D).global_position = grip - long * FIST_DEPTH
-			var side := -1.0 if hand == 0 else 1.0
-			var shoulder := feet + Vector3.UP * 1.35 + across * side * 0.18
-			(poles[hand] as Node3D).global_position = shoulder + across * side * 0.55 + Vector3.DOWN * 0.35 - forward * 0.25
 	_pose_feet(normal, across)
 
 

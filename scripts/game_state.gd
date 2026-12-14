@@ -87,6 +87,22 @@ const LEVELS: Array[Dictionary] = [
 ## `note_id`), für alles andere gibt es scenes/note_trigger.tscn.
 ## Neue Notiz = neuer Eintrag hier plus ein Auslöser mit derselben ID.
 const NOTES := {
+	"letter_shift": {
+		"title": "Feldpost I · Die Nachtschicht",
+		"text": "Mara, heute hat der leere Hunt wieder an die Wand geklopft. Dreimal kurz, zweimal lang. Genau wie du früher an mein Fenster. Ich habe mit dem Löffel geantwortet. Jetzt ist es still. — Jori",
+	},
+	"letter_bell": {
+		"title": "Feldpost · Unter dem Berg",
+		"text": "Mara, unter der Halle laufen die Rohre zusammen. Ich habe mit dem Löffel gegen das Messing geklopft. Dreimal kurz, zweimal lang. Von oben kam eine Antwort. Warst du das? — Jori",
+	},
+	"letter_frost": {
+		"title": "Feldpost III · Blaue Finger",
+		"text": "Der Wind hat mir dein Blatt aus der Hand gerissen. Ich bin ihm bis zum Eis nach. Dort klebte es an der Wand, die Schrift nach innen. Zum ersten Mal seit Wochen habe ich dein Gesicht im Eis gesehen. Wir haben dieselbe Nase. — Jori",
+	},
+	"letter_ridge": {
+		"title": "Feldpost · Auf dem Grat",
+		"text": "Jori, die Decke ist für dich. Bleib hier, wenn der Nebel kommt. Ich habe den Löffel mitgenommen. Hörst du dreimal kurz und zweimal lang, dann bin ich auf dem Rückweg. Diesmal klopfe ich an deine Kiste. — Mara",
+	},
 	"vine": {
 		"title": "Lianen",
 		"text": "Hängen über Gruben und Wasser. Im Sprung greift man sie von selbst, schwingt hinüber und lässt mit SPRINGEN wieder los. Am meisten Schwung hat man am vorderen Umkehrpunkt. Mit ZURÜCK klettert man an der Liane nach unten und schwingt dann weiter aus, mit VOR wieder nach oben.",
@@ -153,7 +169,7 @@ const NOTES := {
 	},
 	"pass": {
 		"title": "Der Pass",
-		"text": "Der Wind schiebt zur Felswand. Wer sich duckt, steht fester. Die Eisbrücke trägt einen Lauf, aber kein langes Stehen.",
+		"text": "Hinter der ersten Eiswand führt ein verschneiter Hang zum Grat. Oben am Brunnen lohnt sich ein Blick auf die Spuren im Schnee.",
 	},
 	"shaman_hint": {
 		"title": "Spuren im Schnee",
@@ -169,7 +185,7 @@ const NOTES := {
 	},
 	"ice_wraith": {
 		"title": "Eiswichte",
-		"text": "Sie stecken in den Eissäulen und brechen heraus, wenn man nahe kommt. Langsam, aber vor jedem Hieb holen sie aus: dann zurück! Schlinge und Dynamit betäuben sie nur. Vor dem Hieb und bevor sie Eiszapfen werfen, zeigt ein roter Ring, wo es einschlägt: raus da! Schlinge und Dynamit betäuben sie nur. Wer im Ring steht, rollt sich weg (Umschalt, Controller: Kreis). Drei Tritte (V, Controller: Viereck) zerschlagen einen Eiswicht, am besten, während er sich nach dem Hieb aufrichtet. Der Pickel-Wirbel schafft es mit einem Treffer.",
+		"text": "Sie stecken in den Eissäulen und brechen heraus, wenn man nahe kommt. Langsam, aber vor jedem Hieb holen sie aus: dann zurück! Schlinge und Dynamit betäuben sie nur. Vor dem Hieb und bevor sie Eiszapfen werfen, zeigt ein roter Ring, wo es einschlägt: raus da! Schlinge und Dynamit betäuben sie nur. Wer im Ring steht, rollt sich weg (V, Controller: Kreis). Drei Tritte (C, Controller: Viereck) zerschlagen einen Eiswicht, am besten, während er sich nach dem Hieb aufrichtet. Der Pickel-Wirbel schafft es mit einem Treffer.",
 	},
 	"lost_city_story": {
 		"title": "Die verlorene Stadt",
@@ -254,9 +270,9 @@ const ACTION_LABELS := {
 	"sling": ["F", "R2"],
 	"dynamite": ["G", "R1"],
 	"ice_axe": ["R", "R3"],
-	"kick": ["V", "VIERECK"],
+	"kick": ["C", "VIERECK"],
 	"spin": ["R HALTEN", "VIERECK HALTEN"],
-	"dodge": ["UMSCHALT", "KREIS"],
+	"dodge": ["V", "KREIS"],
 	"sprint": ["ALT", "L3"],
 }
 
@@ -559,6 +575,11 @@ func use_item(id: String, amount: int = 1) -> bool:
 
 # ---------- Notizen ----------
 
+## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
+func is_journal_entry(id: String) -> bool:
+	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "shaman_hint"]
+
+
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
 func unlock_note(id: String) -> bool:
 	if id in notes or not NOTES.has(id):
@@ -567,8 +588,9 @@ func unlock_note(id: String) -> bool:
 	unread_notes.append(id)
 	note_unlocked.emit(id)
 	# Vor dem Fund des Buchs wird still mitgeschrieben - die Einträge stehen dann schon drin.
-	if has_flag("book_found"):
-		flash_message("Neue Notiz im Buch: %s" % NOTES[id].title)
+	if has_flag("book_found") or id.begins_with("letter_"):
+		var section := "Notizen" if is_journal_entry(id) else "Wissen"
+		flash_message("%s · %s" % [section, NOTES[id].title])
 	return true
 
 
@@ -580,9 +602,11 @@ func is_note_unread(id: String) -> bool:
 	return id in unread_notes
 
 
-## Das Buch ruft das auf, nachdem die Notizen-Seite angezeigt wurde.
-func mark_notes_read() -> void:
-	unread_notes.clear()
+## Andere Buchseiten behalten ihre ungelesenen Einträge.
+func mark_notes_read(journal: bool) -> void:
+	for i in range(unread_notes.size() - 1, -1, -1):
+		if is_journal_entry(unread_notes[i]) == journal:
+			unread_notes.remove_at(i)
 
 
 # ---------- Level ----------
@@ -889,6 +913,9 @@ func _build_hud() -> void:
 
 	_message_label = Label.new()
 	_message_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_message_label.offset_left = 48
+	_message_label.offset_right = -48
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_message_label.add_theme_font_size_override("font_size", 64)
@@ -1087,6 +1114,9 @@ func flash_message(text: String, duration: float = 2.0) -> void:
 
 func _show_message(text: String) -> void:
 	if _message_label:
+		var long_message := text.length() > 28
+		_message_label.add_theme_font_size_override("font_size", 32 if long_message else 64)
+		_message_label.add_theme_constant_override("outline_size", 8 if long_message else 14)
 		_message_label.text = text
 
 

@@ -26,8 +26,8 @@ const SNEAK_ANIMS := {
 const SNEAK_BLEND_TIME = 0.2      # Überblenden zwischen aufrecht und geduckt
 ## Sprinten (Taste "sprint": Alt, Controller L3): einmal drücken, gilt bis man stehen bleibt.
 const SPRINT_FACTOR = 1.7
-const SPRINT_ANIM = "Sprint"      # Meshy "Run Fast", tools/ice_climb_anim/retarget.gd ... 1 strip
-const SPRINT_ANIM_RES = "res://assets/character/anims/sprint.res"
+const SPRINT_ANIM = "Sprint"      # tools/ice_climb_anim/build_run.gd
+const SPRINT_ANIM_RES = "res://assets/character/anims/scout_run.res"
 const AIR_CONTROL = 0.3
 
 # Sprung nach vorne: einmal SPRINGEN = kurzer Sprung (etwa 2/3 der Weite), ein zweites
@@ -84,6 +84,8 @@ var hand_targets: Array[Marker3D] = []
 var elbow_poles: Array[Marker3D] = []
 var arm_ik_tween: Tween
 
+var _roll: Node
+
 const MOUSE_SENSITY = 0.003
 const STICK_YAW_SPEED = 2.8     # rad/s: Kamera drehen mit dem rechten Stick
 const STICK_PITCH_SPEED = 1.8   # rad/s: Kamera neigen mit dem rechten Stick
@@ -104,14 +106,14 @@ func _ready() -> void:
 	var spin := preload("res://scripts/spin_attack.gd").new()
 	spin.name = "Wirbel"
 	add_child(spin)
-	# Tritt (Taste V / L1)
+	# Tritt (Taste C / Viereck)
 	var kick := preload("res://scripts/kick_attack.gd").new()
 	kick.name = "Tritt"
 	add_child(kick)
-	# Ausweichrolle (Taste UMSCHALT / Touchpad)
-	var roll := preload("res://scripts/dodge_roll.gd").new()
-	roll.name = "Rolle"
-	add_child(roll)
+	# Ausweichrolle (V / Kreis)
+	_roll = preload("res://scripts/dodge_roll.gd").new()
+	_roll.name = "Rolle"
+	add_child(_roll)
 	
 func _unhandled_input(event: InputEvent) -> void:	
 	if event is InputEventMouseMotion:
@@ -144,6 +146,12 @@ func _physics_process(delta: float) -> void:
 	if vine_cooldown > 0.0:
 		vine_cooldown -= delta
 
+	# Pro Physikschritt bewegt entweder die Rolle oder die normale Steuerung die Figur.
+	if _roll.advance(delta):
+		_jump_buffer = 0.0
+		_coyote_left = 0.0
+		return
+
 	update_sneak(delta)
 
 	# An der Liane: Position folgt dem Seilende
@@ -162,9 +170,9 @@ func _physics_process(delta: float) -> void:
 		"move_right",
 		"move_forward",
 		"move_backward")
-	var staggered := stagger_left > 0.0
+	var staggered := stagger_left > 0.0 or action_anim == "Kick"
 	if staggered:
-		stagger_left -= delta
+		stagger_left = maxf(0.0, stagger_left - delta)
 		input_dir = Vector2.ZERO
 		
 	#Convert direction to 3D

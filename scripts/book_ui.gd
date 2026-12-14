@@ -1,7 +1,6 @@
 extends CanvasLayer
 ## Das alte Buch (Autoload "Book").
-## Wird an der Ruine in Level 1 gefunden und danach jederzeit mit "open_book" (B)
-## geöffnet. Seiten: Mission, Karte, Notizen, Erfolge & Inventar.
+## In spielbaren Levels mit B verfügbar. Der Ruinenfund bleibt ein eigenes Missionsziel. Seiten: Mission, Karte, Wissen, Notizen, Erfolge & Inventar.
 ## Solange das Buch offen ist, ist das Spiel pausiert.
 
 signal opened
@@ -30,19 +29,19 @@ Das Portal in dieser Ruine öffnet den Weg. Jeder Abschnitt der Reise ist gefäh
 """
 
 const CONTROLS_TEXT := """[font_size=22][b]Tastatur und Maus[/b][/font_size]
-Laufen: W A D und Pfeiltasten
+Laufen: W A S D und Pfeiltasten
 Kamera: Maus
 Springen, Liane loslassen, aus dem Maul befreien: Leertaste
 Weiter Sprung: im Laufen zweimal Leertaste
 An der Liane klettern: Pfeil runter / W
-Schleichen an/aus: Strg oder C
+Schleichen an/aus: Strg
 Sprinten: Alt (bis man stehen bleibt)
 Trinken: Q          Fackel an/aus: T
 Benutzen (Hebel, Käfig, Brunnen, Wandfackel): E          Buch: B          Menü: Esc
 Schlinge: F oder linke Maustaste halten = zielen, loslassen = schießen
 Dynamit: G oder rechte Maustaste halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R drücken, jeder Druck ein Zug nach oben, Leertaste lässt los
-Tritt: V          Ausweichrolle: Umschalt (in Laufrichtung)          Pickel-Wirbel: R halten und loslassen
+Tritt: C          Ausweichrolle: V (mit Bewegungstasten lenken)          Pickel-Wirbel: R halten und loslassen
 
 [font_size=22][b]PS5-Controller[/b][/font_size]
 Laufen: linker Stick oder Steuerkreuz
@@ -58,18 +57,19 @@ Im Menü: Kreuz wählt, Kreis zurück ins Spiel
 Schlinge: R2 halten = zielen, loslassen = schießen
 Dynamit: R1 halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R3 (rechten Stick drücken), jeder Druck ein Zug nach oben, Kreuz lässt los
-Tritt: Viereck kurz          Pickel-Wirbel: Viereck lang halten          Ausweichrolle: Kreis (in Laufrichtung)
+Tritt: Viereck kurz          Pickel-Wirbel: Viereck lang halten          Ausweichrolle: Kreis (mit linkem Stick lenken)
 Im Buch: L1 / R1 blättern, Kreis schließen
 """
 
 var is_open := false
-## Kreis ist Schließen und Ducken. Dieser Druck soll das Buch zu machen, nicht auch noch ducken.
+## Kreis schließt das Buch, ohne eine Rolle auszulösen.
 
 var _root: Control
 var _tabs: TabContainer
 var _mission_goals: RichTextLabel
 var _map: MapView
 var _map_info: Label
+var _knowledge_text: RichTextLabel
 var _notes_text: RichTextLabel
 var _inventory_text: RichTextLabel
 var _close_button: Button
@@ -96,7 +96,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_tabs.current_tab = wrapi(_tabs.current_tab - 1, 0, _tabs.get_tab_count())
 		elif event.is_action_pressed("move_right") or event.is_action_pressed("book_next"):
 			_tabs.current_tab = wrapi(_tabs.current_tab + 1, 0, _tabs.get_tab_count())
-	elif event.is_action_pressed("open_book") and GameState.has_flag("book_found") \
+	elif event.is_action_pressed("open_book") and GameState.current_level_index() >= 0 \
 			and not get_tree().paused:
 		open()
 		get_viewport().set_input_as_handled()
@@ -110,6 +110,7 @@ func open(tab: int = -1) -> void:
 	if tab >= 0:
 		_tabs.current_tab = tab
 	_root.show()
+	_mark_page_read(_tabs.current_tab)
 	_mouse_mode_before = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
@@ -122,7 +123,6 @@ func close() -> void:
 	is_open = false
 	_root.hide()
 	GameState.note_ui_closed()
-	GameState.mark_notes_read()
 	get_tree().paused = false
 	Input.mouse_mode = _mouse_mode_before
 	closed.emit()
@@ -135,7 +135,8 @@ func _refresh() -> void:
 	_mission_goals.text = _goals_text()
 	_map.queue_redraw()
 	_map_info.text = _map_info_text()
-	_notes_text.text = _notes_bbcode()
+	_knowledge_text.text = _notes_bbcode(false)
+	_notes_text.text = _notes_bbcode(true)
 	_inventory_text.text = _inventory_bbcode()
 
 
@@ -161,14 +162,26 @@ func _map_info_text() -> String:
 	return "Du bist hier: %s\n%s" % [level.name, level.description]
 
 
-func _notes_bbcode() -> String:
-	if GameState.notes.is_empty():
-		return "[i]Noch keine Notizen. Was du unterwegs über Tiere, Ureinwohner und Orte herausfindest, wird hier festgehalten.[/i]"
+func _mark_page_read(index: int) -> void:
+	if not is_open:
+		return
+	var page := _tabs.get_tab_control(index)
+	if page == _notes_text or page == _knowledge_text:
+		GameState.mark_notes_read(page == _notes_text)
+
+
+func _notes_bbcode(journal: bool) -> String:
 	var text := ""
 	for id in GameState.notes:
+		if GameState.is_journal_entry(id) != journal:
+			continue
 		var note: Dictionary = GameState.NOTES[id]
 		var badge := "  [color=#b8860b][b]NEU[/b][/color]" if GameState.is_note_unread(id) else ""
 		text += "[font_size=22][b]%s[/b][/font_size]%s\n%s\n\n" % [note.title, badge, note.text]
+	if text.is_empty():
+		if journal:
+			return "[i]Hier sammelst du Briefe und Spuren der vergessenen Stadt.[/i]"
+		return "[i]Hier erfährst du mehr über Tiere, Pflanzen und Ausrüstung, die du unterwegs entdeckst.[/i]"
 	return text
 
 
@@ -251,9 +264,11 @@ func _build() -> void:
 	_map_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	map_page.add_child(_map_info)
 
+	_knowledge_text = _add_text_page("Wissen")
 	_notes_text = _add_text_page("Notizen")
 	_inventory_text = _add_text_page("Erfolge & Inventar")
 	_add_text_page("Steuerung").text = CONTROLS_TEXT
+	_tabs.tab_changed.connect(_mark_page_read)
 
 	_footer = Label.new()
 	_footer.add_theme_color_override("font_color", INK_FADED)

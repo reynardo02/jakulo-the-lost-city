@@ -1,5 +1,5 @@
 extends Node
-## Tritt des Spielers (Taste "kick": V, Controller L1). Hängt als Kind "Tritt" am Spieler.
+## Tritt des Spielers (Taste "kick": C, Controller Viereck). Hängt als Kind "Tritt" am Spieler.
 ## Spielt die Meshy-Animation "Roundhouse Kick" (aufs Spielerskelett übertragen,
 ## assets/character/anims/roundhouse_kick.res) als Zustand "Kick" im AnimationTree. Der Kick
 ## macht einen Ausfallschritt: Die Hüfte bleibt in der Animation am Platz, den Schritt geht
@@ -15,10 +15,11 @@ const ANIM_RES := "res://assets/character/anims/roundhouse_kick.res"
 ## Die Animation dauert 2,7 s; vor TRIM steht er nur. Der Rest läuft SPEED-fach schneller.
 const SOURCE_LENGTH := 2.7
 const TRIM := 0.55
-const SPEED := 1.7
+const SPEED := 2.25
 const SOURCE_IMPACT := 1.47
 const KICK_TIME := (SOURCE_LENGTH - TRIM) / SPEED
 const IMPACT := (SOURCE_IMPACT - TRIM) / SPEED
+const DODGE_FROM := IMPACT + 0.12
 const COOLDOWN := 0.15
 ## Waagrechter Hüftweg (m, Blick +z) alle 0,1 s der Originalzeit.
 const ROOT: Array[Vector2] = [Vector2(0.000, 0.000), Vector2(0.002, 0.016), Vector2(0.016, 0.048), Vector2(0.024, 0.070), Vector2(0.021, 0.078), Vector2(0.014, 0.063), Vector2(-0.010, 0.061), Vector2(-0.071, 0.103), Vector2(-0.183, 0.195), Vector2(-0.325, 0.323), Vector2(-0.470, 0.439), Vector2(-0.649, 0.552), Vector2(-0.872, 0.640), Vector2(-1.110, 0.670), Vector2(-1.279, 0.601), Vector2(-1.350, 0.630), Vector2(-1.448, 0.686), Vector2(-1.567, 0.714), Vector2(-1.630, 0.724), Vector2(-1.689, 0.761), Vector2(-1.746, 0.810), Vector2(-1.777, 0.867), Vector2(-1.766, 0.914), Vector2(-1.743, 0.949), Vector2(-1.757, 0.986), Vector2(-1.788, 1.021), Vector2(-1.807, 1.043), Vector2(-1.815, 1.056)]
@@ -69,7 +70,7 @@ func _setup_state() -> void:
 		var node := AnimationNodeAnimation.new()
 		node.animation = "extra/" + STATE
 		machine.add_node(STATE, node)
-		for other in ["Idle_9", "Walking", "Crouch_Idle", "Crouch_Walk"]:
+		for other in ["Idle_9", "Walking", "Sprint", "Crouch_Idle", "Crouch_Walk"]:
 			if not machine.has_node(other):
 				continue
 			for pair in [[other, STATE], [STATE, other]]:
@@ -98,6 +99,9 @@ func _trimmed(source: Animation) -> Animation:
 
 
 func can_kick() -> bool:
+	var roll := _player.get_node_or_null("Rolle")
+	if roll and roll.rolling:
+		return false
 	if kicking or _cool > 0.0 or not _player.is_physics_processing():
 		return false
 	if not _player.is_on_floor() or _player.get("current_vine") or float(_player.get("stagger_left")) > 0.0:
@@ -118,8 +122,6 @@ func _physics_process(delta: float) -> void:
 			start_kick()
 		return
 	_t += delta
-	# Eingaben sperren, solange getreten wird; den Ausfallschritt geht der Kick selbst
-	_player.stagger_left = maxf(float(_player.get("stagger_left")), 0.05)
 	var step := _root_at(TRIM + minf(_t, KICK_TIME) * SPEED) - _root_at(TRIM)
 	var move := step - _moved
 	_moved = step
@@ -129,9 +131,18 @@ func _physics_process(delta: float) -> void:
 		_struck = true
 		_strike()
 	if _t >= KICK_TIME:
-		kicking = false
-		_cool = COOLDOWN
-		_player.set("action_anim", "")
+		finish_kick()
+
+
+## Erst nach dem Treffer darf eine Rolle die Rückbewegung abkürzen.
+func can_follow_with_roll() -> bool:
+	return kicking and _struck and _t >= DODGE_FROM
+
+
+func finish_kick() -> void:
+	kicking = false
+	_cool = COOLDOWN
+	_player.set("action_anim", "")
 
 
 ## Startet einen Tritt (Tests rufen das direkt). false, wenn es gerade nicht geht.

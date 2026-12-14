@@ -77,6 +77,9 @@ func _physics_process(delta: float) -> void:
 
 ## Startet den Wirbel (Tests rufen das direkt). false, wenn er gerade nicht geht.
 func start_spin() -> bool:
+	var roll := _player.get_node_or_null("Rolle")
+	if roll and roll.rolling:
+		return false
 	if spinning or _cool > 0.0 or not can_spin() or _climbing():
 		return false
 	if not _player.is_on_floor() and _player.is_physics_processing():

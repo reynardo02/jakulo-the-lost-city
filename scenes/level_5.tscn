@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_letter"]
+[ext_resource type="PackedScene" path="res://assets/props/pit_lamp.glb" id="pit_lamp"]
 [ext_resource type="Script" path="res://scripts/level_5_flow.gd" id="1_sbc0t"]
 [ext_resource type="Script" path="res://scripts/music_filter.gd" id="2_wgn3r"]
 [ext_resource type="Script" path="res://scripts/player_torch.gd" id="3_p5exd"]
@@ -143,45 +145,6 @@ roughness = 0.9
 [sub_resource type="BoxMesh" id="BoxMesh_mqvik"]
 material = SubResource("StandardMaterial3D_i04sq")
 size = Vector3(3.5, 3, 0.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8nyl7"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_0f2dy"]
-material = SubResource("StandardMaterial3D_8nyl7")
-top_radius = 0.09
-bottom_radius = 0.1
-height = 0.04
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hdgku"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_b3jg4"]
-material = SubResource("StandardMaterial3D_hdgku")
-top_radius = 0.065
-bottom_radius = 0.065
-height = 0.2
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_o5q0w"]
-material = SubResource("StandardMaterial3D_8nyl7")
-top_radius = 0.04
-bottom_radius = 0.09
-height = 0.06
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_ov4m1"]
-material = SubResource("StandardMaterial3D_8nyl7")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.08
-radial_segments = 10
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3fvbl"]
 size = Vector3(12, 2.5, 3)
@@ -580,162 +543,6 @@ size = Vector3(0.2, 1.7, 0.05)
 material = SubResource("StandardMaterial3D_a4w40")
 size = Vector3(0.2, 1.7, 0.05)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3ihp7"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_v5tqk"]
-material = SubResource("StandardMaterial3D_3ihp7")
-top_radius = 0.09
-bottom_radius = 0.1
-height = 0.04
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vpy7r"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_4fgn3"]
-material = SubResource("StandardMaterial3D_vpy7r")
-top_radius = 0.065
-bottom_radius = 0.065
-height = 0.2
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_rhpjp"]
-material = SubResource("StandardMaterial3D_3ihp7")
-top_radius = 0.04
-bottom_radius = 0.09
-height = 0.06
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_cys3d"]
-material = SubResource("StandardMaterial3D_3ihp7")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.08
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kqpsl"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_jg1au"]
-material = SubResource("StandardMaterial3D_kqpsl")
-top_radius = 0.09
-bottom_radius = 0.1
-height = 0.04
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2wnw8"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_7m6ph"]
-material = SubResource("StandardMaterial3D_2wnw8")
-top_radius = 0.065
-bottom_radius = 0.065
-height = 0.2
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_757s7"]
-material = SubResource("StandardMaterial3D_kqpsl")
-top_radius = 0.04
-bottom_radius = 0.09
-height = 0.06
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_s5684"]
-material = SubResource("StandardMaterial3D_kqpsl")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.08
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ado3g"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_6otu5"]
-material = SubResource("StandardMaterial3D_ado3g")
-top_radius = 0.09
-bottom_radius = 0.1
-height = 0.04
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qjfbn"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_vmosq"]
-material = SubResource("StandardMaterial3D_qjfbn")
-top_radius = 0.065
-bottom_radius = 0.065
-height = 0.2
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_vv8yd"]
-material = SubResource("StandardMaterial3D_ado3g")
-top_radius = 0.04
-bottom_radius = 0.09
-height = 0.06
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_w4xug"]
-material = SubResource("StandardMaterial3D_ado3g")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.08
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b74ls"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_3vhuw"]
-material = SubResource("StandardMaterial3D_b74ls")
-top_radius = 0.09
-bottom_radius = 0.1
-height = 0.04
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_snril"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_kj0tn"]
-material = SubResource("StandardMaterial3D_snril")
-top_radius = 0.065
-bottom_radius = 0.065
-height = 0.2
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_r7p5d"]
-material = SubResource("StandardMaterial3D_b74ls")
-top_radius = 0.04
-bottom_radius = 0.09
-height = 0.06
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_6s1qk"]
-material = SubResource("StandardMaterial3D_b74ls")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.08
-radial_segments = 10
-
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vn50b"]
 radius = 0.8
 height = 2.8
@@ -800,84 +607,6 @@ roughness = 0.9
 [sub_resource type="BoxMesh" id="BoxMesh_ucdrr"]
 material = SubResource("StandardMaterial3D_qrhjm")
 size = Vector3(12, 6.5, 0.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_torqg"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_yf4sf"]
-material = SubResource("StandardMaterial3D_torqg")
-top_radius = 0.09
-bottom_radius = 0.1
-height = 0.04
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ptlfo"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_x8hbb"]
-material = SubResource("StandardMaterial3D_ptlfo")
-top_radius = 0.065
-bottom_radius = 0.065
-height = 0.2
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_a4yqv"]
-material = SubResource("StandardMaterial3D_torqg")
-top_radius = 0.04
-bottom_radius = 0.09
-height = 0.06
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_0ho1j"]
-material = SubResource("StandardMaterial3D_torqg")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.08
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_313vo"]
-albedo_color = Color(0.13, 0.11, 0.09, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_t7gxe"]
-material = SubResource("StandardMaterial3D_313vo")
-top_radius = 0.09
-bottom_radius = 0.1
-height = 0.04
-radial_segments = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2ourj"]
-albedo_color = Color(1, 0.78, 0.45, 1)
-emission_enabled = true
-emission = Color(1, 0.62, 0.28, 1)
-emission_energy_multiplier = 3.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_4shja"]
-material = SubResource("StandardMaterial3D_2ourj")
-top_radius = 0.065
-bottom_radius = 0.065
-height = 0.2
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_fnk77"]
-material = SubResource("StandardMaterial3D_313vo")
-top_radius = 0.04
-bottom_radius = 0.09
-height = 0.06
-radial_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_0df0p"]
-material = SubResource("StandardMaterial3D_313vo")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.08
-radial_segments = 10
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_evlfa"]
 size = Vector3(60, 2, 130)
@@ -1043,21 +772,7 @@ transform = Transform3D(0.94769365, 0, 0, 0, 0.94769365, 0, 0, 0, 0.94769365, 0,
 [node name="KapitaenLaterne" type="Node3D" parent="." unique_id=879768978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -21.1)
 
-[node name="Fuss" type="MeshInstance3D" parent="KapitaenLaterne" unique_id=1434900443]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("CylinderMesh_0f2dy")
-
-[node name="Glas" type="MeshInstance3D" parent="KapitaenLaterne" unique_id=1798817136]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("CylinderMesh_b3jg4")
-
-[node name="Deckel" type="MeshInstance3D" parent="KapitaenLaterne" unique_id=496845428]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
-mesh = SubResource("CylinderMesh_o5q0w")
-
-[node name="Griff" type="MeshInstance3D" parent="KapitaenLaterne" unique_id=668286274]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
-mesh = SubResource("CylinderMesh_ov4m1")
+[node name="Grubenlampe" parent="KapitaenLaterne" instance=ExtResource("pit_lamp")]
 
 [node name="Licht" type="OmniLight3D" parent="KapitaenLaterne" unique_id=1312401078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -1741,21 +1456,7 @@ visibility_end = 26.0
 [node name="LaterneSprengwand1" type="Node3D" parent="." unique_id=1546329250]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -28.6)
 
-[node name="Fuss" type="MeshInstance3D" parent="LaterneSprengwand1" unique_id=85001599]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("CylinderMesh_v5tqk")
-
-[node name="Glas" type="MeshInstance3D" parent="LaterneSprengwand1" unique_id=778010410]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("CylinderMesh_4fgn3")
-
-[node name="Deckel" type="MeshInstance3D" parent="LaterneSprengwand1" unique_id=1084340045]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
-mesh = SubResource("CylinderMesh_rhpjp")
-
-[node name="Griff" type="MeshInstance3D" parent="LaterneSprengwand1" unique_id=1537116454]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
-mesh = SubResource("CylinderMesh_cys3d")
+[node name="Grubenlampe" parent="LaterneSprengwand1" instance=ExtResource("pit_lamp")]
 
 [node name="Licht" type="OmniLight3D" parent="LaterneSprengwand1" unique_id=22804952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -1771,21 +1472,7 @@ wobble = 0.01
 [node name="LaterneSprengwand2" type="Node3D" parent="." unique_id=751299379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0, -47.15)
 
-[node name="Fuss" type="MeshInstance3D" parent="LaterneSprengwand2" unique_id=1240931587]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("CylinderMesh_jg1au")
-
-[node name="Glas" type="MeshInstance3D" parent="LaterneSprengwand2" unique_id=314776620]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("CylinderMesh_7m6ph")
-
-[node name="Deckel" type="MeshInstance3D" parent="LaterneSprengwand2" unique_id=1401805697]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
-mesh = SubResource("CylinderMesh_757s7")
-
-[node name="Griff" type="MeshInstance3D" parent="LaterneSprengwand2" unique_id=1901681950]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
-mesh = SubResource("CylinderMesh_s5684")
+[node name="Grubenlampe" parent="LaterneSprengwand2" instance=ExtResource("pit_lamp")]
 
 [node name="Licht" type="OmniLight3D" parent="LaterneSprengwand2" unique_id=1580002677]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -1801,21 +1488,7 @@ wobble = 0.01
 [node name="LaterneSprengwand3" type="Node3D" parent="." unique_id=766122831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 0, -60.65)
 
-[node name="Fuss" type="MeshInstance3D" parent="LaterneSprengwand3" unique_id=758585011]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("CylinderMesh_6otu5")
-
-[node name="Glas" type="MeshInstance3D" parent="LaterneSprengwand3" unique_id=2033214649]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("CylinderMesh_vmosq")
-
-[node name="Deckel" type="MeshInstance3D" parent="LaterneSprengwand3" unique_id=1745941972]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
-mesh = SubResource("CylinderMesh_vv8yd")
-
-[node name="Griff" type="MeshInstance3D" parent="LaterneSprengwand3" unique_id=1653633873]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
-mesh = SubResource("CylinderMesh_w4xug")
+[node name="Grubenlampe" parent="LaterneSprengwand3" instance=ExtResource("pit_lamp")]
 
 [node name="Licht" type="OmniLight3D" parent="LaterneSprengwand3" unique_id=1582931643]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -1831,21 +1504,7 @@ wobble = 0.01
 [node name="LaterneKammer" type="Node3D" parent="." unique_id=298698309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0, -44.55)
 
-[node name="Fuss" type="MeshInstance3D" parent="LaterneKammer" unique_id=273214238]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("CylinderMesh_3vhuw")
-
-[node name="Glas" type="MeshInstance3D" parent="LaterneKammer" unique_id=891878454]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("CylinderMesh_kj0tn")
-
-[node name="Deckel" type="MeshInstance3D" parent="LaterneKammer" unique_id=1766259496]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
-mesh = SubResource("CylinderMesh_r7p5d")
-
-[node name="Griff" type="MeshInstance3D" parent="LaterneKammer" unique_id=1075235330]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
-mesh = SubResource("CylinderMesh_6s1qk")
+[node name="Grubenlampe" parent="LaterneKammer" instance=ExtResource("pit_lamp")]
 
 [node name="Licht" type="OmniLight3D" parent="LaterneKammer" unique_id=473433970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -2052,21 +1711,7 @@ script = ExtResource("26_c3y2j")
 [node name="HallenLaterneL" type="Node3D" parent="." unique_id=466418016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0, -70)
 
-[node name="Fuss" type="MeshInstance3D" parent="HallenLaterneL" unique_id=2036559268]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("CylinderMesh_yf4sf")
-
-[node name="Glas" type="MeshInstance3D" parent="HallenLaterneL" unique_id=1940955807]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("CylinderMesh_x8hbb")
-
-[node name="Deckel" type="MeshInstance3D" parent="HallenLaterneL" unique_id=468579331]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
-mesh = SubResource("CylinderMesh_a4yqv")
-
-[node name="Griff" type="MeshInstance3D" parent="HallenLaterneL" unique_id=1713642814]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
-mesh = SubResource("CylinderMesh_0ho1j")
+[node name="Grubenlampe" parent="HallenLaterneL" instance=ExtResource("pit_lamp")]
 
 [node name="Licht" type="OmniLight3D" parent="HallenLaterneL" unique_id=1257561961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -2082,21 +1727,7 @@ wobble = 0.01
 [node name="HallenLaterneR" type="Node3D" parent="." unique_id=1414971996]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -70)
 
-[node name="Fuss" type="MeshInstance3D" parent="HallenLaterneR" unique_id=1208443526]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("CylinderMesh_t7gxe")
-
-[node name="Glas" type="MeshInstance3D" parent="HallenLaterneR" unique_id=567854481]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-mesh = SubResource("CylinderMesh_4shja")
-
-[node name="Deckel" type="MeshInstance3D" parent="HallenLaterneR" unique_id=1000545102]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, 0)
-mesh = SubResource("CylinderMesh_fnk77")
-
-[node name="Griff" type="MeshInstance3D" parent="HallenLaterneR" unique_id=328369027]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
-mesh = SubResource("CylinderMesh_0df0p")
+[node name="Grubenlampe" parent="HallenLaterneR" instance=ExtResource("pit_lamp")]
 
 [node name="Licht" type="OmniLight3D" parent="HallenLaterneR" unique_id=1351380729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
@@ -2128,3 +1759,8 @@ script = ExtResource("31_uk37s")
 hide_bodies = PackedStringArray("Einfahrt", "Kreuzung", "KreuzungStirn", "Labyrinth", "Portalhalle", "PortalhalleEnde")
 
 [node name="Stollenausbau" type="Node3D" parent="." unique_id=2064503201 instance=ExtResource("32_5hnu3")]
+
+[node name="Feldpost_bell" parent="." instance=ExtResource("field_letter")]
+position = Vector3(3.9, 0, -70)
+rotation = Vector3(0, -0.45, 0)
+note_id = "letter_bell"
