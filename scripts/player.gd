@@ -92,6 +92,10 @@ func _ready() -> void:
 	setup_arm_ik()
 	_footsteps = preload("res://scripts/player_foley.gd").new()
 	add_child(_footsteps)
+	# Pickel-Wirbel (erst nach dem Kauf beim Schamanen nutzbar)
+	var spin := preload("res://scripts/spin_attack.gd").new()
+	spin.name = "Wirbel"
+	add_child(spin)
 	
 func _unhandled_input(event: InputEvent) -> void:	
 	if event is InputEventMouseMotion:

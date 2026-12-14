@@ -1227,6 +1227,80 @@ func _geier(root: Node) -> void:
 		root.add_child(bird)
 
 
+## Feuerstelle: Steinkranz, gekreuzte Scheite und Flammen (Partikel) über der Glut.
+func _campfire_dressing(fire: Node3D) -> void:
+	var stone_mat := _mat(Color(0.2, 0.19, 0.18))
+	for i in 9:
+		var a := TAU * float(i) / 9.0
+		var stone := MeshInstance3D.new()
+		stone.name = "Stein%d" % i
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.16
+		sphere.height = 0.2
+		sphere.material = stone_mat
+		stone.mesh = sphere
+		stone.position = Vector3(cos(a) * 0.62, 0.07, sin(a) * 0.62)
+		stone.scale = Vector3(1.0 + 0.2 * sin(a * 3.0), 1.0, 1.0)
+		fire.add_child(stone)
+	var wood := _mat(Color(0.22, 0.13, 0.07))
+	for i in 3:
+		var piece := MeshInstance3D.new()
+		piece.name = "Scheit%d" % i
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.06
+		cyl.bottom_radius = 0.07
+		cyl.height = 0.85
+		cyl.material = wood
+		piece.mesh = cyl
+		piece.position = Vector3(0, 0.16, 0)
+		piece.rotation_degrees = Vector3(0, 60.0 * i, 72.0)
+		fire.add_child(piece)
+	var flames := CPUParticles3D.new()
+	flames.name = "Flammen"
+	flames.amount = 36
+	flames.lifetime = 0.8
+	flames.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	flames.emission_sphere_radius = 0.2
+	flames.direction = Vector3.UP
+	flames.spread = 12.0
+	flames.gravity = Vector3(0, 1.2, 0)
+	flames.initial_velocity_min = 0.5
+	flames.initial_velocity_max = 1.0
+	flames.scale_amount_min = 0.6
+	flames.scale_amount_max = 1.1
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 1))
+	curve.add_point(Vector2(1, 0.1))
+	flames.scale_amount_curve = curve
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.75, 0.25, 0.9))
+	ramp.set_color(1, Color(0.85, 0.18, 0.04, 0.0))
+	flames.color_ramp = ramp
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.32, 0.42)
+	var flame_mat := StandardMaterial3D.new()
+	flame_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flame_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# weicher runder Fleck statt Rechteck
+	var soft := Gradient.new()
+	soft.set_color(0, Color(1, 1, 1, 1))
+	soft.set_color(1, Color(1, 1, 1, 0))
+	var blob := GradientTexture2D.new()
+	blob.gradient = soft
+	blob.fill = GradientTexture2D.FILL_RADIAL
+	blob.fill_from = Vector2(0.5, 0.5)
+	blob.fill_to = Vector2(0.5, 0.0)
+	blob.width = 64
+	blob.height = 64
+	flame_mat.albedo_texture = blob
+	flame_mat.vertex_color_use_as_albedo = true
+	flame_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	quad.material = flame_mat
+	flames.mesh = quad
+	flames.position = Vector3(0, 0.25, 0)
+	fire.add_child(flames)
+
+
 ## Unsichtbarer Block (nur Kollision).
 func _collider_only(parent: Node, node_name: String, center: Vector3, size: Vector3) -> void:
 	var body := _static(parent, node_name, center, "stone")
@@ -1245,6 +1319,8 @@ const SIDE_X0 := -6.4         # Spalte beginnt in der Passwand
 const SIDE_X1 := -18.0        # Spalte endet, Höhle beginnt
 const CAVE_X1 := -28.0        # Rückwand der Höhle
 const CAVE_HALF := 4.0        # halbe Breite der Höhle (z)
+
+const SHAMAN_GLB := "res://assets/level6/schamane.glb"
 
 func _seitenweg(root: Node) -> void:
 	var plate := StaticBody3D.new()
@@ -1292,9 +1368,9 @@ func _seitenweg(root: Node) -> void:
 	_collider_only(root, "SeitenwegBoden", Vector3((SIDE_X0 + SIDE_X1) * 0.5 - 0.3, SIDE_FLOOR - 0.25, SIDE_Z), Vector3(SIDE_X0 - SIDE_X1 + 0.6, 0.5, 2.6))
 	_collider_only(root, "HoehleBoden", Vector3((SIDE_X1 + CAVE_X1) * 0.5, SIDE_FLOOR - 0.25, SIDE_Z), Vector3(SIDE_X1 - CAVE_X1 + 0.6, 0.5, CAVE_HALF * 2.0 + 0.6))
 	for i in 4:
-		var x := lerpf(SIDE_X0 - 1.8, CAVE_X1 + 3.5, float(i) / 3.0)
+		var x := lerpf(SIDE_X0 - 1.8, SIDE_X1 - 1.5, float(i) / 3.0)   # nicht ins Feuer
 		_coin(root, Vector3(x, SIDE_FLOOR + 0.5, SIDE_Z + (0.5 if i % 2 == 0 else -0.5)))
-	# Feuerstelle des Schamanen (er selbst kommt im nächsten Schritt)
+	# Feuerstelle des Schamanen
 	var fire := Node3D.new()
 	fire.name = "Feuerstelle"
 	fire.position = Vector3(CAVE_X1 + 4.0, SIDE_FLOOR, SIDE_Z)
@@ -1309,9 +1385,9 @@ func _seitenweg(root: Node) -> void:
 	var embers := MeshInstance3D.new()
 	embers.name = "Glut"
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.45
-	cyl.bottom_radius = 0.55
-	cyl.height = 0.18
+	cyl.top_radius = 0.38
+	cyl.bottom_radius = 0.45
+	cyl.height = 0.1
 	var ember_mat := StandardMaterial3D.new()
 	ember_mat.albedo_color = Color(0.2, 0.08, 0.04)
 	ember_mat.emission_enabled = true
@@ -1319,10 +1395,16 @@ func _seitenweg(root: Node) -> void:
 	ember_mat.emission_energy_multiplier = 1.5
 	cyl.material = ember_mat
 	embers.mesh = cyl
-	embers.position = Vector3(0, 0.09, 0)
+	embers.position = Vector3(0, 0.06, 0)
 	fire.add_child(embers)
+	_campfire_dressing(fire)
 	root.add_child(fire)
 	_checkpoint(root, "l6_schamane", Vector3(SIDE_X1 - 2.0, SIDE_FLOOR, SIDE_Z))
+	# Der Schamane hinter seinem Feuer, Blick zum Eingang (+x). Laden: scripts/shaman.gd
+	var shaman_glb := SHAMAN_GLB if ResourceLoader.exists(SHAMAN_GLB) else "res://assets/village/villager.glb"
+	var shaman := _character(root, "Schamane", Vector3(CAVE_X1 + 2.2, SIDE_FLOOR, SIDE_Z), shaman_glb, Vector3(0, 90, 0), 1.75)
+	shaman.set_script(load("res://scripts/shaman.gd"))
+	shaman.set("talk_radius", 3.8)   # man steht vor dem Feuer, er dahinter
 
 
 ## Gletscherfeld: 56 m offenes Eis auf y 16, zwei Gletscherspalten quer über das Feld.

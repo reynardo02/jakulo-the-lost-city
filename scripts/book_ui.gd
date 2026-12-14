@@ -180,7 +180,7 @@ func _notes_bbcode() -> String:
 func _inventory_bbcode() -> String:
 	var text := "[font_size=22][b]Ausrüstung[/b][/font_size]\n"
 	text += "Leben: %d / %d\nMünzen: %d\nPunkte: %d\n" % [
-		GameState.lives, GameState.MAX_LIVES, GameState.coins, GameState.score]
+		GameState.lives, GameState.max_lives, GameState.coins, GameState.score]
 	if not GameState.has_bottle:
 		text += "Trinkflasche: noch nicht (Podest am Ende von Level 2)\n"
 	else:

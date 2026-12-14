@@ -489,3 +489,11 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
   - Texturprompt: white and pale grey vulture feathers, frost-blue feather tips on wings and tail, bald pale pinkish-grey head, dark grey hooked beak, yellow-grey talons
 - Nachbearbeitung: gltf-transform 4 (optimize ohne Texturkompression, resize 1024, Farbe JPEG, simplify 0,25, dann simplify 0,12 mit error 0,01, zuletzt `dequantize`, weil Godot `KHR_mesh_quantization` nicht lädt). 25 000 Dreiecke, 2,9 MB statt 37 MB. Ablage `assets/level6/schneegeier.glb`.
 - Kein Rig (Meshy riggt keine Vögel). Das Modell steht aufrecht (Kopf +y, Bauch +z) und wird in `scripts/snowball_bird.gd` um 90° gekippt. Den Flügelschlag macht `assets/level6/bird_flap.gdshader` im Vertex-Shader.
+
+## Schamane (Level 6, Laden in der Höhle)
+
+- 2026-12-14, für PR 29 (Level-6-Ausbau Teil 3). Meshy CLI 0.4.0. Vorschau 20, Refine 10 (Textur 2k), Remesh 5 (Rig verlangt unter 380 000 Dreiecke, auf 20 000), Rig 5, Animation 3 Credits. Rest danach 1247.
+- Vorschau `01a27365-39b9-769a-b578-f0d964e9f1ea` (A-Pose), Refine `01a27367-867f-747d-81fb-535415daf427`, Remesh `01a27369-8d8f-7464-a905-68b882263ad9`, Rig `01a2736a-3dad-74f9-8260-d0da145f375b`, Animation `01a2736a-de34-74b3-a36b-d886f22a1b45` (action 0 "Idle").
+  - Prompt: old mountain shaman, full body standing, thick grey fur coat with hood down, long white braided beard, weathered face, bone and tooth necklace, leather belts with small pouches, holding a carved wooden staff with feathers and a blue crystal on top, fur boots, stylized realistic adventure game character (der Stab fiel durch die A-Pose weg)
+  - Texturprompt: old mountain shaman: thick grey and brown wolf fur coat, white braided beard, tanned weathered skin, bone and wolf tooth necklace, dark brown leather belts and pouches, fur boots, muted earthy colors with small red and blue painted patterns
+- Nachbearbeitung: gltf-transform 4 resize 1024, Farbe JPEG (keine Quantisierung, Skin bleibt). 6,9 MB. Ablage `assets/level6/schamane.glb` mit Idle-Animation, gesetzt von `tools/act2/build_act2.gd` (Knoten "Schamane", Skript `scripts/shaman.gd`).
