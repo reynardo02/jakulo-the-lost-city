@@ -155,6 +155,10 @@ const NOTES := {
 		"title": "Der Pass",
 		"text": "Der Wind schiebt zur Felswand. Wer sich duckt, steht fester. Die Eisbrücke trägt einen Lauf, aber kein langes Stehen.",
 	},
+	"shaman_hint": {
+		"title": "Spuren im Schnee",
+		"text": "Beim Brunnen führen halb verwehte Fußspuren vom Weg weg, zu einer rissigen Eisplatte in der Felswand. Dahinter flackert es warm, und über dem Fels steigt dünner Rauch auf. Wohnt da oben jemand? Rissiges Eis gibt unter dem Pickel nach.",
+	},
 	"shaman": {
 		"title": "Der Schamane",
 		"text": "Hinter der Eisplatte am Brunnen wohnt ein alter Schamane an seinem Feuer. Er nimmt Münzen und gibt dafür Tränke und lehrt mich Dinge. Was ich kaufe, behalte ich.",

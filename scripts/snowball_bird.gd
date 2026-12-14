@@ -6,8 +6,8 @@ extends Node3D
 ## `warning_time` Sekunden im Ring einschlägt. Wer den Ring verlässt, weicht aus.
 ## Treffer: Stoß (`push_distance` m) und `stagger_time` s Taumeln, jeder `hits_per_life`-te
 ## Treffer kostet ein Leben (Paul, 14.12.: jeder). An einer Eiswand erscheint der Ring an der
-## Wand; ein Treffer reißt einen Pickel los, ein zweiter kurz danach wirft den Spieler ab
-## (ice_wall.gd snowball_hit).
+## Wand. Der Kletterer weicht mit links/rechts aus (ice_wall.gd traverse); ein Treffer wirft
+## ihn nur von der Wand, ohne ein Leben zu kosten (ice_wall.gd snowball_hit, Paul 14.12.).
 ## Deckung: Liegt Fels zwischen Spieler und Geier, wirft er nicht; trifft ein Ball unterwegs
 ## Fels oder Eis, zerplatzt er dort.
 ## Verlässt der Spieler die Zone, fliegt der Geier davon und kommt erst wieder, wenn er
@@ -24,7 +24,7 @@ const KNOCK_HOP := 3.5          # player.gd knockback: Sprunggeschwindigkeit nac
 @export var zone := AABB(Vector3(-5, 0, -60), Vector3(10, 30, 20))
 @export var throw_interval := 4.0
 ## So lange (s) steht der Zielring, bevor der Ball fällt.
-@export var aim_time := 1.5
+@export var aim_time := 2.0
 ## Flugzeit des Balls (s).
 @export var warning_time := 0.8
 ## Vorhalt: Der Ring liegt dort, wo der Spieler nach dieser Zeit (s) wäre (0 = wo er steht).
@@ -268,15 +268,16 @@ func _update_ball(delta: float) -> void:
 		if hit.collider == _player:
 			_splat(hit.position, true)
 		else:
-			_splat(hit.position, _near_player(hit.position))
+			_splat(hit.position, _near_player(hit.position, _ball.wall != null))
 		return
 	if t >= 1.0:
-		_splat(pos, _near_player(pos))
+		_splat(pos, _near_player(pos, _ball.wall != null))
 
 
-func _near_player(point: Vector3) -> bool:
-	var body := _player.global_position + Vector3(0, 0.9, 0)
-	return body.distance_to(point) <= hit_radius + 0.9
+## An der Wand zählt genau der Ring: Wer seitlich hinausgegriffen hat, ist sicher.
+func _near_player(point: Vector3, on_wall := false) -> bool:
+	var body := _player.global_position + Vector3(0, 1.2 if on_wall else 0.9, 0)
+	return body.distance_to(point) <= hit_radius + (0.1 if on_wall else 0.9)
 
 
 func _splat(point: Vector3, hits: bool) -> void:
@@ -303,8 +304,10 @@ func _hit_player(dir: Vector3, wall: Node) -> void:
 	var air := 2.0 * KNOCK_HOP / maxf(_player.get_gravity().length(), 0.1)
 	var push := flat.normalized() * push_distance / air
 	if wall and is_instance_valid(wall) and wall.get("is_climbing"):
+		# an der Wand: nur herunterwerfen, kein Leben
 		wall.snowball_hit(push)
-	elif _player.has_method("stagger"):
+		return
+	if _player.has_method("stagger"):
 		_player.stagger(push, stagger_time)
 	var hits: int = _player.get_meta("snowball_hits", 0) + 1
 	if hits >= hits_per_life:

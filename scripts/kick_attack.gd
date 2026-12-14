@@ -1,22 +1,30 @@
 extends Node
 ## Tritt des Spielers (Taste "kick": V, Controller L1). Hängt als Kind "Tritt" am Spieler.
-## Spielt die Meshy-Animation "Spartan Kick" (aufs Spielerskelett übertragen,
-## assets/character/anims/kick.res) als Zustand "Kick" im AnimationTree. Während des Tritts
-## steht der Spieler; im Moment, in dem der Fuß vorn ist (IMPACT), trifft er alles der Gruppe
-## "kick_target" vor sich in KICK_RANGE: kick_hit(von). Ein Eiswicht braucht drei Tritte.
-## Steht ein Ziel nah, dreht sich der Spieler zum Treten dorthin.
+## Spielt die Meshy-Animation "Roundhouse Kick" (aufs Spielerskelett übertragen,
+## assets/character/anims/roundhouse_kick.res) als Zustand "Kick" im AnimationTree. Der Kick
+## macht einen Ausfallschritt: Die Hüfte bleibt in der Animation am Platz, den Schritt geht
+## der Spieler selbst (ROOT, aus retarget.gd ... strip). Im Moment des Treffers (IMPACT) trifft
+## er alles der Gruppe "kick_target" um den Fuß (CONTACT): kick_hit(von). Ein Eiswicht
+## braucht drei Tritte. Steht ein Ziel nah, dreht sich der Spieler so, dass der Fuß es trifft.
+## (Der frühere "Spartan Kick" liegt noch in assets/character/anims/spartan_kick.res.)
 
 signal kicked(hit: bool)
 
 const STATE := "Kick"
-const ANIM_RES := "res://assets/character/anims/kick.res"
-## Die Animation dauert 1,43 s, der Fuß ist nach 0,62 s vorn. Sie wird auf KICK_TIME gestaucht.
-const SOURCE_LENGTH := 1.433
-const SOURCE_IMPACT := 0.62
-const KICK_TIME := 1.0
-const IMPACT := KICK_TIME * SOURCE_IMPACT / SOURCE_LENGTH
+const ANIM_RES := "res://assets/character/anims/roundhouse_kick.res"
+## Die Animation dauert 2,7 s; vor TRIM steht er nur. Der Rest läuft SPEED-fach schneller.
+const SOURCE_LENGTH := 2.7
+const TRIM := 0.55
+const SPEED := 1.25
+const SOURCE_IMPACT := 1.47
+const KICK_TIME := (SOURCE_LENGTH - TRIM) / SPEED
+const IMPACT := (SOURCE_IMPACT - TRIM) / SPEED
 const COOLDOWN := 0.15
-const KICK_RANGE := 1.9
+## Waagrechter Hüftweg (m, Blick +z) alle 0,1 s der Originalzeit.
+const ROOT: Array[Vector2] = [Vector2(0.000, 0.000), Vector2(0.002, 0.016), Vector2(0.016, 0.048), Vector2(0.024, 0.070), Vector2(0.021, 0.078), Vector2(0.014, 0.063), Vector2(-0.010, 0.061), Vector2(-0.071, 0.103), Vector2(-0.183, 0.195), Vector2(-0.325, 0.323), Vector2(-0.470, 0.439), Vector2(-0.649, 0.552), Vector2(-0.872, 0.640), Vector2(-1.110, 0.670), Vector2(-1.279, 0.601), Vector2(-1.350, 0.630), Vector2(-1.448, 0.686), Vector2(-1.567, 0.714), Vector2(-1.630, 0.724), Vector2(-1.689, 0.761), Vector2(-1.746, 0.810), Vector2(-1.777, 0.867), Vector2(-1.766, 0.914), Vector2(-1.743, 0.949), Vector2(-1.757, 0.986), Vector2(-1.788, 1.021), Vector2(-1.807, 1.043), Vector2(-1.815, 1.056)]
+## Wo der Fuß beim Treffer ist, vom Startpunkt aus (m, Blick +z), und wie weit er trifft.
+const CONTACT := Vector2(-1.52, 1.29)
+const CONTACT_RADIUS := 1.4
 ## So weit dreht sich der Spieler zu einem Ziel (m), bevor er tritt.
 const AIM_RANGE := 3.0
 const WHOOSH := preload("res://assets/music/sounds/stone_whoosh.wav")
@@ -28,6 +36,9 @@ var _cool := 0.0
 var _struck := false
 var _sound: AudioStreamPlayer3D
 var _ready_anim := false
+var _start := Vector3.ZERO
+var _yaw := 0.0
+var _moved := Vector2.ZERO
 @onready var _player := get_parent() as CharacterBody3D
 
 
@@ -53,14 +64,10 @@ func _setup_state() -> void:
 		library = AnimationLibrary.new()
 		anim_player.add_animation_library(&"extra", library)
 	if not library.has_animation(STATE):
-		library.add_animation(STATE, load(ANIM_RES))
+		library.add_animation(STATE, _trimmed(load(ANIM_RES) as Animation))
 	if not machine.has_node(STATE):
 		var node := AnimationNodeAnimation.new()
 		node.animation = "extra/" + STATE
-		node.use_custom_timeline = true
-		node.timeline_length = KICK_TIME
-		node.stretch_time_scale = true
-		node.loop_mode = Animation.LOOP_NONE
 		machine.add_node(STATE, node)
 		for other in ["Idle_9", "Walking", "Crouch_Idle", "Crouch_Walk"]:
 			if not machine.has_node(other):
@@ -72,6 +79,22 @@ func _setup_state() -> void:
 				transition.xfade_time = 0.12
 				machine.add_transition(pair[0], pair[1], transition)
 	_ready_anim = true
+
+
+## Kopie ohne das Stehen am Anfang (TRIM) und SPEED-fach schneller.
+func _trimmed(source: Animation) -> Animation:
+	var out := Animation.new()
+	out.length = KICK_TIME
+	out.loop_mode = Animation.LOOP_NONE
+	for t in source.get_track_count():
+		var track := out.add_track(source.track_get_type(t))
+		out.track_set_path(track, source.track_get_path(t))
+		for k in source.track_get_key_count(t):
+			var time := source.track_get_key_time(t, k)
+			if time < TRIM - 0.001:
+				continue
+			out.track_insert_key(track, (time - TRIM) / SPEED, source.track_get_key_value(t, k))
+	return out
 
 
 func can_kick() -> bool:
@@ -95,8 +118,13 @@ func _physics_process(delta: float) -> void:
 			start_kick()
 		return
 	_t += delta
-	# stehen bleiben (ohne Rückstoß): Eingaben sperren, solange getreten wird
+	# Eingaben sperren, solange getreten wird; den Ausfallschritt geht der Kick selbst
 	_player.stagger_left = maxf(float(_player.get("stagger_left")), 0.05)
+	var step := _root_at(TRIM + minf(_t, KICK_TIME) * SPEED) - _root_at(TRIM)
+	var move := step - _moved
+	_moved = step
+	_player.move_and_collide(Basis(Vector3.UP, _yaw) * Vector3(move.x, 0.0, move.y))
+	_player.visuals.global_rotation.y = _yaw
 	if not _struck and _t >= IMPACT:
 		_struck = true
 		_strike()
@@ -113,7 +141,10 @@ func start_kick() -> bool:
 	kicking = true
 	_t = 0.0
 	_struck = false
+	_moved = Vector2.ZERO
 	_aim()
+	_start = _player.global_position
+	_yaw = _player.visuals.global_rotation.y
 	if _ready_anim:
 		_player.set("action_anim", STATE)
 		var playback = _player.get("playback")
@@ -139,7 +170,14 @@ func _aim() -> void:
 			best = node
 	if best:
 		var flat := best.global_position - _player.global_position
-		_player.visuals.global_rotation.y = atan2(flat.x, flat.z)
+		# so drehen, dass der Fuß (CONTACT liegt links vorn) das Ziel trifft
+		_player.visuals.global_rotation.y = atan2(flat.x, flat.z) - atan2(CONTACT.x, CONTACT.y)
+
+
+func _root_at(time: float) -> Vector2:
+	var f := clampf(time / 0.1, 0.0, float(ROOT.size() - 1))
+	var i := mini(int(f), ROOT.size() - 2)
+	return ROOT[i].lerp(ROOT[i + 1], f - float(i))
 
 
 func _forward() -> Vector3:
@@ -147,19 +185,23 @@ func _forward() -> Vector3:
 	return Vector3(sin(yaw), 0.0, cos(yaw))
 
 
+## Wo der Fuß beim Treffer ist (Welt).
+func contact_point() -> Vector3:
+	var local := CONTACT - _root_at(TRIM)
+	return _start + Basis(Vector3.UP, _yaw) * Vector3(local.x, 0.0, local.y)
+
+
 func _strike() -> void:
 	var hit := false
-	var forward := _forward()
+	var foot := contact_point()
 	for node in get_tree().get_nodes_in_group("kick_target"):
 		if not (node is Node3D) or (node.has_method("can_be_kicked") and not node.can_be_kicked()):
 			continue
-		var flat := (node as Node3D).global_position - _player.global_position
-		var dy := absf(flat.y)
+		var flat := (node as Node3D).global_position - foot
+		var dy := absf((node as Node3D).global_position.y - _player.global_position.y)
 		flat.y = 0.0
-		var reach := KICK_RANGE + float(node.get("kick_reach") if node.get("kick_reach") != null else 0.0)
+		var reach := CONTACT_RADIUS + float(node.get("kick_reach") if node.get("kick_reach") != null else 0.0)
 		if flat.length() > reach or dy > 1.6:
-			continue
-		if flat.length() > 0.3 and flat.normalized().dot(forward) < 0.3:
 			continue
 		node.kick_hit(_player.global_position)
 		hit = true

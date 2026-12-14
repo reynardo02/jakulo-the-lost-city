@@ -136,20 +136,29 @@ func _run() -> void:
 	var tree := player.get("animation_tree") as AnimationTree
 	await create_timer(0.3).timeout
 	var playback = tree.get("parameters/playback")
-	_check(playback.get_current_node() == "Kick", "Meshy-Tritt läuft im AnimationTree")
-	await create_timer(0.5).timeout
+	_check(playback.get_current_node() == "Kick", "Meshy-Rundhauskick läuft im AnimationTree")
+	var start_pos := player.global_position
+	await create_timer(kick.IMPACT + 0.1 - 0.3).timeout
 	_check(w1.health == 2 and w1.state == w1.State.HIT, "erster Tritt: Panzer bricht, er taumelt")
-	await create_timer(0.6).timeout
-	_check(kick.start_kick(), "zweiter Tritt")
-	await create_timer(1.2).timeout
-	_check(w1.health == 1, "zweiter Tritt trifft")
-	_check(kick.start_kick(), "dritter Tritt")
-	await create_timer(0.9).timeout
-	_check(w1.state == w1.State.DYING, "dritter Tritt: er stürzt")
+	await create_timer(kick.KICK_TIME - kick.IMPACT + 0.2).timeout
+	for n in 2:
+		await create_timer(0.3).timeout
+		_check(kick.start_kick(), "Tritt %d startet" % (n + 2))
+		await create_timer(kick.KICK_TIME + 0.1).timeout
+	_check(w1.health <= 0, "drei Tritte treffen")
 	w1.set_physics_process(true)
+	_check(w1.state == w1.State.DYING or w1.state == w1.State.DEAD, "dritter Tritt: er stürzt")
 	await create_timer(1.5).timeout
 	_check(not is_instance_valid(w1) or w1.state == w1.State.DEAD, "nach dem Sturz zersprungen")
 	_check(_coins(scene, state) == coins_before + 2, "zwei Münzen fallen nach den Tritten")
+	# Ohne Ziel: der Rundhauskick macht einen Ausfallschritt
+	player.global_position = Vector3(0.0, 16.1, -100.0)
+	await create_timer(0.5).timeout
+	var free_start := player.global_position
+	_check(kick.start_kick(), "Tritt ins Leere")
+	await create_timer(kick.KICK_TIME + 0.1).timeout
+	var lunge := Vector2(player.global_position.x - free_start.x, player.global_position.z - free_start.z).length()
+	_check(lunge > 1.2 and lunge < 2.6, "Ausfallschritt beim Kick (%.1f m)" % lunge)
 
 	# Beim Ausholen hilft kein Tritt: der Schlag kommt trotzdem
 	var w2 := scene.get_node("Eiswicht2")

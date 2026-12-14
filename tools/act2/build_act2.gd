@@ -1120,6 +1120,13 @@ func _level_6() -> Node3D:
 	_open_band(root, "NachWand2", -74, -88, -4, 4, 16.0, SNOW)
 	_checkpoint(root, "l6_wand2", Vector3(0, 16.0, -84))
 	_seitenweg(root)
+	# Versteckte Hinweise auf die Schamanenhöhle: Spuren, warmes Flackern, Rauch, Notiz
+	var hints := Node3D.new()
+	hints.name = "SchamanenHinweise"
+	hints.set_script(load("res://scripts/shaman_hints.gd"))
+	hints.set("glow_light", NodePath("../Eisplatte/Schimmer"))
+	hints.set("plate_mesh", NodePath("../Eisplatte/Platte"))
+	root.add_child(hints)
 	_gletscherfeld(root)
 	_eisfall(root)
 	_aussicht(root)

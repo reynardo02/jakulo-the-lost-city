@@ -118,26 +118,43 @@ func _run() -> void:
 	roof.queue_free()
 	await _frames(2)
 
-	# Wand 2: erster Treffer reißt einen Pickel los, zweiter wirft ab
+	# Wand 2: seitlich ausweichen; ein Treffer wirft nur ab, kostet kein Leben
 	var wall := _scene.get_node("Wand2")
 	_player.set_meta("snowball_hits", 0)
+	await _land(grat)
+	grat.throw_interval = 999.0   # nur die Würfe des Tests
+	grat.set("_cooldown", 999.0)
 	await _place(Vector3(0, 9.6, -68.6))
 	wall.climb_step()
 	await create_timer(1.2).timeout
 	_check(wall.is_climbing, "klettert an Wand 2")
-	await _frames(120)   # Geier stellt sich vor die Wand
-	_check(grat.throw_now(), "zielt auf den Kletterer")
+	await _frames(60)   # Geier stellt sich vor die Wand
+	var aimed := false
+	for i in 240:
+		await physics_frame
+		if grat.throw_now():
+			aimed = true
+			print("   (zielt nach %d Bildern)" % (60 + i))
+			break
+	_check(aimed, "zielt auf den Kletterer")
 	await _frames(2)
 	var wall_marker := _find_marker(grat)
 	_check(wall_marker != null, "Zielring auch an der Wand")
+	var x_before := _player.global_position.x
+	await create_timer(0.3).timeout
+	_check(wall.traverse(1.0), "greift nach rechts um")
+	await create_timer(0.8).timeout
+	_check(_player.global_position.x > x_before + 1.0, "hängt 1,3 m weiter rechts (%.2f m)" % (_player.global_position.x - x_before))
+	var lives_wall: int = _state.lives
 	await _land(grat)
-	_check(wall.is_climbing, "erster Treffer: hängt noch an der Wand")
-	_check(int(wall.get("_free")) >= 0, "ein Pickel ist los")
+	_check(wall.is_climbing, "seitlich ausgewichen: kein Treffer, hängt noch")
 	await _frames(30)
 	_check(grat.throw_now(), "zielt noch einmal")
 	await _land(grat)
-	_check(not wall.is_climbing, "zweiter Treffer kurz danach: fällt ab")
+	_check(not wall.is_climbing, "Treffer an der Wand: fällt ab")
+	_check(_state.lives == lives_wall, "an der Wand kostet ein Treffer kein Leben")
 	_check(_player.is_physics_processing(), "Spieler fällt frei")
+	grat.throw_interval = 4.0
 	await _frames(90)
 
 	# Gletscher: zwei Geier, der Hanggeier fliegt davon

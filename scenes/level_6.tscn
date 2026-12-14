@@ -35,6 +35,7 @@
 [ext_resource type="Script" path="res://scripts/cave_dressing.gd" id="33_qc36n"]
 [ext_resource type="PackedScene" path="res://scenes/level6/pass_meshy.tscn" id="34_18fhr"]
 [ext_resource type="Script" path="res://scripts/pass_snow.gd" id="35_normp"]
+[ext_resource type="Script" path="res://scripts/shaman_hints.gd" id="36_shint"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_j2nue"]
 sky_top_color = Color(0.36, 0.52, 0.74, 1)
@@ -2244,3 +2245,8 @@ solid_shells = true
 [node name="PassWetter" type="Node3D" parent="." unique_id=245076767]
 script = ExtResource("35_normp")
 shelters = Array[AABB]([AABB(-29, 7.7, -69.2, 21.8, 9, 10)])
+
+[node name="SchamanenHinweise" type="Node3D" parent="." unique_id=1780149490]
+script = ExtResource("36_shint")
+glow_light = NodePath("../Eisplatte/Schimmer")
+plate_mesh = NodePath("../Eisplatte/Platte")

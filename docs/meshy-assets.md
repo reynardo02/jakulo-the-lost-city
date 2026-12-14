@@ -509,4 +509,5 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
 
 ## Tritt des Spielers
 
-- 2026-12-14, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`: `01a27481-c9e7-7429-a061-4485386458c2` action 206 "Spartan Kick", 3 Credits. Mit `tools/ice_climb_anim/retarget.gd` aufs Spielerskelett übertragen → `assets/character/anims/kick.res`, genutzt von `scripts/kick_attack.gd`.
+- 2026-12-14, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`: `01a27481-c9e7-7429-a061-4485386458c2` action 206 "Spartan Kick", 3 Credits. Mit `tools/ice_climb_anim/retarget.gd` aufs Spielerskelett übertragen → `assets/character/anims/spartan_kick.res` (vorher kick.res, für später aufgehoben).
+- 2026-12-14, Meshy CLI 0.4.0, animate auf demselben Rig: `01a2749d-0e31-713c-be6d-c3791a699400` action 207 "Roundhouse Kick", 3 Credits. Mit `retarget.gd ... strip` übertragen (Hüfte waagrecht fest, Wurzelbewegung als Tabelle in `scripts/kick_attack.gd`) → `assets/character/anims/roundhouse_kick.res`. Guthaben danach 1186.
