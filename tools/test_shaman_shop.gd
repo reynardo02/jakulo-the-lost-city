@@ -1,7 +1,7 @@
 extends SceneTree
 ## Level 6, Schamane und Pickel-Wirbel: Laden (Wirbel 15, Flaschentrank 5, Lebenstrank 10,
 ## Geschichte kostenlos), Käufe bleiben nach Game Over, Wirbel per Halten und Loslassen,
-## trifft Ziele im Umkreis, schlägt die Eisplatte auf, nicht an der Wand.
+## trifft Ziele im Umkreis, nicht an der Wand.
 ## Aufruf: godot --headless --path . -s res://tools/test_shaman_shop.gd
 
 var _failed := false
@@ -122,19 +122,16 @@ func _run() -> void:
 	_check(hit_target.hits == 1, "Ziel in 1,3 m: ein Treffer (%d)" % hit_target.hits)
 	_check(far_target.hits == 0, "Ziel in 3 m: kein Treffer")
 
-	# Eisplatte: zwei Wirbel schlagen sie auf
-	state.flags.erase("l6_eisplatte_offen")
-	var plate := scene.get_node("Eisplatte")
-	plate.set("is_open", false)
-	plate.set("_hits", 0)
-	player.global_position = plate.global_position + Vector3(1.0, 0.1, 0)
+	# Der Eingang zum Schamanen geht nur mit Dynamit auf, nicht mit dem Wirbel
+	state.flags.erase("l6_schamane_gesprengt")
+	var wall := scene.get_node("SprengwandSchamane")
+	var was_open: bool = wall.is_open
+	player.global_position = wall.global_position + Vector3(1.0, 0.1, 0)
 	await _frames(10)
 	await create_timer(1.6).timeout
 	spin.start_spin()
-	await create_timer(2.4).timeout
-	spin.start_spin()
 	await create_timer(0.9).timeout
-	_check(plate.is_open, "zwei Wirbel schlagen die Eisplatte auf")
+	_check(wall.is_open == was_open, "Wirbel sprengt den Eingang zum Schamanen nicht")
 
 	# ohne Kauf kein Wirbel
 	state.use_item("spin_attack")

@@ -19,7 +19,6 @@
 [ext_resource type="PackedScene" path="res://assets/level3/jewel_t2.glb" id="16_ny685"]
 [ext_resource type="PackedScene" path="res://scenes/brunnen.tscn" id="17_vag4k"]
 [ext_resource type="Script" path="res://scripts/brunnen.gd" id="18_iltdc"]
-[ext_resource type="Script" path="res://scripts/breakable_ice.gd" id="19_n0tj0"]
 [ext_resource type="Script" path="res://scripts/shaman.gd" id="20_2k6eu"]
 [ext_resource type="PackedScene" path="res://assets/level6/schamane.glb" id="21_0rowm"]
 [ext_resource type="Script" path="res://scripts/kill_zone.gd" id="22_e3k1r"]
@@ -38,7 +37,11 @@
 [ext_resource type="PackedScene" path="res://scenes/level6/pass_meshy.tscn" id="34_18fhr"]
 [ext_resource type="Script" path="res://scripts/pass_snow.gd" id="35_normp"]
 [ext_resource type="Script" path="res://scripts/shaman_hints.gd" id="36_shint"]
-[ext_resource type="ArrayMesh" path="res://assets/level6/eisplatte_riss.res" id="37_eriss"]
+[ext_resource type="Script" path="res://scripts/blast_wall.gd" id="37_blast"]
+[ext_resource type="Material" path="res://assets/cave/blast_rubble.tres" id="38_rubble"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_sprengpfropfen.res" id="39_plug"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_boulders.tscn" id="40_boulders"]
+[ext_resource type="PackedScene" path="res://scenes/props/cave_floor_rubble.tscn" id="41_rest"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_j2nue"]
 sky_top_color = Color(0.36, 0.52, 0.74, 1)
@@ -566,15 +569,6 @@ size = Vector3(0.35, 0.4, 14)
 [sub_resource type="BoxMesh" id="BoxMesh_5esf0"]
 material = SubResource("ShaderMaterial_4g0c6")
 size = Vector3(0.35, 0.4, 14)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_bci4m"]
-size = Vector3(2.6, 2.9, 0.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_fluegel"]
-size = Vector3(1.4, 2.9, 0.25)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_bjv8j"]
-size = Vector3(2.8, 2.4, 1.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vgihx"]
 size = Vector3(12.2, 0.5, 2.6)
@@ -1141,6 +1135,20 @@ size = Vector2(320, 130)
 [sub_resource type="BoxShape3D" id="BoxShape3D_e8bn6"]
 size = Vector3(60, 2, 210)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_spreng"]
+size = Vector3(2.6, 2.9, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kreuz"]
+albedo_color = Color(0.78, 0.08, 0.05, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.55, 0.04, 0.02, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_kreuz"]
+material = SubResource("StandardMaterial3D_kreuz")
+size = Vector3(0.2, 1.7, 0.05)
+
 [sub_resource type="Animation" id="Animation_l6blick"]
 length = 9.0
 tracks/0/type = "value"
@@ -1659,32 +1667,108 @@ script = ExtResource("10_osq7y")
 checkpoint_id = "l6_wand2"
 show_marker = true
 
-[node name="Eisplatte" type="StaticBody3D" parent="." unique_id=543780983]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.45, 9.7, -64.2)
-script = ExtResource("19_n0tj0")
-flag_name = "l6_eisplatte_offen"
+[node name="SprengwandSchamane" type="StaticBody3D" parent="." unique_id=2099382551]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.0, 9.7, -64.2)
+script = ExtResource("37_blast")
+flag_name = "l6_schamane_gesprengt"
+half_depth = 0.75
+metadata/footstep_surface = "stone"
 
-[node name="Form" type="CollisionShape3D" parent="Eisplatte" unique_id=464494427]
+[node name="Form" type="CollisionShape3D" parent="SprengwandSchamane" unique_id=492007686]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
-shape = SubResource("BoxShape3D_bci4m")
+shape = SubResource("BoxShape3D_spreng")
 
-[node name="FormFluegel" type="CollisionShape3D" parent="Eisplatte" unique_id=1780149533]
-transform = Transform3D(0.9135, 0, 0.4067, 0, 1, 0, -0.4067, 0, 0.9135, 0.798, 1.45, 0.293)
-shape = SubResource("BoxShape3D_fluegel")
+[node name="Geroell" type="Node3D" parent="SprengwandSchamane" unique_id=1241361792]
 
-[node name="Platte" type="MeshInstance3D" parent="Eisplatte" unique_id=192743985]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
-mesh = ExtResource("37_eriss")
+[node name="Pfropfen" type="MeshInstance3D" parent="SprengwandSchamane/Geroell" unique_id=1523871126]
+transform = Transform3D(0.8372093, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+material_override = ExtResource("38_rubble")
+mesh = ExtResource("39_plug")
 
-[node name="Bereich" type="Area3D" parent="Eisplatte" unique_id=1921964467]
-collision_layer = 0
-collision_mask = 2
+[node name="Brocken1" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=1121710466 instance=ExtResource("40_boulders")]
+transform = Transform3D(0.649519, 0, 0.375, 0, 0.75, 0, -0.375, 0, 0.649519, -1.1, 0, 0.6)
+script = ExtResource("8_jberm")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
 
-[node name="@CollisionShape3D@171" type="CollisionShape3D" parent="Eisplatte/Bereich" unique_id=1707122339]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1)
-shape = SubResource("BoxShape3D_bjv8j")
+[node name="Brocken2" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=906683148 instance=ExtResource("40_boulders")]
+transform = Transform3D(0.44995135, 0, -0.5362311, 0, 0.7, 0, 0.5362311, 0, 0.44995135, 0.95, 0, 0.65)
+script = ExtResource("8_jberm")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
 
-[node name="Schimmer" type="OmniLight3D" parent="Eisplatte" unique_id=1963756116]
+[node name="Brocken3" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=1121576206 instance=ExtResource("40_boulders")]
+transform = Transform3D(0.09550653, 0, 0.5416443, 0, 0.55, 0, -0.5416443, 0, 0.09550653, 0, 0.85, 0.5)
+script = ExtResource("8_jberm")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
+
+[node name="Brocken4" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=234887431 instance=ExtResource("40_boulders")]
+transform = Transform3D(-0.35000002, 0, 0.60621774, 0, 0.7, 0, -0.60621774, 0, -0.35000002, 0.7, 0, -0.6)
+script = ExtResource("8_jberm")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
+
+[node name="Brocken5" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=778811630 instance=ExtResource("40_boulders")]
+transform = Transform3D(-0.6108002, 0, -0.22231309, 0, 0.65, 0, 0.22231309, 0, -0.6108002, -0.95, 0, -0.65)
+script = ExtResource("8_jberm")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
+
+[node name="Brocken6" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=364434927 instance=ExtResource("40_boulders")]
+transform = Transform3D(-0.08682407, 0, -0.4924039, 0, 0.5, 0, 0.4924039, 0, -0.08682407, -0.1, 0.9, -0.5)
+script = ExtResource("8_jberm")
+glb_path = "res://assets/props/cave_boulders.glb"
+model_scale = Vector3(1.3, 1.3, 1.3)
+model_offset = Vector3(0, 0.8704, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 34.0
+
+[node name="KreuzVL" type="MeshInstance3D" parent="SprengwandSchamane/Geroell" unique_id=1498023987]
+transform = Transform3D(0.7880108, -0.6156615, 0, 0.6156615, 0.7880108, 0, 0, 0, 1, 0, 1.85, 0.78)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kreuz")
+
+[node name="KreuzVR" type="MeshInstance3D" parent="SprengwandSchamane/Geroell" unique_id=218590311]
+transform = Transform3D(0.7880108, 0.6156615, 0, -0.6156615, 0.7880108, 0, 0, 0, 1, 0, 1.85, 0.78)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kreuz")
+
+[node name="KreuzHL" type="MeshInstance3D" parent="SprengwandSchamane/Geroell" unique_id=954141562]
+transform = Transform3D(0.7880108, -0.6156615, 0, 0.6156615, 0.7880108, 0, 0, 0, 1, 0, 1.85, -0.78)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kreuz")
+
+[node name="KreuzHR" type="MeshInstance3D" parent="SprengwandSchamane/Geroell" unique_id=2080080653]
+transform = Transform3D(0.7880108, 0.6156615, 0, -0.6156615, 0.7880108, 0, 0, 0, 1, 0, 1.85, -0.78)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kreuz")
+
+[node name="Reste" type="Node3D" parent="SprengwandSchamane" unique_id=1702879870 instance=ExtResource("41_rest")]
+visible = false
+script = ExtResource("8_jberm")
+glb_path = "res://assets/props/cave_floor_rubble.glb"
+model_scale = Vector3(1.6, 1.6, 1.6)
+model_offset = Vector3(0, 0.121, 0)
+extra_offsets = PackedVector3Array()
+visibility_end = 26.0
+
+[node name="Schimmer" type="OmniLight3D" parent="SprengwandSchamane" unique_id=1518829457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -1.4)
 light_color = Color(1, 0.62, 0.3, 1)
 light_energy = 1.6
@@ -2305,8 +2389,7 @@ shelters = Array[AABB]([AABB(-29, 7.7, -69.2, 21.8, 9, 10)])
 
 [node name="SchamanenHinweise" type="Node3D" parent="." unique_id=1780149490]
 script = ExtResource("36_shint")
-glow_light = NodePath("../Eisplatte/Schimmer")
-plate_mesh = NodePath("../Eisplatte/Platte")
+glow_light = NodePath("../SprengwandSchamane/Schimmer")
 
 [node name="Feldpost_ridge" parent="." instance=ExtResource("field_letter")]
 position = Vector3(-2.65, 7, -36)

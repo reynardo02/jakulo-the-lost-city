@@ -375,12 +375,19 @@ func _test_level6() -> void:
 			check(node.get_node_or_null("Model/Rubin") != null, "Level 6: Juwel %s ist der Meshy-Rubin" % node.name)
 	check(coins == 8, "Level 6: 8 Münzen (%d)" % coins)
 	check(jewels == 2, "Level 6: 2 Juwelen (%d)" % jewels)
-	var plate = level6.get_node_or_null("Eisplatte")
-	check(plate != null and plate.is_in_group("breakable_ice"), "Level 6: Eisplatte vor dem Seitenweg")
-	if plate:
-		check(not plate.hit(), "Eisplatte: erster Schlag reißt sie nur an")
-		check(plate.hit(), "Eisplatte: zweiter Schlag bricht sie")
-		check(root.get_node("GameState").has_flag("l6_eisplatte_offen"), "Eisplatte bleibt offen (Flag)")
+	check(root.get_node("GameState").has_item("dynamite"), "Level 6: Dynamit ist dabei (Schamanenhöhle)")
+	var shaman_wall = level6.get_node_or_null("SprengwandSchamane")
+	check(shaman_wall != null and shaman_wall.is_in_group("blast_target") and not shaman_wall.is_open, "Level 6: Sprengwand vor dem Seitenweg ist zu")
+	check(level6.get_node_or_null("Eisplatte") == null, "Level 6: keine Eisplatte mehr")
+	if shaman_wall:
+		check(shaman_wall.get_node_or_null("Geroell/KreuzVL") != null and shaman_wall.get_node_or_null("Geroell/KreuzHL") != null, "Sprengwand Schamane: rotes Kreuz auf beiden Seiten")
+		# Von der Passseite (Brunnen) aus geworfen
+		var from := Vector3(-3.0, 9.8, -64.2)
+		var landing: Vector3 = shaman_wall.get_landing_point(from)
+		check(landing.x > shaman_wall.global_position.x, "Sprengwand Schamane: Stange landet auf der Passseite")
+		root.get_node("Dynamite").explode(landing)
+		await process_frame
+		check(shaman_wall.is_open and root.get_node("GameState").has_flag("l6_schamane_gesprengt"), "Dynamit sprengt den Eingang zum Schamanen")
 	var jewel3 := level6.get_node_or_null("Juwel3") as Node3D
 	check(jewel3 != null and jewel3.global_position.z < -147.0, "Juwel 3 liegt am Eisfall")
 	check(gusts == 2, "Level 6 hat zwei Windzonen (%d)" % gusts)

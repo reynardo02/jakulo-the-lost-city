@@ -901,11 +901,17 @@ func _maze(root: Node3D) -> void:
 
 ## Geröll mit rotem Kreuz in einer Kante des Labyrinths (blast_wall.gd).
 func _blast_wall(parent: Node, node_name: String, edge: Dictionary, flag: String, length: float, height: float) -> void:
+	_blast_wall_at(parent, node_name, edge["center"], 0.0 if edge["along_x"] else 90.0, flag, length, height)
+
+
+## Geröll mit rotem Kreuz (blast_wall.gd): lokales X entlang der Wand, Z zu den Seiten.
+## plug_width: Breite des Geröllpfropfens (m), 0 = Originalgröße aus build_cave_shells.gd (4,3 x 3,3 m).
+func _blast_wall_at(parent: Node, node_name: String, pos: Vector3, rot_y: float, flag: String, length: float, height: float, plug_width: float = 0.0) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = node_name
-	body.position = edge["center"]
-	if not edge["along_x"]:
-		body.rotation_degrees.y = 90.0
+	body.position = pos
+	if rot_y != 0.0:
+		body.rotation_degrees.y = rot_y
 	body.set_script(load("res://scripts/blast_wall.gd"))
 	body.set("flag_name", flag)
 	body.set("half_depth", 0.75)
@@ -926,6 +932,8 @@ func _blast_wall(parent: Node, node_name: String, edge: Dictionary, flag: String
 		plug.name = "Pfropfen"
 		plug.mesh = load(plug_path)
 		plug.material_override = load("res://assets/cave/blast_rubble.tres")   # dunkler, kleinkörnig: Geröll statt Fels
+		if plug_width > 0.0:
+			plug.scale = Vector3(plug_width / 4.3, 1.0, 1.0)
 		rubble.add_child(plug)
 	else:
 		var plug := MeshInstance3D.new()
@@ -971,6 +979,7 @@ func _blast_wall(parent: Node, node_name: String, edge: Dictionary, flag: String
 	rest.visible = false
 	body.add_child(rest)
 	parent.add_child(body)
+	return body
 
 
 ## Grubenlaterne auf dem Boden, mit flackerndem Licht ohne Schatten.
@@ -1135,8 +1144,7 @@ func _level_6() -> Node3D:
 	var hints := Node3D.new()
 	hints.name = "SchamanenHinweise"
 	hints.set_script(load("res://scripts/shaman_hints.gd"))
-	hints.set("glow_light", NodePath("../Eisplatte/Schimmer"))
-	hints.set("plate_mesh", NodePath("../Eisplatte/Platte"))
+	hints.set("glow_light", NodePath("../%s/Schimmer" % SHAMAN_WALL))
 	root.add_child(hints)
 	_gletscherfeld(root)
 	_eisfall(root)
@@ -1353,7 +1361,7 @@ func _collider_only(parent: Node, node_name: String, center: Vector3, size: Vect
 	body.add_child(shape)
 
 
-## Seitenweg zum Schamanen: hinter einer rissigen Eisplatte neben dem Brunnen eine Spalte nach
+## Seitenweg zum Schamanen: hinter verschüttetem Geröll mit rotem Kreuz neben dem Brunnen eine Spalte nach
 ## Westen (x < 0), dahinter eine Höhle mit Feuerstelle. Fels und Decke: build_cave_shells.gd.
 const SIDE_Z := -64.2         # Mitte der Spalte (z)
 const SIDE_FLOOR := 9.7       # Boden von Spalte und Höhle
@@ -1363,55 +1371,20 @@ const CAVE_X1 := -28.0        # Rückwand der Höhle
 const CAVE_HALF := 4.0        # halbe Breite der Höhle (z)
 
 const SHAMAN_GLB := "res://assets/level6/schamane.glb"
+const SHAMAN_WALL := "SprengwandSchamane"
 
 func _seitenweg(root: Node) -> void:
-	var plate := StaticBody3D.new()
-	plate.name = "Eisplatte"
-	plate.position = Vector3(-6.45, SIDE_FLOOR, SIDE_Z)
-	plate.rotation_degrees.y = 90.0   # lokales +z zeigt in den Pass (+x)
-	plate.set_script(load("res://scripts/breakable_ice.gd"))
-	plate.set("flag_name", "l6_eisplatte_offen")
-	var form := CollisionShape3D.new()
-	form.name = "Form"
-	var box := BoxShape3D.new()
-	box.size = Vector3(2.6, 2.9, 0.4)
-	form.shape = box
-	form.position = Vector3(0, 1.45, 0)
-	plate.add_child(form)
-	# Die halb offene rechte Hälfte (24° um ihre Außenkante zum Pass hin aufgeschwenkt)
-	var wing := CollisionShape3D.new()
-	wing.name = "FormFluegel"
-	var wing_box := BoxShape3D.new()
-	wing_box.size = Vector3(1.4, 2.9, 0.25)
-	wing.shape = wing_box
-	wing.rotation_degrees.y = 24.0
-	wing.position = Vector3(1.456, 1.45, 0) + Basis(Vector3.UP, deg_to_rad(24.0)) * Vector3(-0.72, 0, 0)
-	plate.add_child(wing)
-	var mesh := MeshInstance3D.new()
-	mesh.name = "Platte"
-	# Meshy-Eisplatte, mittig gerissen, rechte Hälfte halb offen (tools/act2/extract_ice_plate.gd)
-	mesh.mesh = load("res://assets/level6/eisplatte_riss.res")
-	mesh.position = Vector3(0, -0.04, 0)
-	plate.add_child(mesh)
-	var area := Area3D.new()
-	area.name = "Bereich"
-	area.collision_layer = 0
-	area.collision_mask = 2
-	var ashape := CollisionShape3D.new()
-	var abox := BoxShape3D.new()
-	abox.size = Vector3(2.8, 2.4, 1.8)
-	ashape.shape = abox
-	ashape.position = Vector3(0, 1.2, 1.0)
-	area.add_child(ashape)
-	plate.add_child(area)
+	# Verschüttet wie die Sprengwände in Level 5, mit rotem Kreuz: nur Dynamit macht frei
+	# (Paul 14.12.; vorher eine Eisplatte für die Eispickel).
+	var wall := _blast_wall_at(root, SHAMAN_WALL, Vector3(-6.0, SIDE_FLOOR, SIDE_Z), 90.0, "l6_schamane_gesprengt", 2.6, 2.9, 3.6)
+	# Das Feuer des Schamanen flackert durch die Ritzen (shaman_hints.gd)
 	var glow := OmniLight3D.new()
 	glow.name = "Schimmer"
 	glow.light_color = Color(1.0, 0.62, 0.3)
 	glow.light_energy = 1.6
 	glow.omni_range = 4.5
 	glow.position = Vector3(0, 1.3, -1.4)
-	plate.add_child(glow)
-	root.add_child(plate)
+	wall.add_child(glow)
 	# Boden der Spalte und der Höhle (Wände und Decke sind die Felsschalen)
 	# Nur Kollision: sichtbar ist der Felsboden der Schalen
 	_collider_only(root, "SeitenwegBoden", Vector3((SIDE_X0 + SIDE_X1) * 0.5 - 0.3, SIDE_FLOOR - 0.25, SIDE_Z), Vector3(SIDE_X0 - SIDE_X1 + 0.6, 0.5, 2.6))
