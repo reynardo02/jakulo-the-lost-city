@@ -5,11 +5,11 @@ extends SceneTree
 ## Ergebnis: screenshots/level_4_<stelle>_<stufe>.png
 ## Die Stufe wird nur im Speicher gesetzt, user://settings.cfg bleibt unberührt.
 
-# Name, Spielerposition, Blickziel, Wandfackeln, die brennen sollen
+# Name, Spielerposition, Blickziel, Wandlaternen, die leuchten sollen (die übrigen sind aus)
 const SHOTS := [
 	["mund", Vector3(0, 0.1, 0), Vector3(0, 1.0, -8), []],
 	["dunkelgang", Vector3(0, 0.1, -62.6), Vector3(0, 0.4, -70), []],
-	["dunkelgang_fackel", Vector3(0, 0.1, -62.6), Vector3(0, 0.4, -70), ["FackelDunkel2"]],
+	["dunkelgang_laterne", Vector3(0, 0.1, -62.6), Vector3(0, 0.4, -70), ["LaterneDunkel2"]],
 	["untere_sohle", Vector3(0, -5.9, -98.5), Vector3(0, -5.6, -106), []],
 ]
 
@@ -50,8 +50,9 @@ func _capture(shot: Array, quality: String) -> void:
 	# Skorpione anhalten, damit sie im Bild an ihrem Startpunkt stehen
 	for body in scene.find_children("Skorpion*", "CharacterBody3D", false, false):
 		body.set_physics_process(false)
-	for torch_name in shot[3]:
-		scene.get_node(torch_name)._set_lit(false)
+	for lantern in scene.find_children("Laterne*", "Node3D", false, false):
+		if not shot[3].has(String(lantern.name)):
+			(lantern.get_node("Licht") as Light3D).visible = false
 	# Kamera ähnlich der Spielerkamera, etwas über die rechte Schulter, damit die
 	# Figur den Gang nicht verdeckt
 	var cam := Camera3D.new()

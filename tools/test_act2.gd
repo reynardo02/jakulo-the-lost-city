@@ -147,10 +147,13 @@ func _test_player_torch() -> void:
 	check(torch.global_position.distance_to(player.global_position) < 0.01, "Level 4: Fackel folgt dem Spieler")
 	var flame := torch.get_node("Flame") as OmniLight3D
 	check(not flame.shadow_enabled and flame.omni_range >= 12.0 and flame.light_energy >= 4.0, "Level 4: Fackel hell, mindestens 12 m, ohne Schatten")
+	var lanterns := 0
 	for node in level.get_children():
-		if node.get_script() == load("res://scripts/wall_torch.gd"):
+		if node.scene_file_path == "res://scenes/props/wall_lantern.tscn":
+			lanterns += 1
 			for light in node.find_children("*", "OmniLight3D", false, false):
 				check(not (light as OmniLight3D).shadow_enabled, "Level 4: %s ohne Schatten" % node.name)
+	check(lanterns >= 11, "Level 4: Wandlaternen statt Wandfackeln (%d)" % lanterns)
 	# Fackel als Ausrüstung wie die Trinkflasche
 	var state = root.get_node("GameState")
 	state.reset()
