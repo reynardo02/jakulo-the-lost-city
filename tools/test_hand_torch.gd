@@ -1,5 +1,5 @@
 extends SceneTree
-## Fackel in der Hand: vom Dorfbewohner beim Betreten, senkrecht in der Hand, weg wenn aus.
+## Fackel in der Hand: vom Dorfbewohner in der Begrüßung (noch aus), senkrecht in der Hand, weg wenn aus.
 ## Aufruf: godot --headless --path . -s res://tools/test_hand_torch.gd
 
 var _failed := false
@@ -30,8 +30,13 @@ func _run() -> void:
 		return
 	var model := hand.get_node("Fackel") as Node3D
 	var flame := model.find_children("Flame*", "MeshInstance3D", true, false)[0] as Node3D
-	_check(state.has_torch and state.is_torch_lit(), "Level 4 gibt die Fackel beim Betreten")
-	_check(model.visible and flame.is_visible_in_tree(), "in der Hand, brennt")
+	var greeting := scene.get_node("Begruessung")
+	_check(greeting.get("is_playing") and not state.has_torch, "Level 4 beginnt mit der Begrüßung, noch ohne Fackel")
+	greeting.call("_end")   # wie Überspringen
+	_check(state.has_torch and not state.is_torch_lit(), "Dorfbewohner gibt die Fackel, sie ist noch aus")
+	_check(not model.visible, "aus: weggesteckt")
+	state.toggle_torch()
+	_check(model.visible and flame.is_visible_in_tree(), "angezündet: in der Hand, brennt")
 	for i in 20:
 		await process_frame
 	var up := model.global_basis.y.normalized()

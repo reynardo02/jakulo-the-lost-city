@@ -19,6 +19,8 @@ func _check(ok: bool, text: String) -> void:
 func _run() -> void:
 	var state := root.get_node("GameState")
 	state.clear_checkpoint()
+	# Mit Fackel (brennt) starten: dann läuft die Begrüßungs-Cutscene nicht.
+	root.get_node("GameState").grant_torch()
 	var scene: Node3D = load("res://scenes/level_4.tscn").instantiate()
 	root.add_child(scene)
 	current_scene = scene

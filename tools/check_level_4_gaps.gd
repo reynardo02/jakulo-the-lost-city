@@ -49,6 +49,8 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var folder: String = args[0] if not args.is_empty() else "res://screenshots/_test"
 	var only_score := args.size() > 1 and args[1] == "score"
+	# Mit Fackel (brennt) starten: dann läuft die Begrüßungs-Cutscene nicht.
+	root.get_node("GameState").grant_torch()
 	var scene: Node3D = load("res://scenes/level_4.tscn").instantiate()
 	for area in scene.find_children("*", "Area3D", true, false):
 		area.monitoring = false

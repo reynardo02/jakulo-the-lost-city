@@ -24,7 +24,8 @@
 [ext_resource type="Script" path="res://scripts/kill_zone.gd" id="22_e3k1r"]
 [ext_resource type="PackedScene" path="res://assets/village/villager.glb" id="23_7uy65"]
 [ext_resource type="PackedScene" path="res://assets/prolog/captain.glb" id="24_o5p8o"]
-[ext_resource type="Script" path="res://scripts/line_moment.gd" id="25_vhs4m"]
+[ext_resource type="Script" path="res://scripts/cutscene_trigger.gd" id="25_vhs4m"]
+[ext_resource type="Script" path="res://scripts/cutscene.gd" id="25_cutsc"]
 [ext_resource type="PackedScene" path="res://assets/ruins/gate_realistic.glb" id="26_d1h3c"]
 [ext_resource type="PackedScene" path="res://assets/ruins/pillar.glb" id="27_85e71"]
 [ext_resource type="PackedScene" path="res://assets/ruins/ruin_pillar_broken.glb" id="28_8ymrs"]
@@ -1148,6 +1149,55 @@ emission_energy_multiplier = 0.6
 material = SubResource("StandardMaterial3D_kreuz")
 size = Vector3(0.2, 1.7, 0.05)
 
+[sub_resource type="Animation" id="Animation_l6blick"]
+length = 9.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.2, 6.5, 9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.6, 27.4, -155.5), Vector3(0.4, 27.5, -157), Vector3(-5.5, 27.7, -167), Vector3(-6, 27.7, -168.5)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera:quaternion")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 2.2, 6.5, 9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Quaternion(-0.05206, 0.0285, 0.00149, 0.99824), Quaternion(-0.04568, 0.05356, 0.00245, 0.99752), Quaternion(-0.01594, 0.05627, 0.0009, 0.99829), Quaternion(-0.01624, 0.0543, 0.00088, 0.99839)]
+}
+tracks/2/type = "method"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(3.6, 8.8),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": ["", "Im Tal stehen die Tore. Das ist die verlorene Stadt."],
+"method": &"say"
+}, {
+"args": [],
+"method": &"clear_text"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_l6blick"]
+_data = {
+&"cutscene": SubResource("Animation_l6blick")
+}
+
 [node name="Level6" type="Node3D" unique_id=1776873441]
 script = ExtResource("1_jh518")
 villager = NodePath("Dorfbewohner")
@@ -2259,12 +2309,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 26, -160)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("25_vhs4m")
+cutscene = NodePath("../AussichtCutscene")
 once_flag = "l6_vista_seen"
-line = "Im Tal stehen die Tore. Das ist die verlorene Stadt."
 note_id = "lost_city_glimpse"
 
 [node name="@CollisionShape3D@241" type="CollisionShape3D" parent="AussichtTrigger" unique_id=961529948]
 shape = SubResource("BoxShape3D_wqv3l")
+
+[node name="AussichtCutscene" type="Node3D" parent="." unique_id=323569720]
+script = ExtResource("25_cutsc")
+
+[node name="Camera" type="Camera3D" parent="AussichtCutscene" unique_id=323569721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 27.4, -155.5)
+fov = 55.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="AussichtCutscene" unique_id=323569722]
+libraries/ = SubResource("AnimationLibrary_l6blick")
 
 [node name="StadtFerne" type="Node3D" parent="." unique_id=1132401716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.8, -251.2)

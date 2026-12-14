@@ -214,7 +214,7 @@ var bottle_full: bool:
 		bottle_charges = maxi(bottle_charges, 1) if value else 0
 ## Portal nach Level 2 ohne Flasche: kein stilles Nachreichen beim direkten Laden von Level 3.
 var _skip_debug_bottle := false
-## Fackel: Ausrüstung wie die Flasche, der Dorfbewohner gibt sie am Anfang von Level 4.
+## Fackel: Ausrüstung wie die Flasche, der Dorfbewohner gibt sie am Anfang von Level 4 (noch aus).
 ## torch_on ist der Schalter des Spielers. Sie geht nie von selbst aus und wird nicht nass.
 ## Besitz und Schalter bleiben über Tod und Levelwechsel.
 var has_torch := false
@@ -430,12 +430,12 @@ func is_torch_lit() -> bool:
 	return has_torch and torch_on
 
 
-## Einmalig vom Dorfbewohner in Level 4. Brennt sofort. false, wenn schon da.
-func grant_torch() -> bool:
+## Einmalig vom Dorfbewohner in Level 4 (dort noch aus, lit = false). false, wenn schon da.
+func grant_torch(lit: bool = true) -> bool:
 	if has_torch:
 		return false
 	has_torch = true
-	torch_on = true
+	torch_on = lit
 	_emit_torch()
 	return true
 

@@ -308,6 +308,44 @@ func _hint(parent: Node, pos: Vector3, text: String, action: String) -> void:
 	parent.add_child(zone)
 
 
+
+## Überspringbare Cutscene (scripts/cutscene.gd) mit eigener Kamera und Zeitleiste.
+## camera_keys: [zeit, position, blickziel]. calls: [pfad relativ zur Cutscene, zeit, methode, args].
+func _cutscene(parent: Node, node_name: String, length: float, camera_keys: Array, calls: Array) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = node_name
+	holder.set_script(load("res://scripts/cutscene.gd"))
+	parent.add_child(holder)
+	var camera := Camera3D.new()
+	camera.name = "Camera"
+	camera.fov = 55.0
+	camera.position = camera_keys[0][1]
+	holder.add_child(camera)
+	var anim := Animation.new()
+	anim.length = length
+	var pos_track := anim.add_track(Animation.TYPE_VALUE)
+	anim.track_set_path(pos_track, "Camera:position")
+	var rot_track := anim.add_track(Animation.TYPE_VALUE)
+	anim.track_set_path(rot_track, "Camera:quaternion")
+	for key in camera_keys:
+		var basis := Basis.looking_at((key[2] as Vector3) - (key[1] as Vector3))
+		anim.track_insert_key(pos_track, key[0], key[1])
+		anim.track_insert_key(rot_track, key[0], basis.get_rotation_quaternion())
+	var method_tracks := {}
+	for entry in calls:
+		if not method_tracks.has(entry[0]):
+			var track := anim.add_track(Animation.TYPE_METHOD)
+			anim.track_set_path(track, NodePath(entry[0]))
+			method_tracks[entry[0]] = track
+		anim.track_insert_key(method_tracks[entry[0]], entry[1], {"method": StringName(entry[2]), "args": entry[3]})
+	var library := AnimationLibrary.new()
+	library.add_animation(&"cutscene", anim)
+	var player := AnimationPlayer.new()
+	player.name = "AnimationPlayer"
+	player.add_animation_library(&"", library)
+	holder.add_child(player)
+	return holder
+
 func _area_box(parent: Node, node_name: String, pos: Vector3, size: Vector3, script_path: String) -> Area3D:
 	var area := Area3D.new()
 	area.name = node_name
@@ -476,13 +514,13 @@ func _level_4() -> Node3D:
 	root.add_child(torch)
 	_player(root, Vector3(0, 0.2, 4))
 	_character(root, "Dorfbewohner", Vector3(2, 0, 2), "res://assets/village/villager.glb", Vector3(0, 180, 0), 1.7)
-	var line := Node.new()
-	line.name = "Begruessung"
-	line.set_script(load("res://scripts/line_moment.gd"))
-	line.set("once_flag", "l4_mouth_seen")
-	line.set("speaker", "Dorfbewohner")
-	line.set("line", "Hier, nimm meine Fackel. Sie geht nicht aus. Ich warte hier, unter der Erde kenne ich mich nicht aus.")
-	root.add_child(line)
+	# Begrüßung als Cutscene (Issue 12): Zeilen und Fackelübergabe in level_4_flow.gd
+	_cutscene(root, "Begruessung", 11.0, [
+		[0.0, Vector3(1, 1.7, 5.6), Vector3(1.9, 1.4, 2)],
+		[11.0, Vector3(1.2, 1.65, 4.9), Vector3(2, 1.45, 2)]],
+		[[".", 10.8, "clear_text", []],
+		["..", 0.2, "villager_say", [0]], ["..", 3.6, "villager_say", [1]],
+		["..", 5.0, "hand_over_torch", []], ["..", 7.2, "villager_say", [2]]])
 	_corridor(root, "Mund", 8, -14, -3, 3, 0, 4.0, "stone", DIRT)
 	_checkpoint(root, "l4_mund", Vector3(0, 0, -8))
 	_coin(root, Vector3(-1, 0.6, -6))
@@ -1495,10 +1533,18 @@ func _aussicht(root: Node) -> void:
 	_collider_only(root, "AussichtGrenze", Vector3(0, VISTA_Y + 2.5, VISTA_Z1 - 0.2), Vector3(16.6, 5.0, 0.4))
 	_character(root, "Dorfbewohner", Vector3(2, VISTA_Y, -162), "res://assets/village/villager.glb", Vector3(0, 160, 0), 1.7)
 	_character(root, "Kapitaen", Vector3(-2, VISTA_Y, -162), "res://assets/prolog/captain.glb", Vector3(0, 200, 0), 1.8)
-	var vista := _area_box(root, "AussichtTrigger", Vector3(0, VISTA_Y + 1.0, -160), Vector3(8, 3, 3), "res://scripts/line_moment.gd")
+	var vista := _area_box(root, "AussichtTrigger", Vector3(0, VISTA_Y + 1.0, -160), Vector3(8, 3, 3), "res://scripts/cutscene_trigger.gd")
+	vista.set("cutscene", NodePath("../AussichtCutscene"))
 	vista.set("once_flag", "l6_vista_seen")
 	vista.set("note_id", "lost_city_glimpse")
-	vista.set("line", "Im Tal stehen die Tore. Das ist die verlorene Stadt.")
+	# Schwenk von den Gefährten auf die Stadtsilhouette (StadtFerne), Issue 12
+	_cutscene(root, "AussichtCutscene", 9.0, [
+		[0.0, Vector3(0.6, VISTA_Y + 2.4, -155.5), Vector3(0, VISTA_Y + 1.3, -166)],
+		[2.2, Vector3(0.4, VISTA_Y + 2.5, -157), Vector3(-1, VISTA_Y + 1.3, -170)],
+		[6.5, Vector3(-5.5, VISTA_Y + 2.7, -167), Vector3(-15, VISTA_Y, -251)],
+		[9.0, Vector3(-6, VISTA_Y + 2.7, -168.5), Vector3(-15, VISTA_Y, -251)]],
+		[[".", 3.6, "say", ["", "Im Tal stehen die Tore. Das ist die verlorene Stadt."]],
+		[".", 8.8, "clear_text", []]])
 	_city_silhouette(root)
 	_portal(root, Vector3(0, VISTA_Y, -170), "res://scenes/act2_end.tscn")
 
