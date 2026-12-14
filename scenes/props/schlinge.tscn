@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/props/schlinge.glb" id="1_au3hx"]
+
+[node name="schlinge" type="Node3D" unique_id=1673114450]
+
+[node name="Model" type="Node3D" parent="." unique_id=118474538 instance=ExtResource("1_au3hx")]
+transform = Transform3D(1, 0, 0, 0, 0.17364822, -0.9848077, 0, 0.9848077, 0.17364822, 0, 0, 0)

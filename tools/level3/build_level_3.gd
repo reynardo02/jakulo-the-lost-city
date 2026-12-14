@@ -720,7 +720,7 @@ func _roots_level(s: Node3D) -> void:
 	var pickup := _area("res://scripts/item_pickup.gd", "Schlinge", s, Vector3(2.5, 1.0, -114.5), Vector3(1.6, 1.6, 1.6))
 	pickup.set("item_id", "sling")
 	pickup.set("message", "Die Schlinge!\nZielen: F / R2 gedrückt halten,\nloslassen zum Schießen.")
-	_model("res://assets/level3/sling.glb", pickup, "Model", Vector3(0, -0.3, 0), 0.7)
+	_model("res://scenes/props/schlinge.tscn", pickup, "Model", Vector3(0, -0.3, 0), 0.7)
 	_note("sling", s, Vector3(2.5, 0, -114.5))
 	_hint("HinweisSeil", s, Vector3(0, 0, -116.5), "Ziel 1 von 3: der rote Knoten am Seil.\n%s halten, zielen, loslassen.", "sling", Vector3(10, 3, 2))
 

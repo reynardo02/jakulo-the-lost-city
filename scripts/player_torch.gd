@@ -31,7 +31,7 @@ var is_lit: bool:
 	get:
 		return GameState.is_torch_lit()
 
-const TORCH_MODEL := preload("res://assets/props/torch.glb")
+const TORCH_MODEL := preload("res://scenes/props/fackel.tscn")
 ## Oberkante der Flamme im Modell (Modellmeter), für die Lichtposition.
 const MODEL_FLAME_Y := 1.5
 const STICK_LENGTH := 1.2

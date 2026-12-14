@@ -13,10 +13,12 @@ signal refilled
 
 var _player_near := false
 var _bob := 0.0
+var _water_y := 0.0
 
 
 func _ready() -> void:
 	add_to_group("brunnen")
+	_water_y = _water.position.y
 	_area.body_entered.connect(_on_body_entered)
 	_area.body_exited.connect(_on_body_exited)
 	GameState.input_device_changed.connect(func(_gamepad: bool) -> void: _show_hint())
@@ -25,7 +27,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_bob += delta
-	_water.position.y = 0.62 + sin(_bob * 1.6) * 0.015
+	_water.position.y = _water_y + sin(_bob * 1.6) * 0.01
 
 
 func _unhandled_input(event: InputEvent) -> void:

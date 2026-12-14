@@ -514,3 +514,21 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
 - 2026-12-14, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig: `01a274ca-7614-74f5-aa30-68d5db9c4b77` action 158 "Roll Dodge", 3 Credits. Mit `retarget.gd ... strip` übertragen → `assets/character/anims/roll_dodge.res`, genutzt von `scripts/dodge_roll.gd` (Wurzelweg als Tabelle ROOT).
 - 2026-12-14, Meshy CLI 0.4.0, text-to-3d preview `01a274ca-66a8-7062-9535-3022a9bba342`, 20 Credits. Prompt: "A thick slab of cracked blue glacier ice blocking a narrow rock passage, split down the middle by a wide jagged crack, the right half broken and tilted outward so it stands half open with a dark gap behind, ice shards at the base, flat back side, game asset, stylized realistic". Ohne Textur (Eisshader), gltf-transform weld + simplify 0,04 + dequantize, dann `tools/act2/extract_ice_plate.gd` (Skalierung, rechte Hälfte 24° aufgeschwenkt) → `assets/level6/eisplatte_riss.res`. Roh-GLB gelöscht. Guthaben danach 1163.
 - 2026-12-14, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig: `01a274e3-ff73-7541-bfdd-75c625a54c12` action 16 "Run Fast", 3 Credits. Mit `retarget.gd ... Sprint 1 strip` übertragen → `assets/character/anims/sprint.res` (Schleife 0,5 s, am Platz), genutzt von `scripts/player.gd` (Sprinten). Guthaben danach 1160.
+
+## Schlinge, Fackel, Dynamit, Brunnen (Gegenstände)
+
+- 2026-12-14 (Paul: Gegenstände und Brunnen als Meshy-Modelle). Meshy CLI 0.4.0, text-to-3d, je Vorschau 20 und Refine 10 Credits (Textur 2k, PBR), zusammen 120. Guthaben danach 1040.
+- Schlinge: Vorschau `01a27592-bb37-705c-aa0c-9ec60c1c4a38`, Refine `01a27594-b5cf-71c0-94a3-5a45cea09418`.
+  - Prompt: A primitive hand-made leather sling, the ancient throwing weapon: a small oval leather pouch in the middle with two long braided brown cords attached, cords loosely coiled, lying flat. Game prop, stylized realistic.
+  - Texturprompt: worn brown leather pouch, braided tan hemp cords
+- Fackel: Vorschau `01a27592-c7d5-7706-b26e-59a43ab00c59`, Refine `01a27594-c15d-712a-bab8-a1f7b558296e`.
+  - Prompt: A handheld wooden torch, unlit, no flame: a straight rough wooden stick about one meter long, the top end wrapped tightly in dark oiled cloth bands bound with twine. Game prop, stylized realistic.
+  - Texturprompt: rough brown wood stick, top wrapped in dark sooty oiled cloth, light twine bindings
+- Dynamit: Vorschau `01a27592-d33b-75bd-af38-82bac74cf172`, Refine `01a27594-d49f-7478-82dc-11cb3af7d5b9`.
+  - Prompt: A bundle of three red dynamite sticks tied together with brown twine in two places, one short fuse cord sticking out of the top. Game prop, stylized realistic.
+  - Texturprompt: bright red paper dynamite sticks, light brown twine, grey fuse cord
+- Brunnen: Vorschau `01a27592-eb7d-7106-b879-3b109704aebb`, Refine `01a27594-e022-76da-b70d-75f8b7226a4c`.
+  - Prompt: An old round stone well from ancient ruins, low circular wall of weathered grey stone blocks, filled to the brim with clear blue water, two wooden posts with a crossbeam above it. Game prop, stylized realistic.
+  - Texturprompt: weathered grey stone blocks with moss, dark weathered wooden posts and beam with rope bindings, clear blue water surface inside
+- Nachbearbeitung: gltf-transform 4 weld, simplify (Schlinge/Fackel 0,02, Dynamit 0,008, Brunnen 0,015, error 0,002), resize 1024, `dequantize`. 2–3,4 MB je Datei. Ablage `assets/props/{schlinge,fackel,dynamit,brunnen}.glb`.
+- Einbau: `tools/items/build_item_models.gd` baut `scenes/props/fackel.tscn` (Hand-Fackel, Flamme aus torch.glb), `scenes/props/dynamite.tscn` (geworfene Stange) und `scenes/props/schlinge.tscn` (Aufsammeln in Level 3). `scenes/brunnen.tscn` (alle Level) nutzt `brunnen.glb` direkt, darüber die bewegte Wasserfläche aus `scripts/brunnen.gd`. Studiobild: `tools/items/preview_items.gd`.
