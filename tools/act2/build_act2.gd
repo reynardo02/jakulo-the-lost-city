@@ -1092,6 +1092,10 @@ func _level_6() -> Node3D:
 	# Eiswände so breit wie der Pass (kein Umgehen) und hoch: Wand 1 5 m, Wand 2 6 m.
 	_ice_wall(root, "Wand1", Vector3(0, 2, -28), Vector3(6.4, 5, 2.35), 3)
 	_open_band(root, "Plateau1", -30, -42, -4, 4, 7.0, SNOW)
+	# Erster Eiswicht: Säule auf dem Plateau, man kann links an ihm vorbei
+	var col0 := _static(root, "Eissaeule0", Vector3(2.0, 7.0, -37.5), "")
+	_shape_box(col0, Vector3(1.4, 3.2, 1.4), Vector3(0, 1.6, 0), _surface(ICE, 0.15))
+	_ice_wraith(root, "Eiswicht0", "Eissaeule0", 3.0)
 	_checkpoint(root, "l6_wand1", Vector3(0, 7, -33))
 	# Statt Eisbrücke und Schneebrett (glitchten, Paul 13.12.): ein fester Schneehang über die
 	# ganze Passbreite vom Plateau hinauf zum Grat, oben ein breiter Auslauf. Kein Absturz möglich.
@@ -1301,6 +1305,26 @@ func _campfire_dressing(fire: Node3D) -> void:
 	fire.add_child(flames)
 
 
+## Eiswicht (scripts/ice_wraith.gd) in einer Eissäule: steht in ihr, bis er herausbricht.
+func _ice_wraith(root: Node, node_name: String, column_name: String, leash := 5.0) -> void:
+	var col := root.get_node(column_name) as Node3D
+	var body := CharacterBody3D.new()
+	body.name = node_name
+	body.position = col.position + Vector3(0, 0.05, 0)
+	body.set_script(load("res://scripts/ice_wraith.gd"))
+	body.set("column", NodePath("../" + column_name))
+	body.set("leash", leash)
+	var shape := CollisionShape3D.new()
+	shape.name = "Form"
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.55
+	capsule.height = 2.0
+	shape.shape = capsule
+	shape.position.y = 1.0
+	body.add_child(shape)
+	root.add_child(body)
+
+
 ## Unsichtbarer Block (nur Kollision).
 func _collider_only(parent: Node, node_name: String, center: Vector3, size: Vector3) -> void:
 	var body := _static(parent, node_name, center, "stone")
@@ -1454,6 +1478,9 @@ func _gletscherfeld(root: Node) -> void:
 		var col := _static(root, "Eissaeule%d" % k, p, "")
 		k += 1
 		_shape_box(col, Vector3(1.4, 3.2, 1.4), Vector3(0, 1.6, 0), _surface(ICE, 0.15))
+	# Drei Eiswichte in den ersten drei Säulen (Säule 4 bleibt Säule)
+	for e in [["Eiswicht1", 1], ["Eiswicht2", 2], ["Eiswicht3", 3]]:
+		_ice_wraith(root, e[0], "Eissaeule%d" % e[1])
 	_checkpoint(root, "l6_gletscher", Vector3(0, FIELD_Y, -92))
 	_coin(root, Vector3(7.3, 16.4, -105.8))   # auf der Schneebrücke (Umweg)
 

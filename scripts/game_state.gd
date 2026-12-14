@@ -163,6 +163,10 @@ const NOTES := {
 		"title": "Der Pickel-Wirbel",
 		"text": "Pickel-Taste (R, Controller: R3) gedrückt halten und loslassen: Ich drehe mich einmal mit beiden Pickeln im Kreis und treffe alles, was nah um mich steht. Danach kurz verschnaufen. An Eiswänden bleibt der Druck ein Kletterzug.",
 	},
+	"ice_wraith": {
+		"title": "Eiswichte",
+		"text": "Sie stecken in den Eissäulen und brechen heraus, wenn man nahe kommt. Langsam, aber vor jedem Hieb holen sie aus: dann zurück! Schlinge und Dynamit betäuben sie nur. Erst der Pickel-Wirbel sprengt den Panzer ab, ein zweiter zerschlägt sie.",
+	},
 	"lost_city_story": {
 		"title": "Die verlorene Stadt",
 		"text": "Der Schamane sagt, die Stadt im Tal hieß einmal anders. Ihre Leute trugen Münzen mit einem Auge darauf, wie die, die ich finde. Als das Eis kam, gingen sie hinunter, nicht hinauf. Wer die Tore öffnen will, braucht die Juwelen, die sie auf dem Weg versteckt haben.",
