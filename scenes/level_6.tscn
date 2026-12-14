@@ -29,7 +29,7 @@
 [ext_resource type="PackedScene" path="res://assets/ruins/gate_realistic.glb" id="26_d1h3c"]
 [ext_resource type="PackedScene" path="res://assets/ruins/pillar.glb" id="27_85e71"]
 [ext_resource type="PackedScene" path="res://assets/ruins/ruin_pillar_broken.glb" id="28_8ymrs"]
-[ext_resource type="PackedScene" path="res://scenes/act2/portal_gate.tscn" id="29_sm3xw"]
+[ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="29_sm3xw"]
 [ext_resource type="Script" path="res://scripts/magic_portal.gd" id="30_k6ru8"]
 [ext_resource type="Script" path="res://scripts/snowball_bird.gd" id="31_5npx2"]
 [ext_resource type="PackedScene" path="res://scenes/level6/pass_dressing.tscn" id="32_2d7tp"]
@@ -2205,7 +2205,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -10)
 mesh = SubResource("PlaneMesh_nmjb0")
 
 [node name="MagicPortal" type="Node3D" parent="." unique_id=1525297625 instance=ExtResource("29_sm3xw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, -170)
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 25, -170)
 script = ExtResource("30_k6ru8")
 next_scene = "res://scenes/act2_end.tscn"
 

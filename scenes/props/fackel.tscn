@@ -1,0 +1,93 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://assets/props/fackel.glb" id="1_12c7j"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rviwk"]
+resource_name = "fire"
+albedo_color = Color(1, 0.45234028, 0.0498401, 1)
+roughness = 0.88
+emission_enabled = true
+emission = Color(1, 0.49920517, 0.060230777, 1)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_aw4t7"]
+_surfaces = [{
+"aabb": AABB(-0.10517221, 0, -0.12363735, 0.23517221, 0.4, 0.2472747),
+"format": 34896613377,
+"index_count": 30,
+"index_data": PackedByteArray("AAABAAIAAQADAAIABAAAAAIAAAAFAAEABAAFAAAAAQAFAAMABgAEAAIABgAFAAQAAwAGAAIAAwAFAAYA"),
+"name": "fire",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 7,
+"vertex_data": PackedByteArray("//8AAP9/AAA2ngAA//8AAHxy////fwAAAAAAABrPAAA2ngAAAAAAAHxyAAD/fwAAAAAAAOQwAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_klkb4"]
+resource_name = "torch_Flame_fire"
+_surfaces = [{
+"aabb": AABB(-0.10517221, 0, -0.12363735, 0.23517221, 0.4, 0.2472747),
+"format": 34896613383,
+"index_count": 30,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0A"),
+"material": SubResource("StandardMaterial3D_rviwk"),
+"name": "fire",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 30,
+"vertex_data": PackedByteArray("//8AAP9/NfY2ngAA//819nxy////fzX2Np4AAP//XrcAAAAAGs9et3xy////f163AAAAABrPt8IAAAAA5DC3wnxy////f7fCAAAAAOQwEfw2ngAAAAAR/Hxy////fxH8Np4AAAAA1fL//wAA/3/V8nxy////f9Xy//8AAP9///98cgAA/3///zaeAAD/////Np4AAP////98cgAA/3///wAAAAAaz///AAAAABrP//98cgAA/3///wAAAADkMP//AAAAAOQw//98cgAA/3///zaeAAAAAP//Np4AAAAA//98cgAA/3//////AAD/f///Sqlyh0qpcodKqXKHooHCn6KBwp+igcKfk39i5ZN/YuWTf2LlJlE3wSZRN8EmUTfBjtO1fI7TtXyO07V8/3//P/9//z//f/8//3//P/9//z//f/8//3//P/9//z//f/8//3//P/9//z//f/8//3//P/9//z//f/8/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_aw4t7")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_06h6v"]
+resource_name = "fire_core"
+albedo_color = Color(1, 0.8595907, 0.3025538, 1)
+roughness = 0.88
+emission_enabled = true
+emission = Color(1, 1, 0.365339, 1)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_363r0"]
+_surfaces = [{
+"aabb": AABB(-0.05663119, 0.02, -0.066573955, 0.12663119, 0.25, 0.13314791),
+"format": 34896613377,
+"index_count": 30,
+"index_data": PackedByteArray("AAABAAIAAQADAAIABAAAAAIAAAAFAAEABAAFAAAAAQAFAAMABgAEAAIABgAFAAQAAwAGAAIAAwAFAAYA"),
+"name": "fire_core",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 7,
+"vertex_data": PackedByteArray("//8AAP9/AAA2ngAA//8AAHxy////fwAAAAAAABrPAAA2ngAAAAAAAHxyAAD/fwAAAAAAAOQwAAA=")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_i5jls"]
+resource_name = "torch_Flame_fire_core"
+_surfaces = [{
+"aabb": AABB(-0.05663119, 0.02, -0.066573955, 0.12663119, 0.25, 0.13314791),
+"format": 34896613383,
+"index_count": 30,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0A"),
+"material": SubResource("StandardMaterial3D_06h6v"),
+"name": "fire_core",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 30,
+"vertex_data": PackedByteArray("//8AAP9/m/U2ngAA//+b9Xxy////f5v1Np4AAP//grYAAAAAGs+Ctnxy////f4K2AAAAABrPCMIAAAAA5DAIwnxy////fwjCAAAAAOQwOvs2ngAAAAA6+3xy////fzr7Np4AAAAAe/P//wAA/39783xy////f3vz//8AAP9///98cgAA/3///zaeAAD/////Np4AAP////98cgAA/3///wAAAAAaz///AAAAABrP//98cgAA/3///wAAAADkMP//AAAAAOQw//98cgAA/3///zaeAAAAAP//Np4AAAAA//98cgAA/3//////AAD/f///BKp0hQSqdIUEqnSFm38cn5t/HJ+bfxyftn9f6LZ/X+i2f1/okFCfwZBQn8GQUJ/BM9KvejPSr3oz0q96/3//P/9//z//f/8//3//P/9//z//f/8//3//P/9//z//f/8//3//P/9//z//f/8//3//P/9//z//f/8/")
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_363r0")
+
+[node name="fackel" type="Node3D" unique_id=480661515]
+
+[node name="Model" type="Node3D" parent="." unique_id=73939360 instance=ExtResource("1_12c7j")]
+transform = Transform3D(0.7105263, 0, 0, 0, 0.7105263, 0, 0, 0, 0.7105263, 0, 0.675, 0)
+
+[node name="Flame" type="Node3D" parent="." unique_id=35150171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
+
+[node name="Flame_fire" type="MeshInstance3D" parent="Flame" unique_id=600138378]
+mesh = SubResource("ArrayMesh_klkb4")
+
+[node name="Flame_fire_core" type="MeshInstance3D" parent="Flame" unique_id=1027709116]
+mesh = SubResource("ArrayMesh_i5jls")

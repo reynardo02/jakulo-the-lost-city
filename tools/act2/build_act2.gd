@@ -24,7 +24,7 @@ func _initialize() -> void:
 func _build() -> void:
 	_prop("res://scenes/props/scorpion.tscn", "res://assets/animals/scorpion.glb", _capsule(0.16, 0.7, Color(0.28, 0.16, 0.08)), Vector3(90, 0, 0))
 	_prop("res://scenes/props/cave_spider.tscn", "res://assets/animals/cave_spider.glb", _sphere(0.28, Color(0.08, 0.07, 0.07)), Vector3.ZERO)
-	_prop("res://scenes/props/dynamite.tscn", "res://assets/props/dynamite.glb", _box_mesh(Vector3(0.12, 0.12, 0.22), Color(0.7, 0.12, 0.1)), Vector3.ZERO)
+	# scenes/props/dynamite.tscn kommt aus tools/items/build_item_models.gd (Meshy).
 	_prop("res://scenes/props/ice_axe.tscn", "res://assets/props/ice_axe.glb", _box_mesh(Vector3(0.06, 0.7, 0.08), Color(0.55, 0.58, 0.62)), Vector3.ZERO)
 	_prop("res://scenes/props/stalactites.tscn", "res://assets/props/stalactites.glb", _cone(0.35, 1.6, STONE), Vector3.ZERO)
 	_prop("res://scenes/props/icicles.tscn", "res://assets/props/icicles.glb", _cone(0.22, 1.4, ICE), Vector3.ZERO)
@@ -1527,7 +1527,7 @@ func _aussicht(root: Node) -> void:
 	vista.set("note_id", "lost_city_glimpse")
 	vista.set("line", "Im Tal stehen die Tore. Das ist die verlorene Stadt.")
 	_city_silhouette(root)
-	_portal(root, Vector3(0, VISTA_Y, -170), "res://scenes/act2_end.tscn")
+	_portal(root, Vector3(0, VISTA_Y, -170), "res://scenes/act2_end.tscn", "res://scenes/ruins/magic_portal.tscn", Vector3(1.15, 1.15, 1.15))
 
 
 func _city_silhouette(parent: Node) -> void:
