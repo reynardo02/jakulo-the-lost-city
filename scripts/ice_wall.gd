@@ -79,7 +79,7 @@ const CLIMB_ANIM := "Ice_Climb"
 const CLIMB_ANIM_RES := "res://assets/character/anims/ice_climb.res"
 ## Schneeball an der Wand: der erste Treffer reißt einen Pickel los, ein zweiter innerhalb
 ## dieser Zeit (oder bevor wieder ein Zug gemacht ist) wirft den Spieler ab.
-const KNOCK_WINDOW := 2.5
+const KNOCK_WINDOW := 5.0
 const KNOCK_FLING := Vector3(0.0, -0.35, 0.45)   # wohin der losgerissene Pickel schwingt (lokal)
 
 var _near := false

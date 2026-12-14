@@ -1,11 +1,13 @@
 extends Node3D
-## Schneegeier (Level 6). Solange der Spieler in `zone` ist, kreist er 12–15 m über ihm und
-## wirft alle `throw_interval` Sekunden einen Schneeball dorthin, wo der Spieler in
-## `lead_time` Sekunden sein wird. Vorwarnung: ein Schrei und ein Schatten am Boden, der
-## wächst, bis der Ball nach `warning_time` Sekunden einschlägt.
+## Schneegeier (Level 6). Solange der Spieler in `zone` ist, kreist er 6–8 m über ihm (gut
+## zu sehen). Alle `throw_interval` Sekunden zielt er: Ein Schrei, am Boden erscheint ein
+## roter Zielring dort, wo der Spieler gerade steht (plus `lead_time` Vorhalt), und der Geier
+## fliegt über den Ring. Nach `aim_time` Sekunden lässt er den Schneeball fallen, der nach
+## `warning_time` Sekunden im Ring einschlägt. Wer den Ring verlässt, weicht aus.
 ## Treffer: Stoß (`push_distance` m) und `stagger_time` s Taumeln, jeder `hits_per_life`-te
-## Treffer kostet ein Leben. An einer Eiswand reißt ein Treffer einen Pickel los, ein zweiter
-## kurz danach wirft den Spieler ab (ice_wall.gd snowball_hit).
+## Treffer kostet ein Leben (Paul, 14.12.: jeder). An einer Eiswand erscheint der Ring an der
+## Wand; ein Treffer reißt einen Pickel los, ein zweiter kurz danach wirft den Spieler ab
+## (ice_wall.gd snowball_hit).
 ## Deckung: Liegt Fels zwischen Spieler und Geier, wirft er nicht; trifft ein Ball unterwegs
 ## Fels oder Eis, zerplatzt er dort.
 ## Verlässt der Spieler die Zone, fliegt der Geier davon und kommt erst wieder, wenn er
@@ -21,21 +23,25 @@ const KNOCK_HOP := 3.5          # player.gd knockback: Sprunggeschwindigkeit nac
 
 @export var zone := AABB(Vector3(-5, 0, -60), Vector3(10, 30, 20))
 @export var throw_interval := 4.0
-## Vorwarnzeit = Flugzeit des Balls (s).
-@export var warning_time := 1.2
-## Vorhalt: Der Ball zielt dorthin, wo der Spieler nach dieser Zeit (s) sein wird.
-@export var lead_time := 1.0
+## So lange (s) steht der Zielring, bevor der Ball fällt.
+@export var aim_time := 2.5
+## Flugzeit des Balls (s).
+@export var warning_time := 0.8
+## Vorhalt: Der Ring liegt dort, wo der Spieler nach dieser Zeit (s) wäre (0 = wo er steht).
+@export var lead_time := 0.0
 ## Zeit bis zum ersten Wurf, nachdem der Spieler die Zone betreten hat.
 @export var first_delay := 2.0
-@export var height_min := 12.0
-@export var height_max := 15.0
+@export var height_min := 6.0
+@export var height_max := 8.0
+## Höhe über dem Zielring, aus der der Ball fällt.
+@export var drop_height := 5.5
 @export var circle_radius := 6.0
 @export var start_angle := 0.0
 @export var fly_speed := 7.0
 @export var hit_radius := 1.1
 @export var push_distance := 3.0
 @export var stagger_time := 0.8
-@export var hits_per_life := 3
+@export var hits_per_life := 1
 ## Spannweite des Modells (m).
 @export var wingspan := 3.4
 ## Das Meshy-Modell steht aufrecht (Kopf oben, Bauch nach +z): um x kippen, damit es fliegt.
@@ -52,6 +58,7 @@ var _time := 0.0
 var _flap := 0.0        # Phase des Flügelschlags
 var _flap_boost := 0.0  # >0: kräftige Schläge (Wurf, Abflug)
 var _ball: Dictionary = {}
+var _aim: Dictionary = {}   # Zielring steht, Ball noch nicht unterwegs
 var _screech: AudioStreamPlayer3D
 var _away_pos := Vector3.ZERO
 var _exclude: Array[RID] = []   # unsichtbare Passgrenzen sind keine Deckung
@@ -88,12 +95,17 @@ func _physics_process(delta: float) -> void:
 		active = false
 		_flap_boost = 2.0
 	if active:
-		_circle(delta)
+		if _aim.is_empty():
+			_circle(delta)
+		else:
+			_update_aim(delta)
 		_cooldown -= delta
-		if _cooldown <= 0.0 and _ball.is_empty():
+		if _cooldown <= 0.0 and _ball.is_empty() and _aim.is_empty():
 			_cooldown = throw_interval if _try_throw() else 0.5
-	elif visible:
-		_fly_away(delta)
+	else:
+		_cancel_aim()
+		if visible:
+			_fly_away(delta)
 	if not _ball.is_empty():
 		_update_ball(delta)
 	_animate(delta)
@@ -115,7 +127,12 @@ func _radius() -> float:
 
 func _circle(delta: float) -> void:
 	var r := _radius()
-	_center = _center.lerp(_clamped_center(_player.global_position), clampf(delta * 0.8, 0.0, 1.0))
+	var focus := _player.global_position
+	var wall := _climbed_wall() as Node3D
+	if wall:
+		# An der Eiswand kreist er vor der Wand, sonst verdeckt ihn die Wand.
+		focus += wall.global_basis.z.normalized() * (r + 2.5)
+	_center = _center.lerp(_clamped_center(focus), clampf(delta * 1.5, 0.0, 1.0))
 	_angle += fly_speed / r * delta
 	var height := lerpf(height_min, height_max, 0.5 + 0.5 * sin(_time * 0.37))
 	var target := _center + Vector3(cos(_angle) * r, height, sin(_angle) * r)
@@ -176,6 +193,7 @@ func _try_throw() -> bool:
 	var normal := Vector3.UP
 	if wall:
 		target = _player.global_position + Vector3(0, 1.2, 0)
+		normal = (wall as Node3D).global_basis.z.normalized()
 	else:
 		var v := _player.velocity
 		target = _player.global_position + Vector3(v.x, 0, v.z) * lead_time
@@ -183,15 +201,56 @@ func _try_throw() -> bool:
 		if hit:
 			target = hit.position
 			normal = hit.normal
+	# Von hier fällt der Ball: über dem Ring, an der Wand schräg davor.
+	var drop := target + Vector3(0, drop_height, 0)
+	if wall:
+		drop = target + normal * 4.0 + Vector3(0, 2.5, 0)
+	_aim = {"target": target, "drop": drop, "wall": wall, "t": 0.0,
+		"marker": _make_marker(target, normal)}
+	_screech.pitch_scale = randf_range(0.92, 1.08)
+	_screech.play()
+	_flap_boost = 0.8
+	return true
+
+
+## Während der Ring steht: der Geier fliegt über den Ring und kreist dort eng.
+func _update_aim(delta: float) -> void:
+	_aim.t += delta
+	var t: float = _aim.t
+	var marker := _aim.marker as Node3D
+	if is_instance_valid(marker):
+		var k := clampf(t / aim_time, 0.0, 1.0)
+		# pulsiert schneller, je näher der Abwurf
+		var pulse := 0.5 + 0.5 * sin(t * lerpf(6.0, 18.0, k))
+		var mat := (marker.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D
+		mat.albedo_color.a = lerpf(0.55, 0.95, pulse)
+		var fill := (marker.get_child(1) as MeshInstance3D).material_override as StandardMaterial3D
+		fill.albedo_color.a = 0.12 + 0.3 * k
+	_angle += fly_speed / 1.6 * delta
+	var hover: Vector3 = (_aim.drop as Vector3) + Vector3(cos(_angle) * 1.6, 0.6, sin(_angle) * 1.6)
+	var to := hover - global_position
+	global_position += to.limit_length(maxf(fly_speed * 2.0, to.length() * 2.5) * delta)
+	_face(Vector3(-sin(_angle), 0, cos(_angle)), 28.0)
+	if t >= aim_time:
+		_launch()
+
+
+func _launch() -> void:
 	var from := global_position + Vector3(0, -0.4, 0)
 	var ball := _make_ball()
 	ball.global_position = from
-	_ball = {"node": ball, "from": from, "to": target, "t": 0.0, "last": from, "wall": wall,
-		"shadow": null if wall else _make_shadow(target, normal)}
-	_screech.pitch_scale = randf_range(0.92, 1.08)
-	_screech.play()
+	_ball = {"node": ball, "from": from, "to": _aim.target, "t": 0.0, "last": from,
+		"wall": _aim.wall, "marker": _aim.marker}
+	_aim = {}
 	_flap_boost = 0.6
-	return true
+
+
+func _cancel_aim() -> void:
+	if _aim.is_empty():
+		return
+	if is_instance_valid(_aim.marker):
+		(_aim.marker as Node).queue_free()
+	_aim = {}
 
 
 func _update_ball(delta: float) -> void:
@@ -203,11 +262,6 @@ func _update_ball(delta: float) -> void:
 	var pos: Vector3 = (_ball.from as Vector3).lerp(_ball.to, s)
 	node.global_position = pos
 	node.rotate_x(delta * 8.0)
-	var shadow := _ball.shadow as MeshInstance3D
-	if shadow:
-		var k := 0.35 + 0.95 * t
-		shadow.scale = Vector3(k, 1, k)
-		(shadow.material_override as ShaderMaterial).set_shader_parameter("strength", 0.25 + 0.5 * t)
 	var hit := _ray(_ball.last, pos, WORLD_MASK | PLAYER_MASK)
 	_ball.last = pos
 	if hit:
@@ -229,8 +283,8 @@ func _splat(point: Vector3, hits: bool) -> void:
 	var node: Node3D = _ball.node
 	var dir: Vector3 = (_ball.to as Vector3) - (_ball.from as Vector3)
 	var wall: Node = _ball.wall
-	if is_instance_valid(_ball.shadow):
-		(_ball.shadow as Node).queue_free()
+	if is_instance_valid(_ball.marker):
+		(_ball.marker as Node).queue_free()
 	node.queue_free()
 	_ball = {}
 	_burst(point)
@@ -255,7 +309,7 @@ func _hit_player(dir: Vector3, wall: Node) -> void:
 	var hits: int = _player.get_meta("snowball_hits", 0) + 1
 	if hits >= hits_per_life:
 		hits = 0
-		GameState.hurt(_player, "Schneeball!")
+		GameState.hurt(_player, "Schneeball! Ein Leben weg.")
 	else:
 		GameState.flash_message("Schneeball! (%d/%d)" % [hits, hits_per_life], 1.2)
 	_player.set_meta("snowball_hits", hits)
@@ -283,15 +337,20 @@ func _ray(a: Vector3, b: Vector3, mask: int) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
-## Bricht den laufenden Wurf ab (z. B. für Tests) und wirft sofort.
+## Zielt sofort (z. B. für Tests). false, wenn schon ein Wurf läuft oder Deckung ist.
 func throw_now() -> bool:
-	if not _ball.is_empty():
+	if not _ball.is_empty() or not _aim.is_empty():
 		return false
 	return _try_throw()
 
 
+## Ring steht oder Ball fliegt.
 func ball_in_flight() -> bool:
-	return not _ball.is_empty()
+	return not _ball.is_empty() or not _aim.is_empty()
+
+
+func is_aiming() -> bool:
+	return not _aim.is_empty()
 
 
 # ---------- Optik ----------
@@ -314,35 +373,48 @@ func _make_ball() -> Node3D:
 	return mesh
 
 
-func _make_shadow(point: Vector3, normal: Vector3) -> MeshInstance3D:
-	var mesh := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(2.0 * hit_radius, 2.0 * hit_radius)
-	mesh.mesh = plane
-	var mat := ShaderMaterial.new()
-	var shader := Shader.new()
-	shader.code = """shader_type spatial;
-render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
-uniform float strength = 0.3;
-void fragment() {
-	float d = length(UV - vec2(0.5)) * 2.0;
-	ALBEDO = vec3(0.05, 0.07, 0.12);
-	ALPHA = strength * (1.0 - smoothstep(0.55, 1.0, d));
-}
-"""
-	mat.shader = shader
-	mesh.material_override = mat
-	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mesh.top_level = true
-	add_child(mesh)
+## Roter Zielring (Radius = hit_radius) mit blassem Innenfeld, flach auf Boden oder Wand.
+func _make_marker(point: Vector3, normal: Vector3) -> Node3D:
+	var marker := Node3D.new()
+	marker.top_level = true
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = hit_radius - 0.12
+	torus.outer_radius = hit_radius
+	torus.rings = 32
+	torus.ring_segments = 6
+	ring.mesh = torus
+	ring.scale = Vector3(1, 0.25, 1)
+	ring.material_override = _marker_material(Color(1.0, 0.25, 0.12, 0.8))
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.add_child(ring)
+	var fill := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = hit_radius - 0.1
+	disc.bottom_radius = hit_radius - 0.1
+	disc.height = 0.01
+	disc.radial_segments = 32
+	fill.mesh = disc
+	fill.material_override = _marker_material(Color(1.0, 0.35, 0.2, 0.12))
+	fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.add_child(fill)
+	add_child(marker)
 	var up := normal.normalized()
 	var side := up.cross(Vector3.FORWARD)
 	if side.length_squared() < 0.01:
 		side = up.cross(Vector3.RIGHT)
 	side = side.normalized()
-	mesh.global_transform = Transform3D(Basis(side, up, side.cross(up)), point + up * 0.05)
-	mesh.scale = Vector3(0.35, 1, 0.35)
-	return mesh
+	marker.global_transform = Transform3D(Basis(side, up, side.cross(up)), point + up * 0.06)
+	return marker
+
+
+func _marker_material(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = color
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mat
 
 
 func _burst(point: Vector3) -> void:

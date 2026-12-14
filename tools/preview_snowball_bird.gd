@@ -1,6 +1,6 @@
 extends SceneTree
 ## Bilder vom Schneegeier in Level 6: kreisend über dem Schneehang, Schneeball im Flug mit
-## Schatten am Boden, und über dem Gletscher.
+## Zielring am Boden, und über dem Gletscher.
 ## Aufruf: xvfb-run -a godot --path . --script res://tools/preview_snowball_bird.gd -- <ordner>
 
 func _initialize() -> void:
@@ -38,11 +38,11 @@ func _run() -> void:
 	for k in 200:
 		await physics_frame
 	bird.throw_now()
-	for k in 40:
+	for k in 100:
 		await physics_frame
 	state.show_message("")
 	var mid: Vector3 = (player.global_position + bird.global_position) * 0.5
-	await _shot(scene, player.global_position + Vector3(3.0, 2.5, 9.0), mid, dir + "/geier_hang.png")
+	await _shot(scene, player.global_position + Vector3(2.0, 3.5, 8.0), mid, dir + "/geier_hang.png")
 	# nah am Geier (angehalten, damit er im Bild bleibt)
 	bird.process_mode = Node.PROCESS_MODE_DISABLED
 	var fwd: Vector3 = bird.global_basis.z
@@ -55,8 +55,8 @@ func _run() -> void:
 	for k in 260:
 		await physics_frame
 	scene.get_node("GeierGletscher1").throw_now()
-	for k in 45:
+	for k in 100:
 		await physics_frame
 	state.show_message("")
-	await _shot(scene, player.global_position + Vector3(-2.0, 3.0, 10.0), player.global_position + Vector3(0, 8, -3), dir + "/geier_gletscher.png")
+	await _shot(scene, player.global_position + Vector3(4.0, 4.5, 9.0), player.global_position + Vector3(0, 3, -3), dir + "/geier_gletscher.png")
 	quit()

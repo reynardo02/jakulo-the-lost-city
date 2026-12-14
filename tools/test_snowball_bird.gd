@@ -1,6 +1,7 @@
 extends SceneTree
-## Level 6, Schneegeier: kreist über dem Spieler in seiner Zone, wirft Schneebälle mit
-## Schatten-Vorwarnung, Treffer stoßen und lassen taumeln, drei Treffer kosten ein Leben,
+## Level 6, Schneegeier: kreist tief über dem Spieler in seiner Zone, zeigt vor jedem Wurf
+## einen Zielring, Treffer stoßen, lassen taumeln und kosten je ein Leben, aus dem Ring
+## gehen heißt ausweichen,
 ## an der Eiswand reißt der erste Treffer einen Pickel los und der zweite wirft ab,
 ## Fels über dem Kopf ist Deckung, außerhalb der Zone fliegt der Geier davon.
 ## Aufruf: godot --headless --path . -s res://tools/test_snowball_bird.gd
@@ -27,7 +28,7 @@ func _frames(n: int) -> void:
 
 
 ## Wartet, bis der Ball des Geiers gelandet ist (oder höchstens `limit` Frames).
-func _land(bird: Node, limit := 200) -> void:
+func _land(bird: Node, limit := 400) -> void:
 	for i in limit:
 		await physics_frame
 		if not bird.ball_in_flight():
@@ -67,48 +68,40 @@ func _run() -> void:
 	await _frames(240)
 	_check(grat.active and grat.visible, "Geier kommt, wenn der Spieler am Hang ist")
 	var above: float = grat.global_position.y - _player.global_position.y
-	_check(above > 10.5 and above < 16.5, "kreist 12–15 m über dem Spieler (%.1f m)" % above)
+	_check(above > 5.0 and above < 9.0, "kreist 6–8 m über dem Spieler (%.1f m)" % above)
 
-	# Wurf auf den stehenden Spieler: Schatten, Treffer, Stoß, Taumeln
+	# Wurf auf den stehenden Spieler: Zielring, Geier fliegt darüber, Treffer, Stoß, Taumeln
 	var lives: int = _state.lives
 	_player.set_meta("snowball_hits", 0)
-	_check(grat.throw_now(), "wirft")
+	_check(grat.throw_now(), "zielt")
 	await _frames(2)
-	var shadow := _find_shadow(grat)
-	_check(shadow != null, "Schatten am Boden als Vorwarnung")
-	if shadow:
-		var ground: float = shadow.global_position.y - _player.global_position.y
-		_check(absf(ground) < 0.4, "Schatten liegt auf dem Boden (%.2f m)" % ground)
+	var marker := _find_marker(grat)
+	_check(marker != null, "Zielring am Boden")
+	if marker:
+		var ground: float = marker.global_position.y - _player.global_position.y
+		_check(absf(ground) < 0.4, "Ring liegt auf dem Boden (%.2f m)" % ground)
+	await create_timer(2.0).timeout
+	_check(grat.is_aiming(), "nach 2 s steht der Ring noch (Zeit zum Ausweichen)")
+	if marker:
+		var flat := Vector2(grat.global_position.x - marker.global_position.x, grat.global_position.z - marker.global_position.z).length()
+		_check(flat < 2.5, "Geier fliegt über den Ring (%.1f m daneben)" % flat)
 	var start := _player.global_position
 	await _land(grat)
-	_check(_player.get_meta("snowball_hits", 0) == 1, "Treffer gezählt (1/3)")
 	_check(_player.stagger_left > 0.3, "Spieler taumelt")
+	_check(_state.lives == lives - 1, "ein Treffer kostet ein Leben (%d -> %d)" % [lives, _state.lives])
 	await _frames(60)
 	var moved := Vector2(_player.global_position.x - start.x, _player.global_position.z - start.z).length()
 	_check(moved > 2.0 and moved < 4.5, "Stoß etwa 3 m (%.1f m)" % moved)
-	_check(_state.lives == lives, "ein Treffer kostet kein Leben")
-	# zweiter und dritter Treffer: ein Leben weg, Zähler wieder 0
-	for i in 2:
-		await _place(Vector3(0, 8.0, -50))
-		var thrown: bool = grat.throw_now()
-		await _land(grat)
-		print("     Wurf %d: geworfen %s, Treffer %d, Spieler %s, Geier %s" % [i + 2, thrown, _player.get_meta("snowball_hits", 0), _player.global_position, grat.global_position])
-	_check(_state.lives == lives - 1, "drei Treffer kosten ein Leben (%d -> %d)" % [lives, _state.lives])
-	_check(_player.get_meta("snowball_hits", 0) == 0, "Zähler danach zurück")
 
-	# Vorhalt: läuft der Spieler, zielt der Ball dorthin, wo er in 1 s ist
+	# Ausweichen: Ring steht, Spieler geht 2,5 m zur Seite -> kein Treffer
 	await _place(Vector3(0, 8.0, -50))
-	_player.velocity = Vector3(0, 0, -3)
-	_player.set_physics_process(false)
+	lives = _state.lives
 	grat.throw_now()
-	await _frames(1)
-	shadow = _find_shadow(grat)
-	if shadow:
-		var lead: float = _player.global_position.z - shadow.global_position.z
-		_check(lead > 2.0 and lead < 4.0, "zielt vor den laufenden Spieler (%.1f m)" % lead)
+	await create_timer(1.0).timeout
+	await _place(Vector3(2.5, 8.0, -50))
 	await _land(grat)
-	_player.set_physics_process(true)
-	await _frames(60)
+	_check(_state.lives == lives, "aus dem Ring gegangen: kein Treffer")
+	_state.lives = 9   # Wand und Gletscher sollen nicht ins Game Over laufen
 
 	# Deckung: Felsdach über dem Spieler -> kein Wurf
 	await _place(Vector3(0, 8.0, -50))
@@ -132,11 +125,16 @@ func _run() -> void:
 	wall.climb_step()
 	await create_timer(1.2).timeout
 	_check(wall.is_climbing, "klettert an Wand 2")
-	grat.throw_now()
+	await _frames(120)   # Geier stellt sich vor die Wand
+	_check(grat.throw_now(), "zielt auf den Kletterer")
+	await _frames(2)
+	var wall_marker := _find_marker(grat)
+	_check(wall_marker != null, "Zielring auch an der Wand")
 	await _land(grat)
 	_check(wall.is_climbing, "erster Treffer: hängt noch an der Wand")
 	_check(int(wall.get("_free")) >= 0, "ein Pickel ist los")
-	grat.throw_now()
+	await _frames(30)
+	_check(grat.throw_now(), "zielt noch einmal")
 	await _land(grat)
 	_check(not wall.is_climbing, "zweiter Treffer kurz danach: fällt ab")
 	_check(_player.is_physics_processing(), "Spieler fällt frei")
@@ -158,8 +156,9 @@ func _run() -> void:
 	quit(1 if _failed else 0)
 
 
-func _find_shadow(bird: Node) -> MeshInstance3D:
+func _find_marker(bird: Node) -> Node3D:
 	for child in bird.get_children():
-		if child is MeshInstance3D and (child as MeshInstance3D).mesh is PlaneMesh:
+		if child.get_child_count() > 0 and child.get_child(0) is MeshInstance3D \
+				and (child.get_child(0) as MeshInstance3D).mesh is TorusMesh:
 			return child
 	return null
