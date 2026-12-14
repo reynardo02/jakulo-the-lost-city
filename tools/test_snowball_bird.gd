@@ -80,8 +80,8 @@ func _run() -> void:
 	if marker:
 		var ground: float = marker.global_position.y - _player.global_position.y
 		_check(absf(ground) < 0.4, "Ring liegt auf dem Boden (%.2f m)" % ground)
-	await create_timer(2.0).timeout
-	_check(grat.is_aiming(), "nach 2 s steht der Ring noch (Zeit zum Ausweichen)")
+	await create_timer(1.0).timeout
+	_check(grat.is_aiming(), "nach 1 s steht der Ring noch (Zeit zum Ausweichen)")
 	if marker:
 		var flat := Vector2(grat.global_position.x - marker.global_position.x, grat.global_position.z - marker.global_position.z).length()
 		_check(flat < 2.5, "Geier fliegt über den Ring (%.1f m daneben)" % flat)
@@ -97,7 +97,7 @@ func _run() -> void:
 	await _place(Vector3(0, 8.0, -50))
 	lives = _state.lives
 	grat.throw_now()
-	await create_timer(1.0).timeout
+	await create_timer(0.7).timeout
 	await _place(Vector3(2.5, 8.0, -50))
 	await _land(grat)
 	_check(_state.lives == lives, "aus dem Ring gegangen: kein Treffer")

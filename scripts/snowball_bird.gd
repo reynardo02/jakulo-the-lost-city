@@ -24,7 +24,7 @@ const KNOCK_HOP := 3.5          # player.gd knockback: Sprunggeschwindigkeit nac
 @export var zone := AABB(Vector3(-5, 0, -60), Vector3(10, 30, 20))
 @export var throw_interval := 4.0
 ## So lange (s) steht der Zielring, bevor der Ball fällt.
-@export var aim_time := 2.5
+@export var aim_time := 1.5
 ## Flugzeit des Balls (s).
 @export var warning_time := 0.8
 ## Vorhalt: Der Ring liegt dort, wo der Spieler nach dieser Zeit (s) wäre (0 = wo er steht).
