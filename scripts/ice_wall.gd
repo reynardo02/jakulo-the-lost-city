@@ -146,6 +146,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not _climbing and not _near:
 		return
+	# Zwei Wände übereinander (Eisfall): Während der Spieler noch über die Kante der unteren
+	# zieht, steht er schon im Bereich der oberen. Ein Druck dann darf die obere nicht greifen
+	# lassen, sonst gibt die untere ihn beim Aufstehen frei und die oberen Pickel bleiben in
+	# der Luft hängen (Paul, 14.12.). Der Druck gehört der Wand, an der er gerade hängt.
+	if not _climbing and _other_wall_busy():
+		return
 	get_viewport().set_input_as_handled()
 	if not GameState.has_item(required_item):
 		GameState.flash_message("Dafür brauchst du die Eispickel.", 1.6)
@@ -158,13 +164,20 @@ func _process(_delta: float) -> void:
 		_pose_axes()
 
 
+func _other_wall_busy() -> bool:
+	for wall in get_tree().get_nodes_in_group("ice_wall"):
+		if wall != self and wall.get("is_climbing"):
+			return true
+	return false
+
+
 ## Ein Zug nach oben. Beim ersten Mal greift der Spieler die Wand mit beiden Pickeln.
 func climb_step() -> void:
 	if _busy:
 		_queued = true
 		return
 	if not _climbing:
-		if not _grab():
+		if _other_wall_busy() or not _grab():
 			return
 	if _step >= _path.size():
 		return

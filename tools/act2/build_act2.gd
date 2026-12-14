@@ -1478,8 +1478,8 @@ func _gletscherfeld(root: Node) -> void:
 		var col := _static(root, "Eissaeule%d" % k, p, "")
 		k += 1
 		_shape_box(col, Vector3(1.4, 3.2, 1.4), Vector3(0, 1.6, 0), _surface(ICE, 0.15))
-	# Drei Eiswichte in den ersten drei Säulen (Säule 4 bleibt Säule)
-	for e in [["Eiswicht1", 1], ["Eiswicht2", 2], ["Eiswicht3", 3]]:
+	# In jeder Säule ein Eiswicht (Paul, 14.12.: auch die letzten beiden, schwerer)
+	for e in [["Eiswicht1", 1], ["Eiswicht2", 2], ["Eiswicht3", 3], ["Eiswicht4", 4]]:
 		_ice_wraith(root, e[0], "Eissaeule%d" % e[1])
 	_checkpoint(root, "l6_gletscher", Vector3(0, FIELD_Y, -92))
 	_coin(root, Vector3(7.3, 16.4, -105.8))   # auf der Schneebrücke (Umweg)

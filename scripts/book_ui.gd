@@ -41,6 +41,7 @@ Benutzen (Hebel, Käfig, Brunnen, Wandfackel): E          Buch: B          Menü
 Schlinge: F oder linke Maustaste halten = zielen, loslassen = schießen
 Dynamit: G oder rechte Maustaste halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R drücken, jeder Druck ein Zug nach oben, Leertaste lässt los
+Tritt: V
 
 [font_size=22][b]PS5-Controller[/b][/font_size]
 Laufen: linker Stick oder Steuerkreuz
@@ -54,6 +55,7 @@ Benutzen (Hebel, Käfig, Brunnen, Wandfackel): Quadrat          Buch: Dreieck   
 Schlinge: R2 halten = zielen, loslassen = schießen
 Dynamit: R1 halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R3 (rechten Stick drücken), jeder Druck ein Zug nach oben, Kreuz lässt los
+Tritt: L1
 Im Buch: L1 / R1 blättern, Kreis schließen (Kreis duckt dabei nicht)
 """
 

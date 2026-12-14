@@ -4,9 +4,12 @@ extends CharacterBody3D
 ## Er geht langsam (`walk_speed`) auf den Spieler zu, bleibt aber in der Nähe seines
 ## Platzes (`leash`, sonst kehrt er um). Vor jedem Hieb bleibt er `windup_time` stehen und
 ## holt sichtbar aus; der Hieb trifft auf `strike_radius`, kostet ein Leben und stößt zurück.
-## Nur der Pickel-Wirbel (spin_attack.gd) besiegt ihn: Der erste Treffer sprengt den Panzer
-## ab, der zweite zerschlägt ihn. Dann fallen `coin_reward` Münzen. Schlinge und Dynamit
-## betäuben ihn nur `stun_time` Sekunden. Höchstens `max_awake` Eiswichte sind gleichzeitig wach.
+## Steht der Spieler weiter weg (`throw_min`..`throw_max`), wirft er Eiszapfen: ein roter Ring
+## zeigt vorher, wo sie einschlagen. Drei Tritte (kick_attack.gd) oder ein Pickel-Wirbel
+## (spin_attack.gd) zerschlagen ihn; mit jedem Tritt bricht sichtbar Panzer ab und sein Kern
+## leuchtet heller. Beim Ausholen lässt er sich nicht unterbrechen, sonst taumelt er nach
+## einem Tritt. Dann fallen `coin_reward` Münzen. Schlinge und Dynamit betäuben ihn nur
+## `stun_time` Sekunden. Höchstens `max_awake` Eiswichte in Spielernähe sind gleichzeitig wach.
 
 signal defeated
 
@@ -27,12 +30,25 @@ const ICE_TINT := Color(0.42, 0.62, 0.95)
 const RIM_SHADER := preload("res://assets/level6/ice_rim.gdshader")
 const GROWL := preload("res://assets/music/sounds/wraith_growl.wav")
 const SLAM := preload("res://assets/music/sounds/wraith_slam.wav")
+## Stehen, Getroffen, Sterben, Werfen (Meshy, tools/act2/extract_wraith_anims.gd).
+const ANIMS_RES := "res://assets/level6/eiswicht_anims.res"
+## "Over Shoulder Throw": genutzt wird nur der Teil ab THROW_FROM (Arme hoch), losgelassen
+## wird bei THROW_RELEASE, bei THROW_END steht er wieder.
+const THROW_FROM := 1.9
+const THROW_RELEASE := 2.6
+const THROW_END := 3.05
+const THROW_FLIGHT := 0.75
+const HIT_TIME := 0.75
+const DEATH_SPEED := 1.3
+## Nach so vielen Sekunden Sterbeanimation liegt er am Boden und zerspringt.
+const DEATH_SHATTER := 1.05
+const WHOOSH := preload("res://assets/music/sounds/stone_whoosh.wav")
 const COIN_SCENE := "res://scenes/coin.tscn"
 const SHARD_COLOR := Color(0.75, 0.9, 1.0)
 const CRACK := preload("res://assets/music/sounds/stone_hit.wav")
 const SMASH := preload("res://assets/music/sounds/stone_hit_2.wav")
 
-enum State { DORMANT, EMERGING, CHASE, WINDUP, STRIKE, STUNNED, DEAD }
+enum State { DORMANT, EMERGING, CHASE, WINDUP, STRIKE, STUNNED, DEAD, THROW, HIT, DYING }
 
 @export var column: NodePath
 @export var wake_radius := 8.0
@@ -47,11 +63,30 @@ enum State { DORMANT, EMERGING, CHASE, WINDUP, STRIKE, STUNNED, DEAD }
 @export var stun_time := 3.0
 @export var coin_reward := 2
 @export var max_awake := 3
+## Nur Eiswichte so nah am Spieler (m) zählen für max_awake.
+@export var near_radius := 20.0
+## Tritte bis zum Zerspringen; ein Wirbel-Treffer zählt so viel wie alle.
+@export var max_health := 3
+@export var throw_min := 4.0
+@export var throw_max := 10.0
+@export var throw_cooldown := 4.5
+@export var throw_radius := 1.1
 @export var height := 2.0
 @export var note_id := "ice_wraith"
 
 var state := State.DORMANT
-var shell := true   # erster Wirbel-Treffer sprengt ihn ab
+var health := 3
+var _throw_cool := 2.0
+var _throw_target := Vector3.ZERO
+var _throw_ring: Node3D
+var _released := false
+var _anim_hit := ""
+var _anim_death := ""
+var _anim_throw := ""
+var _right_hand: BoneAttachment3D
+var _chest: BoneAttachment3D
+var _core: MeshInstance3D
+var _core_light: OmniLight3D
 var _home := Vector3.ZERO
 var _timer := 0.0
 var _model: Node3D
@@ -75,6 +110,8 @@ func _ready() -> void:
 	add_to_group("spin_target")
 	add_to_group("sling_target")
 	add_to_group("blast_victim")
+	add_to_group("kick_target")
+	health = max_health
 	_home = global_position
 	_build_model()
 	_glow = OmniLight3D.new()
@@ -92,7 +129,11 @@ func _ready() -> void:
 
 
 func is_awake() -> bool:
-	return state != State.DORMANT and state != State.DEAD
+	return state != State.DORMANT and state != State.DEAD and state != State.DYING
+
+
+func can_be_kicked() -> bool:
+	return is_awake() and state != State.EMERGING
 
 
 func _physics_process(delta: float) -> void:
@@ -105,6 +146,7 @@ func _physics_process(delta: float) -> void:
 	var distance := flat.length()
 	var dir := flat / distance if distance > 0.05 else _forward()
 	_timer -= delta
+	_throw_cool -= delta
 	match state:
 		State.DORMANT:
 			if distance <= wake_radius and dy < 3.0 and _awake_count() < max_awake:
@@ -116,7 +158,25 @@ func _physics_process(delta: float) -> void:
 				state = State.CHASE
 				collision_layer = 1
 		State.CHASE:
-			_chase(dir, distance, dy, delta)
+			if _throw_cool <= 0.0 and distance >= throw_min and distance <= throw_max and dy < 3.0 and _sees(player):
+				_begin_throw(player)
+			else:
+				_chase(dir, distance, dy, delta)
+		State.THROW:
+			if not _released:
+				_turn(dir, delta, TURN_SPEED * 0.8)
+				if _timer <= 0.0:
+					_release_icicle()
+			elif _timer <= 0.0:
+				state = State.CHASE
+				_idle(0.35)
+		State.HIT:
+			if _timer <= 0.0:
+				state = State.CHASE
+				_idle(0.3)
+		State.DYING:
+			if _timer <= 0.0:
+				_shatter()
 		State.WINDUP:
 			var k := 1.0 - clampf(_timer / windup_time, 0.0, 1.0)
 			# In der ersten Hälfte dreht er noch zum Spieler, danach steht die Schlagrichtung fest.
@@ -141,17 +201,22 @@ func _physics_process(delta: float) -> void:
 		State.STUNNED:
 			if _timer <= 0.0:
 				state = State.CHASE
-				_set_tint(Color(1, 1, 1))
+				_set_tint(Color(1.0, 1.0, 1.0).lerp(Color(0.7, 0.85, 1.0), 1.0 - float(health) / float(maxi(max_health, 1))))
 				_idle()
 	if not is_on_floor():
 		velocity.y += get_gravity().y * delta
 	else:
 		velocity.y = 0.0
+	if state == State.HIT or state == State.DYING:
+		# Rückstoß eines Tritts läuft aus
+		velocity.x = move_toward(velocity.x, 0.0, 6.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 6.0 * delta)
 	move_and_slide()
 	if global_position.y < _home.y - 6.0:
 		# in eine Spalte gestürzt
 		state = State.DEAD
 		_remove_marker()
+		_cancel_throw()
 		queue_free()
 
 
@@ -186,15 +251,20 @@ func _begin_windup(dir: Vector3) -> void:
 		_play(_anim_attack, SLAM_IMPACT / maxf(windup_time, 0.1), 0.15, 0.0)
 	_turn(dir, 1.0, 0.6)
 	_sound.stream = GROWL
+	_sound.pitch_scale = 1.0
 	_sound.play()
 	_show_marker()
 
 
 func _awake_count() -> int:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var n := 0
 	for node in get_tree().get_nodes_in_group("ice_wraith"):
-		if node != self and node.is_awake():
-			n += 1
+		if node == self or not node.is_awake():
+			continue
+		if player and (node as Node3D).global_position.distance_to(player.global_position) > near_radius:
+			continue   # weit hinten zurückgelassen
+		n += 1
 	return n
 
 
@@ -204,6 +274,7 @@ func emerge() -> void:
 		return
 	state = State.EMERGING
 	_timer = 0.9
+	_throw_cool = 2.5
 	_model.visible = true
 	_idle(0.0)
 	var col := get_node_or_null(column) as Node3D
@@ -220,9 +291,10 @@ func emerge() -> void:
 	tween.tween_property(_model, "scale", rest, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_glow.light_energy = 0.4
 	_sound.stream = SMASH
+	_sound.pitch_scale = 1.0
 	_sound.play()
 	if note_id != "" and GameState.unlock_note(note_id):
-		GameState.flash_message("Ein Eiswicht! Weich dem roten Ring aus, dann zerschlägt ihn ein Wirbel.", 2.6)
+		GameState.flash_message("Ein Eiswicht! Raus aus dem roten Ring, dann treten (%s)." % GameState.action_label("kick"), 2.8)
 
 
 func _walk(dir: Vector3, delta: float) -> void:
@@ -271,6 +343,7 @@ func _strike(player: CharacterBody3D) -> void:
 	var at := _impact_point()
 	_remove_marker()
 	_sound.stream = SLAM
+	_sound.pitch_scale = 1.0
 	_sound.play()
 	_shockwave(at)
 	_shards(at + Vector3(0, 0.2, 0), 18, 3.0)
@@ -288,39 +361,105 @@ func _strike(player: CharacterBody3D) -> void:
 			player.knockback(push * knockback_force)
 
 
-## Treffer des Pickel-Wirbels (spin_attack.gd).
-func spin_hit(_from: Vector3) -> void:
-	if state == State.DORMANT or state == State.DEAD:
+## Treffer des Pickel-Wirbels (spin_attack.gd): zerschlägt ihn auf einen Schlag.
+func spin_hit(from: Vector3) -> void:
+	_damage(max_health, from)
+
+
+## Tritt des Spielers (kick_attack.gd): ein Drittel.
+func kick_hit(from: Vector3) -> void:
+	_damage(1, from)
+
+
+func _damage(amount: int, from: Vector3) -> void:
+	if not is_awake():
 		return
 	if state == State.EMERGING:
 		state = State.CHASE
 		collision_layer = 1
-	_cancel_attack()
-	if shell:
-		shell = false
-		_shards(global_position + Vector3(0, height * 0.6, 0), 30, 3.0)
-		_sound.stream = CRACK
-		_sound.play()
-		_model.scale *= 0.88
-		_set_tint(Color(0.75, 0.88, 1.0))
-		# kurz zurückgeworfen
-		state = State.STUNNED
-		_timer = 0.6
-		_idle(0.2)
-		GameState.flash_message("Der Panzer ist ab! Noch einmal!", 1.4)
+	health -= amount
+	var push := global_position - from
+	push.y = 0.0
+	push = push.normalized() if push.length() > 0.05 else -_forward()
+	_shards(global_position + Vector3(0, height * 0.6, 0) - push * 0.3, 24, 3.0)
+	if health <= 0:
+		_die(push)
 		return
-	_shatter()
+	_sound.stream = CRACK
+	_sound.pitch_scale = 1.0
+	_sound.play()
+	_break_shell()
+	if state == State.WINDUP:
+		# Beim Ausholen ist er nicht aufzuhalten: der Schlag kommt trotzdem.
+		return
+	if state == State.THROW and _released:
+		return
+	_cancel_attack()
+	_cancel_throw()
+	state = State.HIT
+	_timer = HIT_TIME
+	velocity.x = push.x * 1.6
+	velocity.z = push.z * 1.6
+	_turn(-push, 1.0, 20.0)
+	if _anim_hit != "":
+		_play(_anim_hit, 1.5, 0.08, 0.0)
+
+
+## Panzer bricht ab: Brocken fliegen, der Kern in der Brust leuchtet heller.
+func _break_shell() -> void:
+	var lost := 1.0 - float(health) / float(maxi(max_health, 1))
+	_chunks(global_position + Vector3(0, height * 0.65, 0), 8 + int(10 * lost))
+	_model.scale *= 0.95
+	_set_tint(Color(1.0, 1.0, 1.0).lerp(Color(0.7, 0.85, 1.0), lost))
+	if _core:
+		_core.visible = true
+		_core.scale = Vector3.ONE * (0.6 + 0.6 * lost)
+		_core_light.light_energy = 1.0 + 2.5 * lost
+	GameState.flash_message("Der Panzer bricht!" if health > 1 else "Noch ein Treffer!", 1.2)
+
+
+func _die(push: Vector3) -> void:
+	_cancel_attack()
+	_cancel_throw()
+	state = State.DYING
+	remove_from_group("spin_target")
+	remove_from_group("sling_target")
+	remove_from_group("blast_victim")
+	remove_from_group("kick_target")
+	collision_layer = 0
+	velocity.x = push.x * 1.2
+	velocity.z = push.z * 1.2
+	_turn(-push, 1.0, 20.0)
+	_sound.stream = CRACK
+	_sound.pitch_scale = 1.0
+	_sound.play()
+	if _anim_death != "":
+		_play(_anim_death, DEATH_SPEED, 0.1, 0.0)
+		_timer = DEATH_SHATTER
+	else:
+		_timer = 0.0
+	if _core:
+		_core_light.light_energy = 4.0
 
 
 func _shatter() -> void:
+	if state == State.DEAD:
+		return
 	state = State.DEAD
+	_cancel_throw()
+	remove_from_group("kick_target")
 	remove_from_group("spin_target")
 	remove_from_group("sling_target")
 	remove_from_group("blast_victim")
 	collision_layer = 0
 	velocity = Vector3.ZERO
-	_shards(global_position + Vector3(0, height * 0.5, 0), 60, 4.0)
+	_shards(global_position + Vector3(0, height * 0.25, 0) + _forward() * -0.8, 60, 4.0)
+	_chunks(global_position + Vector3(0, 0.4, 0) + _forward() * -0.8, 14)
+	if _core:
+		_core.visible = false
+		_core_light.light_energy = 0.0
 	_sound.stream = SMASH
+	_sound.pitch_scale = 1.0
 	_sound.play()
 	_glow.light_energy = 3.0
 	var tween := create_tween().set_parallel()
@@ -341,6 +480,175 @@ func _drop_coins() -> void:
 		var a := TAU * float(i) / float(maxi(coin_reward, 1)) + 0.6
 		coin.global_position = global_position + Vector3(cos(a) * 0.8, 0.85, sin(a) * 0.8)
 		coin.scale = Vector3.ONE * 2.0
+
+
+# ---------- Eiszapfen werfen ----------
+
+## Freie Sicht vom Kopf zum Spieler (keine Wand, keine Passgrenze dazwischen)?
+func _sees(player: Node3D) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * height * 0.85, player.global_position + Vector3.UP * 1.0)
+	query.exclude = [get_rid(), (player as CollisionObject3D).get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty()
+
+
+func _begin_throw(player: Node3D) -> void:
+	state = State.THROW
+	_released = false
+	_timer = THROW_RELEASE - THROW_FROM
+	velocity.x = 0.0
+	velocity.z = 0.0
+	_throw_target = _ground_at(player.global_position)
+	_cancel_throw()
+	_throw_ring = _make_ring(throw_radius)
+	get_parent().add_child(_throw_ring)
+	_throw_ring.global_position = _throw_target + Vector3.UP * 0.06
+	if _anim_throw != "":
+		_play(_anim_throw, 1.0, 0.2, THROW_FROM)
+	_sound.stream = GROWL
+	_sound.pitch_scale = 1.3
+	_sound.play()
+	var fill := _throw_ring.get_node("Fuellung") as Node3D
+	var tween := _throw_ring.create_tween()
+	fill.scale = Vector3(0.08, 1.0, 0.08)
+	tween.tween_property(fill, "scale", Vector3.ONE, _timer + THROW_FLIGHT)
+
+
+func _cancel_throw() -> void:
+	if is_instance_valid(_throw_ring) and not _released:
+		_throw_ring.queue_free()
+	_throw_ring = null
+
+
+## Wirft den Eiszapfen von der rechten Hand im Bogen auf den Ring.
+func _release_icicle() -> void:
+	_released = true
+	_timer = THROW_END - THROW_RELEASE
+	_throw_cool = throw_cooldown
+	_sound.stream = WHOOSH
+	_sound.pitch_scale = 0.7
+	_sound.play()
+	var from := _right_hand.global_position if is_instance_valid(_right_hand) else global_position + Vector3.UP * height
+	var target := _throw_target
+	var ring := _throw_ring
+	_throw_ring = null
+	var icicle := _make_icicle()
+	get_parent().add_child(icicle)
+	icicle.global_position = from
+	var radius := throw_radius
+	var level := get_parent()
+	var tween := icicle.create_tween()
+	tween.tween_method(func(t: float) -> void:
+		var pos := from.lerp(target, t) + Vector3.UP * (4.0 * 2.0 * t * (1.0 - t))
+		var ahead := from.lerp(target, minf(t + 0.05, 1.0)) + Vector3.UP * (4.0 * 2.0 * minf(t + 0.05, 1.0) * (1.0 - minf(t + 0.05, 1.0)))
+		icicle.global_position = pos
+		if ahead.distance_squared_to(pos) > 0.0001:
+			icicle.look_at(ahead, Vector3.UP if absf((ahead - pos).normalized().y) < 0.98 else Vector3.RIGHT)
+		, 0.0, 1.0, THROW_FLIGHT)
+	tween.tween_callback(func() -> void:
+		_icicle_lands(level, target, radius)
+		if is_instance_valid(ring):
+			ring.queue_free()
+		icicle.queue_free())
+
+
+## Einschlag: Splitter, Krachen, und wer noch im Ring steht, verliert ein Leben.
+static func _icicle_lands(level: Node, at: Vector3, radius: float) -> void:
+	if not is_instance_valid(level) or not level.is_inside_tree():
+		return
+	var tree := level.get_tree()
+	var burst := CPUParticles3D.new()
+	burst.one_shot = true
+	burst.amount = 30
+	burst.lifetime = 0.9
+	burst.explosiveness = 0.95
+	burst.direction = Vector3.UP
+	burst.spread = 70.0
+	burst.initial_velocity_min = 1.5
+	burst.initial_velocity_max = 3.5
+	burst.gravity = Vector3(0, -9.8, 0)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.08, 0.08, 0.05)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = SHARD_COLOR
+	mesh.material = mat
+	burst.mesh = mesh
+	level.add_child(burst)
+	burst.global_position = at + Vector3.UP * 0.2
+	burst.emitting = true
+	tree.create_timer(1.3).timeout.connect(burst.queue_free)
+	var sound := AudioStreamPlayer3D.new()
+	sound.stream = CRACK
+	sound.unit_size = 8.0
+	level.add_child(sound)
+	sound.global_position = at
+	sound.play()
+	tree.create_timer(1.0).timeout.connect(sound.queue_free)
+	var player := tree.get_first_node_in_group("player") as CharacterBody3D
+	if player == null:
+		return
+	var flat := player.global_position - at
+	var dy := absf(flat.y)
+	flat.y = 0.0
+	if flat.length() <= radius + 0.3 and dy < 1.8:
+		GameState.hurt(player, "Ein Eiszapfen trifft dich!")
+		if player.has_method("knockback"):
+			var push := flat.normalized() if flat.length() > 0.05 else Vector3.FORWARD
+			player.knockback(push * 4.0)
+
+
+func _make_icicle() -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "Eiszapfen"
+	var mi := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 0.13
+	cone.height = 0.8
+	cone.radial_segments = 8
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.6, 0.85, 1.0)
+	mat.emission_enabled = true
+	mat.emission = Color(0.3, 0.6, 0.9)
+	mat.emission_energy_multiplier = 0.6
+	mat.roughness = 0.1
+	cone.material = mat
+	mi.mesh = cone
+	mi.rotation.x = -PI / 2.0   # Spitze nach -z (Flugrichtung von look_at)
+	holder.add_child(mi)
+	return holder
+
+
+## Größere Eisbrocken, die vom Panzer fallen.
+func _chunks(at: Vector3, amount: int) -> void:
+	var particles := CPUParticles3D.new()
+	particles.one_shot = true
+	particles.amount = amount
+	particles.lifetime = 1.4
+	particles.explosiveness = 0.9
+	particles.direction = Vector3.UP
+	particles.spread = 80.0
+	particles.initial_velocity_min = 1.5
+	particles.initial_velocity_max = 3.2
+	particles.gravity = Vector3(0, -9.8, 0)
+	particles.angular_velocity_min = -360.0
+	particles.angular_velocity_max = 360.0
+	particles.scale_amount_min = 0.6
+	particles.scale_amount_max = 1.3
+	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	particles.emission_sphere_radius = 0.35
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.24, 0.18, 0.16)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = ICE_TINT
+	mat.roughness = 0.2
+	mesh.material = mat
+	particles.mesh = mesh
+	particles.top_level = true
+	add_child(particles)
+	particles.global_position = at
+	particles.emitting = true
+	get_tree().create_timer(1.8).timeout.connect(particles.queue_free)
 
 
 # ---------- Schlinge und Dynamit: nur betäuben ----------
@@ -372,6 +680,7 @@ func stun() -> void:
 	_timer = stun_time
 	velocity = Vector3.ZERO
 	_cancel_attack()
+	_cancel_throw()
 	_set_tint(Color(0.6, 0.75, 1.0))
 	_idle(0.2)
 	GameState.flash_message("Der Eiswicht ist betäubt, aber nicht besiegt.", 1.6)
@@ -438,32 +747,41 @@ func _add_fist_lights(inner: Node3D) -> void:
 ## Ausholen von der Mitte bis zum Rand; ist sie voll, kommt der Schlag.
 func _show_marker() -> void:
 	_remove_marker()
-	_marker = Node3D.new()
+	_marker = _make_ring(strike_radius)
 	_marker.name = "Warnring"
 	_marker.top_level = true
+	_marker_fill = _marker.get_node("Fuellung") as MeshInstance3D
+	add_child(_marker)
+	_update_marker(0.0)
+
+
+## Roter Ring mit Füllung (Kind "Fuellung"), Radius `radius`.
+func _make_ring(radius: float) -> Node3D:
+	var marker := Node3D.new()
+	marker.name = "Zielring"
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
-	torus.inner_radius = strike_radius - 0.12
-	torus.outer_radius = strike_radius
+	torus.inner_radius = radius - 0.12
+	torus.outer_radius = radius
 	torus.rings = 40
 	torus.ring_segments = 6
 	ring.mesh = torus
 	ring.scale = Vector3(1, 0.25, 1)
 	ring.material_override = _marker_material(Color(1.0, 0.25, 0.12, 0.85))
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_marker.add_child(ring)
-	_marker_fill = MeshInstance3D.new()
+	marker.add_child(ring)
+	var fill := MeshInstance3D.new()
+	fill.name = "Fuellung"
 	var disc := CylinderMesh.new()
-	disc.top_radius = strike_radius - 0.1
-	disc.bottom_radius = strike_radius - 0.1
+	disc.top_radius = radius - 0.1
+	disc.bottom_radius = radius - 0.1
 	disc.height = 0.01
 	disc.radial_segments = 40
-	_marker_fill.mesh = disc
-	_marker_fill.material_override = _marker_material(Color(1.0, 0.35, 0.2, 0.3))
-	_marker_fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_marker.add_child(_marker_fill)
-	add_child(_marker)
-	_update_marker(0.0)
+	fill.mesh = disc
+	fill.material_override = _marker_material(Color(1.0, 0.35, 0.2, 0.35))
+	fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.add_child(fill)
+	return marker
 
 
 func _update_marker(k: float) -> void:
@@ -652,18 +970,79 @@ func _build_model() -> void:
 				elif lower.contains("idle") and _anim_idle == "":
 					_anim_idle = anim_name
 			_add_walk()
+			_add_extra_anims()
 			if _anim_walk != "":
 				_anim.get_animation(_anim_walk).loop_mode = Animation.LOOP_LINEAR
 			if _anim_attack != "":
 				_anim.get_animation(_anim_attack).loop_mode = Animation.LOOP_NONE
 				_anim_len = _anim.get_animation(_anim_attack).length
 			_add_fist_lights(inner)
+			_add_core(inner)
 		_setup_materials(inner)
 	else:
 		_fallback = true
 		_model = _fallback_model()
 	_model.name = "Modell"
 	add_child(_model)
+
+
+## Stehen, Getroffen, Sterben und Werfen aus ANIMS_RES.
+func _add_extra_anims() -> void:
+	if not ResourceLoader.exists(ANIMS_RES):
+		return
+	var lib := load(ANIMS_RES) as AnimationLibrary
+	_anim.add_animation_library(&"eiswicht_extra", lib)
+	if lib.has_animation(&"idle"):
+		_anim_idle = "eiswicht_extra/idle"
+		lib.get_animation(&"idle").loop_mode = Animation.LOOP_LINEAR
+	for pair in [["hit", "_anim_hit"], ["death", "_anim_death"], ["throw", "_anim_throw"]]:
+		if lib.has_animation(StringName(pair[0])):
+			set(pair[1], "eiswicht_extra/" + pair[0])
+			lib.get_animation(StringName(pair[0])).loop_mode = Animation.LOOP_NONE
+
+
+## Leuchtender Kern in der Brust; sichtbar, sobald der Panzer bricht. Dazu ein Halter an der
+## rechten Hand, aus der die Eiszapfen fliegen.
+func _add_core(inner: Node3D) -> void:
+	var skeletons := inner.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		return
+	var skeleton := skeletons[0] as Skeleton3D
+	if skeleton.find_bone("RightHand") >= 0:
+		_right_hand = BoneAttachment3D.new()
+		_right_hand.bone_name = "RightHand"
+		skeleton.add_child(_right_hand)
+	if skeleton.find_bone("Spine") < 0:
+		return
+	_chest = BoneAttachment3D.new()
+	_chest.bone_name = "Spine"
+	skeleton.add_child(_chest)
+	_core = MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.16
+	sphere.height = 0.32
+	sphere.radial_segments = 16
+	sphere.rings = 8
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.75, 0.97, 1.0)
+	sphere.material = mat
+	_core.mesh = sphere
+	_core.top_level = true
+	_core.visible = false
+	_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_core)
+	_core_light = OmniLight3D.new()
+	_core_light.light_color = Color(0.45, 0.85, 1.0)
+	_core_light.light_energy = 0.0
+	_core_light.omni_range = 3.0
+	_core.add_child(_core_light)
+
+
+func _process(_delta: float) -> void:
+	if _core and _core.visible and is_instance_valid(_chest):
+		# vorn auf der Brust, wo der Panzer weg ist
+		_core.global_position = _chest.global_position + _forward() * 0.28 * _model.scale.x
 
 
 ## Holt die Gehanimation aus WALK_GLB (gleiches Rig, gleiche Spurpfade).

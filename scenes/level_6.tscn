@@ -2005,6 +2005,15 @@ column = NodePath("../Eissaeule3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_j0pn5")
 
+[node name="Eiswicht4" type="CharacterBody3D" parent="." unique_id=1780149484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 16.05, -139)
+script = ExtResource("15_axo06")
+column = NodePath("../Eissaeule4")
+
+[node name="Form" type="CollisionShape3D" parent="Eiswicht4" unique_id=892916331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_j0pn5")
+
 [node name="l6_gletscher" type="Node3D" parent="." unique_id=344416035 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, -92)
 script = ExtResource("10_osq7y")

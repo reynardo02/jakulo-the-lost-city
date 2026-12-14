@@ -63,6 +63,9 @@ var hang_forward: Vector3 = Vector3.FORWARD  # Blickrichtung an der Liane (bleib
 var external_push := Vector3.ZERO
 ## Taumeln nach einem Treffer (z. B. Schneeball): so lange (s) keine Steuerung und kein Sprung.
 var stagger_left := 0.0
+## Läuft gerade eine eigene Aktion (z. B. "Kick" aus kick_attack.gd), zeigt update_animation
+## diesen Zustand statt Stehen/Gehen.
+var action_anim := ""
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var spring_arm_3d: SpringArm3D = $CameraPivot/SpringArm3D
@@ -96,6 +99,10 @@ func _ready() -> void:
 	var spin := preload("res://scripts/spin_attack.gd").new()
 	spin.name = "Wirbel"
 	add_child(spin)
+	# Tritt (Taste V / L1)
+	var kick := preload("res://scripts/kick_attack.gd").new()
+	kick.name = "Tritt"
+	add_child(kick)
 	
 func _unhandled_input(event: InputEvent) -> void:	
 	if event is InputEventMouseMotion:
@@ -475,6 +482,8 @@ func update_animation() -> void:
 		target_state = VINE_ANIM
 	elif current_vine or not is_on_floor():
 		target_state = "Jump_with_Arms_Open"
+	elif action_anim != "":
+		target_state = action_anim
 	elif Vector2(velocity.x, velocity.z).length() > 0.1:
 		target_state = SNEAK_WALK_ANIM if is_sneaking else "Walking"
 	else:

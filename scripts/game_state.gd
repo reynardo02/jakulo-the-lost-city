@@ -165,7 +165,7 @@ const NOTES := {
 	},
 	"ice_wraith": {
 		"title": "Eiswichte",
-		"text": "Sie stecken in den Eissäulen und brechen heraus, wenn man nahe kommt. Langsam, aber vor jedem Hieb holen sie aus: dann zurück! Schlinge und Dynamit betäuben sie nur. Erst der Pickel-Wirbel sprengt den Panzer ab, ein zweiter zerschlägt sie.",
+		"text": "Sie stecken in den Eissäulen und brechen heraus, wenn man nahe kommt. Langsam, aber vor jedem Hieb holen sie aus: dann zurück! Schlinge und Dynamit betäuben sie nur. Vor dem Hieb und bevor sie Eiszapfen werfen, zeigt ein roter Ring, wo es einschlägt: raus da! Schlinge und Dynamit betäuben sie nur. Drei Tritte (V, Controller: L1) zerschlagen einen Eiswicht, am besten, während er sich nach dem Hieb aufrichtet. Der Pickel-Wirbel schafft es mit einem Treffer.",
 	},
 	"lost_city_story": {
 		"title": "Die verlorene Stadt",
@@ -237,6 +237,7 @@ const ACTION_LABELS := {
 	"sling": ["F", "R2"],
 	"dynamite": ["G", "R1"],
 	"ice_axe": ["R", "R3"],
+	"kick": ["V", "L1"],
 }
 
 var _hud_label: Label

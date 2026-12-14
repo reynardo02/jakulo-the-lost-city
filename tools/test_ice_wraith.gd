@@ -38,7 +38,7 @@ func _run() -> void:
 	var player := scene.get_node("Player") as CharacterBody3D
 	var w0 := scene.get_node("Eiswicht0")
 	await _frames(3)
-	_check(scene.get_tree().get_nodes_in_group("ice_wraith").size() == 4, "vier Eiswichte im Level")
+	_check(scene.get_tree().get_nodes_in_group("ice_wraith").size() == 5, "fünf Eiswichte im Level")
 	_check(not w0.is_awake(), "Eiswicht 0 schläft in der Säule")
 	var col := scene.get_node("Eissaeule0") as StaticBody3D
 
@@ -106,40 +106,117 @@ func _run() -> void:
 	await create_timer(3.3).timeout
 	_check(w0.is_awake() and w0.state != w0.State.STUNNED, "nach 3 s wieder wach")
 
-	# Zwei Wirbel zerschlagen ihn (Eiswicht und Spieler stehen still, damit nur der Wirbel zählt)
+	# Ein Wirbel zerschlägt ihn (Eiswicht und Spieler stehen still, damit nur der Wirbel zählt)
 	w0.set_physics_process(false)
 	player.set_physics_process(false)
 	player.global_position = w0.global_position + Vector3(-1.3, 0.0, 0.0)
-	var coins_before: int = state.coins
-	for n in scene.get_children():
-		if n.get_script() == load("res://scripts/coin.gd"):
-			coins_before += 1
+	var coins_before := _coins(scene, state)
 	var spin := player.get_node("Wirbel")
 	_check(spin.start_spin(), "Wirbel startet")
 	await create_timer(0.8).timeout
-	_check(not w0.shell and is_instance_valid(w0), "erster Wirbel: Panzer ab")
+	_check(not is_awake_safe(w0), "ein Wirbel-Treffer reicht")
+	w0.set_physics_process(true)
 	await create_timer(1.6).timeout
-	_check(spin.start_spin(), "zweiter Wirbel startet")
-	await create_timer(1.0).timeout
-	var coins_after: int = state.coins
-	for n in scene.get_children():
-		if n.get_script() == load("res://scripts/coin.gd") and not n.collected:
-			coins_after += 1
-	_check(not is_instance_valid(w0) or w0.state == w0.State.DEAD, "zweiter Wirbel: zerschlagen")
-	_check(coins_after == coins_before + 2, "zwei Münzen fallen (%d -> %d)" % [coins_before, coins_after])
+	_check(not is_instance_valid(w0) or w0.state == w0.State.DEAD, "zerschlagen")
+	_check(_coins(scene, state) == coins_before + 2, "zwei Münzen fallen")
 	player.set_physics_process(true)
 
-	# höchstens drei wach
+	# Drei Tritte zerschlagen einen Eiswicht (Eiswicht 1 auf dem Gletscher)
+	var w1 := scene.get_node("Eiswicht1")
+	player.global_position = w1.global_position + Vector3(0.0, 0.1, 6.0)
+	await _frames(5)
+	w1.emerge()
+	await create_timer(1.0).timeout
+	w1.set_physics_process(false)
+	player.global_position = w1.global_position + Vector3(0.0, 0.1, 1.3)
+	await _frames(40)
+	var kick := player.get_node("Tritt")
+	coins_before = _coins(scene, state)
+	_check(kick.start_kick(), "Tritt startet")
+	var tree := player.get("animation_tree") as AnimationTree
+	await create_timer(0.3).timeout
+	var playback = tree.get("parameters/playback")
+	_check(playback.get_current_node() == "Kick", "Meshy-Tritt läuft im AnimationTree")
+	await create_timer(0.5).timeout
+	_check(w1.health == 2 and w1.state == w1.State.HIT, "erster Tritt: Panzer bricht, er taumelt")
+	await create_timer(0.6).timeout
+	_check(kick.start_kick(), "zweiter Tritt")
+	await create_timer(1.2).timeout
+	_check(w1.health == 1, "zweiter Tritt trifft")
+	_check(kick.start_kick(), "dritter Tritt")
+	await create_timer(0.9).timeout
+	_check(w1.state == w1.State.DYING, "dritter Tritt: er stürzt")
+	w1.set_physics_process(true)
+	await create_timer(1.5).timeout
+	_check(not is_instance_valid(w1) or w1.state == w1.State.DEAD, "nach dem Sturz zersprungen")
+	_check(_coins(scene, state) == coins_before + 2, "zwei Münzen fallen nach den Tritten")
+
+	# Beim Ausholen hilft kein Tritt: der Schlag kommt trotzdem
+	var w2 := scene.get_node("Eiswicht2")
+	player.global_position = w2.global_position + Vector3(0.0, 0.1, 6.0)
+	await _frames(5)
+	w2.emerge()
+	await create_timer(1.0).timeout
+	player.global_position = w2.global_position + Vector3(0.0, 0.1, 1.4)
+	for i in 120:
+		await physics_frame
+		if w2.state == w2.State.WINDUP:
+			break
+	_check(w2.state == w2.State.WINDUP, "Eiswicht 2 holt aus")
+	w2.kick_hit(player.global_position)
+	_check(w2.state == w2.State.WINDUP and w2.health == 2, "Tritt beim Ausholen: Schaden, aber kein Taumeln")
+	lives = state.lives
+	await create_timer(1.4).timeout
+	_check(state.lives == lives - 1, "der Schlag trifft trotzdem")
+
+	# Eiszapfen auf Abstand: Ring, Treffer bei Stillstand
+	var w3 := scene.get_node("Eiswicht3")
+	player.global_position = w3.global_position + Vector3(0.0, 0.1, 6.5)
+	await _frames(5)
+	w3.emerge()
+	player.set_physics_process(false)
+	var thrown := false
+	for i in 400:
+		await physics_frame
+		if w3.state == w3.State.THROW:
+			thrown = true
+			break
+	_check(thrown, "Eiswicht 3 wirft auf Abstand")
+	var ring_found := false
+	for n in scene.get_children():
+		if n.name.begins_with("Zielring"):
+			ring_found = true
+	_check(ring_found, "roter Ring zeigt, wo der Eiszapfen einschlägt")
+	lives = state.lives
+	await create_timer(1.8).timeout
+	_check(state.lives == lives - 1, "wer im Ring stehen bleibt, wird getroffen")
+	player.set_physics_process(true)
+
+	# fünf Eiswichte, in Spielernähe höchstens drei wach
+	_check(scene.get_tree().get_nodes_in_group("ice_wraith").size() >= 2, "Eiswichte übrig")
+	_check(scene.has_node("Eiswicht4"), "auch die letzte Säule hat einen Eiswicht")
 	var all := scene.get_tree().get_nodes_in_group("ice_wraith")
+	player.global_position = Vector3(0, 16.2, -128)
+	await _frames(5)
 	for w in all:
-		if is_instance_valid(w) and not w.is_awake():
+		if is_instance_valid(w) and not w.is_awake() and w.state == w.State.DORMANT:
 			w.emerge()
 	await create_timer(1.0).timeout
-	player.global_position = Vector3(0, 16.2, -116)
-	await _frames(10)
 	var awake := 0
 	for w in scene.get_tree().get_nodes_in_group("ice_wraith"):
-		if w.is_awake():
+		if w.is_awake() and (w as Node3D).global_position.distance_to(player.global_position) < 20.0:
 			awake += 1
-	_check(awake <= 3, "höchstens drei wach (%d)" % awake)
+	_check(awake <= 3, "höchstens drei in der Nähe wach (%d)" % awake)
 	quit(1 if _failed else 0)
+
+
+func is_awake_safe(w: Node) -> bool:
+	return is_instance_valid(w) and w.is_awake()
+
+
+func _coins(scene: Node, state: Node) -> int:
+	var n: int = state.coins
+	for c in scene.get_children():
+		if c.get_script() == load("res://scripts/coin.gd") and not c.collected:
+			n += 1
+	return n
