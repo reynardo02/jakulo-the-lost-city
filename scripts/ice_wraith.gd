@@ -11,6 +11,11 @@ extends CharacterBody3D
 signal defeated
 
 const MODEL_GLB := "res://assets/level6/eiswicht.glb"
+## Gehanimation aus dem Meshy-Rig (nur Skelett), wird in den AnimationPlayer des Modells kopiert.
+const WALK_GLB := "res://assets/level6/eiswicht_gehen.glb"
+## Meshy "Charged Ground Slam": die Fäuste treffen den Boden nach 1,85 s. Sie wird so schnell
+## abgespielt, dass der Aufschlag genau am Ende des Ausholens liegt.
+const SLAM_IMPACT := 1.85
 const COIN_SCENE := "res://scenes/coin.tscn"
 const SHARD_COLOR := Color(0.75, 0.9, 1.0)
 const CRACK := preload("res://assets/music/sounds/stone_hit.wav")
@@ -302,8 +307,21 @@ func stun() -> void:
 # ---------- Optik ----------
 
 func _play(anim: String) -> void:
-	if _anim and anim != "" and _anim.current_animation != anim:
-		_anim.play(anim, 0.2)
+	if _anim == null:
+		return
+	if anim == "" or anim == _anim_idle and _anim_idle == _anim_walk:
+		# kein eigenes Stehen: Gehen anhalten
+		if _anim_walk != "" and (_anim.current_animation != _anim_walk or _anim.speed_scale != 0.0):
+			_anim.play(_anim_walk, 0.3)
+			_anim.speed_scale = 0.0
+		return
+	if _anim.current_animation == anim and _anim.speed_scale != 0.0:
+		return
+	_anim.speed_scale = 1.0
+	if anim == _anim_attack:
+		_anim.play(anim, 0.15, SLAM_IMPACT / maxf(windup_time, 0.1))
+	else:
+		_anim.play(anim, 0.25)
 
 
 func _set_tint(color: Color) -> void:
@@ -367,14 +385,33 @@ func _build_model() -> void:
 					_anim_attack = anim_name
 				elif lower.contains("idle") and _anim_idle == "":
 					_anim_idle = anim_name
-			for anim_name in [_anim_walk, _anim_idle]:
-				if anim_name != "":
-					_anim.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+			_add_walk()
+			if _anim_idle == "":
+				_anim_idle = _anim_walk
+			if _anim_walk != "":
+				_anim.get_animation(_anim_walk).loop_mode = Animation.LOOP_LINEAR
 	else:
 		_fallback = true
 		_model = _fallback_model()
 	_model.name = "Modell"
 	add_child(_model)
+
+
+## Holt die Gehanimation aus WALK_GLB (gleiches Rig, gleiche Spurpfade).
+func _add_walk() -> void:
+	if _anim_walk != "" or not ResourceLoader.exists(WALK_GLB):
+		return
+	var walk_scene := (load(WALK_GLB) as PackedScene).instantiate()
+	var players := walk_scene.find_children("*", "AnimationPlayer", true, false)
+	if not players.is_empty():
+		var src := players[0] as AnimationPlayer
+		var names := src.get_animation_list()
+		if not names.is_empty():
+			var lib := AnimationLibrary.new()
+			lib.add_animation(&"walk", src.get_animation(names[0]).duplicate())
+			_anim.add_animation_library(&"eiswicht", lib)
+			_anim_walk = "eiswicht/walk"
+	walk_scene.free()
 
 
 ## Eisbrocken-Figur aus Grundformen, solange das Meshy-Modell fehlt.

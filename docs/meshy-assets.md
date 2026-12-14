@@ -497,3 +497,11 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
   - Prompt: old mountain shaman, full body standing, thick grey fur coat with hood down, long white braided beard, weathered face, bone and tooth necklace, leather belts with small pouches, holding a carved wooden staff with feathers and a blue crystal on top, fur boots, stylized realistic adventure game character (der Stab fiel durch die A-Pose weg)
   - Texturprompt: old mountain shaman: thick grey and brown wolf fur coat, white braided beard, tanned weathered skin, bone and wolf tooth necklace, dark brown leather belts and pouches, fur boots, muted earthy colors with small red and blue painted patterns
 - Nachbearbeitung: gltf-transform 4 resize 1024, Farbe JPEG (keine Quantisierung, Skin bleibt). 6,9 MB. Ablage `assets/level6/schamane.glb` mit Idle-Animation, gesetzt von `tools/act2/build_act2.gd` (Knoten "Schamane", Skript `scripts/shaman.gd`).
+
+## Eiswicht (Level 6, Gegner)
+
+- 2026-12-14, für PR 29 (Level-6-Ausbau Teil 4). Meshy CLI 0.4.0. Vorschau 20, Refine 10 (Textur 2k), Remesh 5 (auf 20 000), Rig 5 (mit Gehen), Animation 3 Credits. Rest danach 1204.
+- Vorschau `01a27393-8e5a-7765-a360-ad45de0f7520` (A-Pose), Refine `01a273a3-f5c9-73dd-af9d-0cd3df3f91de`, Remesh `01a273a5-0154-7628-a24c-a37d0c4e342e`, Rig `01a273a5-8f9f-76ff-8baf-e2cc7cb7564d`, Animation `01a273a6-08d0-70d9-aa88-cb5d4a913225` (action 127 "Charged Ground Slam").
+  - Prompt: ice golem creature about 2 meters tall, humanoid body built from jagged blue glacier ice chunks and packed snow, glowing pale cyan core in the chest, heavy fists of ice, small head with two glowing eyes, frost crystals on shoulders, standing, stylized fantasy game enemy
+  - Texturprompt: translucent pale blue glacier ice with white frost and packed snow in the cracks, darker deep blue ice in the core, glowing cyan crystal in the chest and two glowing cyan eyes
+- Dateien: `assets/level6/eiswicht.glb` (Mesh, Rig, Schlag; gltf-transform resize 1024, Farbe JPEG, 5,9 MB) und `assets/level6/eiswicht_gehen.glb` (nur Skelett mit Gehanimation aus dem Rig, 88 KB). `scripts/ice_wraith.gd` kopiert das Gehen in den AnimationPlayer und spielt den Schlag so schnell, dass der Aufschlag (1,85 s) am Ende des Ausholens liegt.
