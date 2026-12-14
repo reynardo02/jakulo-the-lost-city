@@ -4,6 +4,7 @@ python tools/generate_foley.py                 # alles
 python tools/generate_foley.py --foley-only    # nur die 24 Schritt-/Landeclips
 python tools/generate_foley.py --stones-only   # Schritte + Steinwurf der Affen
 python tools/generate_foley.py --bird-only     # nur Schneegeier (Schrei, Schneeball-Aufprall)
+python tools/generate_foley.py --wraith-only   # nur Eiswicht (Knurren beim Ausholen, Bodenschlag)
 """
 from pathlib import Path
 import math
@@ -205,6 +206,36 @@ def bird_effects():
     effect('snow_thump', .3, thump, 43)
 
 
+def wraith_effects():
+    """Ice wraith (level 6): rising grinding growl while it winds up, heavy ice slam on impact."""
+    grind, rumble = Biquad('band', 420, 1.5), Biquad('low', 160)
+
+    def growl(t, rng):
+        k = min(t / 1.2, 1.0)
+        # low voice rising from 55 to 85 Hz, roughened by creaking ice
+        phase = math.tau * (55 * t + 12.5 * t * t) + 1.5 * math.sin(t * 23)
+        voice = sum(math.sin(phase * h) / h for h in (1, 2, 3, 5)) * .5
+        creak = grind(rng.uniform(-1, 1)) * (.5 + .5 * math.sin(math.tau * 9 * t) ** 8) * 1.4
+        env = min(1.0, t / .15) * (.45 + .55 * k) * min(1.0, (1.3 - t) / .1)
+        return (voice + creak + rumble(rng.uniform(-1, 1)) * .8) * env
+    effect('wraith_growl', 1.3, growl, 51)
+
+    boom, crack, debris = Biquad('low', 120), Biquad('band', 2600, 1.1), Biquad('band', 5200, 2.0)
+
+    def slam(t, rng):
+        n = rng.uniform(-1, 1)
+        body = boom(n) * 5.0 * min(1.0, t / .003) * math.exp(-t / .18)
+        thud = math.sin(math.tau * 48 * t * (1 - t)) * math.exp(-t / .12) * .9
+        shatter = crack(n) * .7 * math.exp(-t / .05)
+        tinkle = 0.0
+        for at, f in [(.09, 3100), (.14, 4300), (.2, 3700), (.27, 5100), (.35, 2900), (.42, 4700)]:
+            dt = t - at
+            if 0 <= dt < .05:
+                tinkle += .18 * math.sin(math.tau * f * dt) * math.exp(-dt / .012)
+        return body + thud + shatter + debris(n) * .12 * math.exp(-t / .3) + tinkle
+    effect('wraith_slam', .8, slam, 53)
+
+
 def write(name, seconds, sample):
     rng = random.Random(731)
     data = bytearray()
@@ -222,6 +253,9 @@ if __name__ == "__main__":
     if '--bird-only' in sys.argv:
         bird_effects()
         sys.exit(0)
+    if '--wraith-only' in sys.argv:
+        wraith_effects()
+        sys.exit(0)
     for surface in ['earth', 'wood', 'stone', 'water']:
         for variant in range(3):
             foley(surface, variant)
@@ -232,5 +266,6 @@ if __name__ == "__main__":
     if '--stones-only' in sys.argv:
         sys.exit(0)
     bird_effects()
+    wraith_effects()
     write("jungle_call", 1.4, lambda t, r: math.sin(math.tau*(1600*t+95*math.sin(t*18))) * max(0, math.sin(t*13))**8 * math.sin(math.pi*t/1.4)**2 * .14)
     write("water_flow", 4.0, lambda t, r: r.uniform(-1,1)*.18*(.75+.15*math.sin(t*3)+.1*math.sin(t*7)))

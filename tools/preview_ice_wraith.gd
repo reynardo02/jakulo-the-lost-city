@@ -20,6 +20,15 @@ func _shot(scene: Node3D, cam_pos: Vector3, look: Vector3, file: String) -> void
 	cam.queue_free()
 
 
+## Seitenblick auf Eiswicht und Spieler zugleich.
+func _side(w: Node3D, player: Node3D) -> Array:
+	var mid := (w.global_position + player.global_position) * 0.5
+	var line := player.global_position - w.global_position
+	line.y = 0.0
+	var side := line.normalized().cross(Vector3.UP)
+	return [mid + side * 4.8 + Vector3(0, 1.7, 0), mid + Vector3(0, 0.9, 0)]
+
+
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	var dir := OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "/tmp"
@@ -40,10 +49,30 @@ func _run() -> void:
 	player.set_physics_process(false)
 	state.show_message("")
 	await _shot(scene, w.global_position + Vector3(4.5, 2.0, 0.5), w.global_position + Vector3(0, 1.1, 1.0), dir + "/eiswicht_geht.png")
+	# Ausholen: Warnring füllt sich, Fäuste leuchten
 	for k in 400:
 		await physics_frame
-		if w.state == w.State.WINDUP and w.get("_timer") < 0.25:
+		if w.state == w.State.WINDUP and w.get("_timer") < 0.45:
 			break
 	state.show_message("")
-	await _shot(scene, w.global_position + Vector3(3.0, 1.6, 2.5), w.global_position + Vector3(0, 1.2, 0), dir + "/eiswicht_holt_aus.png")
+	var view := _side(w, player)
+	await _shot(scene, view[0], view[1], dir + "/eiswicht_holt_aus.png")
+	# Aufschlag mit Druckwelle
+	for k in 200:
+		await physics_frame
+		if w.state == w.State.STRIKE:
+			break
+	for k in 4:
+		await physics_frame
+	view = _side(w, player)
+	await _shot(scene, view[0], view[1], dir + "/eiswicht_schlag.png")
+	# aus Spielersicht: hinter dem Spieler, der vor ihm steht
+	for k in 200:
+		await physics_frame
+		if w.state == w.State.WINDUP and w.get("_timer") < 0.5:
+			break
+	var back: Vector3 = (player.global_position - w.global_position)
+	back.y = 0.0
+	back = back.normalized()
+	await _shot(scene, player.global_position + back * 3.2 + Vector3(0, 1.9, 0), w.global_position + Vector3(0, 1.0, 0), dir + "/eiswicht_spielersicht.png")
 	quit()

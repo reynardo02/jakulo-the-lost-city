@@ -56,6 +56,8 @@ func _run() -> void:
 	await create_timer(1.5).timeout
 	var moved: float = (w0.global_position - start).length()
 	_check(moved > 0.6 and moved < 2.5, "geht langsam auf den Spieler zu (%.1f m)" % moved)
+	var anim := w0.get("_anim") as AnimationPlayer
+	_check(anim != null and anim.current_animation == "eiswicht/walk" and anim.get_playing_speed() > 0.5, "Gehanimation läuft beim Gehen")
 
 	# Hieb: steht man still in seiner Reichweite, trifft er
 	player.global_position = w0.global_position + Vector3(-1.5, 0.1, 1.5)
@@ -75,14 +77,26 @@ func _run() -> void:
 		if w0.state == w0.State.WINDUP:
 			break
 	_check(w0.state == w0.State.WINDUP, "holt vor dem Hieb aus")
+	_check(String(anim.current_animation).contains("Slam") and anim.get_playing_speed() > 0.5, "Schlaganimation läuft beim Ausholen")
+	var ring := w0.get_node_or_null("Warnring") as Node3D
+	_check(ring != null and ring.visible, "roter Warnring am Boden zeigt den Aufschlag")
 	await create_timer(0.4).timeout
 	player.global_position = w0.global_position + Vector3(-4.0, 0.1, 2.0)
-	await create_timer(0.9).timeout
+	await create_timer(1.2).timeout
+	_check(w0.get_node_or_null("Warnring") == null, "Warnring ist nach dem Schlag weg")
 	_check(state.lives == lives, "wer beim Ausholen zurückweicht, wird verfehlt")
 
-	# Leine: läuft nicht beliebig weit
+	# Leine: läuft nicht beliebig weit und zappelt am Rand nicht hin und her
 	player.global_position = Vector3(-3.0, 7.1, -41.0)
-	await create_timer(5.0).timeout
+	var model := w0.get_node("Modell") as Node3D
+	var last_rot := model.rotation.y
+	var jumps := 0
+	for i in 300:
+		await physics_frame
+		if absf(angle_difference(model.rotation.y, last_rot)) > 0.3:
+			jumps += 1
+		last_rot = model.rotation.y
+	_check(jumps == 0, "dreht sich gleichmäßig, kein Umspringen am Rand (%d)" % jumps)
 	var away: float = Vector2(w0.global_position.x - start.x, w0.global_position.z - start.z).length()
 	_check(away < 4.5, "bleibt in der Nähe seiner Säule (%.1f m)" % away)
 
