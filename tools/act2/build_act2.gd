@@ -1085,7 +1085,7 @@ func _captain_cutscene(root: Node3D) -> void:
 
 func _level_6() -> Node3D:
 	var root := _level_root("Level6", "res://scripts/level_6_flow.gd")
-	root.set("villager", NodePath("Dorfbewohner"))
+
 	root.set("captain", NodePath("Kapitaen"))
 	_env(root, Color(0.62, 0.72, 0.82), 0.45, Color(0.75, 0.82, 0.9), 0.85)
 	_pass_sky(root)
@@ -1501,7 +1501,7 @@ func _aussicht(root: Node) -> void:
 	# Kante zum Tal: niedriger Schneewall, darüber eine unsichtbare Grenze (Blick bleibt frei)
 	_slab(root, "AussichtRand", Vector3(0, VISTA_Y + 0.4, VISTA_Z1 - 0.2), Vector3(16.6, 0.8, 0.4), "stone", SNOW)
 	_collider_only(root, "AussichtGrenze", Vector3(0, VISTA_Y + 2.5, VISTA_Z1 - 0.2), Vector3(16.6, 5.0, 0.4))
-	_character(root, "Dorfbewohner", Vector3(2, VISTA_Y, -162), "res://assets/village/villager.glb", Vector3(0, 160, 0), 1.7)
+
 	_character(root, "Kapitaen", Vector3(-2, VISTA_Y, -162), "res://assets/prolog/captain.glb", Vector3(0, 200, 0), 1.8)
 	var vista := _area_box(root, "AussichtTrigger", Vector3(0, VISTA_Y + 1.0, -160), Vector3(8, 3, 3), "res://scripts/cutscene_trigger.gd")
 	vista.set("cutscene", NodePath("../AussichtCutscene"))

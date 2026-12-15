@@ -146,7 +146,7 @@ func _test_player_torch() -> void:
 	await process_frame
 	check(torch.global_position.distance_to(player.global_position) < 0.01, "Level 4: Fackel folgt dem Spieler")
 	var flame := torch.get_node("Flame") as OmniLight3D
-	check(not flame.shadow_enabled and flame.omni_range >= 12.0 and flame.light_energy >= 4.0, "Level 4: Fackel hell, mindestens 12 m, ohne Schatten")
+	check(not flame.shadow_enabled and flame.omni_range >= 12.0 and absf(flame.light_energy - 2.9) <= 0.15, "Level 4: gedimmte Fackel, mindestens 12 m, ohne Schatten")
 	var lanterns := 0
 	for node in level.get_children():
 		if node.scene_file_path == "res://scenes/props/wall_lantern.tscn":

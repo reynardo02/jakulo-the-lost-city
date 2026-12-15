@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bw3s2javy4sg7"]
 
+[ext_resource type="PackedScene" path="res://assets/props/field_chest.glb" id="field_prop"]
 [ext_resource type="PackedScene" uid="uid://cyw33xglxj6iy" path="res://assets/terrain/ground_straight.glb" id="1_bswci"]
 [ext_resource type="PackedScene" uid="uid://de86yrwk74jjy" path="res://assets/terrain/Meshy_AI_Verdant_Jungle_Cube_1025140322_texture.glb" id="2_7nomh"]
 [ext_resource type="PackedScene" uid="uid://cufwcecohu6p1" path="res://scenes/player.tscn" id="2_bswci"]
@@ -2269,3 +2270,7 @@ transform = Transform3D(-2.8212997e-07, 0, -1, 0, 1, 0, 1, 0, -2.8212997e-07, -4
 script = ExtResource("polish_ambience")
 
 [editable path="KillZone2"]
+
+[node name="Ruinenlager" parent="Umgebung" instance=ExtResource("field_prop")]
+position = Vector3(45, 0, -113)
+rotation = Vector3(0, -0.42, 0)

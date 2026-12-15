@@ -20,6 +20,10 @@ extends Node
 ## Beispiele: scripts/sling_rope_log.gd, sling_trigger.gd, scared_animal.gd, wasp_nest.gd und
 ## die Krokodile (betäubt).
 
+const CARRIED := preload("res://scripts/carried_prop.gd")
+const SLING_MODEL := preload("res://assets/props/scout_sling.glb")
+var _hand: CARRIED
+
 const ITEM := "sling"
 const GROUP := "sling_target"
 const RANGE := 28.0          ## m, maximale Entfernung vom Spieler zum Ziel
@@ -79,6 +83,14 @@ func _process(delta: float) -> void:
 # ---------- Zielmodus ----------
 
 func _start_aiming() -> void:
+	var player := _player()
+	if player and not is_instance_valid(_hand):
+		var sk := player.find_child("Skeleton3D", true, false) as Skeleton3D
+		if sk and sk.find_bone("mixamorig_LeftHand") >= 0:
+			_hand = CARRIED.new()
+			_hand.equip(player, sk, true, SLING_MODEL.instantiate(), 0.065, 1.0)
+	if is_instance_valid(_hand):
+		_hand.show_item(true)
 	is_aiming = true
 	GameState.show_message("")   # Hinweise in der Bildmitte würden das Fadenkreuz verdecken
 	_camera = get_viewport().get_camera_3d()
@@ -92,6 +104,8 @@ func _stop_aiming() -> void:
 	if not is_aiming:
 		return
 	is_aiming = false
+	if is_instance_valid(_hand):
+		_hand.show_item(false)
 	_ui.visible = false
 	if is_instance_valid(_camera):
 		_tween_fov(_camera_fov)

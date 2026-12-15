@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://sc13ykv5fhnb"]
 
+[ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_prop"]
 [ext_resource type="PackedScene" uid="uid://cufwcecohu6p1" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://dxlc4tf0dlt84" path="res://assets/terrain/Meshy_AI_Sapphire_Water_Block_1025143846_texture.glb" id="3_water"]
 [ext_resource type="PackedScene" path="res://scenes/animals/crocodile_stepping_stone.tscn" id="4_croc"]
@@ -3652,3 +3653,8 @@ Vielleicht weiß der Gefangene im Käfig mehr."
 
 [node name="JungleAmbience" type="Node3D" parent="." unique_id=2065516171]
 script = ExtResource("polish_ambience")
+
+[node name="Feldpost_village" parent="." instance=ExtResource("field_prop")]
+position = Vector3(-6, 0, -197)
+rotation = Vector3(0, 0.7, 0)
+note_id = "letter_village"

@@ -1,47 +1,40 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://du2nvpdbot24l"]
 
-[ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_letter"]
-[ext_resource type="Script" path="res://scripts/level_6_flow.gd" id="1_jh518"]
-[ext_resource type="Script" path="res://scripts/music_filter.gd" id="2_ho0nc"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_jblwk"]
-[ext_resource type="Script" path="res://scripts/player.gd" id="4_lelv0"]
-[ext_resource type="Shader" path="res://assets/level6/snow.gdshader" id="5_qynrr"]
-[ext_resource type="Script" path="res://scripts/item_pickup.gd" id="6_88sgp"]
+[ext_resource type="Script" uid="uid://b64lgpqstge5s" path="res://scripts/level_6_flow.gd" id="1_jh518"]
+[ext_resource type="Script" uid="uid://de51uw1r331u6" path="res://scripts/music_filter.gd" id="2_ho0nc"]
+[ext_resource type="PackedScene" uid="uid://cufwcecohu6p1" path="res://scenes/player.tscn" id="3_jblwk"]
+[ext_resource type="Shader" uid="uid://dy65v3152lxkt" path="res://assets/level6/snow.gdshader" id="5_qynrr"]
+[ext_resource type="Script" uid="uid://jmfgl2xu4du8" path="res://scripts/item_pickup.gd" id="6_88sgp"]
 [ext_resource type="PackedScene" path="res://scenes/props/ice_axe.tscn" id="7_4d6mu"]
-[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="8_jberm"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="9_7g0up"]
-[ext_resource type="Script" path="res://scripts/checkpoint.gd" id="10_osq7y"]
-[ext_resource type="Script" path="res://scripts/wind_gust.gd" id="11_e1ou4"]
-[ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="12_apg4w"]
-[ext_resource type="Script" path="res://scripts/ice_wall.gd" id="13_y1lcf"]
-[ext_resource type="Shader" path="res://assets/level6/ice.gdshader" id="14_dtcg2"]
-[ext_resource type="Script" path="res://scripts/ice_wraith.gd" id="15_axo06"]
-[ext_resource type="PackedScene" path="res://assets/level3/jewel_t2.glb" id="16_ny685"]
+[ext_resource type="Script" uid="uid://dgmr6h6tm4dup" path="res://scripts/wind_gust.gd" id="11_e1ou4"]
+[ext_resource type="PackedScene" uid="uid://cqfdaju44jicc" path="res://scenes/coin.tscn" id="12_apg4w"]
+[ext_resource type="Script" uid="uid://b3b8310w56nyd" path="res://scripts/ice_wall.gd" id="13_y1lcf"]
+[ext_resource type="Shader" uid="uid://cginrwvohebvx" path="res://assets/level6/ice.gdshader" id="14_dtcg2"]
+[ext_resource type="Script" uid="uid://dwfhlspco8pjr" path="res://scripts/ice_wraith.gd" id="15_axo06"]
+[ext_resource type="PackedScene" uid="uid://daufd5kw6typr" path="res://assets/level3/jewel_t2.glb" id="16_ny685"]
 [ext_resource type="PackedScene" path="res://scenes/brunnen.tscn" id="17_vag4k"]
-[ext_resource type="Script" path="res://scripts/brunnen.gd" id="18_iltdc"]
-[ext_resource type="Script" path="res://scripts/shaman.gd" id="20_2k6eu"]
-[ext_resource type="PackedScene" path="res://assets/level6/schamane.glb" id="21_0rowm"]
-[ext_resource type="Script" path="res://scripts/kill_zone.gd" id="22_e3k1r"]
-[ext_resource type="PackedScene" path="res://assets/village/villager.glb" id="23_7uy65"]
-[ext_resource type="PackedScene" path="res://assets/prolog/captain.glb" id="24_o5p8o"]
-[ext_resource type="Script" path="res://scripts/cutscene_trigger.gd" id="25_vhs4m"]
-[ext_resource type="Script" path="res://scripts/cutscene.gd" id="25_cutsc"]
-[ext_resource type="PackedScene" path="res://assets/ruins/gate_realistic.glb" id="26_d1h3c"]
-[ext_resource type="PackedScene" path="res://assets/ruins/pillar.glb" id="27_85e71"]
-[ext_resource type="PackedScene" path="res://assets/ruins/ruin_pillar_broken.glb" id="28_8ymrs"]
+[ext_resource type="Script" uid="uid://dvg8cylrfwmak" path="res://scripts/shaman.gd" id="20_2k6eu"]
+[ext_resource type="PackedScene" uid="uid://dd70ught88qi3" path="res://assets/level6/schamane.glb" id="21_0rowm"]
+[ext_resource type="Script" uid="uid://bsoi2ectd3h82" path="res://scripts/kill_zone.gd" id="22_e3k1r"]
+[ext_resource type="PackedScene" uid="uid://bp6srgmx8oeaw" path="res://assets/prolog/captain.glb" id="24_o5p8o"]
+[ext_resource type="Script" uid="uid://bgly2ai7152ko" path="res://scripts/cutscene.gd" id="25_cutsc"]
+[ext_resource type="Script" uid="uid://8u4mo6ogvkd4" path="res://scripts/cutscene_trigger.gd" id="25_vhs4m"]
+[ext_resource type="PackedScene" uid="uid://c3wvchm5cnor8" path="res://assets/ruins/gate_realistic.glb" id="26_d1h3c"]
+[ext_resource type="PackedScene" uid="uid://b0ua2evcshb8" path="res://assets/ruins/pillar.glb" id="27_85e71"]
+[ext_resource type="PackedScene" uid="uid://cj4u2bmgf7rta" path="res://assets/ruins/ruin_pillar_broken.glb" id="28_8ymrs"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="29_sm3xw"]
-[ext_resource type="Script" path="res://scripts/magic_portal.gd" id="30_k6ru8"]
-[ext_resource type="Script" path="res://scripts/snowball_bird.gd" id="31_5npx2"]
+[ext_resource type="Script" uid="uid://du73gp67iiho8" path="res://scripts/snowball_bird.gd" id="31_5npx2"]
 [ext_resource type="PackedScene" path="res://scenes/level6/pass_dressing.tscn" id="32_2d7tp"]
-[ext_resource type="Script" path="res://scripts/cave_dressing.gd" id="33_qc36n"]
 [ext_resource type="PackedScene" path="res://scenes/level6/pass_meshy.tscn" id="34_18fhr"]
-[ext_resource type="Script" path="res://scripts/pass_snow.gd" id="35_normp"]
-[ext_resource type="Script" path="res://scripts/shaman_hints.gd" id="36_shint"]
-[ext_resource type="Script" path="res://scripts/blast_wall.gd" id="37_blast"]
+[ext_resource type="Script" uid="uid://dso1c7cp6ijbq" path="res://scripts/pass_snow.gd" id="35_normp"]
+[ext_resource type="Script" uid="uid://du826ubyklt1u" path="res://scripts/shaman_hints.gd" id="36_shint"]
+[ext_resource type="Script" uid="uid://16432ubut15s" path="res://scripts/blast_wall.gd" id="37_blast"]
 [ext_resource type="Material" path="res://assets/cave/blast_rubble.tres" id="38_rubble"]
 [ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_sprengpfropfen.res" id="39_plug"]
 [ext_resource type="PackedScene" path="res://scenes/props/cave_boulders.tscn" id="40_boulders"]
 [ext_resource type="PackedScene" path="res://scenes/props/cave_floor_rubble.tscn" id="41_rest"]
+[ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_letter"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_j2nue"]
 sky_top_color = Color(0.36, 0.52, 0.74, 1)
@@ -72,13 +65,13 @@ size = Vector3(6, 0.5, 6)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_t65u8"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_ubgfj"]
 material = SubResource("ShaderMaterial_t65u8")
@@ -90,13 +83,13 @@ size = Vector3(0.35, 0.4, 6)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_uaoku"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_4xcxt"]
 material = SubResource("ShaderMaterial_uaoku")
@@ -115,13 +108,13 @@ size = Vector3(6, 0.5, 10)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6kf11"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_1n3e4"]
 material = SubResource("ShaderMaterial_6kf11")
@@ -133,13 +126,13 @@ size = Vector3(0.35, 0.4, 10)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sgij1"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_uoxb1"]
 material = SubResource("ShaderMaterial_sgij1")
@@ -158,13 +151,13 @@ size = Vector3(6, 0.5, 10)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dr2fx"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_wxn6g"]
 material = SubResource("ShaderMaterial_dr2fx")
@@ -176,13 +169,13 @@ size = Vector3(0.35, 0.4, 10)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2ftpe"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_5yamp"]
 material = SubResource("ShaderMaterial_2ftpe")
@@ -201,13 +194,13 @@ size = Vector3(6, 0.45, 8.062258)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_20sk6"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_sc6vp"]
 material = SubResource("ShaderMaterial_20sk6")
@@ -219,13 +212,13 @@ size = Vector3(6, 0.45, 8.062258)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_m86tp"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_gyi6b"]
 material = SubResource("ShaderMaterial_m86tp")
@@ -254,13 +247,13 @@ size = Vector3(6, 0.5, 8)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hee6y"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_fqrri"]
 material = SubResource("ShaderMaterial_hee6y")
@@ -272,13 +265,13 @@ size = Vector3(0.35, 0.4, 8)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wcboa"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_gao0t"]
 material = SubResource("ShaderMaterial_wcboa")
@@ -297,10 +290,10 @@ size = Vector3(6.6, 2.2, 2.2)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4lxw5"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_f1b0a"]
 material = SubResource("ShaderMaterial_4lxw5")
@@ -315,13 +308,13 @@ size = Vector3(8, 0.5, 12)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_aheh8"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_pddsv"]
 material = SubResource("ShaderMaterial_aheh8")
@@ -333,13 +326,13 @@ size = Vector3(0.35, 0.4, 12)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_51tvr"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_knaqv"]
 material = SubResource("ShaderMaterial_51tvr")
@@ -358,10 +351,10 @@ size = Vector3(1.4, 3.2, 1.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_toir6"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_wkoph"]
 material = SubResource("ShaderMaterial_toir6")
@@ -376,13 +369,13 @@ size = Vector3(7, 0.45, 14.080128)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_0syfp"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_rflvp"]
 material = SubResource("ShaderMaterial_0syfp")
@@ -394,13 +387,13 @@ size = Vector3(7, 0.5, 3.5)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8osh6"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_qpwwx"]
 material = SubResource("ShaderMaterial_8osh6")
@@ -418,13 +411,13 @@ size = Vector3(4.4, 0.5, 12)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_316nt"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_xg7ha"]
 material = SubResource("ShaderMaterial_316nt")
@@ -436,13 +429,13 @@ size = Vector3(0.35, 0.4, 12)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_0e42i"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_wwap8"]
 material = SubResource("ShaderMaterial_0e42i")
@@ -461,13 +454,13 @@ size = Vector3(4, 0.45, 10.111875)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_nqi31"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_dgvfo"]
 material = SubResource("ShaderMaterial_nqi31")
@@ -479,13 +472,13 @@ size = Vector3(5.3, 0.45, 6.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_av7hy"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_yj1mq"]
 material = SubResource("ShaderMaterial_av7hy")
@@ -497,13 +490,13 @@ size = Vector3(4.4, 0.5, 1.9)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xr5d0"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_u67i7"]
 material = SubResource("ShaderMaterial_xr5d0")
@@ -515,10 +508,10 @@ size = Vector3(5, 2.2, 2.2)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ist0t"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_pyy1v"]
 material = SubResource("ShaderMaterial_ist0t")
@@ -533,13 +526,13 @@ size = Vector3(8, 0.5, 14)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_31e20"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_4484a"]
 material = SubResource("ShaderMaterial_31e20")
@@ -551,13 +544,13 @@ size = Vector3(0.35, 0.4, 14)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4g0c6"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_7xaky"]
 material = SubResource("ShaderMaterial_4g0c6")
@@ -569,6 +562,20 @@ size = Vector3(0.35, 0.4, 14)
 [sub_resource type="BoxMesh" id="BoxMesh_5esf0"]
 material = SubResource("ShaderMaterial_4g0c6")
 size = Vector3(0.35, 0.4, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_spreng"]
+size = Vector3(2.6, 2.9, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kreuz"]
+albedo_color = Color(0.78, 0.08, 0.05, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.55, 0.04, 0.02, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_kreuz"]
+material = SubResource("StandardMaterial3D_kreuz")
+size = Vector3(0.2, 1.7, 0.05)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vgihx"]
 size = Vector3(12.2, 0.5, 2.6)
@@ -695,13 +702,13 @@ size = Vector3(18, 0.5, 16)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_jagtb"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_uh23i"]
 material = SubResource("ShaderMaterial_jagtb")
@@ -713,13 +720,13 @@ size = Vector3(0.35, 0.4, 16)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ip2af"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_fk228"]
 material = SubResource("ShaderMaterial_ip2af")
@@ -738,13 +745,13 @@ size = Vector3(18, 0.5, 16.5)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_u7s0p"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_k63mr"]
 material = SubResource("ShaderMaterial_u7s0p")
@@ -756,13 +763,13 @@ size = Vector3(0.35, 0.4, 16.5)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3biww"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_bp45x"]
 material = SubResource("ShaderMaterial_3biww")
@@ -781,13 +788,13 @@ size = Vector3(18, 0.5, 19.5)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_78bb2"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_652vo"]
 material = SubResource("ShaderMaterial_78bb2")
@@ -799,13 +806,13 @@ size = Vector3(0.35, 0.4, 19.5)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_h355f"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_idecc"]
 material = SubResource("ShaderMaterial_h355f")
@@ -824,10 +831,10 @@ size = Vector3(2, 0.5, 3.7)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_soxu0"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_kaa8v"]
 material = SubResource("ShaderMaterial_soxu0")
@@ -839,13 +846,13 @@ size = Vector3(2.6, 0.5, 3.7)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gs346"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_ce6wu"]
 material = SubResource("ShaderMaterial_gs346")
@@ -857,10 +864,10 @@ size = Vector3(19.5, 7.5, 0.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_yu4dd"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_k4u3u"]
 material = SubResource("ShaderMaterial_yu4dd")
@@ -872,10 +879,10 @@ size = Vector3(19.5, 7.5, 0.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kgmbj"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_7gbm5"]
 material = SubResource("ShaderMaterial_kgmbj")
@@ -890,10 +897,10 @@ size = Vector3(2, 0.5, 3.7)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_j00bq"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_xrrk6"]
 material = SubResource("ShaderMaterial_j00bq")
@@ -905,13 +912,13 @@ size = Vector3(2.6, 0.5, 3.7)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4o3xx"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_45w77"]
 material = SubResource("ShaderMaterial_4o3xx")
@@ -923,10 +930,10 @@ size = Vector3(19.5, 7.5, 0.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rrh4j"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_dndfy"]
 material = SubResource("ShaderMaterial_rrh4j")
@@ -938,10 +945,10 @@ size = Vector3(19.5, 7.5, 0.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lkbqt"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_mp4ei"]
 material = SubResource("ShaderMaterial_lkbqt")
@@ -956,10 +963,10 @@ size = Vector3(1.4, 3.2, 1.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lbvjm"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_3jl35"]
 material = SubResource("ShaderMaterial_lbvjm")
@@ -971,10 +978,10 @@ size = Vector3(1.4, 3.2, 1.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_t50ua"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_ryxkn"]
 material = SubResource("ShaderMaterial_t50ua")
@@ -986,10 +993,10 @@ size = Vector3(1.4, 3.2, 1.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_406go"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_ya7xa"]
 material = SubResource("ShaderMaterial_406go")
@@ -1001,10 +1008,10 @@ size = Vector3(1.4, 3.2, 1.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_qtqgh"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_bey5n"]
 material = SubResource("ShaderMaterial_qtqgh")
@@ -1025,10 +1032,10 @@ size = Vector3(9.599999, 2.2, 2.2)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_84f3h"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_2uc5o"]
 material = SubResource("ShaderMaterial_84f3h")
@@ -1046,10 +1053,10 @@ size = Vector3(9.599999, 2.2, 2.2)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_26wco"]
 render_priority = 0
 shader = ExtResource("14_dtcg2")
-shader_parameter/deep_color = null
-shader_parameter/surface_color = null
-shader_parameter/glow = null
-shader_parameter/bump_strength = null
+shader_parameter/deep_color = Color(0.12, 0.42, 0.68, 1)
+shader_parameter/surface_color = Color(0.62, 0.86, 0.97, 1)
+shader_parameter/glow = 0.18
+shader_parameter/bump_strength = 0.35
 
 [sub_resource type="BoxMesh" id="BoxMesh_pn246"]
 material = SubResource("ShaderMaterial_26wco")
@@ -1064,13 +1071,13 @@ size = Vector3(16, 0.5, 23.8)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_h0c0m"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_8pyr0"]
 material = SubResource("ShaderMaterial_h0c0m")
@@ -1082,13 +1089,13 @@ size = Vector3(0.35, 0.4, 23.8)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_reylq"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
 shader_parameter/darken = 0.14
-shader_parameter/bump_strength = null
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_0mglr"]
 material = SubResource("ShaderMaterial_reylq")
@@ -1107,13 +1114,13 @@ size = Vector3(16.6, 0.8, 0.4)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_i5yxn"]
 render_priority = 0
 shader = ExtResource("5_qynrr")
-shader_parameter/snow_color = null
-shader_parameter/shade_color = null
-shader_parameter/rock_color = null
-shader_parameter/frost_start_z = null
-shader_parameter/frost_end_z = null
-shader_parameter/darken = null
-shader_parameter/bump_strength = null
+shader_parameter/snow_color = Color(0.84, 0.87, 0.92, 1)
+shader_parameter/shade_color = Color(0.58, 0.67, 0.82, 1)
+shader_parameter/rock_color = Color(0.2, 0.18, 0.16, 1)
+shader_parameter/frost_start_z = 7.0
+shader_parameter/frost_end_z = -12.0
+shader_parameter/darken = 0.0
+shader_parameter/bump_strength = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_pi34g"]
 material = SubResource("ShaderMaterial_i5yxn")
@@ -1124,30 +1131,6 @@ size = Vector3(16.6, 5, 0.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wqv3l"]
 size = Vector3(8, 3, 3)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_icrnl"]
-albedo_color = Color(0.36, 0.45, 0.33, 1)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_nmjb0"]
-material = SubResource("StandardMaterial3D_icrnl")
-size = Vector2(320, 130)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_e8bn6"]
-size = Vector3(60, 2, 210)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_spreng"]
-size = Vector3(2.6, 2.9, 1.1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kreuz"]
-albedo_color = Color(0.78, 0.08, 0.05, 1)
-roughness = 0.9
-emission_enabled = true
-emission = Color(0.55, 0.04, 0.02, 1)
-emission_energy_multiplier = 0.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_kreuz"]
-material = SubResource("StandardMaterial3D_kreuz")
-size = Vector3(0.2, 1.7, 0.05)
 
 [sub_resource type="Animation" id="Animation_l6blick"]
 length = 9.0
@@ -1198,9 +1181,18 @@ _data = {
 &"cutscene": SubResource("Animation_l6blick")
 }
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_icrnl"]
+albedo_color = Color(0.36, 0.45, 0.33, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_nmjb0"]
+material = SubResource("StandardMaterial3D_icrnl")
+size = Vector2(320, 130)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e8bn6"]
+size = Vector3(60, 2, 210)
+
 [node name="Level6" type="Node3D" unique_id=1776873441]
 script = ExtResource("1_jh518")
-villager = NodePath("Dorfbewohner")
 captain = NodePath("Kapitaen")
 
 [node name="Welt" type="WorldEnvironment" parent="." unique_id=965984252]
@@ -1215,10 +1207,8 @@ shadow_enabled = true
 script = ExtResource("2_ho0nc")
 enabled_on_ready = false
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1550146983 groups=["player"] instance=ExtResource("3_jblwk")]
+[node name="Player" parent="." unique_id=1550146983 instance=ExtResource("3_jblwk")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.2, 4)
-collision_layer = 2
-script = ExtResource("4_lelv0")
 
 [node name="SchneeUnten" type="StaticBody3D" parent="." unique_id=153204991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 5)
@@ -1299,7 +1289,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.4, 0)
 mesh = SubResource("BoxMesh_g8wmb")
 
 [node name="Anstieg1" type="StaticBody3D" parent="." unique_id=1919369631]
-transform = Transform3D(1, 0, 0, 0, 0.99227786, -0.12403473, 0, 0.12403473, 0.99227786, 0, 0.27673748, -2.02790782)
+transform = Transform3D(1, 0, 0, 0, 0.99227786, -0.12403473, 0, 0.12403473, 0.99227786, 0, 0.27673748, -2.0279078)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@115" type="CollisionShape3D" parent="Anstieg1" unique_id=535024583]
@@ -1309,7 +1299,7 @@ shape = SubResource("BoxShape3D_bcf7y")
 mesh = SubResource("BoxMesh_sc6vp")
 
 [node name="Anstieg2" type="StaticBody3D" parent="." unique_id=1555826761]
-transform = Transform3D(1, 0, 0, 0, 0.99227786, -0.12403473, 0, 0.12403473, 0.99227786, 0, 1.27673748, -12.02790782)
+transform = Transform3D(1, 0, 0, 0, 0.99227786, -0.12403473, 0, 0.12403473, 0.99227786, 0, 1.2767375, -12.027907)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@117" type="CollisionShape3D" parent="Anstieg2" unique_id=1626820153]
@@ -1329,15 +1319,12 @@ message = "Zwei Eispickel aufgenommen."
 [node name="@CollisionShape3D@119" type="CollisionShape3D" parent="Eispickel" unique_id=1181864276]
 shape = SubResource("SphereShape3D_0t1tk")
 
-[node name="ice_axe" type="Node3D" parent="Eispickel" unique_id=126768400 instance=ExtResource("7_4d6mu")]
+[node name="ice_axe" parent="Eispickel" unique_id=126768400 instance=ExtResource("7_4d6mu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-script = ExtResource("8_jberm")
-glb_path = "res://assets/props/ice_axe.glb"
 extra_offsets = PackedVector3Array()
 
-[node name="l6_axt" type="Node3D" parent="." unique_id=1934969638 instance=ExtResource("9_7g0up")]
+[node name="l6_axt" parent="." unique_id=1934969638 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -12)
-script = ExtResource("10_osq7y")
 checkpoint_id = "l6_axt"
 show_marker = true
 
@@ -1474,14 +1461,13 @@ leash = 3.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_ngr5h")
 
-[node name="l6_wand1" type="Node3D" parent="." unique_id=399278054 instance=ExtResource("9_7g0up")]
+[node name="l6_wand1" parent="." unique_id=399278054 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -33)
-script = ExtResource("10_osq7y")
 checkpoint_id = "l6_wand1"
 show_marker = true
 
 [node name="Schneehang" type="StaticBody3D" parent="." unique_id=1426109546]
-transform = Transform3D(1, 0, 0, 0, 0.9943091, -0.10653312, 0, 0.10653312, 0.9943091, 0.2, 7.52628044, -49.02396995)
+transform = Transform3D(1, 0, 0, 0, 0.9943091, -0.10653312, 0, 0.10653312, 0.9943091, 0.2, 7.5262804, -49.02397)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@143" type="CollisionShape3D" parent="Schneehang" unique_id=11922868]
@@ -1525,7 +1511,7 @@ shape = SubResource("SphereShape3D_hp0lb")
 [node name="Model" type="Node3D" parent="Juwel2" unique_id=324265514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
 
-[node name="Rubin" type="Node3D" parent="Juwel2/Model" unique_id=1938526319 instance=ExtResource("16_ny685")]
+[node name="Rubin" parent="Juwel2/Model" unique_id=1938526319 instance=ExtResource("16_ny685")]
 transform = Transform3D(0.73, 0, 0, 0, 0.73, 0, 0, 0, 0.73, 0, 0.25, 0)
 
 [node name="Glow" type="OmniLight3D" parent="Juwel2" unique_id=7828544]
@@ -1561,7 +1547,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.4, 0)
 mesh = SubResource("BoxMesh_m4un3")
 
 [node name="ZumPass" type="StaticBody3D" parent="." unique_id=971630726]
-transform = Transform3D(1, 0, 0, 0, 0.98893636, -0.14834045, 0, 0.14834045, 0.98893636, 0, 9.02748932, -63.03337660)
+transform = Transform3D(1, 0, 0, 0, 0.98893636, -0.14834045, 0, 0.14834045, 0.98893636, 0, 9.02749, -63.033375)
 metadata/footstep_surface = "stone"
 
 [node name="@CollisionShape3D@155" type="CollisionShape3D" parent="ZumPass" unique_id=1514131293]
@@ -1570,9 +1556,8 @@ shape = SubResource("BoxShape3D_iup6f")
 [node name="@MeshInstance3D@156" type="MeshInstance3D" parent="ZumPass" unique_id=65553707]
 mesh = SubResource("BoxMesh_dgvfo")
 
-[node name="l6_grat" type="Node3D" parent="." unique_id=769415355 instance=ExtResource("9_7g0up")]
+[node name="l6_grat" parent="." unique_id=769415355 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -64)
-script = ExtResource("10_osq7y")
 checkpoint_id = "l6_grat"
 show_marker = true
 
@@ -1586,9 +1571,8 @@ shape = SubResource("BoxShape3D_8kaj2")
 [node name="@MeshInstance3D@158" type="MeshInstance3D" parent="NischeBoden" unique_id=184795297]
 mesh = SubResource("BoxMesh_yj1mq")
 
-[node name="Brunnen" type="Node3D" parent="." unique_id=468758071 instance=ExtResource("17_vag4k")]
+[node name="Brunnen" parent="." unique_id=468758071 instance=ExtResource("17_vag4k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 9.928, -66)
-script = ExtResource("18_iltdc")
 
 [node name="VorWand2" type="StaticBody3D" parent="." unique_id=35516389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.75, -68.85)
@@ -1661,14 +1645,13 @@ shape = SubResource("BoxShape3D_ebrfc")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.4, 0)
 mesh = SubResource("BoxMesh_5esf0")
 
-[node name="l6_wand2" type="Node3D" parent="." unique_id=7069385 instance=ExtResource("9_7g0up")]
+[node name="l6_wand2" parent="." unique_id=7069385 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, -84)
-script = ExtResource("10_osq7y")
 checkpoint_id = "l6_wand2"
 show_marker = true
 
 [node name="SprengwandSchamane" type="StaticBody3D" parent="." unique_id=2099382551]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.0, 9.7, -64.2)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 9.7, -64.2)
 script = ExtResource("37_blast")
 flag_name = "l6_schamane_gesprengt"
 half_depth = 0.75
@@ -1685,59 +1668,29 @@ transform = Transform3D(0.8372093, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 material_override = ExtResource("38_rubble")
 mesh = ExtResource("39_plug")
 
-[node name="Brocken1" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=1121710466 instance=ExtResource("40_boulders")]
+[node name="Brocken1" parent="SprengwandSchamane/Geroell" unique_id=1121710466 instance=ExtResource("40_boulders")]
 transform = Transform3D(0.649519, 0, 0.375, 0, 0.75, 0, -0.375, 0, 0.649519, -1.1, 0, 0.6)
-script = ExtResource("8_jberm")
-glb_path = "res://assets/props/cave_boulders.glb"
-model_scale = Vector3(1.3, 1.3, 1.3)
-model_offset = Vector3(0, 0.8704, 0)
 extra_offsets = PackedVector3Array()
-visibility_end = 34.0
 
-[node name="Brocken2" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=906683148 instance=ExtResource("40_boulders")]
+[node name="Brocken2" parent="SprengwandSchamane/Geroell" unique_id=906683148 instance=ExtResource("40_boulders")]
 transform = Transform3D(0.44995135, 0, -0.5362311, 0, 0.7, 0, 0.5362311, 0, 0.44995135, 0.95, 0, 0.65)
-script = ExtResource("8_jberm")
-glb_path = "res://assets/props/cave_boulders.glb"
-model_scale = Vector3(1.3, 1.3, 1.3)
-model_offset = Vector3(0, 0.8704, 0)
 extra_offsets = PackedVector3Array()
-visibility_end = 34.0
 
-[node name="Brocken3" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=1121576206 instance=ExtResource("40_boulders")]
+[node name="Brocken3" parent="SprengwandSchamane/Geroell" unique_id=1121576206 instance=ExtResource("40_boulders")]
 transform = Transform3D(0.09550653, 0, 0.5416443, 0, 0.55, 0, -0.5416443, 0, 0.09550653, 0, 0.85, 0.5)
-script = ExtResource("8_jberm")
-glb_path = "res://assets/props/cave_boulders.glb"
-model_scale = Vector3(1.3, 1.3, 1.3)
-model_offset = Vector3(0, 0.8704, 0)
 extra_offsets = PackedVector3Array()
-visibility_end = 34.0
 
-[node name="Brocken4" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=234887431 instance=ExtResource("40_boulders")]
+[node name="Brocken4" parent="SprengwandSchamane/Geroell" unique_id=234887431 instance=ExtResource("40_boulders")]
 transform = Transform3D(-0.35000002, 0, 0.60621774, 0, 0.7, 0, -0.60621774, 0, -0.35000002, 0.7, 0, -0.6)
-script = ExtResource("8_jberm")
-glb_path = "res://assets/props/cave_boulders.glb"
-model_scale = Vector3(1.3, 1.3, 1.3)
-model_offset = Vector3(0, 0.8704, 0)
 extra_offsets = PackedVector3Array()
-visibility_end = 34.0
 
-[node name="Brocken5" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=778811630 instance=ExtResource("40_boulders")]
+[node name="Brocken5" parent="SprengwandSchamane/Geroell" unique_id=778811630 instance=ExtResource("40_boulders")]
 transform = Transform3D(-0.6108002, 0, -0.22231309, 0, 0.65, 0, 0.22231309, 0, -0.6108002, -0.95, 0, -0.65)
-script = ExtResource("8_jberm")
-glb_path = "res://assets/props/cave_boulders.glb"
-model_scale = Vector3(1.3, 1.3, 1.3)
-model_offset = Vector3(0, 0.8704, 0)
 extra_offsets = PackedVector3Array()
-visibility_end = 34.0
 
-[node name="Brocken6" type="Node3D" parent="SprengwandSchamane/Geroell" unique_id=364434927 instance=ExtResource("40_boulders")]
+[node name="Brocken6" parent="SprengwandSchamane/Geroell" unique_id=364434927 instance=ExtResource("40_boulders")]
 transform = Transform3D(-0.08682407, 0, -0.4924039, 0, 0.5, 0, 0.4924039, 0, -0.08682407, -0.1, 0.9, -0.5)
-script = ExtResource("8_jberm")
-glb_path = "res://assets/props/cave_boulders.glb"
-model_scale = Vector3(1.3, 1.3, 1.3)
-model_offset = Vector3(0, 0.8704, 0)
 extra_offsets = PackedVector3Array()
-visibility_end = 34.0
 
 [node name="KreuzVL" type="MeshInstance3D" parent="SprengwandSchamane/Geroell" unique_id=1498023987]
 transform = Transform3D(0.7880108, -0.6156615, 0, 0.6156615, 0.7880108, 0, 0, 0, 1, 0, 1.85, 0.78)
@@ -1759,14 +1712,9 @@ transform = Transform3D(0.7880108, 0.6156615, 0, -0.6156615, 0.7880108, 0, 0, 0,
 cast_shadow = 0
 mesh = SubResource("BoxMesh_kreuz")
 
-[node name="Reste" type="Node3D" parent="SprengwandSchamane" unique_id=1702879870 instance=ExtResource("41_rest")]
+[node name="Reste" parent="SprengwandSchamane" unique_id=1702879870 instance=ExtResource("41_rest")]
 visible = false
-script = ExtResource("8_jberm")
-glb_path = "res://assets/props/cave_floor_rubble.glb"
-model_scale = Vector3(1.6, 1.6, 1.6)
-model_offset = Vector3(0, 0.121, 0)
 extra_offsets = PackedVector3Array()
-visibility_end = 26.0
 
 [node name="Schimmer" type="OmniLight3D" parent="SprengwandSchamane" unique_id=1518829457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -1.4)
@@ -1879,19 +1827,17 @@ scale_amount_max = 1.1
 scale_amount_curve = SubResource("Curve_j7gnv")
 color_ramp = SubResource("Gradient_2brcp")
 
-[node name="l6_schamane" type="Node3D" parent="." unique_id=864449447 instance=ExtResource("9_7g0up")]
+[node name="l6_schamane" parent="." unique_id=864449447 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 9.7, -64.2)
-script = ExtResource("10_osq7y")
 checkpoint_id = "l6_schamane"
 show_marker = true
 
 [node name="Schamane" type="Node3D" parent="." unique_id=1957652992]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25.8, 9.7, -64.2)
 script = ExtResource("20_2k6eu")
-offers = PackedStringArray("spin_attack", "bottle_potion", "life_potion", "story")
 talk_radius = 3.8
 
-[node name="Model" type="Node3D" parent="Schamane" unique_id=1751256962 instance=ExtResource("21_0rowm")]
+[node name="Model" parent="Schamane" unique_id=1751256962 instance=ExtResource("21_0rowm")]
 transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0)
 
 [node name="Gletscher0" type="StaticBody3D" parent="." unique_id=959076546]
@@ -2146,9 +2092,8 @@ column = NodePath("../Eissaeule4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_j0pn5")
 
-[node name="l6_gletscher" type="Node3D" parent="." unique_id=344416035 instance=ExtResource("9_7g0up")]
+[node name="l6_gletscher" parent="." unique_id=344416035 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, -92)
-script = ExtResource("10_osq7y")
 checkpoint_id = "l6_gletscher"
 show_marker = true
 
@@ -2202,7 +2147,7 @@ shape = SubResource("SphereShape3D_03sc6")
 [node name="Model" type="Node3D" parent="Juwel3" unique_id=1220761010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
 
-[node name="Rubin" type="Node3D" parent="Juwel3/Model" unique_id=677336912 instance=ExtResource("16_ny685")]
+[node name="Rubin" parent="Juwel3/Model" unique_id=677336912 instance=ExtResource("16_ny685")]
 transform = Transform3D(0.73, 0, 0, 0, 0.73, 0, 0, 0, 0.73, 0, 0.25, 0)
 
 [node name="Glow" type="OmniLight3D" parent="Juwel3" unique_id=383629772]
@@ -2243,9 +2188,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0.35)
 [node name="Griff3" type="Marker3D" parent="Wand4" unique_id=2031326804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.55, -0.75)
 
-[node name="l6_eisfall" type="Node3D" parent="." unique_id=55704245 instance=ExtResource("9_7g0up")]
+[node name="l6_eisfall" parent="." unique_id=55704245 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, -144)
-script = ExtResource("10_osq7y")
 checkpoint_id = "l6_eisfall"
 show_marker = true
 
@@ -2292,16 +2236,10 @@ metadata/footstep_surface = "stone"
 [node name="@CollisionShape3D@240" type="CollisionShape3D" parent="AussichtGrenze" unique_id=204826203]
 shape = SubResource("BoxShape3D_jxt1b")
 
-[node name="Dorfbewohner" type="Node3D" parent="." unique_id=820053095]
-transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, 2, 25, -162)
-
-[node name="Model" type="Node3D" parent="Dorfbewohner" unique_id=1053173772 instance=ExtResource("23_7uy65")]
-transform = Transform3D(1.0298328, 0, 0, 0, 1.0298328, 0, 0, 0, 1.0298328, 0, 0, 0)
-
 [node name="Kapitaen" type="Node3D" parent="." unique_id=845388449]
 transform = Transform3D(-0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, -0.9396926, -2, 25, -162)
 
-[node name="Model" type="Node3D" parent="Kapitaen" unique_id=228537702 instance=ExtResource("24_o5p8o")]
+[node name="Model" parent="Kapitaen" unique_id=228537702 instance=ExtResource("24_o5p8o")]
 transform = Transform3D(0.94769365, 0, 0, 0, 0.94769365, 0, 0, 0, 0.94769365, 0, 0, 0)
 
 [node name="AussichtTrigger" type="Area3D" parent="." unique_id=323569717]
@@ -2329,28 +2267,27 @@ libraries/ = SubResource("AnimationLibrary_l6blick")
 [node name="StadtFerne" type="Node3D" parent="." unique_id=1132401716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.8, -251.2)
 
-[node name="Tor" type="Node3D" parent="StadtFerne" unique_id=1395416646 instance=ExtResource("26_d1h3c")]
+[node name="Tor" parent="StadtFerne" unique_id=1395416646 instance=ExtResource("26_d1h3c")]
 transform = Transform3D(17.824825, 0, -2.505116, 0, 18, 0, 2.505116, 0, 17.824825, -15, 8.57, 0)
 
-[node name="SaeuleL1" type="Node3D" parent="StadtFerne" unique_id=234211434 instance=ExtResource("27_85e71")]
+[node name="SaeuleL1" parent="StadtFerne" unique_id=234211434 instance=ExtResource("27_85e71")]
 transform = Transform3D(3.391718, 0, 0.23717201, 0, 3.4, 0, -0.23717201, 0, 3.391718, -27, 0, 4)
 
-[node name="SaeuleR1" type="Node3D" parent="StadtFerne" unique_id=1932000314 instance=ExtResource("27_85e71")]
+[node name="SaeuleR1" parent="StadtFerne" unique_id=1932000314 instance=ExtResource("27_85e71")]
 transform = Transform3D(3.3813746, 0, -0.35539678, 0, 3.4, 0, 0.35539678, 0, 3.3813746, 15, 0, -2)
 
-[node name="SaeuleL2" type="Node3D" parent="StadtFerne" unique_id=836153812 instance=ExtResource("27_85e71")]
+[node name="SaeuleL2" parent="StadtFerne" unique_id=836153812 instance=ExtResource("27_85e71")]
 transform = Transform3D(2.5431838, 0, 0.5405704, 0, 2.6, 0, -0.5405704, 0, 2.5431838, -36, 0, 10)
 
-[node name="SaeuleR2" type="Node3D" parent="StadtFerne" unique_id=851613318 instance=ExtResource("28_8ymrs")]
+[node name="SaeuleR2" parent="StadtFerne" unique_id=851613318 instance=ExtResource("28_8ymrs")]
 transform = Transform3D(9.396926, 0, -3.4202013, 0, 10, 0, 3.4202013, 0, 9.396926, 22, 4.76, 4)
 
 [node name="Tal" type="MeshInstance3D" parent="StadtFerne" unique_id=1029778592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -10)
 mesh = SubResource("PlaneMesh_nmjb0")
 
-[node name="MagicPortal" type="Node3D" parent="." unique_id=1525297625 instance=ExtResource("29_sm3xw")]
+[node name="MagicPortal" parent="." unique_id=1525297625 instance=ExtResource("29_sm3xw")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 25, -170)
-script = ExtResource("30_k6ru8")
 next_scene = "res://scenes/act2_end.tscn"
 
 [node name="GeierGrat" type="Node3D" parent="." unique_id=734745566]
@@ -2376,12 +2313,9 @@ script = ExtResource("22_e3k1r")
 [node name="@CollisionShape3D@242" type="CollisionShape3D" parent="Abgrund" unique_id=726918708]
 shape = SubResource("BoxShape3D_e8bn6")
 
-[node name="FelsDressing" type="Node3D" parent="." unique_id=1877590103 instance=ExtResource("32_2d7tp")]
-script = ExtResource("33_qc36n")
-hide_bodies = PackedStringArray("Windfels1")
-solid_shells = true
+[node name="FelsDressing" parent="." unique_id=1877590103 instance=ExtResource("32_2d7tp")]
 
-[node name="MeshyDeko" type="Node3D" parent="." unique_id=1399183767 instance=ExtResource("34_18fhr")]
+[node name="MeshyDeko" parent="." unique_id=1399183767 instance=ExtResource("34_18fhr")]
 
 [node name="PassWetter" type="Node3D" parent="." unique_id=245076767]
 script = ExtResource("35_normp")
@@ -2391,7 +2325,6 @@ shelters = Array[AABB]([AABB(-29, 7.7, -69.2, 21.8, 9, 10)])
 script = ExtResource("36_shint")
 glow_light = NodePath("../SprengwandSchamane/Schimmer")
 
-[node name="Feldpost_ridge" parent="." instance=ExtResource("field_letter")]
-position = Vector3(-2.65, 7, -36)
-rotation = Vector3(0, 0.45, 0)
+[node name="Feldpost_ridge" parent="." unique_id=1397290701 instance=ExtResource("field_letter")]
+transform = Transform3D(0.90044713, 0, 0.43496552, 0, 1, 0, -0.43496552, 0, 0.90044713, -25, 9.7, -66.35)
 note_id = "letter_ridge"

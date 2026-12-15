@@ -47,4 +47,33 @@ func _run() -> void:
 	_check(not model.visible, "ausgeschaltet: weggesteckt")
 	state.toggle_torch()
 	_check(model.visible and flame.is_visible_in_tree(), "wieder an: in der Hand, Flamme da")
+	var player := scene.get_node("Player") as CharacterBody3D
+	var light := scene.get_node("SpielerFackel/Flame") as OmniLight3D
+	var low := INF
+	var high := -INF
+	var grip := model.transform
+	var fixed_grip := true
+	Input.action_press("move_forward")
+	for mode in ["Gehen", "Sprint"]:
+		if mode == "Sprint":
+			Input.action_press("sprint")
+		var front := -INF
+		var back := INF
+		for i in 60:
+			await physics_frame
+			low = minf(low, light.light_energy)
+			high = maxf(high, light.light_energy)
+			fixed_grip = fixed_grip and model.transform.is_equal_approx(grip)
+			if i >= 12:
+				var reach := (hand.global_position - player.global_position).dot(player.visuals.global_basis.z.normalized())
+				front = maxf(front, reach)
+				back = minf(back, reach)
+		_check(front - back > 0.035 and front - back < 0.32, "%s: Hand schwingt %.2f m" % [mode, front - back])
+	Input.action_release("sprint")
+	Input.action_release("move_forward")
+	_check(fixed_grip, "Griff bleibt in der Hand")
+	_check(high - low > 0.05 and low >= 2.75 and high <= 3.05, "Licht flackert sanft (%.2f bis %.2f)" % [low, high])
+	for i in 30:
+		await physics_frame
+	_check(model.global_basis.y.normalized().dot(Vector3.UP) > 0.999, "Fackel richtet sich im Stand wieder auf")
 	quit(1 if _failed else 0)

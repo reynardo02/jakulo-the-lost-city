@@ -87,6 +87,18 @@ const LEVELS: Array[Dictionary] = [
 ## `note_id`), für alles andere gibt es scenes/note_trigger.tscn.
 ## Neue Notiz = neuer Eintrag hier plus ein Auslöser mit derselben ID.
 const NOTES := {
+	"letter_village": {
+		"title": "Feldpost · Am Dorfbrunnen",
+		"text": "Jori, die Kinder haben heute eine Muschel aus dem Brunnen gefischt. Auf der Innenseite ist ein Tor eingeritzt. Als ich fragte, wo es steht, zeigten alle zum verschneiten Gipfel. — Mara",
+	},
+	"letter_swamp": {
+		"title": "Feldpost · Ein nasser Brief",
+		"text": "Mara, deinen Brief habe ich unter dem Hut über den Sumpf gerettet. Die Tinte ist trotzdem verlaufen. Dein kleines Tor erkenne ich noch. Derselbe Umriss steht hier auf den Wurzeln des großen Baums. — Jori",
+	},
+	"letter_cave": {
+		"title": "Feldpost · Klopfzeichen",
+		"text": "Jori, wenn wir uns unter der Erde verlieren, klopf an die alten Rohre. Dreimal kurz, zweimal lang. Wie damals, als du nachts durchs Fenster wolltest, ohne Vater zu wecken. — Mara",
+	},
 	"letter_shift": {
 		"title": "Feldpost I · Die Nachtschicht",
 		"text": "Mara, heute hat der leere Hunt wieder an die Wand geklopft. Dreimal kurz, zweimal lang. Genau wie du früher an mein Fenster. Ich habe mit dem Löffel geantwortet. Jetzt ist es still. — Jori",

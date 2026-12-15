@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_prop"]
 [ext_resource type="Script" path="res://scripts/level_4_flow.gd" id="1_hgnpj"]
 [ext_resource type="Script" path="res://scripts/music_filter.gd" id="2_5g1ve"]
 [ext_resource type="Script" path="res://scripts/player_torch.gd" id="3_oiyts"]
@@ -1553,3 +1554,8 @@ shape = SubResource("BoxShape3D_tiw4f")
 [node name="FelsDressing" type="Node3D" parent="." unique_id=1089754824 instance=ExtResource("31_fels")]
 script = ExtResource("32_okyxo")
 hide_bodies = PackedStringArray("Mund", "LehreVorne", "LehreHinten", "LehreLinks", "LehreRechts", "LehreWaende", "Quelle", "Dunkelgang", "VorSchacht", "NachSchacht", "SchachtWaendeOben", "SchachtPflicht", "Geruell", "UntereSohle", "Rampe", "Stollenmund", "Stirnwaende", "SchachtPflichtBoden", "SchachtPflichtWangen")
+
+[node name="Feldpost_cave" parent="." instance=ExtResource("field_prop")]
+position = Vector3(-2, 0, -37)
+rotation = Vector3(0, 0.35, 0)
+note_id = "letter_cave"

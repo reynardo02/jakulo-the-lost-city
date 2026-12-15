@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bev88omfj7j0c"
-path="res://.godot/imported/schlinge_1.png-a67c088197bcf9c4f958699c7b5ad988.ctex"
+path.s3tc="res://.godot/imported/schlinge_1.png-a67c088197bcf9c4f958699c7b5ad988.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "665f301a2af218ec84f9e4877aac67e5"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/props/schlinge_1.png"
-dest_files=["res://.godot/imported/schlinge_1.png-a67c088197bcf9c4f958699c7b5ad988.ctex"]
+dest_files=["res://.godot/imported/schlinge_1.png-a67c088197bcf9c4f958699c7b5ad988.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

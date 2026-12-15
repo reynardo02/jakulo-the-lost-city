@@ -14,6 +14,7 @@ const FINGERS := ["Index", "Middle", "Ring", "Pinky"]
 
 ## Gewünschte Lage der Hand (Welt) je Seite, 0 = links, 1 = rechts; ohne Eintrag bleibt
 ## die Hand, wie Animation und IK sie stellen.
+var only_hand := -1  # -1 für beide Eispickel
 var hand_world: Array = [null, null]
 
 
@@ -26,6 +27,8 @@ func _process_modification() -> void:
 	if sk == null:
 		return
 	for i in 2:
+		if only_hand >= 0 and i != only_hand:
+			continue
 		var side: String = ["Left", "Right"][i]
 		var hand := sk.find_bone("mixamorig_%sHand" % side)
 		if hand >= 0 and hand_world[i] != null:

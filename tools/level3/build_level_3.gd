@@ -463,6 +463,11 @@ func _swamp(floating: Node3D) -> void:
 	var vine := _node("Node3D", "Liane", s, Vector3(0, 8.0, -45)) as Node3D
 	vine.set_script(load("res://scripts/vine.gd"))
 	vine.set("length", 6.5)
+	var ranke := (load("res://assets/elements/Meshy_AI__1026211657_texture.glb") as PackedScene).instantiate() as Node3D
+	ranke.name = "Ranke"
+	ranke.scale.y = 3.25
+	ranke.position = Vector3(0.00172, -6.5, -0.002062)
+	vine.add_child(ranke)
 	_model(MANGROVE, s, "LianenBaum", Vector3(-7.5, -1.0, -45), 11.0, "height", 0.8)
 	_coin(s, Vector3(0, 3.0, -45))
 
@@ -610,7 +615,7 @@ func _drifting_log(parent: Node, node_name: String, pos: Vector3) -> void:
 	log_body.set_script(load("res://scripts/drifting_log.gd"))
 	log_body.set("travel", Vector3(10, 0, 0))
 	log_body.set("speed", 1.6)
-	_model(DRIFTWOOD, log_body, "Model", Vector3(0, -0.4, 0), 4.2, "width", 0.0, true)
+	_model("res://assets/deco/swamp_log.glb", log_body, "Model", Vector3(0, -0.4, 0), 4.2, "width", 0.0, true)
 
 
 # ---------- Lichtung ----------

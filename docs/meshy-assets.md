@@ -1,5 +1,33 @@
 # Meshy-Assets
 
+## 14.12.2026 · Meshy T2.5 · 40 Credits
+
+Aufbereitung in `tools/blender/scout_props.py`. Wasser und Kollision sind Teil der Brunnenszene.
+
+### Fackel · `assets/props/scout_torch.glb`
+
+- Preview (4000 Dreiecke als Ziel, 5 Credits) `01a27619-a2d4-7642-9c02-b4383e6bd9d1`
+- Refine (10 Credits) `01a2761c-1cab-7006-a6d0-0a29e597faf9`
+- Prompt — Single upright explorer's handheld unlit wooden torch prop, believable historical craftsmanship, long straight slender rough hewn wooden shaft, comfortable smooth bare lower two thirds, top thick bundle of charred linen wrapped in overlapping coarse fabric strips, secured by two blackened iron bands with rivets. Realistic sculpted grain, clear silhouette, total length six times head width. Vertical, centered handle. No flames, no light, no stand, no hands, no ground.
+
+### Schleuder · `assets/props/scout_sling.glb`
+
+- Preview (4000 Dreiecke als Ziel, 5 Credits) `01a27619-b88c-7369-a933-0a74e6c30eea`
+- Gabel in Blender überarbeitet, Griff und Details lokal erstellt.
+- Prompt — One isolated upright classic Y-shaped wooden slingshot as an adventure videogame prop, hand carved natural hardwood fork with smooth rounded tips, symmetrical open Y silhouette, straight lower grip wrapped in worn leather, small bindings, relaxed band and small leather patch between the two upper tips. Realistic aged materials and carving, one single compact object. No character, no hands, no base or ground.
+
+### Brunnen · `assets/props/spring_well.glb`
+
+- Preview (12000 Dreiecke als Ziel, 5 Credits) `01a27619-d249-7024-bced-b57997d15b2e`
+- Vorschau verworfen, offenen Steinring vollständig in Blender gebaut.
+- Prompt — An open roofless round ancient jungle stone water well, only a circular low hollow masonry ring, diameter four times its height, built from three staggered courses of weathered gray limestone blocks with chipped beveled edges, slightly projecting capstones with subtle carved geometric border. Huge clear circular opening, EMPTY THROUGH HOLE from top to bottom, inner wall fully modeled, no water, no bottom, no bucket, no wood, no posts, no roof, no base, no ground. Realistic archaeological game environment prop.
+
+### Treibholz · `assets/deco/swamp_log.glb`
+
+- Preview (6000 Dreiecke als Ziel, 5 Credits) `01a27619-e8fe-72b3-9d4f-3bc37c702d60`
+- Refine (10 Credits) `01a2761c-25f3-772e-9793-1ab841ea374f`
+- Prompt — Single horizontal massive fallen weathered driftwood tree trunk lying on its side, blunt broken ends with worn splinters and annual rings, a few short snapped branch stubs along sides, deeply furrowed stripped bark, knots and naturally bleached wood, almost straight, length three times diameter. Broad mostly flat walkable upper surface. Realistic tropical swamp explorer game prop. Isolated log only, no rocks, ground, water, roots or leaves.
+
 Rohdaten aus `assets/meshy_output/` (Vorschauen, task-JSON, raw GLBs, `history.json`) sind nicht mehr im Repo. Diese Datei haelt Prompt, task_id, Modell und Credits fest.
 
 Der bereinigte GLB gehoert nach `assets/<kategorie>/`. Die Affen-Animations-GLBs, die `tools/level3/extract_monkey_anims.gd` noch laedt, liegen unter `assets/level3/monkey/source/`. Das Rig ist `assets/level3/monkey/monkey_rigged.glb` und ist bytegleich mit dem frueheren Roh-Export, deshalb liegt davon keine zweite Kopie im Repo.

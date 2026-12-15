@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/deco/swamp_log.glb" id="swamp_log"]
+[ext_resource type="PackedScene" path="res://assets/elements/Meshy_AI__1026211657_texture.glb" id="vine_model"]
+[ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_prop"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_80lu4"]
 [ext_resource type="Script" path="res://scripts/kill_zone.gd" id="2_q5ksm"]
 [ext_resource type="PackedScene" path="res://scenes/lily_pad.tscn" id="3_n7fpp"]
@@ -911,8 +914,8 @@ shape = SubResource("BoxShape3D_vd2qq")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
 script = ExtResource("6_uvdt0")
 
-[node name="Model" parent="Schwimmend/Treibholz/Model" unique_id=758417109 instance=ExtResource("7_xwwgy")]
-transform = Transform3D(1.7191699, 0, 0, 0, 1.7191699, 0, 0, 0, 1.7191699, -0.008340689, -0.03465028, -0.1420895)
+[node name="Model" parent="Schwimmend/Treibholz/Model" unique_id=758417109 instance=ExtResource("swamp_log")]
+position = Vector3(0, 0.015, 0)
 
 [node name="Seerose4" parent="Schwimmend" unique_id=386297940 instance=ExtResource("3_n7fpp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, -72)
@@ -1808,6 +1811,9 @@ mesh = SubResource("BoxMesh_10ala")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -45)
 script = ExtResource("23_pv2b8")
 length = 6.5
+
+[node name="Ranke" parent="Teil1_Sumpf/Liane" instance=ExtResource("vine_model")]
+transform = Transform3D(1, 0, 0, 0, 3.25, 0, 0, 0, 1, 0.00172, -6.5, -0.002062)
 
 [node name="LianenBaum" type="Node3D" parent="Teil1_Sumpf" unique_id=118453572]
 transform = Transform3D(0.6967067, 0, 0.7173561, 0, 1, 0, -0.7173561, 0, 0.6967067, -7.5, -1, -45)
@@ -5189,3 +5195,8 @@ quiet = true
 
 [node name="FloodDetails" type="Node3D" parent="." unique_id=614810462]
 script = ExtResource("62_h2na3")
+
+[node name="Feldpost_swamp" parent="." instance=ExtResource("field_prop")]
+position = Vector3(2, 0, -53)
+rotation = Vector3(0, -0.62, 0)
+note_id = "letter_swamp"
