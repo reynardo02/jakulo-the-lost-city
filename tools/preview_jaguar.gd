@@ -71,11 +71,10 @@ func _run() -> void:
 	player.global_position = Vector3(58, 0.1, -120)
 	jaguar.global_position = Vector3(63, 0.1, -117)
 	jaguar._model.rotation.y = atan2(-1.0, -0.4)
-	for m in jaguar._materials:
-		m.set_shader_parameter("gait_amount", 1.0)
-		m.set_shader_parameter("gait_phase", 0.3)
-		m.set_shader_parameter("crouch", 0.35)
-		m.set_shader_parameter("stretch", 0.0)
+	var ap := jaguar._anim as AnimationPlayer
+	ap.play("Walk")
+	ap.seek(0.3, true)
+	ap.pause()
 	var cam := Camera3D.new()
 	scene.add_child(cam)
 	cam.global_position = Vector3(58.5, 1.6, -121.5)

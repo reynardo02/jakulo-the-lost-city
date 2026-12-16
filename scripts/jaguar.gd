@@ -38,22 +38,18 @@ enum State { ROAM, STALK, CROUCH, LEAP, RECOVER, LEAVE }
 
 const GROWL := preload("res://assets/music/sounds/jaguar_growl.wav")
 const ROAR := preload("res://assets/music/sounds/jaguar_roar.wav")
-const GAIT_SHADER := preload("res://assets/animals/jaguar_gait.gdshader")
 
 var state: State = State.ROAM
 var misses := 0
 
 var _t := 0.0
-var _gait := 0.0
-var _gait_amount := 0.0
-var _crouch := 0.0
-var _stretch := 0.0
+var _anim: AnimationPlayer
+var _anim_name := ""
 var _target := Vector3.ZERO
 var _roam_target := Vector3.ZERO
 var _roam_wait := 0.0
 var _hit_this_leap := false
 var _noted := false
-var _materials: Array[ShaderMaterial] = []
 var _sound: AudioStreamPlayer3D
 var _ring: MeshInstance3D
 var _rng := RandomNumberGenerator.new()
@@ -69,16 +65,11 @@ func _ready() -> void:
 	if leave_point == Vector3.ZERO:
 		leave_point = territory_center + Vector3(territory_radius + 10.0, 0, 0)
 	_roam_target = global_position
-	# Gang-Shader statt des Meshy-Materials, die Fell-Textur bleibt.
-	for mesh in _model.find_children("*", "MeshInstance3D", true, false):
-		var mi := mesh as MeshInstance3D
-		var source := mi.get_active_material(0) as BaseMaterial3D
-		var mat := ShaderMaterial.new()
-		mat.shader = GAIT_SHADER
-		if source != null:
-			mat.set_shader_parameter("albedo_tex", source.albedo_texture)
-		mi.material_override = mat
-		_materials.append(mat)
+	# Skelett und Animationen aus Blender (tools/blender/rig_jaguar.py).
+	_anim = _model.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	for loop_name in ["Idle", "Walk"]:
+		_anim.get_animation(loop_name).loop_mode = Animation.LOOP_LINEAR
+	_anim.play("Idle")
 	_sound = AudioStreamPlayer3D.new()
 	_sound.unit_size = 8.0
 	_sound.max_db = 4.0
@@ -324,31 +315,30 @@ func _play(stream: AudioStream, pitch: float) -> void:
 
 # ---------- Darstellung ----------
 
-func _animate(delta: float) -> void:
+func _animate(_delta: float) -> void:
 	var speed := Vector2(velocity.x, velocity.z).length()
-	var moving := state in [State.ROAM, State.STALK, State.LEAVE] and speed > 0.1
-	_gait_amount = move_toward(_gait_amount, 1.0 if moving else 0.0, delta * 4.0)
-	_gait += delta * clampf(speed, 0.0, 6.0) * 0.55
-	var crouch_goal := 0.0
-	var stretch_goal := 0.0
+	var next := "Idle"
+	var blend := 0.25
 	match state:
-		State.STALK:
-			crouch_goal = 0.35
+		State.ROAM, State.STALK, State.LEAVE:
+			if speed > 0.1:
+				next = "Walk"
+				# Walk ist für 1,6 m/s gemacht: schneller laufen = schneller abspielen.
+				_anim.speed_scale = clampf(speed / 1.6, 0.6, 2.4)
 		State.CROUCH:
-			crouch_goal = 1.0
+			next = "Crouch"
+			blend = 0.15
 		State.LEAP:
-			stretch_goal = 1.0
+			next = "Leap"
+			blend = 0.08
 		State.RECOVER:
-			crouch_goal = 0.2
-	_crouch = move_toward(_crouch, crouch_goal, delta * (6.0 if crouch_goal > _crouch else 3.0))
-	_stretch = move_toward(_stretch, stretch_goal, delta * 8.0)
-	var tail := 7.0 if state == State.CROUCH else 2.0
-	for mat in _materials:
-		mat.set_shader_parameter("gait_phase", fposmod(_gait, 1.0))
-		mat.set_shader_parameter("gait_amount", _gait_amount)
-		mat.set_shader_parameter("crouch", _crouch)
-		mat.set_shader_parameter("stretch", _stretch)
-		mat.set_shader_parameter("tail_speed", tail)
+			next = "Recover"
+			blend = 0.1
+	if next != "Walk":
+		_anim.speed_scale = 1.0
+	if next != _anim_name:
+		_anim_name = next
+		_anim.play(next, blend)
 	# Im Flug neigt sich der Körper mit der Flugbahn.
 	if state == State.LEAP:
 		var pitch := atan2(velocity.y, maxf(Vector2(velocity.x, velocity.z).length(), 0.1))
