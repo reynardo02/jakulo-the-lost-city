@@ -4,9 +4,9 @@ Dec 15, 2026 @Paul Meyer
 
 ## Kurzfazit
 
-Alle Ideen sind in Akt 1 und 2 machbar, aber nicht alle gleich teuer. Schild, Atemmaske, Schmetterlinge und der sprechende Tiger sind kleine bis mittlere Bausteine, weil das Spiel Item-System, HUD, Dialoge und Schaden schon zentral hat. Teuer sind drei Dinge: das Zurückkehren in alte Level (es fehlt ein Speicherstand und eine Levelwahl), die Höhlenfabrik (ein ganz neues Level) und jede Tierverwandlung (eigenes Modell und eigene Steuerung pro Tier).
+Alle Ideen sind in Akt 1 und 2 machbar, aber nicht alle gleich teuer. Schild, Atemmaske, Schmetterlinge und der sprechende Puma sind kleine bis mittlere Bausteine, weil das Spiel Item-System, HUD, Dialoge und Schaden schon zentral hat. Teuer sind drei Dinge: das Zurückkehren in alte Level (es fehlt ein Speicherstand und eine Levelwahl), die Höhlenfabrik (ein ganz neues Level) und jede Tierverwandlung (eigenes Modell und eigene Steuerung pro Tier).
 
-Mein Vorschlag: zuerst das Fundament für Rückkehr-Abschnitte bauen, dann die Ausrüstung Stück für Stück einführen, und von den Speziallevels in Akt 1 und 2 nur zwei bauen: die Höhlenfabrik und eine Tierverwandlung (Jaguar). Mit dem neuen Ablauf (Blütenpfad, Dorf, Schwefelklamm) schätze ich alles auf etwa 10 bis 14 Wochen Arbeit im heutigen Tempo; das ist eine grobe Schätzung, keine Messung.
+Mein Vorschlag: zuerst das Fundament für Rückkehr-Abschnitte bauen, dann die Ausrüstung Stück für Stück einführen, und von den Speziallevels in Akt 1 und 2 drei bauen: die Höhlenfabrik und die beiden Bonuslevel Jaguar und Tauchgang. Mit dem Akt-1-Ablauf vom 16.12. (Grüner Pfad, Tempel, Dorf, Schwefelklamm, zwei Bonuslevel) schätze ich alles auf etwa 15 bis 22 Wochen Arbeit im heutigen Tempo; das ist eine grobe Schätzung, keine Messung.
 
 Zum Vorbild: Genre und Mechaniken eines klassischen Abenteuerspiels der 2000er (Ausrüstung, die alte Wege öffnet, Schamanen-Laden, Rückkehr in frühere Gebiete) übernehmen wir. Figuren, Namen, Level und Optik bleiben eigene, und nichts wird aus dem Vorbild nachgebaut.
 
@@ -18,7 +18,7 @@ Zum Vorbild: Genre und Mechaniken eines klassischen Abenteuerspiels der 2000er (
 | Schaden | Alle Gegner rufen `GameState.hurt()` auf | Schild und Maske können an einer Stelle eingreifen |
 | Kampf | Tritt, Ausweichrolle, Pickel-Wirbel | Blocken passt als vierte Kampfaktion dazu |
 | Laden | Schamane mit `spend_coins` und `grant_purchase`, Käufe überleben Game Over | Ersatzquelle für verpasste Ausrüstung |
-| Dialoge | Cutscenes, `choice_dialog`, `shop_dialog`, Schamanen-Hinweise | Tiger und Prinzessin brauchen kein neues Dialogsystem |
+| Dialoge | Cutscenes, `choice_dialog`, `shop_dialog`, Schamanen-Hinweise | Puma Baro und Prinzessin brauchen kein neues Dialogsystem |
 | Level | Feste Kette über `LEVELS`, das Portal lädt immer das nächste Level | Für Rückkehr fehlt eine Levelwahl |
 | Speichern | Nur Einstellungen werden gespeichert, kein Spielstand | Für Rückkehr fehlt ein Speicherstand |
 | Buch | Karte zeigt freigeschaltete Level, ist aber nur Anzeige | Wird zur Reise-Karte |
@@ -36,17 +36,18 @@ Aufwand ist grob in Arbeitstagen geschätzt, inklusive Meshy-Modell, Test und Vo
 | Feuersohlen (über Lava laufen) | Ja | 4–6 Tage | Lava-Shader und Lava-Zonen; mit Sohlen tragen sie, ohne Sohlen sofortiger Tod |
 | Rückkehr-Abschnitte | Ja, aber Fundament nötig | 8–12 Tage Fundament, dann 1–3 Tage je Abschnitt | Speicherstand, Reise-Karte im Buch, Tore, die ein Item verlangen |
 | Tierverwandlung | Ja, ein Tier realistisch | 6–10 Tage pro Tier inkl. Level | Eigene Spielfigur-Szene mit eigenem Modell, Rig und Steuerwerten; Schrein verwandelt hin und zurück |
-| Schmetterlinge für die Prinzessin | Ja | 3–4 Tage | Sammelobjekt in allen Leveln, fliegt weg, wenn man rennt; Prinzessin im Dorf belohnt Meilensteine |
+| Schmetterlinge für die Prinzessin | Ja | 3–4 Tage | Fang-Aufgabe im Blütenpfad; fliegen weg, wenn man rennt |
 | Höhlenfabrik | Ja, größter Brocken | 12–18 Tage | Neues Level mit Walzen, Förderbändern, Stampfern, Zahnrad-Plattformen, Dampfdüsen |
-| Sprechender Tiger | Ja | 3–5 Tage | Meshy-Modell plus vorhandene Dialoge; taucht in mehreren Leveln auf und zeigt auf Stellen, die man erst später erreicht |
+| Sprechender Puma Baro | Ja | 3–5 Tage | Meshy-Modell plus vorhandene Dialoge; taucht in mehreren Leveln auf und zeigt auf Stellen, die man erst später erreicht |
+| Tauchen (Sauerstoff) | Ja | 6–9 Tage | Schwimmen unter Wasser gibt es noch nicht: neue Bewegung, Sauerstoffanzeige, Luftblasen, Aale als Gegner |
 
 ### Schild
 
-Das Schild blockt alles, was von vorn kommt: Steine der Affen (Level 3), den Stich des großen Skorpions (Level 4), Eiszapfen des Eiswichts und Schneebälle des Geiers (Level 6). Beim Blocken läuft man langsam und kann nicht springen, damit es kein Dauerschutz ist. Ein geblockter Treffer schiebt den Spieler ein Stück zurück; der Skorpion wird kurz betäubt, dann kann man treten. Technisch prüft `GameState.hurt()` vorher, ob der Spieler blockt und der Angreifer vor ihm steht.
+Das Schild blockt alles, was von vorn kommt: Steine der Affen (ab Level 2), Blasrohr-Pfeile am großen Baum 2, den Stich des großen Skorpions (Level 4), Eiszapfen des Eiswichts und Schneebälle des Geiers (Level 6). Beim Blocken läuft man langsam und kann nicht springen, damit es kein Dauerschutz ist. Ein geblockter Treffer schiebt den Spieler ein Stück zurück; der Skorpion wird kurz betäubt, dann kann man treten. Technisch prüft `GameState.hurt()` vorher, ob der Spieler blockt und der Angreifer vor ihm steht.
 
 ### Atemmaske
 
-Die Maske gibt der Häuptling vor der Schwefelklamm. Gebraucht wird sie dort, in der Wurzelhöhle unter dem großen Baum (Level 3) und später im Grubengas der Mine (Level 5). Die Maske ist passiv: Wer sie hat, trägt sie in Gaszonen automatisch, sie braucht keine Taste. Gas ist sichtbar (grüner Bodennebel), damit Spieler ohne Maske sofort verstehen, dass sie später wiederkommen müssen.
+Die Gasmaske gibt der Häuptling im Dorf. Gebraucht wird sie in der Schwefelklamm, für den zweiten Weg am großen Baum, der in den Höhlenbereich und damit zu Akt 2 führt, und später im Grubengas der Mine (Level 5). Die Maske ist passiv: Wer sie hat, trägt sie in Gaszonen automatisch, sie braucht keine Taste. Gas ist sichtbar (grüner Bodennebel), damit Spieler ohne Maske sofort verstehen, dass sie später wiederkommen müssen.
 
 ### Feuersohlen
 
@@ -54,7 +55,7 @@ Lava gibt es in Dschungel, Höhle, Mine und Gletscher bisher nicht, deshalb brau
 
 ### Rückkehr-Abschnitte
 
-Das ist die wichtigste Idee, weil sie die anderen Items erst wertvoll macht. Heute lädt das Portal immer das nächste Level, und beim Beenden ist der Fortschritt weg. Nötig sind ein Speicherstand, eine Reise-Karte im Buch (die Karte gibt es schon, sie wird nur anklickbar) und kleine Tor-Bausteine, die ein Item verlangen. Belohnungen hinter Toren: Schmetterlinge, Notizen fürs geheime Ende, Lebens-Upgrades und die Eingänge zu den Speziallevels. Die 8 Juwelen bleiben, wie sie sind, damit der Plan für Akt 3 stimmt.
+Das ist die wichtigste Idee, weil sie die anderen Items erst wertvoll macht. Heute lädt das Portal immer das nächste Level, und beim Beenden ist der Fortschritt weg. Nötig sind ein Speicherstand, eine Reise-Karte im Buch (die Karte gibt es schon, sie wird nur anklickbar) und kleine Tor-Bausteine, die ein Item verlangen. Belohnungen hinter Toren: Notizen fürs geheime Ende, Lebens-Upgrades und die Eingänge zu den Speziallevels. Die 8 Juwelen bleiben, wie sie sind, damit der Plan für Akt 3 stimmt.
 
 ### Tierverwandlung
 
@@ -62,48 +63,48 @@ Die Verwandlung ist eine eigene Spielfigur-Szene, die für das Speziallevel die 
 
 ### Schmetterlinge für die Prinzessin
 
-Als Speziallevel allein wäre das wenig. Stärker ist es als Sammelobjekt in allen Leveln, oft hinter Rückkehr-Toren. Die Prinzessin ist eine eigene Figur: die Tochter des Häuptlings im neuen, friedlichen Dorf, die einen Schmetterlingsgarten pflegt. Schmetterlinge fliegen weg, wenn man rennt, man muss also schleichen, was die vorhandene Schleich-Mechanik nutzt. Belohnungen bei 5, 10 und 20 Stück, etwa ein Lebens-Upgrade und zum Schluss ein kleiner Garten-Abschnitt.
+Schmetterlinge gibt es nur im Blütenpfad, dem zweiten Teil des Grünen Pfads: Dort fängt man sie für die Prinzessin. Sie fliegen weg, wenn man rennt, man muss also schleichen, was die vorhandene Schleich-Mechanik nutzt. Die Prinzessin ist die Tochter des Häuptlings, war auf geheimer Mission und lebt im Dorf.
 
 ### Höhlenfabrik
 
 Eine alte Werkstatt der Stadt, angetrieben von Schmelzwasser: Steinwalzen, die durch Gänge rollen, Förderbänder, Stampfer im Takt, Zahnrad-Plattformen, Dampfdüsen, die einen hochtragen, und Lava unter Gitterböden. Die vorhandenen Hebel, Hebel-Verbindungen und beweglichen Teile sind die Basis. Zugang über einen verschütteten Stollen in Level 5. Hier findet man die Feuersohlen.
 
-### Sprechender Tiger
+### Sprechender Puma Baro
 
-Ein eigener Charakter mit Namensvorschlag "Baro": ein Tiger, der selbst nicht weiß, wie er in den Dschungel kam, und das ständig erwähnt. Er ist der Wegweiser für Rückkehr-Abschnitte: Er steht vor Toren und sagt Sätze wie "Da komm ich nicht rein. Du übrigens auch nicht. Noch nicht." So sieht der Spieler, wohin er später zurück muss, ohne dass es eine Markierung braucht.
+Der sprechende Puma Baro ist eine feste Figur in Akt 1: ein Mensch, der verwandelt wurde, tollpatschig, aber hilfsbereit. Man trifft ihn im Grünen Pfad am See, wo er von der Prinzessin erzählt, und in Level 3 wieder, von den feindlichen Dorfbewohnern gefangen und in einen Käfig gesperrt; dort zeigt er den Weg zum Dorf. Später kann er vor Rückkehr-Toren stehen und Sätze sagen wie "Da komm ich nicht rein. Du übrigens auch nicht. Noch nicht."
 
 ## Technischer Umsetzungsvorschlag
 
 1. **Speicherstand.** `GameState` schreibt Leben, Münzen, Items, Notizen, Flags und freigeschaltete Level in eine Datei unter `user://`, wenn ein Level geschafft ist und an jedem Checkpoint. Das Hauptmenü bekommt "Weiterspielen".
 2. **Reise-Karte.** Am Ende jedes geschafften Levels steht neben dem normalen Portal ein zweites Portal, das zurück ins vorige Level führt. Man kommt dort am Levelende heraus und läuft rückwärts zu den Toren. Für weite Wege (etwa von Level 5 zurück zum Baum in Level 3) geht man Level für Level zurück. Beim Wiederbesuch laufen Intro-Cutscenes nicht noch einmal (wie heute schon bei Level 4 und 6 über Notizen gelöst).
-3. **Gesammeltes bleibt gesammelt.** Jede Münze, jedes Juwel und jeder Schmetterling bekommt eine feste ID. Was einmal eingesammelt ist, erscheint beim Wiederbesuch nicht wieder. Das schließt auch das Farmen von Münzen für den Schamanen aus.
-4. **Tor-Baustein.** Ein Skript `item_gate.gd` mit dem Export `required_item`. Typen: Gaswolke (Maske), Lavaspalte (Sohlen), Sprengwand (Dynamit, gibt es schon), Eiswand (Pickel, gibt es schon), dunkler Gang (Fackel). Ohne Item sagt der Tiger oder ein Hinweistext, was fehlt.
+3. **Gesammeltes bleibt gesammelt.** Jede Münze und jedes Juwel bekommt eine feste ID. Was einmal eingesammelt ist, erscheint beim Wiederbesuch nicht wieder. Das schließt auch das Farmen von Münzen für den Schamanen aus.
+4. **Tor-Baustein.** Ein Skript `item_gate.gd` mit dem Export `required_item`. Typen: Gaswolke (Maske), Lavaspalte (Sohlen), Sprengwand (Dynamit, gibt es schon), Eiswand (Pickel, gibt es schon), dunkler Gang (Fackel). Ohne Item sagt der Puma oder ein Hinweistext, was fehlt.
 5. **Ausrüstung.** Schild, Maske und Sohlen werden normale Items mit HUD-Kästchen. Maske und Sohlen wirken passiv, nur das Schild braucht eine Taste.
 6. **Verwandlung.** Ein `transform_shrine.gd` tauscht die Spielfigur gegen eine Tier-Szene (eigene `CharacterBody3D`, gleiche Kamera, gleiche Schadensregeln) und am Ausgang zurück. Speziallevel sind eigene Szenen und stehen nicht in der Hauptkette, sondern erscheinen als Nebenorte auf der Reise-Karte.
 
-Offen ist die Taste fürs Blocken. Alle Schultertasten sind belegt (L1 Schleichen, L2 Trinken, R1 Dynamit, R2 Schlinge). Mein Vorschlag: L1 lang halten = Blocken, kurz drücken bleibt Schleichen, wie bei Dreieck und Viereck.
+Blocken liegt auf L1. Schleichen wird zu L1 + R1 (L1 halten, R1 dazu). Dafür muss R1 allein weiter Dynamit werfen, und Dynamit darf nicht auslösen, solange L1 gehalten wird.
 
 ## Ablauf von Akt 1 und 2
 
-Paul hat den Ablauf am 15.12. vorgegeben: Nach der Flut folgt man der Prinzessin in ihr Dorf, von dort geht es in ein Gas-Level und ins Jaguar-Speziallevel, dann zurück zum Baum und weiter in Akt 2. Das Schild schenkt die Prinzessin. Die Höhlenfabrik gehört zu Akt 2. Die Namen der neuen Level sind Arbeitstitel.
+Paul hat den Ablauf von Akt 1 am 16.12. mit einem Diagramm neu festgelegt. Nach dem Prolog hat Akt 1 jetzt acht Stationen und zwei freiwillige Bonuslevel (Jaguar, Tauchgang). Das Schild schenkt die Prinzessin im Grünen Pfad, die Gasmaske gibt der Häuptling im Dorf. Die Höhlenfabrik gehört weiter zu Akt 2.
 
 ### Akt 1: Dschungel
 
-1. **Level 1, Dschungelpfad**: wie heute.
-2. **Level 2, feindliches Dorf**: wie heute (Schleichen, Flasche). Der Dorfbewohner, den man aus dem Käfig befreit, gehört zum Stamm der Prinzessin.
-3. **Level 3, Sumpf und großer Baum, erster Besuch**: Flut stoppen wie heute. Danach steht dort kein Portal zu Akt 2 mehr, sondern die Prinzessin, die vor der Flut geflohen ist und den Spieler zu sich bittet.
-4. **Neu: Der Blütenpfad**: Man folgt der Prinzessin durch Blütenschluchten und über Hängebrücken. Hier lernt man die Schmetterlinge kennen: Sie fliegen weg, wenn man rennt, also schleicht man. Ende: ihr Dorf.
-5. **Neu: Das Dorf der Prinzessin** (friedlicher Knotenpunkt, kein Kampf):
-   - Die Prinzessin schenkt als Dank das **Schild** und sammelt von nun an Schmetterlinge (Belohnungen bei 5, 10, 20).
-   - Der **Häuptling** erzählt von der Lost City und der Legende vom Steinjaguar und schickt den Spieler los.
-   - Der **Schamane** verkauft Tränke und später Ausrüstung; der Schamane in Level 6 bleibt als zweiter Laden.
-   - **Schleuder-Minispiel**: Zielscheiben, Früchte und Tonkrüge treffen, gegen die Zeit; Preise sind Münzen, ein Lebens-Upgrade und ein Schmetterling.
-   - Wege aus dem Dorf: **Gas-Level** (Pflicht) und **Jaguar-Schrein** (freiwillig).
-6. **Neu: Die Schwefelklamm** (Gas-Level): Der Häuptling gibt am Eingang die **Atemmaske**. Eine Schlucht mit heißen Quellen, Gaswolken, die im Takt aufsteigen, und Wegen, die nur kurz frei sind. Ende: zurück ins Dorf.
-7. **Neu: Jaguar-Speziallevel** (freiwillig): Der Schamane verwandelt den Spieler am Schrein. Als Jaguar rennt und springt man durch die Baumkronen, am Ende verwandelt man sich zurück. Belohnung: Notiz zur Steinjaguar-Legende und ein Lebens-Upgrade.
-8. **Level 3, zweiter Besuch**: Mit dem Schild geht es an den steinwerfenden Affen vorbei, mit der Maske in die Wurzelhöhle voller Sumpfgas. Die Wurzelhöhle führt hinab in die Höhlen und ist damit der Übergang zu Akt 2. Der Dorfbewohner gibt in Level 4 wie bisher die Fackel.
+1. **Prolog**: Schiffbruch als Cutscene, wie heute.
+2. **Level 1, Erwachen im Dschungel**: Dschungel-Grundlagen (Krokodile, Lianen usw.). Neu: ein Jaguar, dem man ausweichen muss, und das Level wird größer.
+3. **Level 2, Das fremde Dorf**: Dschungel, Seerosen, feindliches Dorf, Item Trinkflasche. Neu: Die Affen werden hier eingeführt, der Sumpf aus Level 3 kommt an den Anfang. Im Käfig sitzt ein Dorfbewohner aus dem Dorf der Prinzessin, den man befreien kann.
+4. **Neu: Der Grüne Pfad** (zwei Teile):
+   - Teil 1: An einem See trifft man den sprechenden Puma Baro, der früher ein Mensch war und verwandelt wurde. Er ist tollpatschig, hilft aber und erzählt von der Prinzessin, die auf einer besonderen Mission ist. Danach kommt ein Parcours über Wasser mit beweglichen Plattformen.
+   - Teil 2, Blütenpfad: Man trifft die Prinzessin und fängt Schmetterlinge. Sie war auf geheimer Mission, wurde gefangen und konnte fliehen. Sie warnt, dass überall Feinde lauern, schenkt das **Schild** und erzählt vom Dorf und vom Bonuslevel. Mit dem Schild blockt man sich den Weg ins nächste Level frei.
+   - Abzweig **Jaguar-Bonuslevel** (freiwillig): Ein Schrein verwandelt den Spieler in einen Jaguar, löst Aufgaben, wird zurückverwandelt, bekommt eine Belohnung und kehrt in den Grünen Pfad zurück.
+5. **Level 3, Der große Baum**: Der Baum wird überflutet, Item Schleuder (die heutige Schlinge). Neu: Der Sumpf-Teil wandert nach Level 2. Nach der Flut geht es nicht ins Höhlensystem: Man trifft den sprechenden Puma wieder, den die feindlichen Dorfbewohner gefangen und in einen Käfig gesperrt haben, und er zeigt den bisher versperrten Weg zum Dorf. Man folgt ihm, unterwegs lauert Gefahr. Der zweite Weg in die Höhlen ist schon zu sehen, ohne Gasmaske kommt man aber nicht hinein.
+6. **Neu: Der vergessene Tempel**: Eine verlassene Tempelruine mit einer Gorilla-Mutter und ihrem Kind. Wer dem Kind zu nahe kommt, wird von der Mutter angegriffen. Parcours über Lianen und schwebende Plattformen, am Ende muss man Jaguaren ausweichen.
+7. **Neu: Das Dorf**: Wiedersehen mit der Prinzessin, der Tochter des Häuptlings. Der Schamane hat hier seinen Laden, als Minispiel gibt es Schleuder-Zielschießen. Der Häuptling erzählt von der Lost City und der Legende vom Steinjaguar und gibt die **Gasmaske**, die man für den Geheimweg braucht. Optional erzählt die Prinzessin von einem Schatz in einer gefluteten Höhle.
+   - Abzweig **Tauchgang-Bonuslevel** (freiwillig): Unterwasser-Level. Man sammelt Luftblasen, die den Sauerstoff auffüllen, weicht Aalen aus, findet am Ende den Schatz und kehrt ins Dorf zurück.
+8. **Neu: Die Schwefelklamm**: Schlucht mit heißen Quellen, grünen Gaswolken und Wegen, die nur kurz frei sind. Belohnung: eine Notiz über den Endgegner Steinjaguar und der Supersprung, mit dem man weit nach oben springen kann.
+9. **Der große Baum 2** (Übergang zu Akt 2): Zurück am großen Baum greifen Feinde mit Blasrohren an. Man wehrt die Pfeile mit dem Schild ab oder macht die Feinde bewusstlos. Am Ende wartet der Dorfbewohner, der sich versteckt hat, und zeigt den Eingang zum Höhlenbereich. Mit der Gasmaske geht es hinein in Akt 2.
 
-Empfehlung: Das neue Dorf kommt zusätzlich, Level 2 bleibt. Level 2 ist fertig, ein gutes Schleich-Level, und der Kontrast feindliches Dorf gegenüber freundlichem Dorf trägt die Geschichte. Die Rückkehr-Portale am Levelende bleiben für freiwillige Abstecher, etwa mit späteren Items zurück nach Level 1 oder 2.
+Vorschlag zu den Lücken im Diagramm: Der Dorfbewohner am großen Baum 2 ist der, den man in Level 2 befreit hat, und gibt in Level 4 wie bisher die Fackel. Der versperrte zweite Weg in Level 3 ist der Höhleneingang zwischen den Wurzeln, der heute schon nach Level 4 führt, jetzt mit Gas gefüllt. Der große Baum 2 ist ein Wiederbesuch der Karte von Level 3, kein neues Level. Die Rückkehr-Portale am Levelende bleiben für freiwillige Abstecher.
 
 ### Akt 2: Vorschlag mit dem Kapitän
 
@@ -118,30 +119,45 @@ Der Kapitän ist ein rivalisierender Schatzjäger: immer einen Schritt voraus, m
 
 Der Code hat dafür schon das Flag `rival_rescued`, das Level 6 abfragt. Es wird heute nur nie gesetzt.
 
-**Passung zu Akt 3:** Die 8 Juwelen (je 2 in Level 3 bis 6) bleiben unverändert und Bonus. Neue Level belohnen mit Schmetterlingen, Notizen und Lebens-Upgrades. Der Jaguar-Schrein kündigt den Boss Steinjaguar an, Maske und Feuersohlen können in Level 8 je ein Stadtviertel öffnen.
+**Passung zu Akt 3:** Die 8 Juwelen (je 2 in Level 3 bis 6) bleiben unverändert und Bonus. Neue Level belohnen mit Notizen und Lebens-Upgrades. Das Jaguar-Bonuslevel und die Legende im Dorf kündigen den Boss Steinjaguar an, Maske und Feuersohlen können in Level 8 je ein Stadtviertel öffnen.
 
 ## Reihenfolge und Aufwand
 
 Jede Stufe ist ein eigener PR und für sich spielbar. Die Tage sind grobe Schätzungen.
 
 1. **Fundament** (6–9 Tage): Speicherstand, "Weiterspielen", Rückkehr-Portale, feste IDs für Sammelobjekte, Tor-Baustein.
-2. **Blütenpfad mit Schmetterlingen** (5–7 Tage): neues Level, Prinzessin als Begleiterin, Sammelobjekt.
-3. **Dorf der Prinzessin mit Schild** (8–12 Tage): Häuptling, Schamane, Schleuder-Minispiel, Blocken.
-4. **Schwefelklamm mit Atemmaske** (6–9 Tage): Gaszonen, Gas-Level.
-5. **Level 3, zweiter Besuch** (3–5 Tage): Wurzelhöhle als Übergang zu Akt 2.
-6. **Höhlenfabrik mit Feuersohlen und Kapitän** (14–20 Tage): neues Level, Gegengift, Spuren in Level 4, Kapitän in Level 6.
-7. **Jaguar-Speziallevel** (6–10 Tage).
-8. **Später, optional:** Geheimlevel der Fabrik, Tiger Baro als Wegweiser, Pinguin am Gletscher.
+2. **Level 1 und 2 umbauen** (5–8 Tage): Jaguar und größeres Level 1, Affen und Sumpf in Level 2, Dorfbewohner der Prinzessin im Käfig.
+3. **Grüner Pfad** (8–12 Tage): Puma, Wasser-Parcours, Blütenpfad mit Prinzessin und Schmetterlingen, Schild mit Blocken.
+4. **Level 3 umbauen** (3–5 Tage): Sumpf raus, Puma im Käfig, Weg zum Dorf, Gas im zweiten Weg.
+5. **Vergessener Tempel** (6–9 Tage): Gorilla-Mutter und Kind, Lianen, schwebende Plattformen, Jaguare.
+6. **Dorf** (7–10 Tage): Häuptling, Prinzessin, Minispiele, Gasmaske.
+7. **Schwefelklamm** (6–9 Tage): Gaszonen, Wege im Takt.
+8. **Großer Baum 2** (4–6 Tage): Blasrohr-Gegner, Höhleneingang als Übergang zu Akt 2.
+9. **Jaguar-Bonuslevel** (6–10 Tage).
+10. **Tauchgang-Bonuslevel** (6–9 Tage): Schwimmen, Sauerstoff, Aale.
+11. **Höhlenfabrik mit Feuersohlen und Kapitän** (14–20 Tage): neues Level, Gegengift, Spuren in Level 4, Kapitän in Level 6.
+12. **Später, optional:** Geheimlevel der Fabrik, Pinguin am Gletscher.
 
-Summe Stufe 1 bis 7: etwa 48 bis 72 Arbeitstage, also grob 10 bis 14 Wochen. Stufe 1 muss zuerst kommen, Stufe 2 bis 5 bauen aufeinander auf, Stufe 6 und 7 lassen sich tauschen.
+Summe Stufe 1 bis 11: etwa 71 bis 107 Arbeitstage, also grob 15 bis 22 Wochen. Stufe 1 muss zuerst kommen. Stufe 2 bis 8 bauen aufeinander auf und machen Akt 1 durchgehend spielbar; die Bonuslevel und die Höhlenfabrik lassen sich danach in beliebiger Reihenfolge bauen.
 
-## Offene Designfragen
+## Entscheidungen
 
-- [ ] Bleibt Level 2 und kommt das Dorf der Prinzessin zusätzlich? (Vorschlag: ja)
-- [ ] Passt der Vorschlag für Akt 2 mit dem Kapitän?
-- [ ] Ist die Höhlenfabrik Pflichtweg zwischen Level 5 und 6? (Vorschlag: ja)
-- [ ] Nummerierung: Die neuen Akt-1-Level verschieben die Nummern. (Vorschlag: Hauptlevel bleiben 1 bis 9, neue Level heißen 3a, 3b, Nebenorte)
-- [ ] Taste fürs Blocken (Vorschlag: L1 lang halten)
-- [ ] Tiger Baro: noch gewünscht, und wenn ja, wo?
+Paul hat die offenen Fragen am 16.12. beantwortet. Die sprechende Figur ist ein Puma namens Baro.
 
-Entschieden (15.12.): Rückkehr über Portale am Levelende; erstes Speziallevel Höhlenfabrik; Schild als Dank der Prinzessin; Ablauf Akt 1 wie oben.
+| Thema | Entscheidung | Datum |
+| --- | --- | --- |
+| Ablauf Akt 1 | Nach Pauls Diagramm, Level 2 bleibt | 16.12. |
+| Schild und Gasmaske | Schild von der Prinzessin im Grünen Pfad, Gasmaske vom Häuptling im Dorf | 16.12. |
+| Schleuder in Level 3 | Ist die heutige Schlinge | 16.12. |
+| Puma im Käfig | Die feindlichen Dorfbewohner haben ihn gefangen | 16.12. |
+| Prinzessin | Tochter des Häuptlings | 16.12. |
+| Belohnung Schwefelklamm | Notiz über den Endgegner Steinjaguar, dazu ein Supersprung weit nach oben | 16.12. |
+| Jaguar-Verwandlung | Durch einen Schrein | 16.12. |
+| Dorf | Schamanen-Laden und Schleuder-Zielschießen bleiben | 16.12. |
+| Schmetterlinge | Nur im Blütenpfad, kein Sammelobjekt in allen Leveln | 16.12. |
+| Nummerierung | Im Buch Namen statt Nummern; Akt 2 und 3 behalten Level 4 bis 9 | 16.12. |
+| Akt 2 mit dem Kapitän | Wie vorgeschlagen | 16.12. |
+| Höhlenfabrik | Pflichtweg zwischen Level 5 und 6 | 16.12. |
+| Blocken | Taste L1; Schleichen wird L1 + R1 | 16.12. |
+| Rückkehr | Über Portale am Levelende | 15.12. |
+| Erstes Speziallevel | Höhlenfabrik | 15.12. |

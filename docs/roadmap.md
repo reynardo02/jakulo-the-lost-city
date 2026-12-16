@@ -86,6 +86,8 @@ Die neun Level verteilen sich auf drei Akte, und jedes Level ab Level 2 bringt e
 | 3 – Lost City | 8 Die Stadt | alle Items kombiniert |
 | 3 – Lost City | 9 Finale | Boss und Enden |
 
+> **Stand 16.12.2026:** Akt 1 ist neu geplant und hat jetzt Prolog, Level 1, Level 2, Grüner Pfad (+ Jaguar-Bonuslevel), Level 3 Großer Baum, Vergessener Tempel, Dorf (+ Tauchgang-Bonuslevel), Schwefelklamm und Großer Baum 2 als Übergang zu Akt 2. Neue Items in Akt 1: Schild (Prinzessin, Grüner Pfad) und Gasmaske (Häuptling, Dorf). Details: [Akt 1 und 2 Items, Rückkehr-Abschnitte und Speziallevel](Akt%201%20und%202%20Items%2C%20R%C3%BCckkehr-Abschnitte%20und%20Speziallevel.md).
+
 - **Geheimwege:** Items öffnen Wege in früheren Leveln, z. B. eine Eiswand in Level 4 oder einen sprengbaren Fels in Level 2. Dort liegen die versteckten Juwelen.
 - **Technik:** ein Inventar im Game State und eine `Item`-Resource pro Gegenstand. Sprengbare Felsen und Eiswände sind eigene Szenen, die auf das passende Item reagieren.
 
