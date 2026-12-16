@@ -104,7 +104,7 @@ func _run() -> void:
 	check(not level.has_node("AbstiegsLiane"), "No descent rope is created")
 	check(not level.get_node("Lichtung/SchleusenWasser").visible, "Ending disables waterfall")
 	check(is_equal_approx(level.get_node("Lichtung/Schleusentor").position.y, flow.get("_gate_closed_y")), "Ending closes gate")
-	check(not level.get_node("Teil1_Sumpf").find_children("Grass_*", "MultiMeshInstance3D", false, false).is_empty(), "Swamp paths have grass")
+	check(not level.get_node("Ankunft").find_children("Grass_*", "MultiMeshInstance3D", false, false).is_empty(), "Arrival island has grass")
 	check(not level.get_node("Lichtung").find_children("Grass_*", "MultiMeshInstance3D", false, false).is_empty(), "Clearing has grass")
 	level.queue_free()
 	await frames(3)

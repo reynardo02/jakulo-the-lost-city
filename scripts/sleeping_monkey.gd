@@ -5,6 +5,10 @@ extends Node3D
 ## - Laute Geräusche (knackender Ast, Platschen ins Wasser) wecken ihn sofort, wenn sie in
 ##   ihrem Radius passieren. Sie kommen über die Gruppe "sleeper" an: hear_noise().
 ##
+## Beim Aufwachen schreit er. Der Schrei schreckt schlafende Affen in `scream_radius` auf:
+## ihre Anzeige springt ein gutes Stück nach oben (aber nicht ganz). Wer dann weiter laut ist,
+## weckt auch sie. Beim Werfen kreischt er kurz.
+##
 ## Wach verhält er sich wie ein echtes Tier statt wie ein Geschützturm:
 ## erschrecken -> sich orientieren und zum Spieler drehen (mit Tippelschritten) ->
 ## wütend drohen -> bücken und einen Stein greifen -> kurz zielen -> werfen.
@@ -25,6 +29,8 @@ extends Node3D
 @export var aim_error: float = 0.3          ## Streuung des Wurfs in Metern
 @export var turn_speed: float = 2.6         ## rad/s, so schnell dreht er sich um
 @export var note_id: String = "monkey"
+@export var scream_radius: float = 10.0     ## so weit hören andere Affen seinen Schrei
+@export_range(0.0, 0.95) var scream_alarm: float = 0.55   ## so viel Anzeige gibt der Schrei den Nachbarn
 
 @export_group("Wurfanimation")
 ## Zeitpunkte in der Animation "throw" (Sekunden bei Tempo 1). Die Animation endet mit
@@ -38,6 +44,7 @@ const WHOOSH_SOUND := preload("res://assets/music/sounds/stone_whoosh.wav")
 const HIT_SOUNDS := [preload("res://assets/music/sounds/stone_hit.wav"), preload("res://assets/music/sounds/stone_hit_2.wav")]
 const SPLASH_SOUND := preload("res://assets/music/sounds/stone_splash.wav")
 const WATER_RING := preload("res://scripts/water_ring.gd")
+const VOICE := preload("res://scripts/monkey_voice.gd")
 const GRAVITY := 9.8
 const STONE_RADIUS := 0.1
 const HAND_BONE := &"RightHand"
@@ -169,10 +176,28 @@ func wake() -> void:
 	_mark.modulate = Color(1.0, 0.15, 0.1)
 	GameState.unlock_note(note_id)
 	_throws_left = throws
+	_scream()
 	# Erschrecken: hochfahren und kurz orientieren, bevor er reagiert
 	_state = State.STARTLED
 	_anim(&"idle", 0.2, 1.4)
 	_wait = randf_range(0.35, 0.6)
+
+
+## Schrei beim Aufwachen: laut, und die Nachbarn schrecken auf.
+func _scream() -> void:
+	_sound_at(VOICE.scream(get_instance_id() % 3), global_position + Vector3.UP, 2.0, randf_range(0.93, 1.08), 14.0)
+	get_tree().call_group("sleeper", "hear_alarm", global_position, scream_radius, self)
+
+
+## Ein anderer Affe hat geschrien. Weckt nicht sofort, macht aber sehr hellhörig.
+func hear_alarm(origin: Vector3, radius: float, from: Node) -> void:
+	if from == self or _state != State.ASLEEP or Time.get_ticks_msec() < _calm_until:
+		return
+	if global_position.distance_to(origin) > radius:
+		return
+	noise = maxf(noise, minf(noise + scream_alarm, 0.95))
+	_mark.visible = true
+	_mark.modulate = Color(1.0, 0.9, 0.2).lerp(Color(1.0, 0.15, 0.1), noise)
 
 
 # ---------- Wach ----------
@@ -354,6 +379,7 @@ func _release() -> void:
 	# Wurfparabel: Startgeschwindigkeit, die nach `flight` Sekunden am Ziel ankommt
 	var velocity := (target - from) / flight + Vector3.UP * 0.5 * GRAVITY * flight
 	_launch(from, velocity, true)
+	_sound_at(VOICE.shriek(get_instance_id() % 2), global_position + Vector3.UP, -4.0, randf_range(0.95, 1.12), 10.0)
 	_sound_at(WHOOSH_SOUND, from, -10.0, randf_range(0.9, 1.1))
 
 
@@ -487,13 +513,13 @@ func _splash(point: Vector3) -> void:
 	ring.scale = Vector3.ONE * 0.6
 
 
-func _sound_at(stream: AudioStream, point: Vector3, db: float, pitch := 1.0) -> void:
+func _sound_at(stream: AudioStream, point: Vector3, db: float, pitch := 1.0, unit := 6.0) -> void:
 	var sound := AudioStreamPlayer3D.new()
 	sound.stream = stream
 	sound.bus = &"Sounds"
 	sound.volume_db = db
 	sound.pitch_scale = pitch
-	sound.unit_size = 6.0
+	sound.unit_size = unit
 	sound.max_distance = 40.0
 	get_tree().current_scene.add_child(sound)
 	sound.global_position = point

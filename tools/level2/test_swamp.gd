@@ -1,6 +1,6 @@
 extends SceneTree
-## Prüft die neuen Sumpfinseln und die steinwerfenden Affen in Level 3.
-## godot --headless --path . --script res://tools/level3/test_swamp.gd
+## Prüft die Sumpfinseln und die steinwerfenden Affen am Anfang von Level 2 (früher Level 3).
+## godot --headless --path . --script res://tools/level2/test_swamp.gd
 
 var failures := 0
 
@@ -24,7 +24,7 @@ func _run() -> void:
 	await process_frame
 	var state = root.get_node("GameState")
 	state.clear_checkpoint()
-	var level = load("res://scenes/level_3.tscn").instantiate()
+	var level = load("res://scenes/level_2.tscn").instantiate()
 	root.add_child(level)
 	current_scene = level
 	await frames(6)
@@ -32,12 +32,12 @@ func _run() -> void:
 
 	# Unter jeder früheren Kachelfläche liegt weiterhin fester Boden auf Höhe 0
 	var rects := {
-		"InselA": [Vector2(-4, -10), Vector2(4, 6)],
-		"Inselchen": [Vector2(6, -7), Vector2(10, -3)],
-		"InselB": [Vector2(-8, -41), Vector2(8, -25)],
-		"InselC": [Vector2(-4, -61), Vector2(4, -49)],
-		"InselD1": [Vector2(-8, -87.7), Vector2(8, -76)],
-		"InselD2": [Vector2(-8, -102.5), Vector2(8, -90.8)],
+		"InselA": [Vector2(-4, 173), Vector2(4, 189)],
+		"Inselchen": [Vector2(6, 176), Vector2(10, 180)],
+		"InselB": [Vector2(-8, 142), Vector2(8, 158)],
+		"InselC": [Vector2(-4, 122), Vector2(4, 134)],
+		"InselD1": [Vector2(-8, 95.3), Vector2(8, 107)],
+		"InselD2": [Vector2(-8, 80.5), Vector2(8, 92.2)],
 	}
 	for island_name in rects:
 		var lo: Vector2 = rects[island_name][0]
@@ -56,24 +56,24 @@ func _run() -> void:
 		check(missing == 0 and worst < 0.08, "%s: Boden überall im alten Kachelbereich (fehlt %d, max. Abweichung %.3f m)" % [island_name, missing, worst])
 
 	# Das flache Wasser zwischen D1 und D2 bleibt ohne Inselboden darüber
-	var shallow = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(0, 3, -89.25), Vector3(0, -3, -89.25), 1))
+	var shallow = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(0, 3, 93.75), Vector3(0, -3, 93.75), 1))
 	check(not shallow.is_empty() and shallow.position.y < -0.5, "Flaches Wasser zwischen den Inseln bleibt (Grund %.2f)" % (shallow.position.y if shallow else 99.0))
 
 	# Spieler steht stabil auf einer Insel
 	var player = get_first_node_in_group("player")
-	player.global_position = Vector3(1, 0.5, -55)
+	player.global_position = Vector3(1, 0.5, 128)
 	player.velocity = Vector3.ZERO
 	await frames(40)
 	check(player.is_on_floor() and absf(player.global_position.y) < 0.1, "Spieler steht auf Insel C (y = %.3f)" % player.global_position.y)
 
 	# Gras wächst auf den Inseln
 	var grass := 0
-	for mm in level.get_node("Teil1_Sumpf").find_children("Grass_*", "MultiMeshInstance3D", false, false):
+	for mm in level.get_node("Sumpf/Teil1_Sumpf").find_children("Grass_*", "MultiMeshInstance3D", false, false):
 		grass += mm.multimesh.instance_count
 	check(grass > 5000, "Gras auf den Sumpfinseln (%d Halme)" % grass)
 
 	# Affe: aufwecken, er greift einen Stein und wirft; ein stehender Spieler wird getroffen
-	var monkey = level.get_node("Teil1_Sumpf/Affe2")
+	var monkey = level.get_node("Sumpf/Teil1_Sumpf/Affe2")
 	player.global_position = monkey.global_position + Vector3(5, 0.3, 0)
 	player.velocity = Vector3.ZERO
 	await frames(10)
@@ -110,8 +110,8 @@ func _run() -> void:
 	# Ausweichen: ein Spieler, der im Kreis läuft, wird nicht getroffen
 	await frames(200)   # Schonfrist nach dem letzten Treffer abwarten
 	state.lives = 3
-	var monkey2 = level.get_node("Teil1_Sumpf/Affe1")
-	var center := Vector3(1, 0.3, -2)
+	var monkey2 = level.get_node("Sumpf/Teil1_Sumpf/Affe1")
+	var center := Vector3(1, 0.3, 181)
 	player.global_position = center + Vector3(3, 0, 0)
 	await frames(10)
 	lives_before = state.lives
