@@ -560,3 +560,11 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
   - Texturprompt: weathered grey stone blocks with moss, dark weathered wooden posts and beam with rope bindings, clear blue water surface inside
 - Nachbearbeitung: gltf-transform 4 weld, simplify (Schlinge/Fackel 0,02, Dynamit 0,008, Brunnen 0,015, error 0,002), resize 1024, `dequantize`. 2–3,4 MB je Datei. Ablage `assets/props/{schlinge,fackel,dynamit,brunnen}.glb`.
 - Einbau: `tools/items/build_item_models.gd` baut `scenes/props/fackel.tscn` (Hand-Fackel, Flamme aus torch.glb), `scenes/props/dynamite.tscn` (geworfene Stange) und `scenes/props/schlinge.tscn` (Aufsammeln in Level 3). `scenes/brunnen.tscn` (alle Level) nutzt `brunnen.glb` direkt, darüber die bewegte Wasserfläche aus `scripts/brunnen.gd`. Studiobild: `tools/items/preview_items.gd`.
+
+## Jaguar (Level 1)
+
+- 2026-12-16, Meshy CLI 0.4.0, text-to-3d. Vorschau `01a280ea-b1a2-72df-89ef-ddcbb9fd5f7b` (20 Credits), Refine `01a280ec-ea96-75ad-8d2c-df824af37bcc` (10 Credits, 2k, ohne PBR). Guthaben danach 970.
+  - Prompt: A sleek muscular jungle jaguar, golden-orange fur with black rosette spots, standing on all four legs in a neutral side-view stance, legs straight and clearly separated, long tail held out behind, head forward looking ahead, mouth closed. Stylized realistic game character, clean silhouette, single animal, no base, no ground.
+  - Texturprompt: Jaguar fur: warm golden-yellow coat with distinct black rosette spots (rings with darker centers) all over body and legs, small solid black spots on head, pale cream belly and throat, black-ringed tail tip, amber eyes, pink nose.
+- Nachbearbeitung: gltf-transform 4 weld, simplify 0,045 (error 0,002), resize 1024, JPEG 85, `dequantize`. 31 000 Dreiecke, 1,2 MB statt 24 MB. Ablage `assets/animals/jaguar.glb`. Kopf zeigt nach +z, Füße bei y = -0,525.
+- Kein Rig (Meshy riggt nur Menschen): Gehen, Ducken, Sprung und Schwanz macht der Vertex-Shader `assets/animals/jaguar_gait.gdshader`, gesteuert von `scripts/jaguar.gd`. Szene `scenes/animals/jaguar.tscn` (Modell 1,4-fach).
