@@ -4,7 +4,7 @@ Dec 15, 2026 @Paul Meyer
 
 ## Kurzfazit
 
-Alle Ideen sind in Akt 1 und 2 machbar, aber nicht alle gleich teuer. Schild, Atemmaske, Schmetterlinge und der sprechende Tiger sind kleine bis mittlere Bausteine, weil das Spiel Item-System, HUD, Dialoge und Schaden schon zentral hat. Teuer sind drei Dinge: das Zurückkehren in alte Level (es fehlt ein Speicherstand und eine Levelwahl), die Höhlenfabrik (ein ganz neues Level) und jede Tierverwandlung (eigenes Modell und eigene Steuerung pro Tier).
+Alle Ideen sind in Akt 1 und 2 machbar, aber nicht alle gleich teuer. Schild, Atemmaske, Schmetterlinge und der sprechende Puma sind kleine bis mittlere Bausteine, weil das Spiel Item-System, HUD, Dialoge und Schaden schon zentral hat. Teuer sind drei Dinge: das Zurückkehren in alte Level (es fehlt ein Speicherstand und eine Levelwahl), die Höhlenfabrik (ein ganz neues Level) und jede Tierverwandlung (eigenes Modell und eigene Steuerung pro Tier).
 
 Mein Vorschlag: zuerst das Fundament für Rückkehr-Abschnitte bauen, dann die Ausrüstung Stück für Stück einführen, und von den Speziallevels in Akt 1 und 2 drei bauen: die Höhlenfabrik und die beiden Bonuslevel Jaguar und Tauchgang. Mit dem Akt-1-Ablauf vom 16.12. (Grüner Pfad, Tempel, Dorf, Schwefelklamm, zwei Bonuslevel) schätze ich alles auf etwa 15 bis 22 Wochen Arbeit im heutigen Tempo; das ist eine grobe Schätzung, keine Messung.
 
@@ -18,7 +18,7 @@ Zum Vorbild: Genre und Mechaniken eines klassischen Abenteuerspiels der 2000er (
 | Schaden | Alle Gegner rufen `GameState.hurt()` auf | Schild und Maske können an einer Stelle eingreifen |
 | Kampf | Tritt, Ausweichrolle, Pickel-Wirbel | Blocken passt als vierte Kampfaktion dazu |
 | Laden | Schamane mit `spend_coins` und `grant_purchase`, Käufe überleben Game Over | Ersatzquelle für verpasste Ausrüstung |
-| Dialoge | Cutscenes, `choice_dialog`, `shop_dialog`, Schamanen-Hinweise | Tiger und Prinzessin brauchen kein neues Dialogsystem |
+| Dialoge | Cutscenes, `choice_dialog`, `shop_dialog`, Schamanen-Hinweise | Puma Batio und Prinzessin brauchen kein neues Dialogsystem |
 | Level | Feste Kette über `LEVELS`, das Portal lädt immer das nächste Level | Für Rückkehr fehlt eine Levelwahl |
 | Speichern | Nur Einstellungen werden gespeichert, kein Spielstand | Für Rückkehr fehlt ein Speicherstand |
 | Buch | Karte zeigt freigeschaltete Level, ist aber nur Anzeige | Wird zur Reise-Karte |
@@ -38,7 +38,7 @@ Aufwand ist grob in Arbeitstagen geschätzt, inklusive Meshy-Modell, Test und Vo
 | Tierverwandlung | Ja, ein Tier realistisch | 6–10 Tage pro Tier inkl. Level | Eigene Spielfigur-Szene mit eigenem Modell, Rig und Steuerwerten; Schrein verwandelt hin und zurück |
 | Schmetterlinge für die Prinzessin | Ja | 3–4 Tage | Fang-Aufgabe im Blütenpfad; fliegen weg, wenn man rennt |
 | Höhlenfabrik | Ja, größter Brocken | 12–18 Tage | Neues Level mit Walzen, Förderbändern, Stampfern, Zahnrad-Plattformen, Dampfdüsen |
-| Sprechender Tiger | Ja | 3–5 Tage | Meshy-Modell plus vorhandene Dialoge; taucht in mehreren Leveln auf und zeigt auf Stellen, die man erst später erreicht |
+| Sprechender Puma Batio | Ja | 3–5 Tage | Meshy-Modell plus vorhandene Dialoge; taucht in mehreren Leveln auf und zeigt auf Stellen, die man erst später erreicht |
 | Tauchen (Sauerstoff) | Ja | 6–9 Tage | Schwimmen unter Wasser gibt es noch nicht: neue Bewegung, Sauerstoffanzeige, Luftblasen, Aale als Gegner |
 
 ### Schild
@@ -69,9 +69,9 @@ Schmetterlinge gibt es nur im Blütenpfad, dem zweiten Teil des Grünen Pfads: D
 
 Eine alte Werkstatt der Stadt, angetrieben von Schmelzwasser: Steinwalzen, die durch Gänge rollen, Förderbänder, Stampfer im Takt, Zahnrad-Plattformen, Dampfdüsen, die einen hochtragen, und Lava unter Gitterböden. Die vorhandenen Hebel, Hebel-Verbindungen und beweglichen Teile sind die Basis. Zugang über einen verschütteten Stollen in Level 5. Hier findet man die Feuersohlen.
 
-### Sprechender Tiger
+### Sprechender Puma Batio
 
-Der sprechende Puma oder Tiger ist eine feste Figur in Akt 1: ein Mensch, der verwandelt wurde, tollpatschig, aber hilfsbereit. Man trifft ihn im Grünen Pfad am See, wo er von der Prinzessin erzählt, und in Level 3 wieder, von den feindlichen Dorfbewohnern gefangen und in einen Käfig gesperrt; dort zeigt er den Weg zum Dorf. Tierart und Name sind offen (Namensvorschlag "Baro"). Später kann er vor Rückkehr-Toren stehen und Sätze sagen wie "Da komm ich nicht rein. Du übrigens auch nicht. Noch nicht."
+Der sprechende Puma Batio ist eine feste Figur in Akt 1: ein Mensch, der verwandelt wurde, tollpatschig, aber hilfsbereit. Man trifft ihn im Grünen Pfad am See, wo er von der Prinzessin erzählt, und in Level 3 wieder, von den feindlichen Dorfbewohnern gefangen und in einen Käfig gesperrt; dort zeigt er den Weg zum Dorf. Später kann er vor Rückkehr-Toren stehen und Sätze sagen wie "Da komm ich nicht rein. Du übrigens auch nicht. Noch nicht."
 
 ## Technischer Umsetzungsvorschlag
 
@@ -94,7 +94,7 @@ Paul hat den Ablauf von Akt 1 am 16.12. mit einem Diagramm neu festgelegt. Nach 
 2. **Level 1, Erwachen im Dschungel**: Dschungel-Grundlagen (Krokodile, Lianen usw.). Neu: ein Jaguar, dem man ausweichen muss, und das Level wird größer.
 3. **Level 2, Das fremde Dorf**: Dschungel, Seerosen, feindliches Dorf, Item Trinkflasche. Neu: Die Affen werden hier eingeführt, der Sumpf aus Level 3 kommt an den Anfang. Im Käfig sitzt ein Dorfbewohner aus dem Dorf der Prinzessin, den man befreien kann.
 4. **Neu: Der Grüne Pfad** (zwei Teile):
-   - Teil 1: An einem See trifft man einen sprechenden Puma oder Tiger, der früher ein Mensch war und verwandelt wurde. Er ist tollpatschig, hilft aber und erzählt von der Prinzessin, die auf einer besonderen Mission ist. Danach kommt ein Parcours über Wasser mit beweglichen Plattformen.
+   - Teil 1: An einem See trifft man den sprechenden Puma Batio, der früher ein Mensch war und verwandelt wurde. Er ist tollpatschig, hilft aber und erzählt von der Prinzessin, die auf einer besonderen Mission ist. Danach kommt ein Parcours über Wasser mit beweglichen Plattformen.
    - Teil 2, Blütenpfad: Man trifft die Prinzessin und fängt Schmetterlinge. Sie war auf geheimer Mission, wurde gefangen und konnte fliehen. Sie warnt, dass überall Feinde lauern, schenkt das **Schild** und erzählt vom Dorf und vom Bonuslevel. Mit dem Schild blockt man sich den Weg ins nächste Level frei.
    - Abzweig **Jaguar-Bonuslevel** (freiwillig): Ein Schrein verwandelt den Spieler in einen Jaguar, löst Aufgaben, wird zurückverwandelt, bekommt eine Belohnung und kehrt in den Grünen Pfad zurück.
 5. **Level 3, Der große Baum**: Der Baum wird überflutet, Item Schleuder (die heutige Schlinge). Neu: Der Sumpf-Teil wandert nach Level 2. Nach der Flut geht es nicht ins Höhlensystem: Man trifft den sprechenden Puma wieder, den die feindlichen Dorfbewohner gefangen und in einen Käfig gesperrt haben, und er zeigt den bisher versperrten Weg zum Dorf. Man folgt ihm, unterwegs lauert Gefahr. Der zweite Weg in die Höhlen ist schon zu sehen, ohne Gasmaske kommt man aber nicht hinein.
@@ -142,7 +142,7 @@ Summe Stufe 1 bis 11: etwa 71 bis 107 Arbeitstage, also grob 15 bis 22 Wochen. S
 
 ## Entscheidungen
 
-Paul hat die offenen Fragen am 16.12. beantwortet. Offen ist nur noch, ob die sprechende Figur ein Puma oder ein Tiger ist und wie sie heißt (Vorschlag: Puma, Name “Baro”).
+Paul hat die offenen Fragen am 16.12. beantwortet. Die sprechende Figur ist ein Puma namens Batio.
 
 | Thema | Entscheidung | Datum |
 | --- | --- | --- |
