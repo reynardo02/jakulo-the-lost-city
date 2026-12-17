@@ -87,6 +87,8 @@ var elbow_poles: Array[Marker3D] = []
 var arm_ik_tween: Tween
 
 var _roll: Node
+var _shield: Node
+var _pad_combo_held := false
 
 const MOUSE_SENSITY = 0.003
 const STICK_YAW_SPEED = 2.8     # rad/s: Kamera drehen mit dem rechten Stick
@@ -120,6 +122,10 @@ func _ready() -> void:
 	var fall := preload("res://scripts/knockdown.gd").new()
 	fall.name = "Sturz"
 	add_child(fall)
+	# Schild der Prinzessin (X / L1 halten), erst nach dem Grünen Pfad nutzbar
+	_shield = preload("res://scripts/shield_block.gd").new()
+	_shield.name = "Schild"
+	add_child(_shield)
 	
 func _unhandled_input(event: InputEvent) -> void:	
 	if event is InputEventMouseMotion:
@@ -196,7 +202,8 @@ func _physics_process(delta: float) -> void:
 		jump_time += delta
 	_coyote_left = COYOTE_TIME if is_on_floor() and velocity.y <= 0.0 else maxf(0.0, _coyote_left - delta)
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
-	if Input.is_action_just_pressed("jump") and not staggered and not GameState.ui_just_closed():
+	if Input.is_action_just_pressed("jump") and not staggered and not GameState.ui_just_closed() \
+			and not is_blocking():
 		if not is_on_floor() and jump_time >= 0.0 and jump_time <= LONG_JUMP_WINDOW:
 			extend_jump()
 		else:
@@ -219,6 +226,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		_update_sprint(input_dir, staggered)
 		var speed := SPEED * (SNEAK_SPEED_FACTOR if is_sneaking else (SPRINT_FACTOR if is_sprinting else 1.0))
+		if is_blocking():
+			speed = SPEED * _shield.SPEED_FACTOR
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
 	
@@ -320,9 +329,40 @@ func update_sneak(_delta: float) -> void:
 	var crouch_consumed := GameState.ui_just_closed()
 	if current_vine or not is_on_floor():
 		is_sneaking = false
-	elif Input.is_action_just_pressed("crouch") and not crouch_consumed:
+	elif (Input.is_action_just_pressed("crouch") or _pad_sneak_combo()) and not crouch_consumed:
 		is_sneaking = not is_sneaking
+		if is_sneaking:
+			is_sprinting = false
 	GameState.set_player_status("Versteckt" if is_hidden() else ("Schleichen" if is_sneaking else ""))
+
+
+## Controller: L1 + R1 schaltet Schleichen (L1 allein ist das Schild). Zählt der Druck,
+## der die zweite der beiden Tasten dazunimmt.
+func _pad_sneak_combo() -> bool:
+	var l1 := Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER)
+	var r1 := Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)
+	var both := l1 and r1
+	var fresh := both and not _pad_combo_held
+	_pad_combo_held = both
+	return fresh
+
+
+## Stehen-Animation sofort (z. B. zu Beginn einer Cutscene, solange die Steuerung ruht).
+## Sonst liefe eine Sprung- oder Laufanimation weiter und die Figur wanderte aus dem Bild.
+func reset_to_idle() -> void:
+	if animation_tree.active and playback:
+		playback.start("Idle_9")
+
+
+## Schild oben (X / L1 halten, scripts/shield_block.gd).
+func is_blocking() -> bool:
+	return _shield != null and _shield.blocking
+
+
+## Geblockter Treffer (GameState.try_block): `away` zeigt von der Quelle weg.
+func block_impact(away: Vector3) -> void:
+	if _shield:
+		_shield.impact(away)
 
 
 ## Zweites SPRINGEN: macht aus dem kurzen Sprung den weiten. Die Höhe bleibt, der Schwung

@@ -116,6 +116,8 @@ func _sting(player: Node3D, dir: Vector3) -> void:
 	if _sting_timer > 0.0:
 		return
 	_sting_timer = sting_cooldown
+	if GameState.try_block(player, global_position):
+		return
 	GameState.hurt(player, "Der Skorpion sticht zu!")
 	if player.has_method("knockback"):
 		player.knockback(dir * knockback_force)

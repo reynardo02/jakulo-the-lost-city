@@ -592,3 +592,12 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
   - `assets/obstacle/fallen_jungle_log.glb`: 20 000 Dreiecke, 6,5 m lang, Textur 1024, Tönung 1.9,1.75,1.5 (Rinde war fast schwarz), mit Kollision
   - `assets/nature/jungle/kapok_stump.glb`: 18 000 Dreiecke, 5 m hoch, Textur 1024, mit Kollision
 - Einbau: `tools/level2/build_monkey_gorge.gd` (Schluchtwände, Felsabsätze, Brocken, kleine Steine am Wandfuß), `tools/level1/build_jaguar_wilds.gd` (Stämme, Felsen, Steine, zwei Bäume als Kapok-Stümpfe auf der Jaguar-Lichtung).
+## Grüner Pfad: Baro (Puma), Prinzessin, Schild
+
+- 2026-12-17, Meshy CLI 0.4.0. Guthaben vorher 841, danach 732.
+- Text-to-3D-Vorschauen je 20 Credits: Puma `01a285ee-8807-74f2-bcd9-2b757b7598b8`, Prinzessin `01a285ee-a4a2-7268-9166-3b3c2f824fdf` (A-Pose), Schild `01a285ee-b4e4-73e3-815a-61a0cbc8aaea`.
+- Refine je 10 Credits (2k, PBR): Puma `01a285f1-c146-72c8-b3fa-ca2be4fdf05a`, Prinzessin `01a285f1-cf59-769e-9446-66912be11f75`, Schild `01a285f1-d8f5-778a-b738-ffba95af49a8`.
+- Prinzessin: Remesh auf 30 000 Dreiecke `01a285f4-ddcc-7697-a89a-9270d06d6383` (Rig lehnt über 380 000 ab), Rig `01a285f5-4fee-76ff-8915-b6364b8c6a62`, Animationen action 0 Idle `01a285f5-c41d-7591-a3ba-4042cbef65b8`, 313 "Talk with Hands Open" `01a285f5-c6ac-7246-a616-5d3df9933fd5`, 290 "Wave One Hand" `01a285f5-c926-7496-9e1f-bc3771591840`. Zusammengeführt mit `tools/blender/merge_meshy_anims.py` → `assets/character/princess.glb` (Actions Idle, Talk, Wave; Figur 1,55 m, im Level Maßstab 1,05).
+- Puma (Baro) ohne Meshy-Rig: `tools/blender/rig_jaguar.py` auf das Puma-Modell → `assets/animals/puma.glb` (Crouch, Idle, Leap, Recover, Walk) und `blender/puma_rig.blend`.
+- Schild: `assets/props/shield.glb` (~26 000 Dreiecke), Spieler trägt es über `scripts/shield_block.gd`.
+- Prompts (Kurzform): Puma "A lean muscular jungle puma, plain tawny sandy-brown fur ..."; Prinzessin "Original fantasy character: young jungle princess ..."; Schild "Round handheld tribal jungle shield ...". Rohdaten nicht im Repo.

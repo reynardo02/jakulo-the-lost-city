@@ -37,9 +37,9 @@ func _test_notes() -> void:
 	var state = root.get_node("GameState")
 	for id in ["cave", "torch", "scorpion", "spider", "mine", "dynamite", "rival", "ice_axe", "pass", "lost_city_glimpse"]:
 		check(state.NOTES.has(id), "Notiz %s" % id)
-	check(state.LEVELS[3].scene == "res://scenes/level_4.tscn", "LEVELS level_4")
-	check(state.LEVELS[4].scene == "res://scenes/level_5.tscn", "LEVELS level_5")
-	check(state.LEVELS[5].scene == "res://scenes/level_6.tscn", "LEVELS level_6")
+	check(state.LEVELS[state.level_index("level_4")].scene == "res://scenes/level_4.tscn", "LEVELS level_4")
+	check(state.LEVELS[state.level_index("level_5")].scene == "res://scenes/level_5.tscn", "LEVELS level_5")
+	check(state.LEVELS[state.level_index("level_6")].scene == "res://scenes/level_6.tscn", "LEVELS level_6")
 
 
 func _test_scorpion_count() -> void:

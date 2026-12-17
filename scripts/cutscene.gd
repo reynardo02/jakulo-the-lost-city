@@ -40,6 +40,8 @@ func play() -> void:
 		_player.set_physics_process(false)   # keine Steuerung; Wachen ignorieren ihn so lange
 		if _player is CharacterBody3D:
 			(_player as CharacterBody3D).velocity = Vector3.ZERO
+		if _player.has_method("reset_to_idle"):
+			_player.call("reset_to_idle")
 	GameState.show_message("")
 	_previous_camera = get_viewport().get_camera_3d()
 	_camera.make_current()

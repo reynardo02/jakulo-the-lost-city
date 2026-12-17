@@ -34,7 +34,7 @@ Kamera: Maus
 Springen, Liane loslassen, aus dem Maul befreien: Leertaste
 Weiter Sprung: im Laufen zweimal Leertaste
 An der Liane klettern: Pfeil runter / W
-Schleichen an/aus: Strg
+Schleichen an/aus: Strg          Schild (sobald man es hat): X halten
 Sprinten: Alt (bis man stehen bleibt)
 Trinken: Q          Fackel an/aus: T
 Benutzen (Hebel, Käfig, Brunnen, Wandfackel): E          Buch: B          Menü: Esc
@@ -50,7 +50,7 @@ Springen, Liane loslassen, aus dem Maul befreien: Kreuz
 Weiter Sprung: im Laufen zweimal Kreuz
 An der Liane klettern: linker Stick runter / hoch
 Sprinten: L3 (linken Stick drücken, bis man stehen bleibt)
-Schleichen an/aus: L1
+Schleichen an/aus: L1 + R1 zusammen          Schild (sobald man es hat): L1 halten
 Trinken: L2          Fackel an/aus: Dreieck lang halten
 Benutzen (Hebel, Käfig, Brunnen, Wandfackel, Schamane): Dreieck kurz          Buch: Touchpad          Menü: Options
 Im Menü: Kreuz wählt, Kreis zurück ins Spiel
