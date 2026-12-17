@@ -123,6 +123,10 @@ const NOTES := {
 		"title": "Krokodile",
 		"text": "Liegen reglos im Wasser und eignen sich als Trittsteine. Berührt man sie, zucken sie kurz und reißen dann das Maul auf. Wer gepackt wird, muss sich mit aller Kraft befreien (SPRINGEN).",
 	},
+	"jaguar": {
+		"title": "Der Jaguar",
+		"text": "Er schleicht durchs Unterholz und lässt mich nicht aus den Augen. Bevor er springt, duckt er sich und knurrt, und ein roter Ring zeigt, wo er landen will. Dann schnell zur Seite oder wegrollen (V, Controller: Kreis)! Wer getroffen wird, landet unsanft. Verfehlt er mich ein paarmal, gibt er auf und verschwindet im Dickicht.",
+	},
 	"natives": {
 		"title": "Die Wachen im Dorf",
 		"text": "Sie sehen nur, was vor ihnen liegt – der helle Kegel am Boden zeigt ihr Blickfeld. Wer schleicht, wird langsamer entdeckt und nicht gehört. Geduckt im hohen Gras ist man unsichtbar, solange man ihnen nicht direkt vor die Füße läuft.",

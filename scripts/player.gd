@@ -114,6 +114,10 @@ func _ready() -> void:
 	_roll = preload("res://scripts/dodge_roll.gd").new()
 	_roll.name = "Rolle"
 	add_child(_roll)
+	# Umfallen und Aufstehen (z. B. nach dem Sprung des Jaguars)
+	var fall := preload("res://scripts/knockdown.gd").new()
+	fall.name = "Sturz"
+	add_child(fall)
 	
 func _unhandled_input(event: InputEvent) -> void:	
 	if event is InputEventMouseMotion:
@@ -342,6 +346,21 @@ func stagger(push: Vector3, time: float) -> void:
 	stagger_left = maxf(stagger_left, time)
 
 
+## Treffer, der den Spieler umwirft: Rückstoß, Umfallen, kurz liegen, Aufstehen (scripts/knockdown.gd).
+## false, wenn er schon liegt (dann zählt der Treffer nicht noch einmal als Sturz).
+func knock_down(push: Vector3) -> bool:
+	var fall := get_node_or_null("Sturz")
+	if fall == null:
+		stagger(push, 0.5)
+		return true
+	return fall.knock_down(push)
+
+
+func is_knocked_down() -> bool:
+	var fall := get_node_or_null("Sturz")
+	return fall != null and fall.down
+
+
 ## Geduckt in einem Versteck (hohes Gras): Wachen sehen den Spieler dann nicht.
 ## Mitten in der Ausweichrolle: Schneebälle, Eiswicht-Schläge und Eiszapfen treffen nicht.
 func is_dodging() -> bool:
@@ -526,7 +545,9 @@ func blend_arm_ik(on: bool, instant := false) -> void:
 	
 func update_animation() -> void:
 	var target_state: String
-	if current_vine and (animation_tree.tree_root as AnimationNodeStateMachine).has_node(VINE_ANIM):
+	if action_anim in ["Sturz", "Aufstehen"]:
+		target_state = action_anim
+	elif current_vine and (animation_tree.tree_root as AnimationNodeStateMachine).has_node(VINE_ANIM):
 		target_state = VINE_ANIM
 	elif current_vine or not is_on_floor():
 		target_state = "Jump_with_Arms_Open"

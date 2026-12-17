@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/jaguar.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/animals/jaguar.glb" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="Shape_Body"]
+size = Vector3(0.8, 1.1, 0.8)
+
+[node name="Jaguar" type="CharacterBody3D"]
+collision_layer = 0
+collision_mask = 1
+floor_snap_length = 0.3
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0.735, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Shape_Body")
