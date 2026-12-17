@@ -308,6 +308,11 @@ var _ice_axe_box: HBoxContainer
 var _ice_axe_label: Label
 var _flash_id := 0
 
+const BLACKOUT_PHYSICS_FRAMES := 3
+const BLACKOUT_FADE_TIME := 0.3
+var _blackout: ColorRect
+var _blackout_tween: Tween
+
 
 var _ui_sound: AudioStreamPlayer
 
@@ -772,7 +777,7 @@ func player_caught(player: Node3D = null, costs_life: bool = false, delay: float
 	await get_tree().create_timer(delay).timeout
 	_detections.clear()
 	report_detection(self, 0.0)
-	get_tree().reload_current_scene()
+	_reload_behind_black()
 	_show_message("")
 	_transitioning = false
 
@@ -812,13 +817,13 @@ func player_died(player: Node3D = null, delay: float = 0.5) -> void:
 		_show_message("Game Over")
 		await get_tree().create_timer(maxf(delay, 2.0)).timeout
 		if restore_level_start():
-			get_tree().reload_current_scene()
+			_reload_behind_black()
 		else:
 			reset()
-			get_tree().change_scene_to_file(FIRST_LEVEL)
+			_reload_behind_black(FIRST_LEVEL)
 	else:
 		await get_tree().create_timer(delay).timeout
-		get_tree().reload_current_scene()
+		_reload_behind_black()
 
 	_show_message("")
 	_transitioning = false
@@ -863,6 +868,34 @@ func level_completed(player: Node3D = null, next_scene: String = "", delay: floa
 	_transitioning = false
 
 
+## Lädt das Level hinter einem schwarzen Bild neu (oder wechselt zu `scene_path`).
+## Das Bild bleibt, bis Spieler und Kamera am Checkpoint stehen und der Federarm der
+## Kamera einmal gerechnet hat, und blendet dann aus. So sieht man beim Neustart
+## nie den ersten Frame, in dem die Kamera noch im Kopf des Spielers steckt.
+func _reload_behind_black(scene_path: String = "") -> void:
+	if _blackout_tween != null:
+		_blackout_tween.kill()
+	_blackout.color.a = 1.0
+	_blackout.visible = true
+	if scene_path == "":
+		get_tree().reload_current_scene()
+	else:
+		get_tree().change_scene_to_file(scene_path)
+	_fade_in_after_reload()
+
+
+func _fade_in_after_reload() -> void:
+	# Szenenwechsel passiert am Ende des Frames; danach ein paar Physik-Ticks,
+	# damit der SpringArm3D die Kamera an ihren Platz hinter dem Spieler setzt.
+	await get_tree().process_frame
+	for i in BLACKOUT_PHYSICS_FRAMES:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+	_blackout_tween = create_tween()
+	_blackout_tween.tween_property(_blackout, "color:a", 0.0, BLACKOUT_FADE_TIME)
+	_blackout_tween.tween_callback(func() -> void: _blackout.visible = false)
+
+
 func _freeze(player: Node3D) -> void:
 	if player == null or not is_instance_valid(player):
 		return
@@ -874,6 +907,19 @@ func _freeze(player: Node3D) -> void:
 # ---------- HUD ----------
 
 func _build_hud() -> void:
+	# Schwarzbild beim Neustart nach einem Tod: unter dem HUD, damit Leben und
+	# Meldungen wie "Game Over" sichtbar bleiben.
+	var black_layer := CanvasLayer.new()
+	black_layer.name = "Blackout"
+	black_layer.layer = 9
+	add_child(black_layer)
+	_blackout = ColorRect.new()
+	_blackout.color = Color.BLACK
+	_blackout.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_blackout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blackout.visible = false
+	black_layer.add_child(_blackout)
+
 	var layer := CanvasLayer.new()
 	layer.name = "HUD"
 	layer.layer = 10
