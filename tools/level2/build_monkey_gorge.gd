@@ -21,8 +21,8 @@ const GORGE_THREAT := 1.8                     # kurzes Drohen, dann gleich der e
 const HALF := 5.0                             # halbe begehbare Breite der Schlucht
 
 const GROUND := "res://assets/terrain/ground_straight.glb"   # Grasboden wie am alten Levelanfang
-const ROCK := "res://assets/props/cave_wall_rock.glb"
-const BOULDER := "res://assets/nature/rock_moss.glb"
+const ROCK := "res://assets/props/gorge_cliff.glb"          # Meshy-Sandsteinfels (realistischer als cave_wall_rock)
+const BOULDER := "res://assets/nature/jungle_boulder.glb"   # Meshy-Granitbrocken mit Moos
 const ROCK_PLANTS := "res://assets/nature/rock_plants.glb"
 const BRANCH := "res://assets/elements/Meshy_AI_Mossy_Fallen_Branch_1026211759_texture.glb"
 const MONKEY := "res://assets/level3/monkey/monkey_rigged.glb"
@@ -477,7 +477,7 @@ func _dressing(g: Node3D) -> void:
 	var i := 0
 	while z < GORGE_START:
 		var side := -1.0 if i % 2 == 0 else 1.0
-		var path := FERN if i % 3 != 0 else ROCK_PLANTS
+		var path := FERN if i % 3 != 0 else BOULDER   # kleine Granitbrocken statt Low-Poly-Steine
 		_model(path, d, "Pflanze%d" % i, Vector3(side * rng.randf_range(HALF - 0.4, HALF + 0.2), 0, z),
 			Vector3(0, rng.randf_range(0.6, 1.1), 0), rng.randf() * TAU)
 		z += rng.randf_range(2.5, 4.5)

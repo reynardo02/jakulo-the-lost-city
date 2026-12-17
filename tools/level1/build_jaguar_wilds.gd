@@ -18,6 +18,7 @@ var STUMP: PackedScene
 var TREE_L: PackedScene
 var TREE_M: PackedScene
 var GIANT: PackedScene
+var KAPOK: PackedScene
 var PALM: PackedScene
 var BUSH: PackedScene
 var FERN: PackedScene
@@ -38,9 +39,11 @@ func _initialize() -> void:
 	_rng.seed = 1701
 	GROUND = load("res://assets/terrain/ground_straight.glb")
 	HEDGE = load("res://assets/terrain/Meshy_AI_Verdant_Jungle_Cube_1025140322_texture.glb")
-	LOG = load("res://assets/obstacle/Meshy_AI_Mossy_Fallen_Log_1026200851_texture.glb")
-	ROCK = load("res://assets/nature/rock_plants.glb")
-	ROCK_MOSS = load("res://assets/nature/rock_moss.glb")
+	# Realistischere Meshy-Modelle (17.12.): Stamm mit Wurzelballen, Granitbrocken, Kapok-Stumpf
+	LOG = load("res://assets/obstacle/fallen_jungle_log.glb")
+	ROCK = load("res://assets/nature/jungle_boulder.glb")
+	ROCK_MOSS = ROCK
+	KAPOK = load("res://assets/nature/jungle/kapok_stump.glb")
 	STUMP = load("res://assets/deco/tree_stump.glb")
 	TREE_L = load("res://assets/nature/tree_large.glb")
 	TREE_M = load("res://assets/nature/tree_medium.glb")
@@ -160,17 +163,17 @@ func _cover() -> void:
 	_put(c, LOG, "Stamm2", Vector3(73, 0, -128), -35)
 	_put(c, LOG, "Stamm3", Vector3(78, 0, -103), 70)
 	_put(c, LOG, "Stamm4", Vector3(55, 0, -131), 80)
-	_put(c, ROCK, "Fels1", Vector3(52, 0, -124), 0, Vector3.ONE * 1.4)
-	_put(c, ROCK, "Fels2", Vector3(66, 0, -98), 40, Vector3.ONE * 1.6)
-	_put(c, ROCK, "Fels3", Vector3(81, 0, -134), 110, Vector3.ONE * 1.5)
-	_put(c, ROCK, "Fels4", Vector3(64, 0, -136), 200, Vector3.ONE * 1.3)
-	_put(c, ROCK, "Fels5", Vector3(68, 0, -121), 15, Vector3.ONE * 1.2)
+	_put(c, ROCK, "Fels1", Vector3(52, 0, -124), 0, Vector3.ONE * 1.25)
+	_put(c, ROCK, "Fels2", Vector3(66, 0, -98), 40, Vector3.ONE * 1.4)
+	_put(c, ROCK, "Fels3", Vector3(81, 0, -134), 110, Vector3.ONE * 1.35)
+	_put(c, ROCK, "Fels4", Vector3(64, 0, -136), 200, Vector3.ONE * 1.15)
+	_put(c, ROCK, "Fels5", Vector3(68, 0, -121), 15, Vector3.ONE * 1.05)
 	_put(c, STUMP, "Stumpf1", Vector3(61, 0, -112), 0, Vector3.ONE * 1.3)
 	_put(c, STUMP, "Stumpf2", Vector3(80, 0, -115), 60, Vector3.ONE * 1.2)
-	_put(c, TREE_M, "Baum1", Vector3(59, 0, -125), 30)
+	_put(c, KAPOK, "Baum1", Vector3(59, 0, -125), 30, Vector3.ONE * 1.1)
 	_put(c, TREE_M, "Baum2", Vector3(74, 0, -110), 140)
 	_put(c, TREE_M, "Baum3", Vector3(50, 0, -98), 80)
-	_put(c, TREE_M, "Baum4", Vector3(83, 0, -124), 200)
+	_put(c, KAPOK, "Baum4", Vector3(83, 0, -124), 200, Vector3.ONE * 0.95)
 
 
 # ---------- Dschungel ringsum (nur Optik) ----------
@@ -216,7 +219,7 @@ func _dressing() -> void:
 		_put(d, [FERN, LEAVES, HELICONIA][i % 3], "Pflanze%d" % i, p, _rng.randf_range(0, 360))
 		i += 1
 	for p in [Vector3(53, 0, -114), Vector3(71, 0, -116), Vector3(79, 0, -126)]:
-		_put(d, ROCK_MOSS, "Stein%d" % i, p, _rng.randf_range(0, 360), Vector3.ONE * 0.8)
+		_put(d, ROCK_MOSS, "Stein%d" % i, p, _rng.randf_range(0, 360), Vector3.ONE * 0.6)
 		i += 1
 
 
