@@ -127,6 +127,7 @@ Jede Stufe ist ein eigener PR und für sich spielbar. Die Tage sind grobe Schät
 
 1. **Fundament** (6–9 Tage): Speicherstand, "Weiterspielen", Rückkehr-Portale, feste IDs für Sammelobjekte, Tor-Baustein.
 2. **Level 1 und 2 umbauen** (5–8 Tage): Jaguar und größeres Level 1, Affen und Sumpf in Level 2, Dorfbewohner der Prinzessin im Käfig.
+   Stand 17.12.: Paul hat sich umentschieden, der Sumpf bleibt in Level 3. Level 2 beginnt mit einem kurzen Dschungelpfad (z 112 bis 80) und der Affenschlucht (z 80 bis 6): ein Felsgang mit 15 schlafenden Affen, zwei trockenen Ästen, einer Pfütze und Affen auf Felsabsätzen. Geduckt kommt man durch, aufrecht wachen sie auf. Wer aufwacht, schreit; der Schrei schreckt Affen bis 10 m weit auf, weckt sie aber nicht ganz. Gebaut von `tools/level2/build_monkey_gorge.gd`, geprüft von `tools/level2/test_monkey_gorge.gd`. Offen in Level 2: Dorfbewohner der Prinzessin im Käfig.
 3. **Grüner Pfad** (8–12 Tage): Puma, Wasser-Parcours, Blütenpfad mit Prinzessin und Schmetterlingen, Schild mit Blocken.
 4. **Level 3 umbauen** (3–5 Tage): Sumpf raus, Puma im Käfig, Weg zum Dorf, Gas im zweiten Weg.
 5. **Vergessener Tempel** (6–9 Tage): Gorilla-Mutter und Kind, Lianen, schwebende Plattformen, Jaguare.

@@ -36,7 +36,7 @@ const LEVELS: Array[Dictionary] = [
 		"id": "level_2",
 		"name": "Das Dorf im Dschungel",
 		"scene": "res://scenes/level_2.tscn",
-		"description": "Mehr Krokodile und ein Dorf feindlicher Ureinwohner. Hier hilft nur Schleichen.",
+		"description": "Ein Dschungelpfad, eine Schlucht voller schlafender Affen, Krokodile und ein Dorf feindlicher Ureinwohner. Hier hilft nur Schleichen.",
 	},
 	{
 		"id": "level_3",
