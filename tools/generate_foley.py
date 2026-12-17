@@ -5,6 +5,7 @@ python tools/generate_foley.py --foley-only    # nur die 24 Schritt-/Landeclips
 python tools/generate_foley.py --stones-only   # Schritte + Steinwurf der Affen
 python tools/generate_foley.py --bird-only     # nur Schneegeier (Schrei, Schneeball-Aufprall)
 python tools/generate_foley.py --wraith-only   # nur Eiswicht (Knurren beim Ausholen, Bodenschlag)
+python tools/generate_foley.py --jaguar-only   # nur Jaguar (Knurren vor dem Sprung, Fauchen im Sprung)
 """
 from pathlib import Path
 import math
@@ -236,6 +237,32 @@ def wraith_effects():
     effect('wraith_slam', .8, slam, 53)
 
 
+def jaguar_effects():
+    """Jaguar (level 1): rasping growl while it crouches, short snarl when it leaps."""
+    throat, rasp = Biquad('low', 260), Biquad('band', 900, 0.9)
+
+    def growl(t, rng):
+        # Jaguars "sawing": rough low pulses, about four per second, getting louder.
+        k = min(t / 0.8, 1.0)
+        pulse = (.35 + .65 * max(0.0, math.sin(math.tau * 4.2 * t)) ** 2)
+        phase = math.tau * (70 * t + 8 * t * t) + 2.0 * math.sin(t * 31)
+        voice = sum(math.sin(phase * h) / h for h in (1, 2, 3, 4, 6)) * .45
+        noise = rasp(rng.uniform(-1, 1)) * 1.6 + throat(rng.uniform(-1, 1)) * .9
+        env = min(1.0, t / .08) * (.5 + .5 * k) * min(1.0, (1.0 - t) / .08)
+        return (voice + noise) * pulse * env
+    effect('jaguar_growl', 1.0, growl, 61)
+
+    hiss, chest = Biquad('band', 2200, 0.7), Biquad('low', 300)
+
+    def roar(t, rng):
+        n = rng.uniform(-1, 1)
+        phase = math.tau * (140 * t - 60 * t * t)
+        voice = sum(math.sin(phase * h) / h for h in (1, 2, 3, 5)) * .6
+        env = min(1.0, t / .02) * math.exp(-t / .22)
+        return (voice + hiss(n) * 1.2 + chest(n) * .8) * env
+    effect('jaguar_roar', .55, roar, 67)
+
+
 def write(name, seconds, sample):
     rng = random.Random(731)
     data = bytearray()
@@ -256,6 +283,9 @@ if __name__ == "__main__":
     if '--wraith-only' in sys.argv:
         wraith_effects()
         sys.exit(0)
+    if '--jaguar-only' in sys.argv:
+        jaguar_effects()
+        sys.exit(0)
     for surface in ['earth', 'wood', 'stone', 'water']:
         for variant in range(3):
             foley(surface, variant)
@@ -267,5 +297,6 @@ if __name__ == "__main__":
         sys.exit(0)
     bird_effects()
     wraith_effects()
+    jaguar_effects()
     write("jungle_call", 1.4, lambda t, r: math.sin(math.tau*(1600*t+95*math.sin(t*18))) * max(0, math.sin(t*13))**8 * math.sin(math.pi*t/1.4)**2 * .14)
     write("water_flow", 4.0, lambda t, r: r.uniform(-1,1)*.18*(.75+.15*math.sin(t*3)+.1*math.sin(t*7)))

@@ -25,6 +25,17 @@ const TILE_HALF := 2.0   # Bodenkacheln sind 4 x 4 m, Grasoberfläche bei lokal 
 @export var path_half_width: float = 0.8
 @export_range(0.0, 1.0) var path_opacity: float = 0.82
 @export_range(0.0, 1.0) var path_grass_retention: float = 0.0
+## Farbvielfalt: Halme werden fleckenweise gelblicher oder sattgrüner (0 = alle gleich wie bisher).
+@export_range(0.0, 1.0) var color_variation: float = 0.0
+## Halme wie der Boden beleuchten (0 = wie bisher, Halme von hinten sehr dunkel).
+@export_range(0.0, 1.0) var up_normal_blend: float = 0.0
+## Wildblumen pro m² (0 = keine). Sie stehen nicht auf ausgetretenen Pfaden.
+@export var flowers_per_m2: float = 0.0
+@export var flower_colors: PackedColorArray = [
+	Color(1.0, 0.84, 0.22), Color(0.96, 0.95, 0.88), Color(0.72, 0.42, 0.95), Color(1.0, 0.42, 0.28),
+]
+
+var _style_rng := RandomNumberGenerator.new()   # eigener Zufall: Halmpositionen bleiben wie bisher
 
 
 func _ready() -> void:
@@ -40,11 +51,14 @@ func _ready() -> void:
 		path_material.set_shader_parameter("opacity", path_opacity)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = random_seed
+	_style_rng.seed = random_seed + 77
 	var chunks := {}   # Vector2i -> Array[Transform3D]
+	var flower_chunks := {}
 	# Grafikstufe "Niedrig" (Autoload GameSettings): halb so viele Halme
 	var settings := get_node_or_null("/root/GameSettings")
 	var density := blades_per_m2 * (float(settings.call("grass_factor")) if settings else 1.0)
 	var per_tile := int(density * (TILE_HALF * 2.0) * (TILE_HALF * 2.0))
+	var flower_density := flowers_per_m2 * (float(settings.call("grass_factor")) if settings else 1.0)
 
 	for tile in get_children():
 		if tile.has_method("random_top_point"):
@@ -72,18 +86,28 @@ func _ready() -> void:
 			if not chunks.has(key):
 				chunks[key] = []
 			chunks[key].append(Transform3D(basis, pos))
+		_scatter_flowers(xf, flower_density, flower_chunks)
 
 	var mesh := _make_blade_mesh()
+	_build_chunks(chunks, mesh, "Grass", settings)
+	if not flower_chunks.is_empty():
+		_build_chunks(flower_chunks, _make_flower_mesh(), "Flowers", settings)
+
+
+func _build_chunks(chunks: Dictionary, mesh: Mesh, prefix: String, settings: Node) -> void:
 	for key in chunks:
 		var xforms: Array = chunks[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
 		mm.mesh = mesh
 		mm.instance_count = xforms.size()
 		for i in xforms.size():
 			mm.set_instance_transform(i, xforms[i])
+			# r: Zufall für die Farbe, g: Index der Blütenfarbe
+			mm.set_instance_custom_data(i, Color(_style_rng.randf(), float(_style_rng.randi() % 4), 0.0, 0.0))
 		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "Grass_%d_%d" % [key.x, key.y]
+		mmi.name = "%s_%d_%d" % [prefix, key.x, key.y]
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.visibility_range_end = visibility_range
@@ -107,12 +131,32 @@ func _scatter_on_island(island: Node, rng: RandomNumberGenerator, chunks: Dictio
 		chunks[key].append(Transform3D(basis, pos))
 
 
-func _on_path(point: Vector2) -> bool:
+## Wildblumen auf einer Bodenkachel: einzeln oder in kleinen Grüppchen.
+func _scatter_flowers(xf: Transform3D, density: float, flower_chunks: Dictionary) -> void:
+	if density <= 0.0:
+		return
+	var area := (TILE_HALF * 2.0) * (TILE_HALF * 2.0)
+	var count := int(density * area) + (1 if _style_rng.randf() < fmod(density * area, 1.0) else 0)
+	for i in count:
+		var pos: Vector3 = xf * Vector3(_style_rng.randf_range(-TILE_HALF, TILE_HALF), 0.0, _style_rng.randf_range(-TILE_HALF, TILE_HALF))
+		if _on_path(Vector2(pos.x, pos.z), path_half_width + 0.4):
+			continue
+		var s := _style_rng.randf_range(0.75, 1.25)
+		var basis := Basis(Vector3.UP, _style_rng.randf() * TAU) \
+				* Basis(Vector3.RIGHT, _style_rng.randf_range(-0.2, 0.2)) * Basis.from_scale(Vector3.ONE * s)
+		var key := Vector2i(floori(pos.x / chunk_size), floori(pos.z / chunk_size))
+		if not flower_chunks.has(key):
+			flower_chunks[key] = []
+		flower_chunks[key].append(Transform3D(basis, pos))
+
+
+func _on_path(point: Vector2, half_width := -1.0) -> bool:
+	var limit := path_half_width if half_width < 0.0 else half_width
 	for line in worn_paths:
 		var a := Vector2(line.x, line.y)
 		var b := Vector2(line.z, line.w)
 		var closest := Geometry2D.get_closest_point_to_segment(point, a, b)
-		if point.distance_to(closest) < path_half_width:
+		if point.distance_to(closest) < limit:
 			return true
 	return false
 
@@ -133,12 +177,53 @@ func _make_blade_mesh() -> ArrayMesh:
 	for s in segments:
 		var a := s * 2
 		for idx in [a, a + 1, a + 2, a + 1, a + 3, a + 2]:
+			st.set_color(Color(0, 0, 0, 0))
 			st.set_normal(Vector3(0, 0.5, -1).normalized())
 			st.set_uv(uvs[idx])
 			st.add_vertex(pts[idx])
 	var mesh := st.commit()
+	mesh.surface_set_material(0, _make_material())
+	return mesh
+
+
+## Eine Wildblume (echte Größe, ca. 0,4 m): dünner Stiel, Blüte aus drei gekreuzten Rauten.
+## Vertex-Farbe a = 1 markiert die Blüte, der Shader färbt sie mit flower_colors.
+func _make_flower_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var top := 0.42
+	var w := 0.012
+	var stem: Array[Vector3] = [Vector3(-w, 0, 0), Vector3(w, 0, 0), Vector3(-w * 0.6, top, 0.03), Vector3(w * 0.6, top, 0.03)]
+	for idx in [0, 1, 2, 1, 3, 2]:
+		st.set_color(Color(0, 0, 0, 0))
+		st.set_normal(Vector3(0, 0.5, -1).normalized())
+		st.set_uv(Vector2(0.5, 1.0 - stem[idx].y / top))
+		st.add_vertex(stem[idx])
+	var c := Vector3(0, top + 0.02, 0.03)
+	var r := 0.085
+	for axis in [Vector3(r, 0, 0), Vector3(0, 0, r), Vector3(r, 0, r).normalized() * r]:
+		var side: Vector3 = axis
+		var up := Vector3(0, r * 0.6, 0) if axis != Vector3(r, 0, r).normalized() * r else Vector3(-r, 0, r).normalized() * r
+		var quad: Array[Vector3] = [c - side, c - up, c + side, c + up]
+		for idx in [0, 1, 2, 0, 2, 3]:
+			st.set_color(Color(1, 1, 1, 1))
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(0.5, 0.0))
+			st.add_vertex(quad[idx])
+	var mesh := st.commit()
+	mesh.surface_set_material(0, _make_material())
+	return mesh
+
+
+func _make_material() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = BLADE_SHADER
 	mat.set_shader_parameter("albedo_tex", GRASS_TEXTURE)
-	mesh.surface_set_material(0, mat)
-	return mesh
+	mat.set_shader_parameter("color_variation", color_variation)
+	mat.set_shader_parameter("up_normal_blend", up_normal_blend)
+	var cols := PackedVector3Array()
+	for i in 4:
+		var col: Color = flower_colors[i % flower_colors.size()] if not flower_colors.is_empty() else Color.WHITE
+		cols.append(Vector3(col.r, col.g, col.b))
+	mat.set_shader_parameter("flower_colors", cols)
+	return mat
