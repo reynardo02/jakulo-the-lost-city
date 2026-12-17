@@ -93,6 +93,20 @@ func _put(parent: Node, scene: PackedScene, name: String, pos: Vector3, yaw_deg 
 
 func _ground() -> void:
 	var g := _group("Boden")
+	# Grashalme und Wildblumen wie auf dem Pfad davor (scripts/grass_field.gd, zur Laufzeit erzeugt).
+	# Kurzes Gras auf der Lichtung, damit der rote Landering des Jaguars sichtbar bleibt.
+	g.set_script(load("res://scripts/grass_field.gd"))
+	g.set("blades_per_m2", 20.0)
+	g.set("blade_height", Vector2(0.14, 0.34))
+	g.set("random_seed", 4711)
+	g.set("color_variation", 1.0)
+	g.set("up_normal_blend", 0.65)
+	g.set("flowers_per_m2", 0.5)
+	var paths: Array[Vector4] = [Vector4(34, -117.5, 46, -117), Vector4(46, -117, 58, -116), Vector4(84, -117, 90, -117.5)]
+	g.set("worn_paths", paths)
+	g.set("path_half_width", 0.55)
+	g.set("path_opacity", 0.24)
+	g.set("path_grass_retention", 0.65)
 	var i := 0
 	# Zugang und Ausgang: wie der Ost-West-Pfad (Kachelreihen z -112 bis -123).
 	for x in [36.0, 40.0, 44.0, 88.0]:

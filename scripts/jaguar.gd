@@ -388,7 +388,7 @@ func _make_ring() -> MeshInstance3D:
 
 func _show_ring(at: Vector3) -> void:
 	_ring.visible = true
-	_ring.global_position = Vector3(at.x, at.y + 0.06, at.z)
+	_ring.global_position = Vector3(at.x, at.y + 0.2, at.z)   # über den Grasspitzen der Lichtung
 	var s := 1.0 + 0.08 * sin(_t * 18.0)
 	_ring.scale = Vector3(s, 0.15, s)
 
