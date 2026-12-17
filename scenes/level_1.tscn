@@ -427,6 +427,9 @@ worn_paths = Array[Vector4]([Vector4(0, -8, 0.8, -30), Vector4(0.8, -48, -0.7, -
 path_half_width = 0.55
 path_opacity = 0.24
 path_grass_retention = 0.65
+color_variation = 1.0
+up_normal_blend = 0.65
+flowers_per_m2 = 0.4
 
 [node name="ground_grass" parent="Umgebung/ground" unique_id=1022730500 instance=ExtResource("1_bswci")]
 transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 0, 0, -4)
