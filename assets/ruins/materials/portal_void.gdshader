@@ -1,14 +1,15 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
-// Dunkelheit im magischen Portal (scenes/ruins/magic_portal.tscn).
-// Fast schwarz, langsam wabernde Schlieren und ein schwacher Schimmer am Rand der Öffnung.
-// Von beiden Seiten gleich -> man sieht durch das Portal nichts als Dunkelheit.
+// Fläche im magischen Portal (scenes/ruins/magic_portal.tscn).
+// activation = 0: verschlossen, tiefschwarz (man sieht nichts und kommt nicht durch).
+// activation = 1: offen, blau schimmernde, langsam wabernde Fläche.
+// scripts/magic_portal.gd blendet beim Öffnen weich von 0 auf 1 über.
 
-uniform vec3 glow_color : source_color = vec3(0.25, 0.95, 0.9);   // passt zu den türkisen Runen
-uniform float edge_glow = 0.1;       // Stärke des Randschimmers
-uniform float edge_width = 0.04;     // Breite des Schimmers (Anteil der Fläche)
-uniform float swirl_strength = 0.012; // Helligkeit der Schlieren in der Mitte
-uniform float swirl_speed = 0.25;
+uniform float activation : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 glow_color : source_color = vec3(0.25, 0.55, 1.0);  // Blau des offenen Portals
+uniform vec3 deep_color : source_color = vec3(0.02, 0.06, 0.22); // dunkles Blau in der Mitte
+uniform float edge_width = 0.07;      // Breite des Randschimmers (Anteil der Fläche)
+uniform float swirl_speed = 0.35;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -39,14 +40,21 @@ void fragment() {
 	float r = length(c * vec2(1.0, 0.65));
 	float ang = TIME * swirl_speed + r * 6.0;
 	mat2 rot = mat2(vec2(cos(ang), sin(ang)), vec2(-sin(ang), cos(ang)));
-	float n = fbm(rot * c * 4.0 + vec2(0.0, TIME * 0.05));
+	float n = fbm(rot * c * 4.0 + vec2(0.0, TIME * 0.08));
+	float n2 = fbm(rot * c * 7.0 - vec2(TIME * 0.06, 0.0));
 
 	// Abstand zum Rand der Öffnung (0 am Rand, 0.5 in der Mitte)
 	float edge = min(min(UV.x, 1.0 - UV.x), min(UV.y, 1.0 - UV.y));
 	float rim = 1.0 - smoothstep(0.0, edge_width, edge);
-	float flicker = 0.85 + 0.15 * sin(TIME * 1.7 + n * 6.0);
+	float flicker = 0.8 + 0.2 * sin(TIME * 2.3 + n * 8.0);
 
-	vec3 col = glow_color * (n * n) * swirl_strength * (1.0 - rim);   // kaum sichtbare Schlieren
-	col += glow_color * rim * rim * edge_glow * (0.6 + 0.4 * n) * flicker;
-	ALBEDO = col;
+	// Offenes Portal: dunkelblauer Grund, helle wabernde Schlieren, schimmernder Rand
+	vec3 open_col = deep_color * (0.6 + 0.8 * n);
+	float streaks = smoothstep(0.45, 0.8, n * 0.7 + n2 * 0.5);
+	open_col += glow_color * streaks * 0.55 * flicker;
+	open_col += glow_color * pow(1.0 - clamp(r * 2.0, 0.0, 1.0), 2.0) * 0.25 * (0.7 + 0.3 * n2);
+	open_col += mix(glow_color, vec3(0.8, 0.9, 1.0), 0.35) * rim * rim * 0.9 * flicker;
+
+	// Verschlossen: reines Schwarz
+	ALBEDO = open_col * activation;
 }

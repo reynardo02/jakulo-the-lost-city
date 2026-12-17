@@ -24,6 +24,9 @@ size = Vector3(4.04, 1.13, 1.26)
 [sub_resource type="BoxShape3D" id="Shape_Threshold"]
 size = Vector3(2.05, 0.31, 1.01)
 
+[sub_resource type="BoxShape3D" id="Shape_Barrier"]
+size = Vector3(2.05, 3.16, 0.1)
+
 [sub_resource type="BoxShape3D" id="Shape_PortalArea"]
 size = Vector3(2.05, 3.16, 0.4)
 
@@ -40,8 +43,8 @@ mesh = SubResource("Mesh_Void")
 
 [node name="Glow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
-light_color = Color(0.3, 0.95, 0.9, 1)
-light_energy = 0.5
+light_color = Color(0.35, 0.6, 1, 1)
+light_energy = 0.8
 omni_range = 4.5
 
 [node name="Collision" type="StaticBody3D" parent="."]
@@ -61,6 +64,12 @@ shape = SubResource("Shape_Lintel")
 [node name="Threshold" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005, 0.155, 0)
 shape = SubResource("Shape_Threshold")
+
+[node name="Barrier" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Barrier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005, 1.89, 0)
+shape = SubResource("Shape_Barrier")
 
 [node name="PortalArea" type="Area3D" parent="."]
 collision_layer = 0
