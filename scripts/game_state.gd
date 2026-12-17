@@ -36,13 +36,13 @@ const LEVELS: Array[Dictionary] = [
 		"id": "level_2",
 		"name": "Das Dorf im Dschungel",
 		"scene": "res://scenes/level_2.tscn",
-		"description": "Ein Sumpf, eine Schlucht voller schlafender Affen, Krokodile und ein Dorf feindlicher Ureinwohner. Hier hilft nur Schleichen.",
+		"description": "Ein Dschungelpfad, eine Schlucht voller schlafender Affen, Krokodile und ein Dorf feindlicher Ureinwohner. Hier hilft nur Schleichen.",
 	},
 	{
 		"id": "level_3",
-		"name": "Der große Baum",
+		"name": "Sumpf und der große Baum",
 		"scene": "res://scenes/level_3.tscn",
-		"description": "Eine Flut auf der Lichtung – und ein Baum, der höher ist als alles Wasser.",
+		"description": "Schlafende Affen im Sumpf, dann eine Flut – und ein Baum, der höher ist als alles Wasser.",
 	},
 	{
 		"id": "level_4",

@@ -3,9 +3,6 @@ extends SceneTree
 ## für Sumpf und den großen Baum“). Danach lässt sich alles normal im Editor bearbeiten; dieses
 ## Script braucht man nur, um das Level von Grund auf neu zu erzeugen. Aufruf:
 ##   godot --headless --path . -s res://tools/level3/build_level_3.gd
-## ACHTUNG (16.12.2026): Der Sumpfteil gehört jetzt zum Anfang von Level 2 (tools/level2/build_monkey_gorge.gd
-## hat ihn verschoben). Level 3 beginnt an der Insel "Ankunft" vor der Lichtung. Dieses Script
-## würde den alten Sumpf wieder erzeugen: nicht mehr blind neu laufen lassen.
 ##
 ## Aufbau (der Weg führt wie in Level 1 und 2 in -Z):
 ##   Teil 1, Sumpf (z 6 .. -102, x -8 .. 8, Inseln auf y = 0, Wasser bei y = -0.4):

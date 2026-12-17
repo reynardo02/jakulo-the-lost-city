@@ -1,5 +1,5 @@
 extends SceneTree
-## Prüft den neuen Anfang von Level 2 (Sumpf + Affenschlucht) mit echter Spielersteuerung.
+## Prüft den neuen Anfang von Level 2 (Dschungelpfad + Affenschlucht) mit echter Spielersteuerung.
 ##   godot --headless --path . -s res://tools/level2/test_monkey_gorge.gd
 
 var failures := 0
@@ -101,7 +101,7 @@ func _place(pos: Vector3) -> void:
 
 
 func _reset_monkeys() -> void:
-	for m in _monkeys("Affenschlucht") + _monkeys("Sumpf"):
+	for m in _monkeys("Affenschlucht"):
 		if m._state != m.State.ASLEEP:
 			m._state = m.State.ASLEEP
 			m._anim(&"sleep", 0.0)
@@ -122,23 +122,24 @@ func _run() -> void:
 	await frames(30)
 
 	var gorge := _monkeys("Affenschlucht")
-	var swamp := _monkeys("Sumpf")
 	check(gorge.size() >= 12, "Affenschlucht hat viele schlafende Affen (%d)" % gorge.size())
-	check(swamp.size() == 7, "Sumpf mit seinen 7 Affen ist jetzt in Level 2 (%d)" % swamp.size())
-	check(player.global_position.z > 180.0 and player.is_on_floor(), "Spieler startet im Sumpf auf Insel A (z %.1f)" % player.global_position.z)
-	check(level.has_node("Wasser"), "Level 2 hat Sumpfwasser")
+	check(not level.has_node("Sumpf"), "Kein Sumpf in Level 2")
+	check(player.global_position.z > 100.0 and player.is_on_floor(), "Spieler startet auf dem Dschungelpfad (z %.1f)" % player.global_position.z)
 
 	var space := level.get_world_3d().direct_space_state
 	var holes := 0
 	var z := 6.5
-	while z < 80.5:
-		for x in [-3.0, 0.0, 3.0]:
+	while z < 110.0:
+		# Schlucht ±3 m, der Dschungelpfad dahinter ist schmaler (±1,5 m)
+		for x in ([-3.0, 0.0, 3.0] if z < 80.5 else [-1.5, 0.0, 1.5]):
 			var boulder: bool = x == 0.0 and z > 62.0 and z < 65.0
-			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, 3, z), Vector3(x, -3, z), 1))
+			var ray := PhysicsRayQueryParameters3D.create(Vector3(x, 3, z), Vector3(x, -3, z), 1)
+			ray.exclude = [player.get_rid()]
+			var hit := space.intersect_ray(ray)
 			if hit.is_empty() or (absf(hit.position.y) > 0.1 and not boulder):
 				holes += 1
 		z += 1.0
-	check(holes == 0, "Boden der Schlucht ist durchgehend begehbar (Lücken: %d)" % holes)
+	check(holes == 0, "Boden von Pfad und Schlucht ist durchgehend begehbar (Lücken: %d)" % holes)
 	var walls_ok := true
 	for zz in [10.0, 30.0, 50.0, 70.0]:
 		for side in [-1.0, 1.0]:
@@ -149,8 +150,8 @@ func _run() -> void:
 
 	# 1) Geduckt durch die ganze Schlucht: kein Affe wacht auf
 	state.lives = 3
-	await _place(Vector3(0, 0.2, 83))
-	await _walk([Vector3(0, 0, 76), Vector3(0, 0, 67), Vector3(-2.3, 0, 63.5), Vector3(0, 0, 59)], true)
+	await _place(player.global_position)
+	await _walk([Vector3(0, 0, 83), Vector3(0, 0, 76), Vector3(0, 0, 67), Vector3(-2.3, 0, 63.5), Vector3(0, 0, 59)], true)
 	await _jump(Vector3(0, 0, 56.4), Vector3(0, 0, 50))
 	check(_awake(gorge).is_empty(), "Sprung über den langen Ast in der Mitte weckt niemanden %s" % [_awake(gorge)])
 	await _walk([Vector3(0, 0, 41), Vector3(0, 0, 34.0)], true)
@@ -177,7 +178,7 @@ func _run() -> void:
 
 	# 3) Schrei: Nachbarn schrecken auf, aber wachen nicht von allein auf
 	_reset_monkeys()
-	await _place(Vector3(0, 0.2, 90))   # weit weg auf der Sumpfinsel
+	await _place(Vector3(0, 0.2, 100))   # weit weg auf dem Pfad
 	var a05 = level.get_node("Affenschlucht/Affen/Affe05")
 	var a06 = level.get_node("Affenschlucht/Affen/Affe06")
 	var a07 = level.get_node("Affenschlucht/Affen/Affe07")

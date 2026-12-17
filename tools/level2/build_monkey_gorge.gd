@@ -1,23 +1,19 @@
 extends SceneTree
-## Neuer Anfang von Level 2 (Akt-1-Plan vom 16.12.): erst der Sumpf aus Level 3, dann die
-## Affenschlucht, dann der bisherige Weg zu den Krokodilen und zum Dorf.
+## Neuer Anfang von Level 2 (Akt-1-Plan, Pauls Wunsch vom 17.12.): ein kurzer Dschungelpfad,
+## dann die Affenschlucht, dann der bisherige Weg zu den Krokodilen und zum Dorf.
 ##   godot --headless --path . -s res://tools/level2/build_monkey_gorge.gd
+## Pfad und Schlucht werden bei jedem Lauf neu erzeugt.
 ##
-## Schritt 1 (nur einmal, solange Level 2 noch keinen "Sumpf" hat): Der Sumpfteil von Level 3
-##   (Teil1_Sumpf und die schwimmenden Sachen) wandert um SWAMP_OFFSET verschoben nach Level 2,
-##   mit eigenem Wasser und Spielgrenzen. Level 3 behält nur die letzte Insel (D2) als
-##   Ankunft vor der Lichtung und startet dort.
-## Schritt 2 (bei jedem Lauf neu): die Affenschlucht zwischen z = GORGE_END und GORGE_START.
-##   Ein schmaler Felsgang voller schlafender Affen. Man muss geduckt schleichen, über
-##   knackende Äste und eine Pfütze springen, ohne neben einem Affen zu landen.
+## Die Affenschlucht (z = GORGE_END .. GORGE_START) ist ein schmaler Felsgang voller schlafender
+## Affen. Man muss geduckt schleichen, über knackende Äste und eine Pfütze springen, ohne neben
+## einem Affen zu landen.
 ##
 ## Der Weg führt wie im Rest des Levels nach -Z. Der alte Levelstart lag bei z = 2.
 
 const L2 := "res://scenes/level_2.tscn"
-const L3 := "res://scenes/level_3.tscn"
 
-const SWAMP_OFFSET := Vector3(0, 0, 183.0)   # Level-3-Sumpf z 9 .. -102,5 -> Level 2 z 192 .. 80,5
-const GORGE_START := 80.5                     # Ende des Sumpfs (Insel D2)
+const PATH_START := 112.0                     # Levelstart: Dschungelpfad z 112 .. 80,5
+const GORGE_START := 80.5                     # Eingang der Schlucht
 const GORGE_END := 6.0                        # Anschluss an den alten Levelanfang
 const HALF := 5.0                             # halbe begehbare Breite der Schlucht
 
@@ -45,18 +41,20 @@ func _build() -> void:
 	await process_frame
 	level = (load(L2) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN) as Node3D
 	root.add_child(level)
-	if not level.has_node("Sumpf"):
-		_move_swamp()
-	var old := level.get_node_or_null("Affenschlucht")
-	if old:
-		level.remove_child(old)
-		old.free()
+	for old_name in ["Dschungelpfad", "Affenschlucht"]:
+		var old := level.get_node_or_null(old_name)
+		if old:
+			level.remove_child(old)
+			old.free()
+	# Die alte Startwand von Level 2 versperrt jetzt den Weg aus der Schlucht
+	var start_wall := level.get_node_or_null("Spielgrenze/Start")
+	if start_wall:
+		start_wall.get_parent().remove_child(start_wall)
+		start_wall.free()
+	_path()
 	_gorge()
-	# Die Äste im Sumpf waren nie hell gespeichert: nachholen
-	for zone in level.get_node("Sumpf/Teil1_Sumpf").get_children():
-		if zone.name.begins_with("TrockenerAst"):
-			for model in zone.get_node("Model").get_children():
-				_paint_dry(model)
+	# Spieler startet am Anfang des Pfads, Blick nach -Z
+	(level.get_node("Player") as Node3D).position = Vector3(0, 0.3, PATH_START - 4.0)
 	_save(level, L2)
 	print("Level 2 gespeichert")
 	quit()
@@ -70,158 +68,6 @@ func _save(scene: Node, path: String) -> void:
 	ResourceSaver.save(packed, path)
 	if uid != ResourceUID.INVALID_ID:
 		ResourceSaver.set_uid(path, uid)
-
-
-# ---------- Schritt 1: Sumpf von Level 3 nach Level 2 ----------
-
-## Nodes eines Teilbaums, die der Szene `from` gehören (vor dem Umhängen sammeln: beim
-## Entfernen aus dem Baum vergisst Godot den Besitzer).
-func _owned(node: Node, from: Node) -> Array[Node]:
-	var list: Array[Node] = []
-	for n in [node] + node.find_children("*", "", true, false):
-		if n.owner == from:
-			list.append(n)
-	return list
-
-
-func _reown(nodes: Array[Node], to: Node) -> void:
-	for n in nodes:
-		n.owner = to
-
-
-func _move_swamp() -> void:
-	var l3 := (load(L3) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN) as Node3D
-	root.add_child(l3)
-	var swamp := l3.get_node("Teil1_Sumpf") as Node3D
-	var floating := l3.get_node("Schwimmend") as Node3D
-
-	# Level 3 behält die letzte Insel als Ankunft vor der Lichtung
-	var arrival := Node3D.new()
-	arrival.name = "Ankunft"
-	arrival.set_script(load("res://scripts/grass_field.gd"))
-	arrival.set("blades_per_m2", 30.0)
-	arrival.set("blade_height", Vector2(0.16, 0.38))
-	arrival.set("random_seed", 731)
-	l3.add_child(arrival)
-	l3.move_child(arrival, swamp.get_index())
-	arrival.owner = l3
-	for keep in ["InselD2", "InselD2_Ufer", "Palme3"]:
-		var copy := swamp.get_node(keep).duplicate()
-		arrival.add_child(copy)
-		_set_owner_all(copy, l3)
-	var cp := swamp.get_node("Checkpoint_l3_lichtung")
-	var cp_nodes := _owned(cp, l3)
-	swamp.remove_child(cp)
-	arrival.add_child(cp)
-	_reown(cp_nodes, l3)
-
-	# Sumpf nach Level 2: unter einen gemeinsamen, verschobenen Knoten
-	var holder := Node3D.new()
-	holder.name = "Sumpf"
-	holder.position = SWAMP_OFFSET
-	level.add_child(holder)
-	level.move_child(holder, level.get_node("Umgebung").get_index() + 1)
-	holder.owner = level
-	for node: Node3D in [swamp, floating]:
-		var nodes := _owned(node, l3)
-		l3.remove_child(node)
-		holder.add_child(node)
-		_reown(nodes, level)
-	# Leerer Platzhalter: das steigende Wasser in Level 3 erwartet ../Schwimmend
-	var empty := Node3D.new()
-	empty.name = "Schwimmend"
-	l3.add_child(empty)
-	l3.move_child(empty, arrival.get_index())
-	empty.owner = l3
-
-	# Checkpoints umbenennen, damit Level 2 eigene IDs hat
-	for pair in [["Checkpoint_l3_sumpf", "l2_sumpf"], ["Checkpoint_l3_lichtung", "l2_vor_schlucht"]]:
-		var c := swamp.get_node_or_null(pair[0])
-		if c == null and pair[1] == "l2_vor_schlucht":
-			# der Lichtungs-Checkpoint ist in Level 3 geblieben: in Level 2 neu setzen
-			c = (load("res://scenes/checkpoint.tscn") as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
-			swamp.add_child(c)
-			c.owner = level
-			(c as Node3D).position = Vector3(0, 0, -101.5)
-		c.name = "Checkpoint_" + pair[1]
-		c.set("checkpoint_id", pair[1])
-
-	# Wasser des Sumpfs (still, ohne Flut). sleeping_monkey.gd sucht es als "Wasser".
-	var l3_water := l3.get_node("Wasser")
-	var water := Node3D.new()
-	water.name = "Wasser"
-	water.position = Vector3(0, -0.4, 136.0)
-	level.add_child(water)
-	level.move_child(water, holder.get_index())
-	water.owner = level
-	var surface := (l3_water.get_node("Surface") as MeshInstance3D).duplicate() as MeshInstance3D
-	surface.position = Vector3.ZERO
-	var plane := (surface.mesh as PlaneMesh).duplicate() as PlaneMesh
-	plane.size = Vector2(110, 126)
-	plane.subdivide_depth = 48
-	surface.mesh = plane
-	water.add_child(surface)
-	surface.owner = level
-	var kill := l3_water.get_node("KillZone").duplicate() as Area3D
-	kill.position = Vector3(0, -1.9, 0)
-	water.add_child(kill)
-	_set_owner_all(kill, level)
-	var kill_shape := kill.get_node("Shape") as CollisionShape3D
-	var kill_box := BoxShape3D.new()
-	kill_box.size = Vector3(110, 4, 126)
-	kill_shape.shape = kill_box
-
-	# Spielgrenzen des Sumpfs
-	var bounds := level.get_node("Spielgrenze")
-	for side in ["SumpfLinks", "SumpfRechts", "Hinten"]:
-		var shape := l3.get_node("Spielgrenze/" + side) as CollisionShape3D
-		var copy := shape.duplicate() as CollisionShape3D
-		copy.position += SWAMP_OFFSET
-		copy.name = "Sumpf" + side if side == "Hinten" else side
-		bounds.add_child(copy)
-		copy.owner = level
-	# Die alte Startwand von Level 2 versperrt jetzt den Weg aus der Schlucht
-	var start_wall := bounds.get_node_or_null("Start")
-	if start_wall:
-		bounds.remove_child(start_wall)
-		start_wall.free()
-
-	# Spieler startet auf Insel A des Sumpfs
-	var player := level.get_node("Player") as Node3D
-	var l3_player := l3.get_node("Player") as Node3D
-	player.transform = l3_player.transform
-	player.position += SWAMP_OFFSET
-
-	# Level 3: Sumpfgrenzen weg, hintere Wand vor die Ankunftsinsel, Spieler dorthin
-	for side in ["SumpfLinks", "SumpfRechts"]:
-		var s := l3.get_node("Spielgrenze/" + side)
-		s.get_parent().remove_child(s)
-		s.free()
-	(l3.get_node("Spielgrenze/Hinten") as Node3D).position.z = -89.0
-	l3_player.position = Vector3(0, 0.3, -93.0)
-	var letter := l3.get_node_or_null("Feldpost_swamp") as Node3D
-	if letter:
-		letter.position = Vector3(3.2, 0, -97.5)
-	_save(l3, L3)
-	print("Level 3 gespeichert (Sumpf entfernt)")
-	l3.queue_free()
-
-
-func _set_owner_all(node: Node, owner_node: Node) -> void:
-	node.owner = owner_node
-	for n in node.find_children("*", "", true, false):
-		# Kinder instanzierter Szenen gehören weiter zu ihrer Instanz
-		if n.owner == null or not _inside_instance(n, node):
-			n.owner = owner_node
-
-
-func _inside_instance(n: Node, top: Node) -> bool:
-	var p := n.get_parent()
-	while p and p != top.get_parent():
-		if p.scene_file_path != "" and p != n:
-			return true
-		p = p.get_parent()
-	return false
 
 
 # ---------- Hilfen (wie tools/level3/build_level_3.gd) ----------
@@ -379,7 +225,68 @@ func _paint_dry(model: Node) -> void:
 		(mi as MeshInstance3D).material_override = dry
 
 
-# ---------- Schritt 2: die Affenschlucht ----------
+# ---------- Dschungelpfad ----------
+
+const JUNGLE_BOX := "res://assets/terrain/Meshy_AI_Verdant_Jungle_Cube_1025140322_texture.glb"
+const TREE := "res://assets/nature/jungle/giant_tree.glb"
+const BANANA := "res://assets/nature/banana_plant.glb"
+
+
+## Kurzer Pfad durch dichten Dschungel bis zum Eingang der Schlucht. Seiten und Ende sind
+## Dschungelwürfel wie im Rest von Level 2 (mit eigener Kollision).
+func _path() -> void:
+	var p := _node("Node3D", "Dschungelpfad", level) as Node3D
+	level.move_child(p, level.get_node("Umgebung").get_index() + 1)
+	var floor_node := _node("Node3D", "Boden", p) as Node3D
+	floor_node.set_script(load("res://scripts/grass_field.gd"))
+	floor_node.set("blades_per_m2", 20.0)
+	floor_node.set("random_seed", 2413)
+	var z := GORGE_START + 3.5
+	while z < PATH_START + 6.0:
+		for x in [-6.0, -2.0, 2.0, 6.0]:
+			_scene(GROUND, "Boden_%d_%d" % [int(x), int(z)], floor_node, Vector3(x, 0, z))
+		z += 4.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1712
+	var walls := _node("Node3D", "Dschungelwand", p) as Node3D
+	# links und rechts: der Pfad schwingt leicht, die Würfel stehen versetzt
+	var i := 0
+	z = GORGE_START + 2.0
+	while z < PATH_START + 4.0:
+		for side: float in [-1.0, 1.0]:
+			var box := _scene(JUNGLE_BOX, "Wuerfel%d" % i, walls, Vector3(side * rng.randf_range(4.6, 5.4), -1.2, z))
+			box.scale = Vector3(1, rng.randf_range(2.0, 2.6), 1)
+			box.rotation.y = rng.randf() * TAU
+			i += 1
+		z += 4.0
+	for x in [-6.0, -2.0, 2.0, 6.0]:
+		var box := _scene(JUNGLE_BOX, "Wuerfel%d" % i, walls, Vector3(x, -1.2, PATH_START + 4.0))
+		box.scale = Vector3(1, 2.5, 1)
+		i += 1
+	# eine unsichtbare Wand hinten, falls man über die Würfel springt
+	_box_body("Ende", p, Vector3(0, 6, PATH_START + 5.5), Vector3(16, 12, 1))
+	_box_body("SeiteLinks", p, Vector3(-6.5, 6, (GORGE_START + PATH_START) / 2.0 + 2.0), Vector3(1, 12, PATH_START - GORGE_START + 4.0))
+	_box_body("SeiteRechts", p, Vector3(6.5, 6, (GORGE_START + PATH_START) / 2.0 + 2.0), Vector3(1, 12, PATH_START - GORGE_START + 4.0))
+	# Bäume und Pflanzen
+	var deco := _node("Node3D", "Deko", p) as Node3D
+	for k in 6:
+		var side := -1.0 if k % 2 == 0 else 1.0
+		_model(TREE, deco, "Baum%d" % k, Vector3(side * rng.randf_range(8.0, 11.0), 0, GORGE_START + 5.0 + k * 5.5),
+			Vector3(0, rng.randf_range(12.0, 16.0), 0), rng.randf() * TAU)
+	z = GORGE_START + 4.0
+	i = 0
+	while z < PATH_START:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var path := FERN if i % 3 != 0 else BANANA
+		_model(path, deco, "Pflanze%d" % i, Vector3(side * rng.randf_range(2.8, 3.8), 0, z),
+			Vector3(0, rng.randf_range(0.8, 1.6), 0), rng.randf() * TAU)
+		z += rng.randf_range(2.0, 3.5)
+		i += 1
+	_hint("HinweisPfad", p, Vector3(0, 0, GORGE_START + 6.0),
+		"Vorne wird es eng. Hörst du das Schnarchen?\nGeduckt schleichen: %s", "crouch")
+
+
+# ---------- Die Affenschlucht ----------
 
 func _gorge() -> void:
 	# Die Dschungelwand hinter dem alten Levelstart (z = 9) versperrt jetzt den Ausgang
