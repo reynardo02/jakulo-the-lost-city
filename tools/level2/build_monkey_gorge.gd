@@ -15,6 +15,7 @@ const L2 := "res://scenes/level_2.tscn"
 const PATH_START := 112.0                     # Levelstart: Dschungelpfad z 112 .. 80,5
 const GORGE_START := 80.5                     # Eingang der Schlucht
 const GORGE_END := 6.0                        # Anschluss an den alten Levelanfang
+const GORGE_TEMPO := 1.6                      # Affen hier werfen schneller (Paul, 17.12.)
 const HALF := 5.0                             # halbe begehbare Breite der Schlucht
 
 const GROUND := "res://assets/terrain/ground_straight.glb"   # Grasboden wie am alten Levelanfang
@@ -181,6 +182,7 @@ func _sleeper(parent: Node, node_name: String, pos: Vector3, yaw: float, hear: f
 	monkey.set_script(load("res://scripts/sleeping_monkey.gd"))
 	monkey.set("hear_radius", hear)
 	monkey.set("throw_range", 14.0)
+	monkey.set("tempo", GORGE_TEMPO)
 	var holder := _node("Node3D", "Model", monkey) as Node3D
 	holder.set_script(load("res://scripts/monkey_animator.gd"))
 	holder.set("start_animation", &"sleep")

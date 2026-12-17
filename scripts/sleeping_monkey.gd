@@ -28,6 +28,9 @@ extends Node3D
 @export var knockback: float = 5.0          ## m/s Rückstoß bei einem Treffer
 @export var aim_error: float = 0.3          ## Streuung des Wurfs in Metern
 @export var turn_speed: float = 2.6         ## rad/s, so schnell dreht er sich um
+## Tempo eines wachen Affen: > 1 reagiert, dreht sich, bückt sich, zielt und wirft schneller,
+## und seine Steine fliegen schneller (Affenschlucht in Level 2: 1,6).
+@export_range(0.5, 3.0) var tempo: float = 1.0
 @export var note_id: String = "monkey"
 @export var scream_radius: float = 10.0     ## so weit hören andere Affen seinen Schrei
 @export_range(0.0, 0.95) var scream_alarm: float = 0.55   ## so viel Anzeige gibt der Schrei den Nachbarn
@@ -180,7 +183,7 @@ func wake() -> void:
 	# Erschrecken: hochfahren und kurz orientieren, bevor er reagiert
 	_state = State.STARTLED
 	_anim(&"idle", 0.2, 1.4)
-	_wait = randf_range(0.35, 0.6)
+	_wait = randf_range(0.35, 0.6) / tempo
 
 
 ## Schrei beim Aufwachen: laut, und die Nachbarn schrecken auf.
@@ -206,12 +209,12 @@ func _awake(delta: float) -> void:
 	_wait -= delta
 	match _state:
 		State.STARTLED:
-			_turn_to(_yaw_to_player(), turn_speed * 0.6, delta, false)
+			_turn_to(_yaw_to_player(), turn_speed * tempo * 0.6, delta, false)
 			if _wait <= 0.0:
 				_state = State.ANGRY
-				_wait = _anim(&"angry", 0.2, 1.0)   # drohen: aufstampfen, Brust trommeln
+				_wait = _anim(&"angry", 0.2, tempo)   # drohen: aufstampfen, Brust trommeln
 		State.ANGRY:
-			_turn_to(_yaw_to_player(), turn_speed * 0.5, delta, false)
+			_turn_to(_yaw_to_player(), turn_speed * tempo * 0.5, delta, false)
 			if _wait <= 0.0:
 				_next_action()
 		State.PICKUP:
@@ -222,9 +225,9 @@ func _awake(delta: float) -> void:
 				# Stein in der Hand: aufrichten, Ziel suchen
 				_state = State.AIM
 				_anim(&"idle", 0.35, 1.0)
-				_wait = randf_range(0.25, 0.6)
+				_wait = randf_range(0.25, 0.6) / tempo
 		State.AIM:
-			var diff := _turn_to(_yaw_to_player(), turn_speed, delta, true)
+			var diff := _turn_to(_yaw_to_player(), turn_speed * tempo, delta, true)
 			if not _player_targetable() or _throws_left <= 0:
 				_drop_and_search()
 			elif _wait <= 0.0 and absf(diff) < 0.35:
@@ -233,7 +236,7 @@ func _awake(delta: float) -> void:
 			_advance_throw_anim(delta)
 			if not _released:
 				# Bis zum Loslassen korrigiert er die Richtung noch leicht
-				_turn_to(_yaw_to_player(), turn_speed * 0.4, delta, false)
+				_turn_to(_yaw_to_player(), turn_speed * tempo * 0.4, delta, false)
 				if _anim_t >= release_time:
 					_release()
 			elif _anim_t >= pickup_start:
@@ -254,8 +257,8 @@ func _awake(delta: float) -> void:
 func _next_action() -> void:
 	if _throws_left > 0 and _player_targetable():
 		_state = State.PICKUP
-		_anim(&"throw", 0.3, 1.0)
-		_anim_speed = 1.0
+		_anim(&"throw", 0.3, tempo)
+		_anim_speed = tempo
 		_model.call("seek_anim", pickup_start)
 		_anim_t = pickup_start
 	else:
@@ -267,7 +270,7 @@ func _start_throw() -> void:
 	_state = State.THROW
 	_released = false
 	_turning = false
-	_anim_speed = throw_speed * randf_range(0.9, 1.1)
+	_anim_speed = throw_speed * tempo * randf_range(0.9, 1.1)
 	_anim(&"throw", 0.15, _anim_speed)
 	_model.call("seek_anim", 0.0)
 	_anim_t = 0.0
@@ -375,7 +378,7 @@ func _release() -> void:
 	var target := _player.global_position + Vector3.UP * CHEST
 	target += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * randf() * aim_error
 	var flat := Vector2(target.x - from.x, target.z - from.z).length()
-	var flight := clampf(0.45 + flat * 0.05, 0.55, 1.2)
+	var flight := clampf(0.45 + flat * 0.05, 0.55, 1.2) / tempo
 	# Wurfparabel: Startgeschwindigkeit, die nach `flight` Sekunden am Ziel ankommt
 	var velocity := (target - from) / flight + Vector3.UP * 0.5 * GRAVITY * flight
 	_launch(from, velocity, true)

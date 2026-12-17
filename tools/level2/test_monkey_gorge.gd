@@ -124,6 +124,7 @@ func _run() -> void:
 	var gorge := _monkeys("Affenschlucht")
 	check(gorge.size() >= 12, "Affenschlucht hat viele schlafende Affen (%d)" % gorge.size())
 	check(not level.has_node("Sumpf"), "Kein Sumpf in Level 2")
+	check(gorge.all(func(m): return m.tempo >= 1.5), "Affen in der Schlucht werfen schneller (tempo %.1f)" % gorge[0].tempo)
 	check(player.global_position.z > 100.0 and player.is_on_floor(), "Spieler startet auf dem Dschungelpfad (z %.1f)" % player.global_position.z)
 
 	var space := level.get_world_3d().direct_space_state
