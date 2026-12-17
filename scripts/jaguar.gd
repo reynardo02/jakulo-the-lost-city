@@ -13,19 +13,19 @@ enum State { ROAM, STALK, CROUCH, LEAP, RECOVER, LEAVE }
 ## Ab dieser Entfernung (m) bemerkt er den Spieler.
 @export var notice_radius: float = 16.0
 ## Aus dieser Entfernung springt er.
-@export var pounce_range: float = 7.5
+@export var pounce_range: float = 8.5
 @export var min_pounce_range: float = 3.0
-@export var roam_speed: float = 1.6
-@export var stalk_speed: float = 2.6
+@export var roam_speed: float = 2.0
+@export var stalk_speed: float = 3.6
 ## Warnzeit vor dem Sprung (s): so lange duckt er sich und knurrt.
-@export var crouch_time: float = 0.9
+@export var crouch_time: float = 0.75
 ## Flugzeit des Sprungs (s).
-@export var leap_time: float = 0.6
+@export var leap_time: float = 0.5
 ## Er springt etwas über die Stelle hinaus, an der der Spieler stand.
 @export var overshoot: float = 1.5
-@export var recover_time: float = 1.4
+@export var recover_time: float = 1.1
 @export var hit_radius: float = 1.5
-@export var knockback_force: float = 8.0
+@export var knockback_force: float = 5.0
 ## Nach so vielen verfehlten Sprüngen gibt er auf (0 = nie).
 @export var max_misses: int = 3
 ## Revier: Mittelpunkt (global, y egal) und Radius. Außerhalb jagt er nicht.
@@ -36,6 +36,7 @@ enum State { ROAM, STALK, CROUCH, LEAP, RECOVER, LEAVE }
 @export var max_height_diff: float = 2.5
 @export var note_id: String = "jaguar"
 
+const GRACE_TIME := 1.2
 const GROWL := preload("res://assets/music/sounds/jaguar_growl.wav")
 const ROAR := preload("res://assets/music/sounds/jaguar_roar.wav")
 
@@ -49,6 +50,8 @@ var _target := Vector3.ZERO
 var _roam_target := Vector3.ZERO
 var _roam_wait := 0.0
 var _hit_this_leap := false
+## Nach dem Aufstehen des Spielers springt er erst nach dieser Schonzeit wieder.
+var _grace := 0.0
 var _noted := false
 var _sound: AudioStreamPlayer3D
 var _ring: MeshInstance3D
@@ -133,6 +136,18 @@ func _stalk(_delta: float, player: Node3D) -> void:
 	var flat := _flat_to(player)
 	var distance := flat.length()
 	var dir := flat / maxf(distance, 0.01)
+	if player.has_method("is_knocked_down") and player.is_knocked_down():
+		# Liegt der Spieler am Boden, wartet er, bis er wieder steht, und gibt ihm dann
+		# noch einen Moment Vorsprung.
+		_grace = GRACE_TIME
+		_halt()
+		_face(dir)
+		return
+	_grace = maxf(0.0, _grace - get_physics_process_delta_time())
+	if _grace > 0.0:
+		_halt()
+		_face(dir)
+		return
 	if distance <= pounce_range and distance >= min_pounce_range and _sees(player):
 		_face(dir)
 		_halt()
@@ -293,11 +308,13 @@ func _forward() -> Vector3:
 func _strike(player: Node3D) -> void:
 	var push := _flat_to(player)
 	push = push.normalized() if push.length() > 0.05 else _forward()
-	GameState.hurt(player, "Der Jaguar erwischt dich!")
-	if player.has_method("stagger"):
-		player.stagger(push * knockback_force + Vector3.UP * 3.0, 0.5)
-	elif player.has_method("knockback"):
-		player.knockback(push * knockback_force)
+	push *= knockback_force
+	if player.has_method("knock_down"):
+		if not player.knock_down(push):
+			return  # liegt schon
+	elif player.has_method("stagger"):
+		player.stagger(push, 0.5)
+	GameState.hurt(player, "Der Jaguar wirft dich um!")
 
 
 func _maybe_note() -> void:

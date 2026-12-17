@@ -74,6 +74,14 @@ func _run() -> void:
 	_check(saw_crouch, "duckt sich vor dem Sprung")
 	_check(saw_ring, "zeigt den roten Ring")
 	_check(_state.lives < lives, "trifft den stillstehenden Spieler")
+	_check(_player.is_knocked_down(), "Spieler fällt um")
+	await create_timer(1.0).timeout
+	_check(_jaguar.state != JS.State.CROUCH and _jaguar.state != JS.State.LEAP, "springt nicht auf den liegenden Spieler")
+	for i in 300:
+		await physics_frame
+		if not _player.is_knocked_down():
+			break
+	_check(not _player.is_knocked_down(), "Spieler steht nach gut 3 s wieder auf")
 	_state.lives = 3
 	_jaguar.misses = 0
 
