@@ -15,7 +15,9 @@ const L2 := "res://scenes/level_2.tscn"
 const PATH_START := 112.0                     # Levelstart: Dschungelpfad z 112 .. 80,5
 const GORGE_START := 80.5                     # Eingang der Schlucht
 const GORGE_END := 6.0                        # Anschluss an den alten Levelanfang
-const GORGE_TEMPO := 1.6                      # Affen hier werfen schneller (Paul, 17.12.)
+const GORGE_TEMPO := 2.0                      # Affen hier werfen schneller (Paul, 17.12.: noch schneller)
+const GORGE_LEAD := 0.9                       # Affen halten vor: geradeaus Wegrennen hilft nicht
+const GORGE_THREAT := 1.8                     # kurzes Drohen, dann gleich der erste Stein
 const HALF := 5.0                             # halbe begehbare Breite der Schlucht
 
 const GROUND := "res://assets/terrain/ground_straight.glb"   # Grasboden wie am alten Levelanfang
@@ -183,6 +185,8 @@ func _sleeper(parent: Node, node_name: String, pos: Vector3, yaw: float, hear: f
 	monkey.set("hear_radius", hear)
 	monkey.set("throw_range", 14.0)
 	monkey.set("tempo", GORGE_TEMPO)
+	monkey.set("lead", GORGE_LEAD)
+	monkey.set("threat_speed", GORGE_THREAT)
 	var holder := _node("Node3D", "Model", monkey) as Node3D
 	holder.set_script(load("res://scripts/monkey_animator.gd"))
 	holder.set("start_animation", &"sleep")
@@ -217,13 +221,21 @@ func _dry_branch(parent: Node, node_name: String, pos: Vector3, length: float, r
 ## Hell und trocken färben (wie in Level 3 gedacht). Damit die Farbe im Modell gespeichert
 ## wird, müssen die Kinder der Modell-Instanz bearbeitbar sein.
 func _paint_dry(model: Node) -> void:
-	var dry := StandardMaterial3D.new()
-	dry.albedo_color = Color(0.86, 0.76, 0.56)
-	dry.roughness = 1.0
-	dry.emission_enabled = true
-	dry.emission = Color(0.35, 0.28, 0.12)
+	# Die Holztextur bleibt sichtbar, wird aber ausgebleicht (graubeige statt moosgrün) und
+	# leuchtet ganz leicht, damit man den Ast im Schatten der Schlucht noch erkennt.
 	level.set_editable_instance(model, true)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var source := (mi as MeshInstance3D).mesh.surface_get_material(0) as BaseMaterial3D
+		var dry := StandardMaterial3D.new()
+		if source and source.albedo_texture:
+			dry.albedo_texture = source.albedo_texture
+			dry.normal_enabled = source.normal_enabled
+			dry.normal_texture = source.normal_texture
+		dry.albedo_color = Color(1.0, 0.86, 0.66)
+		dry.roughness = 1.0
+		dry.emission_enabled = true
+		dry.emission = Color(0.42, 0.36, 0.26)
+		dry.emission_energy_multiplier = 0.35
 		(mi as MeshInstance3D).material_override = dry
 
 
@@ -300,6 +312,10 @@ func _gorge() -> void:
 	level.move_child(g, level.get_node("Umgebung").get_index() + 1)
 	_floor(g)
 	_walls(g)
+	# Kein Sprinten in der Schlucht (Paul, 17.12.): durchrennen soll nicht alle Steine umgehen
+	var no_sprint := _area("res://scripts/no_sprint_zone.gd", "KeinSprint", g, Vector3(0, 0, (GORGE_START + GORGE_END) / 2.0),
+		Vector3(HALF * 2.0 + 2.0, 6.0, GORGE_START - GORGE_END), Vector3(0, 3.0, 0))
+	no_sprint.set("message", "In der Affenschlucht kannst du nicht sprinten - zu eng und zu laut.")
 	_monkeys(g)
 	_dressing(g)
 
@@ -309,25 +325,26 @@ func _floor(g: Node3D) -> void:
 	floor_node.set_script(load("res://scripts/grass_field.gd"))
 	floor_node.set("blades_per_m2", 14.0)
 	floor_node.set("random_seed", 2412)
+	# wie die Jaguar-Lichtung in Level 1: fleckige Grasfarbe, Halme wie der Boden beleuchtet
+	floor_node.set("color_variation", 1.0)
+	floor_node.set("up_normal_blend", 0.65)
+	floor_node.set("flowers_per_m2", 0.12)
+	var puddle_z := 31.0
+	# schlammiger Rand um die Pfütze: dort wächst kein Gras (ausgetretener "Pfad" quer)
+	floor_node.set("worn_paths", [Vector4(-HALF - 1.0, puddle_z, HALF + 1.0, puddle_z)] as Array[Vector4])
+	floor_node.set("path_half_width", 1.75)
+	floor_node.set("path_opacity", 0.9)
 	# Grasboden (4 x 4 m) wie am alten Levelanfang; dessen Kacheln bei z = 4 schließen an
 	var z := GORGE_END + 2.0
 	while z < GORGE_START + 2.0:
 		for x in [-6.0, -2.0, 2.0, 6.0]:
 			_scene(GROUND, "Boden_%d_%d" % [int(x), int(z)], floor_node, Vector3(x, 0, z))
 		z += 4.0
-	# Pfütze quer über den Weg: Grund tiefer, Wasser platscht laut
-	var puddle_z := 31.0
+	# Pfütze quer über den Weg: unregelmäßiger Rand, spiegelndes Schlammwasser, platscht laut
 	var water := MeshInstance3D.new()
 	water.name = "Pfuetze"
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(HALF * 2.0 + 1.0, 2.6)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.16, 0.13, 0.08)   # schlammiges Wasser
-	mat.roughness = 0.12
-	mat.metallic_specular = 0.8
-	plane.material = mat
-	water.mesh = plane
-	water.position = Vector3(0, 0.05, puddle_z)
+	water.mesh = _puddle_mesh(HALF + 0.8, 1.4, 7)
+	water.position = Vector3(0, 0.04, puddle_z)
 	_own(water, g)
 	var splash := _area("res://scripts/noise_zone.gd", "Pfuetze_Platschen", g, Vector3(0, 0.0, puddle_z), Vector3(HALF * 2.0 + 1.0, 0.8, 2.6))
 	splash.set("once", false)
@@ -335,6 +352,43 @@ func _floor(g: Node3D) -> void:
 	splash.set("pitch", 1.3)
 	splash.set("message", "Platsch!")
 	splash.set_meta("footstep_surface", "water")
+
+
+## Flache Wasserfläche mit welligem Rand (fast rechteckig, damit die Platsch-Zone passt).
+func _puddle_mesh(half_x: float, half_z: float, seed_value: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps := 48
+	var rim: Array[Vector3] = []
+	var wobble: Array[float] = []
+	for i in steps:
+		wobble.append(rng.randf_range(0.86, 1.08))
+	for i in steps:
+		var a := TAU * i / steps
+		var c := cos(a)
+		var s := sin(a)
+		# Superellipse (n = 4): breite, flache Form quer über den Weg
+		var r := pow(pow(absf(c), 4.0) + pow(absf(s), 4.0), -0.25)
+		var w := (wobble[i] + wobble[(i + 1) % steps] + wobble[i - 1]) / 3.0   # weich
+		rim.append(Vector3(c * r * half_x * w, 0, s * r * half_z * w))
+	st.set_normal(Vector3.UP)
+	for i in steps:
+		var a := rim[i]
+		var b := rim[(i + 1) % steps]
+		for p in [Vector3.ZERO, b, a]:
+			st.set_uv(Vector2(p.x, p.z) * 0.25)
+			st.add_vertex(p)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.11, 0.1, 0.06)    # schlammiges Wasser
+	mat.roughness = 0.04
+	mat.metallic = 0.15
+	mat.metallic_specular = 1.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mesh := st.commit()
+	mesh.surface_set_material(0, mat)
+	return mesh
 
 
 ## Felswände links und rechts: große Felsbrocken (sichtbar) und eine glatte Kollisionswand.

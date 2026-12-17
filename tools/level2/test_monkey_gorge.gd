@@ -199,5 +199,36 @@ func _run() -> void:
 	await _walk([Vector3(0, 0, 52.5)], true)
 	check(_awake(gorge).has("Affe05"), "Knackender Ast weckt den Affen daneben %s" % [_awake(gorge)])
 
+	# 5) Durchrennen: Sprint geht in der Schlucht nicht, und wer aufrecht durchläuft, wird getroffen
+	_reset_monkeys()
+	state.lives = 20   # kein Game Over mitten im Test
+	await _place(Vector3(0, 0.2, 86))
+	player.set("is_sneaking", false)
+	Input.action_press("sprint")
+	await _walk([Vector3(0, 0, 84)], false)
+	Input.action_release("sprint")
+	check(player.get("is_sprinting") == true, "Auf dem Pfad vor der Schlucht kann man sprinten")
+	var sprinted := 0   # Physik-Frames mit Sprint in der Schlucht
+	var route := [Vector3(0, 0, 76), Vector3(-2.5, 0, 63.5), Vector3(0, 0, 58), Vector3(0, 0, 36), Vector3(0, 0, 22),
+		Vector3(2.2, 0, 15.2), Vector3(2.2, 0, 13.8), Vector3(0, 0, 4)]
+	for p: Vector3 in route:
+		for i in 900:
+			player.set("is_sneaking", false)
+			if i % 20 == 0:
+				Input.action_press("sprint")   # immer wieder versuchen zu sprinten
+			elif i % 20 == 1:
+				Input.action_release("sprint")
+			if _steer(p) < 0.3:
+				break
+			await physics_frame
+			if player.global_position.z < 80.0 and player.global_position.z > 7.0:
+				if player.get("is_sprinting") == true:
+					sprinted += 1
+	_release_all()
+	Input.action_release("sprint")
+	check(sprinted == 0, "In der Schlucht kein Sprint (Frames mit Sprint: %d)" % sprinted)
+	check(state.lives < 20, "Wer aufrecht durchrennt, wird von Steinen getroffen (%d Treffer)" % (20 - state.lives))
+	state.lives = 3
+
 	print("GORGE TEST FAILURES: %d" % failures)
 	quit(failures)

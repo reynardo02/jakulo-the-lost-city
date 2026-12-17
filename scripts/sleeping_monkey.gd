@@ -31,6 +31,12 @@ extends Node3D
 ## Tempo eines wachen Affen: > 1 reagiert, dreht sich, bückt sich, zielt und wirft schneller,
 ## und seine Steine fliegen schneller (Affenschlucht in Level 2: 1,6).
 @export_range(0.5, 3.0) var tempo: float = 1.0
+## Vorhalten: 0 = wirft auf die Stelle, an der der Spieler beim Loslassen ist; 1 = auf die
+## Stelle, an der er bei gleichem Tempo ankommt. Wer geradeaus wegläuft, wird dann getroffen;
+## Haken schlagen oder Stehenbleiben hilft weiter.
+@export_range(0.0, 1.0) var lead: float = 0.0
+## Wie schnell das Drohen (Brusttrommeln) vor dem ersten Wurf abläuft, zusätzlich zu `tempo`.
+@export_range(0.5, 4.0) var threat_speed: float = 1.0
 @export var note_id: String = "monkey"
 @export var scream_radius: float = 10.0     ## so weit hören andere Affen seinen Schrei
 @export_range(0.0, 0.95) var scream_alarm: float = 0.55   ## so viel Anzeige gibt der Schrei den Nachbarn
@@ -212,7 +218,7 @@ func _awake(delta: float) -> void:
 			_turn_to(_yaw_to_player(), turn_speed * tempo * 0.6, delta, false)
 			if _wait <= 0.0:
 				_state = State.ANGRY
-				_wait = _anim(&"angry", 0.2, tempo)   # drohen: aufstampfen, Brust trommeln
+				_wait = _anim(&"angry", 0.2, tempo * threat_speed)   # drohen: aufstampfen, Brust trommeln
 		State.ANGRY:
 			_turn_to(_yaw_to_player(), turn_speed * tempo * 0.5, delta, false)
 			if _wait <= 0.0:
@@ -379,6 +385,15 @@ func _release() -> void:
 	target += Vector3(randf_range(-1, 1), randf_range(-0.5, 0.5), randf_range(-1, 1)).normalized() * randf() * aim_error
 	var flat := Vector2(target.x - from.x, target.z - from.z).length()
 	var flight := clampf(0.45 + flat * 0.05, 0.55, 1.2) / tempo
+	if lead > 0.0:
+		# Vorhalten: dahin werfen, wo der Spieler nach der Flugzeit wäre (zweimal angenähert)
+		var run := _player.velocity
+		run.y = 0.0
+		for i in 2:
+			var ahead := target + run * flight * lead
+			flat = Vector2(ahead.x - from.x, ahead.z - from.z).length()
+			flight = clampf(0.45 + flat * 0.05, 0.55, 1.2) / tempo
+		target += run * flight * lead
 	# Wurfparabel: Startgeschwindigkeit, die nach `flight` Sekunden am Ziel ankommt
 	var velocity := (target - from) / flight + Vector3.UP * 0.5 * GRAVITY * flight
 	_launch(from, velocity, true)

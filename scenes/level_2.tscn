@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://sc13ykv5fhnb"]
+[gd_scene format=4 uid="uid://sc13ykv5fhnb"]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://assets/terrain/Meshy_AI_Sapphire_Water_Block_1025143846_texture.glb" id="3_water"]
@@ -16,11 +16,14 @@
 [ext_resource type="Script" path="res://scripts/strip_collision.gd" id="50_qmoov"]
 [ext_resource type="PackedScene" path="res://assets/props/cave_wall_rock.glb" id="51_dtala"]
 [ext_resource type="Script" path="res://scripts/sleeping_monkey.gd" id="52_fw1tk"]
+[ext_resource type="Script" path="res://scripts/no_sprint_zone.gd" id="52_qmoov"]
 [ext_resource type="Script" path="res://scripts/monkey_animator.gd" id="53_7i8ch"]
 [ext_resource type="PackedScene" path="res://assets/level3/monkey/monkey_rigged.glb" id="54_i4lni"]
 [ext_resource type="Script" path="res://scripts/hint_zone.gd" id="55_urkhs"]
 [ext_resource type="PackedScene" path="res://assets/nature/rock_moss.glb" id="56_0bcjp"]
 [ext_resource type="PackedScene" path="res://assets/nature/rock_plants.glb" id="57_yxtms"]
+[ext_resource type="Texture2D" path="res://assets/elements/Meshy_AI_Mossy_Fallen_Branch_1026211759_texture_0.jpg" id="58_fw1tk"]
+[ext_resource type="Texture2D" path="res://assets/elements/Meshy_AI_Mossy_Fallen_Branch_1026211759_texture_2.jpg" id="59_7i8ch"]
 [ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_prop"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="flicker_light"]
 [ext_resource type="PackedScene" path="res://assets/nature/jungle/bamboo_cluster.glb" id="j_bamboo_cluster"]
@@ -84,10 +87,8 @@ ambient_light_energy = 0.75
 reflected_light_source = 2
 tonemap_mode = 2
 tonemap_exposure = 1.15
-ssao_enabled = true
 ssao_radius = 1.5
 ssao_intensity = 2.5
-ssil_enabled = true
 glow_enabled = true
 glow_intensity = 0.85
 glow_bloom = 0.14
@@ -100,7 +101,6 @@ fog_density = 0.4
 fog_sky_affect = 0.35
 fog_depth_begin = 14.0
 fog_depth_end = 120.0
-volumetric_fog_enabled = true
 volumetric_fog_density = 0.012
 volumetric_fog_albedo = Color(0.55, 0.5, 0.56, 1)
 volumetric_fog_length = 80.0
@@ -168,74 +168,95 @@ size = Vector2(132, 136)
 material = SubResource("Mat_JungleFloor")
 size = Vector2(12, 136)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s7a0h"]
-albedo_color = Color(0.16, 0.13, 0.08, 1)
-metallic_specular = 0.8
-roughness = 0.12
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i4lni"]
+cull_mode = 2
+albedo_color = Color(0.11, 0.1, 0.06, 1)
+metallic = 0.15
+metallic_specular = 1.0
+roughness = 0.04
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_qmoov"]
-material = SubResource("StandardMaterial3D_s7a0h")
-size = Vector2(11, 2.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_dtala"]
-size = Vector3(11, 0.8, 2.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_fw1tk"]
-size = Vector3(2, 12, 76.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_7i8ch"]
-size = Vector3(2, 12, 76.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_i4lni"]
-size = Vector3(2.6, 0.7, 2.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_urkhs"]
-size = Vector3(2.6, 0.7, 2.6)
+[sub_resource type="ArrayMesh" id="ArrayMesh_urkhs"]
+_surfaces = [{
+"aabb": AABB(-5.8741646, 0, -1.371582, 11.827419, 1e-05, 2.7736366),
+"attribute_data": PackedByteArray("AAAAAAAAAACTWrs/PoU+PX+Tsz8AAAAAAAAAAAAAAAB7YL4/YALFPZNauz8+hT49AAAAAAAAAAARgb4/dmAYPntgvj9gAsU9AAAAAAAAAADl+7g/TDxOPhGBvj92YBg+AAAAAAAAAADIb6g/FZR5PuX7uD9MPE4+AAAAAAAAAAD2qpE/EaWMPshvqD8VlHk+AAAAAAAAAADI3Hg/85GcPvaqkT8RpYw+AAAAAAAAAAD4lEk/I46oPsjceD/zkZw+AAAAAAAAAACsqhE/n8WpPviUST8jjqg+AAAAAAAAAADUYbY+DkykPqyqET+fxak+AAAAAAAAAAAzPTQ++TqlPtRhtj4OTKQ+AAAAAAAAAABK3MQklFGsPjM9ND75OqU+AAAAAAAAAABDOz6+BmSuPkrcxCSUUaw+AAAAAAAAAABbFse+hlizPkM7Pr4GZK4+AAAAAAAAAAAtIBi/wUyxPlsWx76GWLM+AAAAAAAAAAB/oFa/hnazPi0gGL/BTLE+AAAAAAAAAADp2oW/mG2oPn+gVr+GdrM+AAAAAAAAAAC0dJ6/6/2YPunahb+Ybag+AAAAAAAAAAB94Ke/wr94PrR0nr/r/Zg+AAAAAAAAAABCCK2/KelAPn3gp7/Cv3g+AAAAAAAAAAAiLrK/84QOPkIIrb8p6UA+AAAAAAAAAADHN7K/O224PSIusr/zhA4+AAAAAAAAAABMHLq/lkE9Pcc3sr87bbg9AAAAAAAAAAAo+bu/pTBIJEwcur+WQT09AAAAAAAAAABS4re/+f06vSj5u7+lMEgkAAAAAAAAAAAkKLO/92W5vVLit7/5/Tq9AAAAAAAAAADwk7O/JaMPviQos7/3Zbm9AAAAAAAAAAAqNLG/wI9FvvCTs78low++AAAAAAAAAACaM6W/8Mh0vio0sb/Aj0W+AAAAAAAAAABa1JG/B82Mvpozpb/wyHS+AAAAAAAAAADTwXa/3z6bvlrUkb8HzYy+AAAAAAAAAADxGD6/zPOevtPBdr/fPpu+AAAAAAAAAACKwwm/so+gvvEYPr/M856+AAAAAAAAAACcGLe+t/CkvorDCb+yj6C+AAAAAAAAAAB8gj++AJCvvpwYt7638KS+AAAAAAAAAAD7kJGlZ+SpvnyCP74AkK++AAAAAAAAAADbvTg+plupvvuQkaVn5Km+AAAAAAAAAABvnrQ+bbWivtu9OD6mW6m+AAAAAAAAAADxrQw/nvWjvm+etD5ttaK+AAAAAAAAAADt3EI/5++ivvGtDD+e9aO+AAAAAAAAAAB2sIE/si+jvu3cQj/n76K+AAAAAAAAAABiMZg/4/GSvnawgT+yL6O+AAAAAAAAAAAl46Q/ulF0vmIxmD/j8ZK+AAAAAAAAAAB0UKI/IvY0viXjpD+6UXS+AAAAAAAAAACujbA/2TcNvnRQoj8i9jS+AAAAAAAAAAB9C7M/UUi5va6NsD/ZNw2+AAAAAAAAAAAP+bY/xBA6vX0Lsz9RSLm9AAAAAAAAAAB/k7M/AAAAAA/5tj/EEDq9"),
+"format": 34359738391,
+"material": SubResource("StandardMaterial3D_i4lni"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 144,
+"vertex_data": PackedByteArray("AAAAAAAAAAAAAAAAk1q7QAAAAAA+hT4+f5OzQAAAAAAAAAAAAAAAAAAAAAAAAAAAe2C+QAAAAABgAsU+k1q7QAAAAAA+hT4+AAAAAAAAAAAAAAAAEYG+QAAAAAB2YBg/e2C+QAAAAABgAsU+AAAAAAAAAAAAAAAA5fu4QAAAAABMPE4/EYG+QAAAAAB2YBg/AAAAAAAAAAAAAAAAyG+oQAAAAAAVlHk/5fu4QAAAAABMPE4/AAAAAAAAAAAAAAAA9qqRQAAAAAARpYw/yG+oQAAAAAAVlHk/AAAAAAAAAAAAAAAAyNx4QAAAAADzkZw/9qqRQAAAAAARpYw/AAAAAAAAAAAAAAAA+JRJQAAAAAAjjqg/yNx4QAAAAADzkZw/AAAAAAAAAAAAAAAArKoRQAAAAACfxak/+JRJQAAAAAAjjqg/AAAAAAAAAAAAAAAA1GG2PwAAAAAOTKQ/rKoRQAAAAACfxak/AAAAAAAAAAAAAAAAMz00PwAAAAD5OqU/1GG2PwAAAAAOTKQ/AAAAAAAAAAAAAAAAStzEJQAAAACUUaw/Mz00PwAAAAD5OqU/AAAAAAAAAAAAAAAAQzs+vwAAAAAGZK4/StzEJQAAAACUUaw/AAAAAAAAAAAAAAAAWxbHvwAAAACGWLM/Qzs+vwAAAAAGZK4/AAAAAAAAAAAAAAAALSAYwAAAAADBTLE/WxbHvwAAAACGWLM/AAAAAAAAAAAAAAAAf6BWwAAAAACGdrM/LSAYwAAAAADBTLE/AAAAAAAAAAAAAAAA6dqFwAAAAACYbag/f6BWwAAAAACGdrM/AAAAAAAAAAAAAAAAtHSewAAAAADr/Zg/6dqFwAAAAACYbag/AAAAAAAAAAAAAAAAfeCnwAAAAADCv3g/tHSewAAAAADr/Zg/AAAAAAAAAAAAAAAAQgitwAAAAAAp6UA/feCnwAAAAADCv3g/AAAAAAAAAAAAAAAAIi6ywAAAAADzhA4/QgitwAAAAAAp6UA/AAAAAAAAAAAAAAAAxzeywAAAAAA7bbg+Ii6ywAAAAADzhA4/AAAAAAAAAAAAAAAATBy6wAAAAACWQT0+xzeywAAAAAA7bbg+AAAAAAAAAAAAAAAAKPm7wAAAAAClMEglTBy6wAAAAACWQT0+AAAAAAAAAAAAAAAAUuK3wAAAAAD5/Tq+KPm7wAAAAAClMEglAAAAAAAAAAAAAAAAJCizwAAAAAD3Zbm+UuK3wAAAAAD5/Tq+AAAAAAAAAAAAAAAA8JOzwAAAAAAlow+/JCizwAAAAAD3Zbm+AAAAAAAAAAAAAAAAKjSxwAAAAADAj0W/8JOzwAAAAAAlow+/AAAAAAAAAAAAAAAAmjOlwAAAAADwyHS/KjSxwAAAAADAj0W/AAAAAAAAAAAAAAAAWtSRwAAAAAAHzYy/mjOlwAAAAADwyHS/AAAAAAAAAAAAAAAA08F2wAAAAADfPpu/WtSRwAAAAAAHzYy/AAAAAAAAAAAAAAAA8Rg+wAAAAADM856/08F2wAAAAADfPpu/AAAAAAAAAAAAAAAAisMJwAAAAACyj6C/8Rg+wAAAAADM856/AAAAAAAAAAAAAAAAnBi3vwAAAAC38KS/isMJwAAAAACyj6C/AAAAAAAAAAAAAAAAfII/vwAAAAAAkK+/nBi3vwAAAAC38KS/AAAAAAAAAAAAAAAA+5CRpgAAAABn5Km/fII/vwAAAAAAkK+/AAAAAAAAAAAAAAAA2704PwAAAACmW6m/+5CRpgAAAABn5Km/AAAAAAAAAAAAAAAAb560PwAAAABttaK/2704PwAAAACmW6m/AAAAAAAAAAAAAAAA8a0MQAAAAACe9aO/b560PwAAAABttaK/AAAAAAAAAAAAAAAA7dxCQAAAAADn76K/8a0MQAAAAACe9aO/AAAAAAAAAAAAAAAAdrCBQAAAAACyL6O/7dxCQAAAAADn76K/AAAAAAAAAAAAAAAAYjGYQAAAAADj8ZK/drCBQAAAAACyL6O/AAAAAAAAAAAAAAAAJeOkQAAAAAC6UXS/YjGYQAAAAADj8ZK/AAAAAAAAAAAAAAAAdFCiQAAAAAAi9jS/JeOkQAAAAAC6UXS/AAAAAAAAAAAAAAAAro2wQAAAAADZNw2/dFCiQAAAAAAi9jS/AAAAAAAAAAAAAAAAfQuzQAAAAABRSLm+ro2wQAAAAADZNw2/AAAAAAAAAAAAAAAAD/m2QAAAAADEEDq+fQuzQAAAAABRSLm+AAAAAAAAAAAAAAAAf5OzQAAAAAAAAAAAD/m2QAAAAADEEDq+/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_0bcjp"]
-size = Vector3(2.6, 0.7, 2.6)
+size = Vector3(11, 0.8, 2.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_yxtms"]
-size = Vector3(2.6, 0.7, 2.6)
+size = Vector3(2, 12, 76.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bt3ed"]
-size = Vector3(12, 3, 2)
+size = Vector3(2, 12, 76.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jpfju"]
-size = Vector3(2.6, 1.6, 2.2)
+size = Vector3(12, 6, 74.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2wcyd"]
-size = Vector3(12, 3, 2)
+size = Vector3(2.6, 0.7, 2.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_017xt"]
-size = Vector3(10, 0.5, 0.7)
+size = Vector3(2.6, 0.7, 2.6)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ukaxa"]
-albedo_color = Color(0.86, 0.76, 0.56, 1)
-emission_enabled = true
-emission = Color(0.35, 0.28, 0.12, 1)
+[sub_resource type="BoxShape3D" id="BoxShape3D_ukaxa"]
+size = Vector3(2.6, 0.7, 2.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bjb0b"]
-size = Vector3(12, 3, 2)
+size = Vector3(2.6, 0.7, 2.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rbite"]
-size = Vector3(3, 0.5, 0.7)
+size = Vector3(12, 3, 2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_egb33"]
-albedo_color = Color(0.86, 0.76, 0.56, 1)
-emission_enabled = true
-emission = Color(0.35, 0.28, 0.12, 1)
+[sub_resource type="BoxShape3D" id="BoxShape3D_egb33"]
+size = Vector3(2.6, 1.6, 2.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1h7x3"]
-size = Vector3(16, 12, 1)
+size = Vector3(12, 3, 2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jekav"]
-size = Vector3(1, 12, 35.5)
+size = Vector3(10, 0.5, 0.7)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_qs8wu"]
-size = Vector3(1, 12, 35.5)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qs8wu"]
+albedo_color = Color(1, 0.86, 0.66, 1)
+albedo_texture = ExtResource("58_fw1tk")
+emission_enabled = true
+emission = Color(0.42, 0.36, 0.26, 1)
+emission_energy_multiplier = 0.35
+normal_enabled = true
+normal_texture = ExtResource("59_7i8ch")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2h4mn"]
+size = Vector3(12, 3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_01aa8"]
+size = Vector3(3, 0.5, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0h80i"]
+albedo_color = Color(1, 0.86, 0.66, 1)
+albedo_texture = ExtResource("58_fw1tk")
+emission_enabled = true
+emission = Color(0.42, 0.36, 0.26, 1)
+emission_energy_multiplier = 0.35
+normal_enabled = true
+normal_texture = ExtResource("59_7i8ch")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cjk1e"]
+size = Vector3(16, 12, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1fb61"]
+size = Vector3(1, 12, 35.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e2yjn"]
+size = Vector3(1, 12, 35.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v6eub"]
 size = Vector3(12, 3, 2)
 
 [sub_resource type="BoxShape3D" id="Shape_Box_2"]
@@ -267,7 +288,7 @@ light_color = Color(1, 0.62, 0.38, 1)
 light_energy = 1.05
 shadow_enabled = true
 shadow_blur = 1.5
-directional_shadow_max_distance = 80.0
+directional_shadow_max_distance = 45.0
 sky_mode = 1
 metadata/authored_distance = 80.0
 
@@ -3470,248 +3491,254 @@ work_offset = Vector3(1, 0, 1)
 [node name="Model" parent="Umgebung/Dorf/BewohnerAlltag1" unique_id=1101478137 instance=ExtResource("polish_villager")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 
-[node name="Affenschlucht" type="Node3D" parent="." unique_id=740766921]
+[node name="Affenschlucht" type="Node3D" parent="." unique_id=1493536825]
 
-[node name="Boden" type="Node3D" parent="Affenschlucht" unique_id=1848342958]
+[node name="Boden" type="Node3D" parent="Affenschlucht" unique_id=1220936244]
 script = ExtResource("v_grass")
 tile_scenes = PackedStringArray("res://assets/terrain/ground_straight.glb", "res://assets/terrain/ground_end.glb", "res://assets/terrain/ground_narrow.glb", "res://assets/terrain/ground_corner_inner.glb", "res://assets/terrain/ground_corner_outer.glb")
 blades_per_m2 = 14.0
 random_seed = 2412
+worn_paths = Array[Vector4]([Vector4(-6, 31, 6, 31)])
+path_half_width = 1.75
+path_opacity = 0.9
+color_variation = 1.0
+up_normal_blend = 0.65
+flowers_per_m2 = 0.12
 flower_colors = PackedColorArray(1, 0.84, 0.22, 1, 0.96, 0.95, 0.88, 1, 0.72, 0.42, 0.95, 1, 1, 0.42, 0.28, 1)
 
-[node name="Boden_-6_8" parent="Affenschlucht/Boden" unique_id=414147510 instance=ExtResource("v_ground")]
+[node name="Boden_-6_8" parent="Affenschlucht/Boden" unique_id=870887444 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 8)
 
-[node name="Boden_-2_8" parent="Affenschlucht/Boden" unique_id=2006773391 instance=ExtResource("v_ground")]
+[node name="Boden_-2_8" parent="Affenschlucht/Boden" unique_id=994291150 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 8)
 
-[node name="Boden_2_8" parent="Affenschlucht/Boden" unique_id=520755549 instance=ExtResource("v_ground")]
+[node name="Boden_2_8" parent="Affenschlucht/Boden" unique_id=1725856467 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 8)
 
-[node name="Boden_6_8" parent="Affenschlucht/Boden" unique_id=1639393109 instance=ExtResource("v_ground")]
+[node name="Boden_6_8" parent="Affenschlucht/Boden" unique_id=1870371871 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 8)
 
-[node name="Boden_-6_12" parent="Affenschlucht/Boden" unique_id=937952512 instance=ExtResource("v_ground")]
+[node name="Boden_-6_12" parent="Affenschlucht/Boden" unique_id=464198657 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 12)
 
-[node name="Boden_-2_12" parent="Affenschlucht/Boden" unique_id=1177730422 instance=ExtResource("v_ground")]
+[node name="Boden_-2_12" parent="Affenschlucht/Boden" unique_id=2043901817 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 12)
 
-[node name="Boden_2_12" parent="Affenschlucht/Boden" unique_id=1252122869 instance=ExtResource("v_ground")]
+[node name="Boden_2_12" parent="Affenschlucht/Boden" unique_id=1638362603 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 12)
 
-[node name="Boden_6_12" parent="Affenschlucht/Boden" unique_id=1282197300 instance=ExtResource("v_ground")]
+[node name="Boden_6_12" parent="Affenschlucht/Boden" unique_id=1331499252 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 12)
 
-[node name="Boden_-6_16" parent="Affenschlucht/Boden" unique_id=1916201991 instance=ExtResource("v_ground")]
+[node name="Boden_-6_16" parent="Affenschlucht/Boden" unique_id=133954457 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 16)
 
-[node name="Boden_-2_16" parent="Affenschlucht/Boden" unique_id=261285259 instance=ExtResource("v_ground")]
+[node name="Boden_-2_16" parent="Affenschlucht/Boden" unique_id=1600248542 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 16)
 
-[node name="Boden_2_16" parent="Affenschlucht/Boden" unique_id=331489678 instance=ExtResource("v_ground")]
+[node name="Boden_2_16" parent="Affenschlucht/Boden" unique_id=413861509 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 16)
 
-[node name="Boden_6_16" parent="Affenschlucht/Boden" unique_id=1368539198 instance=ExtResource("v_ground")]
+[node name="Boden_6_16" parent="Affenschlucht/Boden" unique_id=1914307527 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 16)
 
-[node name="Boden_-6_20" parent="Affenschlucht/Boden" unique_id=1199286377 instance=ExtResource("v_ground")]
+[node name="Boden_-6_20" parent="Affenschlucht/Boden" unique_id=206145663 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 20)
 
-[node name="Boden_-2_20" parent="Affenschlucht/Boden" unique_id=1514159947 instance=ExtResource("v_ground")]
+[node name="Boden_-2_20" parent="Affenschlucht/Boden" unique_id=658243552 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 20)
 
-[node name="Boden_2_20" parent="Affenschlucht/Boden" unique_id=346951170 instance=ExtResource("v_ground")]
+[node name="Boden_2_20" parent="Affenschlucht/Boden" unique_id=692508341 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 20)
 
-[node name="Boden_6_20" parent="Affenschlucht/Boden" unique_id=1022736134 instance=ExtResource("v_ground")]
+[node name="Boden_6_20" parent="Affenschlucht/Boden" unique_id=2023978313 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 20)
 
-[node name="Boden_-6_24" parent="Affenschlucht/Boden" unique_id=2004222406 instance=ExtResource("v_ground")]
+[node name="Boden_-6_24" parent="Affenschlucht/Boden" unique_id=612551703 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 24)
 
-[node name="Boden_-2_24" parent="Affenschlucht/Boden" unique_id=671466042 instance=ExtResource("v_ground")]
+[node name="Boden_-2_24" parent="Affenschlucht/Boden" unique_id=1830154127 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 24)
 
-[node name="Boden_2_24" parent="Affenschlucht/Boden" unique_id=1009548729 instance=ExtResource("v_ground")]
+[node name="Boden_2_24" parent="Affenschlucht/Boden" unique_id=754114489 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 24)
 
-[node name="Boden_6_24" parent="Affenschlucht/Boden" unique_id=773162395 instance=ExtResource("v_ground")]
+[node name="Boden_6_24" parent="Affenschlucht/Boden" unique_id=778911518 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 24)
 
-[node name="Boden_-6_28" parent="Affenschlucht/Boden" unique_id=1472563312 instance=ExtResource("v_ground")]
+[node name="Boden_-6_28" parent="Affenschlucht/Boden" unique_id=781301117 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 28)
 
-[node name="Boden_-2_28" parent="Affenschlucht/Boden" unique_id=1506112312 instance=ExtResource("v_ground")]
+[node name="Boden_-2_28" parent="Affenschlucht/Boden" unique_id=15563440 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 28)
 
-[node name="Boden_2_28" parent="Affenschlucht/Boden" unique_id=877261892 instance=ExtResource("v_ground")]
+[node name="Boden_2_28" parent="Affenschlucht/Boden" unique_id=472738840 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 28)
 
-[node name="Boden_6_28" parent="Affenschlucht/Boden" unique_id=1577364444 instance=ExtResource("v_ground")]
+[node name="Boden_6_28" parent="Affenschlucht/Boden" unique_id=1712359761 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 28)
 
-[node name="Boden_-6_32" parent="Affenschlucht/Boden" unique_id=534390013 instance=ExtResource("v_ground")]
+[node name="Boden_-6_32" parent="Affenschlucht/Boden" unique_id=554833762 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 32)
 
-[node name="Boden_-2_32" parent="Affenschlucht/Boden" unique_id=1903931501 instance=ExtResource("v_ground")]
+[node name="Boden_-2_32" parent="Affenschlucht/Boden" unique_id=570915008 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 32)
 
-[node name="Boden_2_32" parent="Affenschlucht/Boden" unique_id=1835170768 instance=ExtResource("v_ground")]
+[node name="Boden_2_32" parent="Affenschlucht/Boden" unique_id=831527184 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 32)
 
-[node name="Boden_6_32" parent="Affenschlucht/Boden" unique_id=459259409 instance=ExtResource("v_ground")]
+[node name="Boden_6_32" parent="Affenschlucht/Boden" unique_id=943930859 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 32)
 
-[node name="Boden_-6_36" parent="Affenschlucht/Boden" unique_id=1628340817 instance=ExtResource("v_ground")]
+[node name="Boden_-6_36" parent="Affenschlucht/Boden" unique_id=1968422691 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 36)
 
-[node name="Boden_-2_36" parent="Affenschlucht/Boden" unique_id=802101063 instance=ExtResource("v_ground")]
+[node name="Boden_-2_36" parent="Affenschlucht/Boden" unique_id=543619487 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 36)
 
-[node name="Boden_2_36" parent="Affenschlucht/Boden" unique_id=1900448991 instance=ExtResource("v_ground")]
+[node name="Boden_2_36" parent="Affenschlucht/Boden" unique_id=1434288438 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 36)
 
-[node name="Boden_6_36" parent="Affenschlucht/Boden" unique_id=152902772 instance=ExtResource("v_ground")]
+[node name="Boden_6_36" parent="Affenschlucht/Boden" unique_id=1330954508 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 36)
 
-[node name="Boden_-6_40" parent="Affenschlucht/Boden" unique_id=635510380 instance=ExtResource("v_ground")]
+[node name="Boden_-6_40" parent="Affenschlucht/Boden" unique_id=1527902158 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 40)
 
-[node name="Boden_-2_40" parent="Affenschlucht/Boden" unique_id=2108970589 instance=ExtResource("v_ground")]
+[node name="Boden_-2_40" parent="Affenschlucht/Boden" unique_id=1395247132 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 40)
 
-[node name="Boden_2_40" parent="Affenschlucht/Boden" unique_id=1770696948 instance=ExtResource("v_ground")]
+[node name="Boden_2_40" parent="Affenschlucht/Boden" unique_id=1095238218 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 40)
 
-[node name="Boden_6_40" parent="Affenschlucht/Boden" unique_id=1915605420 instance=ExtResource("v_ground")]
+[node name="Boden_6_40" parent="Affenschlucht/Boden" unique_id=1543008463 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 40)
 
-[node name="Boden_-6_44" parent="Affenschlucht/Boden" unique_id=242968441 instance=ExtResource("v_ground")]
+[node name="Boden_-6_44" parent="Affenschlucht/Boden" unique_id=1388011212 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 44)
 
-[node name="Boden_-2_44" parent="Affenschlucht/Boden" unique_id=2110313800 instance=ExtResource("v_ground")]
+[node name="Boden_-2_44" parent="Affenschlucht/Boden" unique_id=2109550424 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 44)
 
-[node name="Boden_2_44" parent="Affenschlucht/Boden" unique_id=1788572578 instance=ExtResource("v_ground")]
+[node name="Boden_2_44" parent="Affenschlucht/Boden" unique_id=109418518 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 44)
 
-[node name="Boden_6_44" parent="Affenschlucht/Boden" unique_id=662404328 instance=ExtResource("v_ground")]
+[node name="Boden_6_44" parent="Affenschlucht/Boden" unique_id=121801865 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 44)
 
-[node name="Boden_-6_48" parent="Affenschlucht/Boden" unique_id=2043009523 instance=ExtResource("v_ground")]
+[node name="Boden_-6_48" parent="Affenschlucht/Boden" unique_id=393739145 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 48)
 
-[node name="Boden_-2_48" parent="Affenschlucht/Boden" unique_id=574291856 instance=ExtResource("v_ground")]
+[node name="Boden_-2_48" parent="Affenschlucht/Boden" unique_id=451283360 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 48)
 
-[node name="Boden_2_48" parent="Affenschlucht/Boden" unique_id=1668237634 instance=ExtResource("v_ground")]
+[node name="Boden_2_48" parent="Affenschlucht/Boden" unique_id=619084195 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 48)
 
-[node name="Boden_6_48" parent="Affenschlucht/Boden" unique_id=1324105468 instance=ExtResource("v_ground")]
+[node name="Boden_6_48" parent="Affenschlucht/Boden" unique_id=925514911 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 48)
 
-[node name="Boden_-6_52" parent="Affenschlucht/Boden" unique_id=388671654 instance=ExtResource("v_ground")]
+[node name="Boden_-6_52" parent="Affenschlucht/Boden" unique_id=1205173639 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 52)
 
-[node name="Boden_-2_52" parent="Affenschlucht/Boden" unique_id=824716093 instance=ExtResource("v_ground")]
+[node name="Boden_-2_52" parent="Affenschlucht/Boden" unique_id=1507982023 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 52)
 
-[node name="Boden_2_52" parent="Affenschlucht/Boden" unique_id=1167530426 instance=ExtResource("v_ground")]
+[node name="Boden_2_52" parent="Affenschlucht/Boden" unique_id=8667548 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 52)
 
-[node name="Boden_6_52" parent="Affenschlucht/Boden" unique_id=318192919 instance=ExtResource("v_ground")]
+[node name="Boden_6_52" parent="Affenschlucht/Boden" unique_id=122597375 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 52)
 
-[node name="Boden_-6_56" parent="Affenschlucht/Boden" unique_id=1162416693 instance=ExtResource("v_ground")]
+[node name="Boden_-6_56" parent="Affenschlucht/Boden" unique_id=1838744698 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 56)
 
-[node name="Boden_-2_56" parent="Affenschlucht/Boden" unique_id=388785898 instance=ExtResource("v_ground")]
+[node name="Boden_-2_56" parent="Affenschlucht/Boden" unique_id=339537012 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 56)
 
-[node name="Boden_2_56" parent="Affenschlucht/Boden" unique_id=945060461 instance=ExtResource("v_ground")]
+[node name="Boden_2_56" parent="Affenschlucht/Boden" unique_id=170884021 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 56)
 
-[node name="Boden_6_56" parent="Affenschlucht/Boden" unique_id=1553564791 instance=ExtResource("v_ground")]
+[node name="Boden_6_56" parent="Affenschlucht/Boden" unique_id=1079106204 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 56)
 
-[node name="Boden_-6_60" parent="Affenschlucht/Boden" unique_id=586323319 instance=ExtResource("v_ground")]
+[node name="Boden_-6_60" parent="Affenschlucht/Boden" unique_id=1627521446 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 60)
 
-[node name="Boden_-2_60" parent="Affenschlucht/Boden" unique_id=1388495428 instance=ExtResource("v_ground")]
+[node name="Boden_-2_60" parent="Affenschlucht/Boden" unique_id=1453765347 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 60)
 
-[node name="Boden_2_60" parent="Affenschlucht/Boden" unique_id=1212031551 instance=ExtResource("v_ground")]
+[node name="Boden_2_60" parent="Affenschlucht/Boden" unique_id=362390473 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 60)
 
-[node name="Boden_6_60" parent="Affenschlucht/Boden" unique_id=1885252884 instance=ExtResource("v_ground")]
+[node name="Boden_6_60" parent="Affenschlucht/Boden" unique_id=1413232277 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 60)
 
-[node name="Boden_-6_64" parent="Affenschlucht/Boden" unique_id=1443496876 instance=ExtResource("v_ground")]
+[node name="Boden_-6_64" parent="Affenschlucht/Boden" unique_id=1179994822 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 64)
 
-[node name="Boden_-2_64" parent="Affenschlucht/Boden" unique_id=1443992149 instance=ExtResource("v_ground")]
+[node name="Boden_-2_64" parent="Affenschlucht/Boden" unique_id=253897998 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 64)
 
-[node name="Boden_2_64" parent="Affenschlucht/Boden" unique_id=2044128804 instance=ExtResource("v_ground")]
+[node name="Boden_2_64" parent="Affenschlucht/Boden" unique_id=1554337072 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 64)
 
-[node name="Boden_6_64" parent="Affenschlucht/Boden" unique_id=492521956 instance=ExtResource("v_ground")]
+[node name="Boden_6_64" parent="Affenschlucht/Boden" unique_id=635046607 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 64)
 
-[node name="Boden_-6_68" parent="Affenschlucht/Boden" unique_id=442041443 instance=ExtResource("v_ground")]
+[node name="Boden_-6_68" parent="Affenschlucht/Boden" unique_id=485643712 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 68)
 
-[node name="Boden_-2_68" parent="Affenschlucht/Boden" unique_id=2075533951 instance=ExtResource("v_ground")]
+[node name="Boden_-2_68" parent="Affenschlucht/Boden" unique_id=2146428146 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 68)
 
-[node name="Boden_2_68" parent="Affenschlucht/Boden" unique_id=1735516920 instance=ExtResource("v_ground")]
+[node name="Boden_2_68" parent="Affenschlucht/Boden" unique_id=546171951 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 68)
 
-[node name="Boden_6_68" parent="Affenschlucht/Boden" unique_id=1059456196 instance=ExtResource("v_ground")]
+[node name="Boden_6_68" parent="Affenschlucht/Boden" unique_id=388893600 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 68)
 
-[node name="Boden_-6_72" parent="Affenschlucht/Boden" unique_id=1042327276 instance=ExtResource("v_ground")]
+[node name="Boden_-6_72" parent="Affenschlucht/Boden" unique_id=1519407685 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 72)
 
-[node name="Boden_-2_72" parent="Affenschlucht/Boden" unique_id=538759582 instance=ExtResource("v_ground")]
+[node name="Boden_-2_72" parent="Affenschlucht/Boden" unique_id=1141643742 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 72)
 
-[node name="Boden_2_72" parent="Affenschlucht/Boden" unique_id=893783281 instance=ExtResource("v_ground")]
+[node name="Boden_2_72" parent="Affenschlucht/Boden" unique_id=1275709154 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 72)
 
-[node name="Boden_6_72" parent="Affenschlucht/Boden" unique_id=1584375473 instance=ExtResource("v_ground")]
+[node name="Boden_6_72" parent="Affenschlucht/Boden" unique_id=1640760007 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 72)
 
-[node name="Boden_-6_76" parent="Affenschlucht/Boden" unique_id=913638937 instance=ExtResource("v_ground")]
+[node name="Boden_-6_76" parent="Affenschlucht/Boden" unique_id=1558178385 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 76)
 
-[node name="Boden_-2_76" parent="Affenschlucht/Boden" unique_id=765983786 instance=ExtResource("v_ground")]
+[node name="Boden_-2_76" parent="Affenschlucht/Boden" unique_id=200233827 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 76)
 
-[node name="Boden_2_76" parent="Affenschlucht/Boden" unique_id=1349960240 instance=ExtResource("v_ground")]
+[node name="Boden_2_76" parent="Affenschlucht/Boden" unique_id=1160797977 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 76)
 
-[node name="Boden_6_76" parent="Affenschlucht/Boden" unique_id=465757840 instance=ExtResource("v_ground")]
+[node name="Boden_6_76" parent="Affenschlucht/Boden" unique_id=1806709550 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 76)
 
-[node name="Boden_-6_80" parent="Affenschlucht/Boden" unique_id=332437464 instance=ExtResource("v_ground")]
+[node name="Boden_-6_80" parent="Affenschlucht/Boden" unique_id=1853589766 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 80)
 
-[node name="Boden_-2_80" parent="Affenschlucht/Boden" unique_id=1331696593 instance=ExtResource("v_ground")]
+[node name="Boden_-2_80" parent="Affenschlucht/Boden" unique_id=718303966 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 80)
 
-[node name="Boden_2_80" parent="Affenschlucht/Boden" unique_id=1133234689 instance=ExtResource("v_ground")]
+[node name="Boden_2_80" parent="Affenschlucht/Boden" unique_id=924547343 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 80)
 
-[node name="Boden_6_80" parent="Affenschlucht/Boden" unique_id=150191850 instance=ExtResource("v_ground")]
+[node name="Boden_6_80" parent="Affenschlucht/Boden" unique_id=1841197823 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 80)
 
-[node name="Pfuetze" type="MeshInstance3D" parent="Affenschlucht" unique_id=1919600624]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 31)
-mesh = SubResource("PlaneMesh_qmoov")
+[node name="Pfuetze" type="MeshInstance3D" parent="Affenschlucht" unique_id=488894928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 31)
+mesh = SubResource("ArrayMesh_urkhs")
 
-[node name="Pfuetze_Platschen" type="Area3D" parent="Affenschlucht" unique_id=2037393491]
+[node name="Pfuetze_Platschen" type="Area3D" parent="Affenschlucht" unique_id=618343724]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 31)
 collision_layer = 0
 collision_mask = 2
@@ -3721,764 +3748,805 @@ message = "Platsch!"
 pitch = 1.3
 metadata/footstep_surface = "water"
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Pfuetze_Platschen" unique_id=888925691]
-shape = SubResource("BoxShape3D_dtala")
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Pfuetze_Platschen" unique_id=1478956168]
+shape = SubResource("BoxShape3D_0bcjp")
 
-[node name="Waende" type="Node3D" parent="Affenschlucht" unique_id=1391648368]
+[node name="Waende" type="Node3D" parent="Affenschlucht" unique_id=1353382987]
 
-[node name="WandLinks" type="StaticBody3D" parent="Affenschlucht/Waende" unique_id=1483377383]
+[node name="WandLinks" type="StaticBody3D" parent="Affenschlucht/Waende" unique_id=1623778324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 6, 43.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Waende/WandLinks" unique_id=938215659]
-shape = SubResource("BoxShape3D_fw1tk")
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Waende/WandLinks" unique_id=456388279]
+shape = SubResource("BoxShape3D_yxtms")
 
-[node name="FelsLinks0" type="Node3D" parent="Affenschlucht/Waende" unique_id=1376142285]
+[node name="FelsLinks0" type="Node3D" parent="Affenschlucht/Waende" unique_id=1042929273]
 transform = Transform3D(-0.054345924, 0, -0.99852216, 0, 1, 0, 0.99852216, 0, -0.054345924, -6.9193077, -0.3, 4)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks0" unique_id=1863639996 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks0" unique_id=762696264 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.1191175, 0, 0, 0, 4.4240274, 0, 0, 0, 4.6045904, 0.00070833194, 3.8297138, 0.03730694)
 
-[node name="FelsObenLinks0" type="Node3D" parent="Affenschlucht/Waende" unique_id=992661072]
+[node name="FelsObenLinks0" type="Node3D" parent="Affenschlucht/Waende" unique_id=1472795917]
 transform = Transform3D(0.3387869, 0, -0.94086313, 0, 1, 0, 0.94086313, 0, 0.3387869, -9.419308, 6.1579094, 5.5)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks0" unique_id=2014820885 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks0" unique_id=2145065899 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.1191175, 0, 0, 0, 2.650005, 0, 0, 0, 4.6045904, 0.00070833194, 2.2940097, 0.03730694)
 
-[node name="FelsLinks1" type="Node3D" parent="Affenschlucht/Waende" unique_id=1495380027]
+[node name="FelsLinks1" type="Node3D" parent="Affenschlucht/Waende" unique_id=1702356522]
 transform = Transform3D(0.16384679, 0, -0.9864858, 0, 1, 0, 0.9864858, 0, 0.16384679, -7.5755305, -0.3, 7.563866)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks1" unique_id=450584707 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks1" unique_id=355509806 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.1945708, 0, 0, 0, 4.5570483, 0, 0, 0, 5.7222753, 0.0007254669, 3.944865, 0.046362557)
 
-[node name="FelsLinks2" type="Node3D" parent="Affenschlucht/Waende" unique_id=1243455416]
+[node name="FelsLinks2" type="Node3D" parent="Affenschlucht/Waende" unique_id=1061130747]
 transform = Transform3D(-0.016213823, 0, -0.9998686, 0, 1, 0, 0.9998686, 0, -0.016213823, -7.3550115, -0.3, 11.213944)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks2" unique_id=1918427313 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks2" unique_id=143246127 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.487312, 0, 0, 0, 4.4157047, 0, 0, 0, 5.160458, 0.0007919466, 3.8225093, 0.041810647)
 
-[node name="FelsObenLinks2" type="Node3D" parent="Affenschlucht/Waende" unique_id=1253798599]
+[node name="FelsObenLinks2" type="Node3D" parent="Affenschlucht/Waende" unique_id=308813373]
 transform = Transform3D(0.3744333, 0, -0.92725384, 0, 1, 0, 0.92725384, 0, 0.3744333, -9.855012, 6.143503, 12.713944)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks2" unique_id=1374322660 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks2" unique_id=953594705 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.487312, 0, 0, 0, 2.5387473, 0, 0, 0, 5.160458, 0.0007919466, 2.1976979, 0.041810647)
 
-[node name="FelsLinks3" type="Node3D" parent="Affenschlucht/Waende" unique_id=1739369752]
+[node name="FelsLinks3" type="Node3D" parent="Affenschlucht/Waende" unique_id=1868071997]
 transform = Transform3D(0.09032483, 0, -0.9959124, 0, 1, 0, 0.9959124, 0, 0.09032483, -7.42722, -0.3, 15.198505)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks3" unique_id=1754410563 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks3" unique_id=1825687891 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.9174557, 0, 0, 0, 4.9395165, 0, 0, 0, 6.33225, 0.0006625358, 4.2759533, 0.051304642)
 
-[node name="FelsLinks4" type="Node3D" parent="Affenschlucht/Waende" unique_id=1981720638]
+[node name="FelsLinks4" type="Node3D" parent="Affenschlucht/Waende" unique_id=74251082]
 transform = Transform3D(-0.09639701, 0, -0.99534297, 0, 1, 0, 0.99534297, 0, -0.09639701, -6.8828816, -0.3, 18.531956)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks4" unique_id=932113632 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks4" unique_id=1567111232 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.8318079, 0, 0, 0, 4.9529586, 0, 0, 0, 4.753361, 0.0008701794, 4.2875896, 0.038512297)
 
-[node name="FelsObenLinks4" type="Node3D" parent="Affenschlucht/Waende" unique_id=206074140]
+[node name="FelsObenLinks4" type="Node3D" parent="Affenschlucht/Waende" unique_id=207791362]
 transform = Transform3D(0.29881725, 0, -0.95431036, 0, 1, 0, 0.95431036, 0, 0.29881725, -9.382882, 7.0734797, 20.031956)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks4" unique_id=767632092 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks4" unique_id=2067897140 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.8318079, 0, 0, 0, 1.8025873, 0, 0, 0, 4.753361, 0.0008701794, 1.560432, 0.038512297)
 
-[node name="FelsLinks5" type="Node3D" parent="Affenschlucht/Waende" unique_id=1601788502]
+[node name="FelsLinks5" type="Node3D" parent="Affenschlucht/Waende" unique_id=1340352957]
 transform = Transform3D(0.18139456, 0, -0.9834104, 0, 1, 0, 0.9834104, 0, 0.18139456, -7.582671, -0.3, 22.910133)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks5" unique_id=1515439033 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks5" unique_id=127986812 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.3197107, 0, 0, 0, 4.0202136, 0, 0, 0, 6.0232983, 0.00075388537, 3.4801476, 0.048801478)
 
-[node name="FelsLinks6" type="Node3D" parent="Affenschlucht/Waende" unique_id=2067603522]
+[node name="FelsLinks6" type="Node3D" parent="Affenschlucht/Waende" unique_id=719411988]
 transform = Transform3D(0.16521336, 0, -0.98625785, 0, 1, 0, 0.98625785, 0, 0.16521336, -7.047919, -0.3, 26.703194)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks6" unique_id=750135057 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks6" unique_id=1429868265 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.5972521, 0, 0, 0, 4.5879774, 0, 0, 0, 5.3702188, 0.00081691326, 3.9716392, 0.04351015)
 
-[node name="FelsObenLinks6" type="Node3D" parent="Affenschlucht/Waende" unique_id=657106726]
+[node name="FelsObenLinks6" type="Node3D" parent="Affenschlucht/Waende" unique_id=146389788]
 transform = Transform3D(0.53623843, 0, -0.84406656, 0, 1, 0, 0.84406656, 0, 0.53623843, -9.547918, 6.4417043, 28.203194)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks6" unique_id=1746490194 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks6" unique_id=1094289686 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.5972521, 0, 0, 0, 1.973618, 0, 0, 0, 5.3702188, 0.00081691326, 1.7084868, 0.04351015)
 
-[node name="FelsLinks7" type="Node3D" parent="Affenschlucht/Waende" unique_id=1030341040]
+[node name="FelsLinks7" type="Node3D" parent="Affenschlucht/Waende" unique_id=649520648]
 transform = Transform3D(0.055979613, 0, -0.9984319, 0, 1, 0, 0.9984319, 0, 0.055979613, -7.3847656, -0.3, 30.813372)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks7" unique_id=863394269 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks7" unique_id=1563131437 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.1747057, 0, 0, 0, 3.9998596, 0, 0, 0, 5.6048675, 0.00072095566, 3.4625278, 0.045411304)
 
-[node name="FelsLinks8" type="Node3D" parent="Affenschlucht/Waende" unique_id=1506811451]
+[node name="FelsLinks8" type="Node3D" parent="Affenschlucht/Waende" unique_id=1009921737]
 transform = Transform3D(0.069095306, 0, -0.9976101, 0, 1, 0, 0.9976101, 0, 0.069095306, -7.6587405, -0.3, 34.44075)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks8" unique_id=504863934 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks8" unique_id=765231526 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.9347703, 0, 0, 0, 4.1485453, 0, 0, 0, 6.0661545, 0.0006664678, 3.5912395, 0.049148705)
 
-[node name="FelsObenLinks8" type="Node3D" parent="Affenschlucht/Waende" unique_id=984631541]
+[node name="FelsObenLinks8" type="Node3D" parent="Affenschlucht/Waende" unique_id=872570823]
 transform = Transform3D(0.45212862, 0, -0.89195275, 0, 1, 0, 0.89195275, 0, 0.45212862, -10.15874, 5.681055, 35.94075)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks8" unique_id=320911771 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks8" unique_id=1765263249 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.9347703, 0, 0, 0, 2.3343136, 0, 0, 0, 6.0661545, 0.0006664678, 2.0207274, 0.049148705)
 
-[node name="FelsLinks9" type="Node3D" parent="Affenschlucht/Waende" unique_id=898580125]
+[node name="FelsLinks9" type="Node3D" parent="Affenschlucht/Waende" unique_id=91490352]
 transform = Transform3D(0.039142575, 0, -0.99923366, 0, 1, 0, 0.99923366, 0, 0.039142575, -7.1446304, -0.3, 37.793983)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks9" unique_id=1184690677 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks9" unique_id=429486421 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.0547657, 0, 0, 0, 4.495957, 0, 0, 0, 4.871165, 0.00069371803, 3.8919806, 0.039466757)
 
-[node name="FelsLinks10" type="Node3D" parent="Affenschlucht/Waende" unique_id=891956562]
+[node name="FelsLinks10" type="Node3D" parent="Affenschlucht/Waende" unique_id=385514393]
 transform = Transform3D(-0.09951073, 0, -0.9950365, 0, 1, 0, 0.9950365, 0, -0.09951073, -7.2828283, -0.3, 41.284325)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks10" unique_id=1422519762 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks10" unique_id=1557315021 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4306333, 0, 0, 0, 4.594411, 0, 0, 0, 5.298303, 0.0007790752, 3.9772084, 0.04292748)
 
-[node name="FelsObenLinks10" type="Node3D" parent="Affenschlucht/Waende" unique_id=425158539]
+[node name="FelsObenLinks10" type="Node3D" parent="Affenschlucht/Waende" unique_id=654222691]
 transform = Transform3D(0.29582998, 0, -0.9552406, 0, 1, 0, 0.9552406, 0, 0.29582998, -9.782828, 6.45284, 42.784325)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks10" unique_id=1694482358 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks10" unique_id=1294071547 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4306333, 0, 0, 0, 2.6221292, 0, 0, 0, 5.298303, 0.0007790752, 2.2698784, 0.04292748)
 
-[node name="FelsLinks11" type="Node3D" parent="Affenschlucht/Waende" unique_id=356330995]
+[node name="FelsLinks11" type="Node3D" parent="Affenschlucht/Waende" unique_id=1794119256]
 transform = Transform3D(-0.07686576, 0, -0.99704146, 0, 1, 0, 0.99704146, 0, -0.07686576, -7.2841816, -0.3, 45.204124)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks11" unique_id=1606001181 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks11" unique_id=847361508 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4182186, 0, 0, 0, 4.752756, 0, 0, 0, 5.98369, 0.0007762559, 4.114282, 0.048480567)
 
-[node name="FelsLinks12" type="Node3D" parent="Affenschlucht/Waende" unique_id=353845014]
+[node name="FelsLinks12" type="Node3D" parent="Affenschlucht/Waende" unique_id=1946591236]
 transform = Transform3D(0.1850678, 0, -0.98272574, 0, 1, 0, 0.98272574, 0, 0.1850678, -7.7287273, -0.3, 49.10974)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks12" unique_id=69040839 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks12" unique_id=1394483105 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.032596, 0, 0, 0, 4.9991803, 0, 0, 0, 6.328537, 0.0006886835, 4.327602, 0.05127456)
 
-[node name="FelsObenLinks12" type="Node3D" parent="Affenschlucht/Waende" unique_id=294287638]
+[node name="FelsObenLinks12" type="Node3D" parent="Affenschlucht/Waende" unique_id=886617714]
 transform = Transform3D(0.5531501, 0, -0.8330816, 0, 1, 0, 0.8330816, 0, 0.5531501, -10.228727, 7.153488, 50.60974)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks12" unique_id=1781925369 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks12" unique_id=155430114 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.032596, 0, 0, 0, 2.0244327, 0, 0, 0, 6.328537, 0.0006886835, 1.7524751, 0.05127456)
 
-[node name="FelsLinks13" type="Node3D" parent="Affenschlucht/Waende" unique_id=1107683098]
+[node name="FelsLinks13" type="Node3D" parent="Affenschlucht/Waende" unique_id=101528379]
 transform = Transform3D(-0.10837783, 0, -0.99410975, 0, 1, 0, 0.99410975, 0, -0.10837783, -7.0625257, -0.3, 52.57475)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks13" unique_id=728009535 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks13" unique_id=92160991 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.269728, 0, 0, 0, 4.6046433, 0, 0, 0, 4.7222943, 0.0007425346, 3.9860663, 0.03826059)
 
-[node name="FelsLinks14" type="Node3D" parent="Affenschlucht/Waende" unique_id=1828894251]
+[node name="FelsLinks14" type="Node3D" parent="Affenschlucht/Waende" unique_id=145817285]
 transform = Transform3D(0.21085718, 0, -0.9775169, 0, 1, 0, 0.9775169, 0, 0.21085718, -7.4816384, -0.3, 56.3107)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks14" unique_id=13088623 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks14" unique_id=549476710 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.6999495, 0, 0, 0, 4.412142, 0, 0, 0, 5.8973985, 0.0008402352, 3.8194249, 0.047781423)
 
-[node name="FelsObenLinks14" type="Node3D" parent="Affenschlucht/Waende" unique_id=711787180]
+[node name="FelsObenLinks14" type="Node3D" parent="Affenschlucht/Waende" unique_id=172556839]
 transform = Transform3D(0.5748753, 0, -0.818241, 0, 1, 0, 0.818241, 0, 0.5748753, -9.981638, 6.137336, 57.8107)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks14" unique_id=983367186 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks14" unique_id=666666300 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.6999495, 0, 0, 0, 2.8312812, 0, 0, 0, 5.8973985, 0.0008402352, 2.4509335, 0.047781423)
 
-[node name="FelsLinks15" type="Node3D" parent="Affenschlucht/Waende" unique_id=415656605]
+[node name="FelsLinks15" type="Node3D" parent="Affenschlucht/Waende" unique_id=1807846104]
 transform = Transform3D(-0.24370205, 0, -0.9698501, 0, 1, 0, 0.9698501, 0, -0.24370205, -7.0052238, -0.3, 60.53822)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks15" unique_id=1181024836 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks15" unique_id=1433178332 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.847107, 0, 0, 0, 5.106566, 0, 0, 0, 5.1646385, 0.00087365374, 4.420562, 0.041844517)
 
-[node name="FelsLinks16" type="Node3D" parent="Affenschlucht/Waende" unique_id=808910929]
+[node name="FelsLinks16" type="Node3D" parent="Affenschlucht/Waende" unique_id=917350248]
 transform = Transform3D(0.01412686, 0, -0.9999002, 0, 1, 0, 0.9999002, 0, 0.01412686, -7.335737, -0.3, 64.933876)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks16" unique_id=1077035309 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks16" unique_id=1738020008 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.320739, 0, 0, 0, 4.910504, 0, 0, 0, 4.7581844, 0.0007541189, 4.2508383, 0.038551375)
 
-[node name="FelsObenLinks16" type="Node3D" parent="Affenschlucht/Waende" unique_id=2094096304]
+[node name="FelsObenLinks16" type="Node3D" parent="Affenschlucht/Waende" unique_id=1059985301]
 transform = Transform3D(0.40239117, 0, -0.91546786, 0, 1, 0, 0.91546786, 0, 0.40239117, -9.835737, 6.9999914, 66.433876)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks16" unique_id=867011411 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks16" unique_id=1899242191 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.320739, 0, 0, 0, 1.8386676, 0, 0, 0, 4.7581844, 0.0007541189, 1.5916653, 0.038551375)
 
-[node name="FelsLinks17" type="Node3D" parent="Affenschlucht/Waende" unique_id=270770172]
+[node name="FelsLinks17" type="Node3D" parent="Affenschlucht/Waende" unique_id=937850415]
 transform = Transform3D(-0.031399496, 0, -0.9995069, 0, 1, 0, 0.9995069, 0, -0.031399496, -7.211987, -0.3, 68.72811)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks17" unique_id=128917903 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks17" unique_id=808284782 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.792888, 0, 0, 0, 4.659543, 0, 0, 0, 5.112589, 0.00086134096, 4.033591, 0.041422803)
 
-[node name="FelsLinks18" type="Node3D" parent="Affenschlucht/Waende" unique_id=454202167]
+[node name="FelsLinks18" type="Node3D" parent="Affenschlucht/Waende" unique_id=242767376]
 transform = Transform3D(0.05079248, 0, -0.9987092, 0, 1, 0, 0.9987092, 0, 0.05079248, -7.55769, -0.3, 73.06182)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks18" unique_id=1215779137 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks18" unique_id=1315637919 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.071906, 0, 0, 0, 4.507447, 0, 0, 0, 6.496893, 0.0006976105, 3.901927, 0.052638598)
 
-[node name="FelsObenLinks18" type="Node3D" parent="Affenschlucht/Waende" unique_id=1185848146]
+[node name="FelsObenLinks18" type="Node3D" parent="Affenschlucht/Waende" unique_id=582015872]
 transform = Transform3D(0.43569866, 0, -0.9000926, 0, 1, 0, 0.9000926, 0, 0.43569866, -10.05769, 6.3023067, 74.56182)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks18" unique_id=1773526592 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks18" unique_id=971334138 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.071906, 0, 0, 0, 2.4218786, 0, 0, 0, 6.496893, 0.0006976105, 2.096529, 0.052638598)
 
-[node name="FelsLinks19" type="Node3D" parent="Affenschlucht/Waende" unique_id=1448599368]
+[node name="FelsLinks19" type="Node3D" parent="Affenschlucht/Waende" unique_id=963373596]
 transform = Transform3D(-0.18325807, 0, -0.98306483, 0, 1, 0, 0.98306483, 0, -0.18325807, -7.187551, -0.3, 76.57175)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks19" unique_id=1066856540 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks19" unique_id=377692498 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.8208442, 0, 0, 0, 3.8211524, 0, 0, 0, 4.910783, 0.0008676896, 3.3078277, 0.039787747)
 
-[node name="FelsLinks20" type="Node3D" parent="Affenschlucht/Waende" unique_id=622414442]
+[node name="FelsLinks20" type="Node3D" parent="Affenschlucht/Waende" unique_id=887308815]
 transform = Transform3D(-0.11277029, 0, -0.9936211, 0, 1, 0, 0.9936211, 0, -0.11277029, -6.8760858, -0.3, 80.93739)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsLinks20" unique_id=425329213 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsLinks20" unique_id=418588462 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.9037855, 0, 0, 0, 4.300836, 0, 0, 0, 4.7315392, 0.0006594314, 3.7230718, 0.038335495)
 
-[node name="FelsObenLinks20" type="Node3D" parent="Affenschlucht/Waende" unique_id=857817507]
+[node name="FelsObenLinks20" type="Node3D" parent="Affenschlucht/Waende" unique_id=324864198]
 transform = Transform3D(0.28306594, 0, -0.9591004, 0, 1, 0, 0.9591004, 0, 0.28306594, -9.376085, 5.9446673, 82.43739)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks20" unique_id=182329657 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenLinks20" unique_id=2136510320 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.9037855, 0, 0, 0, 2.25289, 0, 0, 0, 4.7315392, 0.0006594314, 1.9502422, 0.038335495)
 
-[node name="WandRechts" type="StaticBody3D" parent="Affenschlucht/Waende" unique_id=605248115]
+[node name="WandRechts" type="StaticBody3D" parent="Affenschlucht/Waende" unique_id=275200332]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 6, 43.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Waende/WandRechts" unique_id=374411928]
-shape = SubResource("BoxShape3D_7i8ch")
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Waende/WandRechts" unique_id=164846173]
+shape = SubResource("BoxShape3D_bt3ed")
 
-[node name="FelsRechts0" type="Node3D" parent="Affenschlucht/Waende" unique_id=642491604]
+[node name="FelsRechts0" type="Node3D" parent="Affenschlucht/Waende" unique_id=587803399]
 transform = Transform3D(0.10714554, 0, 0.9942433, 0, 1, 0, -0.9942433, 0, 0.10714554, 7.1531153, -0.3, 4)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts0" unique_id=640864782 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts0" unique_id=528590871 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.8922784, 0, 0, 0, 4.513684, 0, 0, 0, 4.748852, 0.0006568182, 3.907326, 0.038475763)
 
-[node name="FelsObenRechts0" type="Node3D" parent="Affenschlucht/Waende" unique_id=300411035]
+[node name="FelsObenRechts0" type="Node3D" parent="Affenschlucht/Waende" unique_id=1576012073]
 transform = Transform3D(-0.28848898, 0, 0.95748323, 0, 1, 0, -0.95748323, 0, -0.28848898, 9.653115, 6.3131027, 5.5)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts0" unique_id=1384844028 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts0" unique_id=2034560593 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.8922784, 0, 0, 0, 1.870046, 0, 0, 0, 4.748852, 0.0006568182, 1.6188284, 0.038475763)
 
-[node name="FelsRechts1" type="Node3D" parent="Affenschlucht/Waende" unique_id=1502381536]
+[node name="FelsRechts1" type="Node3D" parent="Affenschlucht/Waende" unique_id=1754921621]
 transform = Transform3D(0.15605935, 0, 0.98774767, 0, 1, 0, -0.98774767, 0, 0.15605935, 7.657744, -0.3, 7.3046827)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts1" unique_id=316456741 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts1" unique_id=219666612 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.7852576, 0, 0, 0, 4.996593, 0, 0, 0, 6.437997, 0.0008596081, 4.325362, 0.052161418)
 
-[node name="FelsRechts2" type="Node3D" parent="Affenschlucht/Waende" unique_id=1499388200]
+[node name="FelsRechts2" type="Node3D" parent="Affenschlucht/Waende" unique_id=1499391570]
 transform = Transform3D(-0.18374872, 0, 0.9829733, 0, 1, 0, -0.9829733, 0, -0.18374872, 7.330029, -0.3, 11.629672)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts2" unique_id=254461403 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts2" unique_id=1667887261 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.9371421, 0, 0, 0, 3.8580031, 0, 0, 0, 4.658112, 0.0006670065, 3.339728, 0.037740577)
 
-[node name="FelsObenRechts2" type="Node3D" parent="Affenschlucht/Waende" unique_id=911857804]
+[node name="FelsObenRechts2" type="Node3D" parent="Affenschlucht/Waende" unique_id=1003264384]
 transform = Transform3D(-0.5520316, 0, 0.8338232, 0, 1, 0, -0.8338232, 0, -0.5520316, 9.8300295, 5.178132, 13.129672)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts2" unique_id=601562089 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts2" unique_id=151895786 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.9371421, 0, 0, 0, 1.8465292, 0, 0, 0, 4.658112, 0.0006670065, 1.5984708, 0.037740577)
 
-[node name="FelsRechts3" type="Node3D" parent="Affenschlucht/Waende" unique_id=988247633]
+[node name="FelsRechts3" type="Node3D" parent="Affenschlucht/Waende" unique_id=251438763]
 transform = Transform3D(-0.019487025, 0, 0.9998101, 0, 1, 0, -0.9998101, 0, -0.019487025, 7.3049436, -0.3, 14.985616)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts3" unique_id=481163073 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts3" unique_id=2072313668 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.2233915, 0, 0, 0, 5.1541915, 0, 0, 0, 5.3307033, 0.0007320119, 4.4617896, 0.04318999)
 
-[node name="FelsRechts4" type="Node3D" parent="Affenschlucht/Waende" unique_id=1957833364]
+[node name="FelsRechts4" type="Node3D" parent="Affenschlucht/Waende" unique_id=800417633]
 transform = Transform3D(0.07736807, 0, 0.9970026, 0, 1, 0, -0.9970026, 0, 0.07736807, 7.2006497, -0.3, 18.668625)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts4" unique_id=1618283902 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts4" unique_id=847951853 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.928402, 0, 0, 0, 4.404777, 0, 0, 0, 5.837362, 0.0008921153, 3.8130496, 0.047295)
 
-[node name="FelsObenRechts4" type="Node3D" parent="Affenschlucht/Waende" unique_id=215157633]
+[node name="FelsObenRechts4" type="Node3D" parent="Affenschlucht/Waende" unique_id=80196973]
 transform = Transform3D(-0.31699038, 0, 0.94842875, 0, 1, 0, -0.94842875, 0, -0.31699038, 9.70065, 6.124587, 20.168625)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts4" unique_id=1660443274 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts4" unique_id=825051401 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.928402, 0, 0, 0, 2.8576863, 0, 0, 0, 5.837362, 0.0008921153, 2.4737914, 0.047295)
 
-[node name="FelsRechts5" type="Node3D" parent="Affenschlucht/Waende" unique_id=1083814779]
+[node name="FelsRechts5" type="Node3D" parent="Affenschlucht/Waende" unique_id=1555432049]
 transform = Transform3D(-0.18974602, 0, 0.9818332, 0, 1, 0, -0.9818332, 0, -0.18974602, 7.3364143, -0.3, 23.15717)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts5" unique_id=98174554 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts5" unique_id=980771847 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.108343, 0, 0, 0, 3.9808486, 0, 0, 0, 5.8614683, 0.00070588506, 3.4460707, 0.047490314)
 
-[node name="FelsRechts6" type="Node3D" parent="Affenschlucht/Waende" unique_id=1232183199]
+[node name="FelsRechts6" type="Node3D" parent="Affenschlucht/Waende" unique_id=1036880332]
 transform = Transform3D(-0.13756883, 0, 0.9904922, 0, 1, 0, -0.9904922, 0, -0.13756883, 7.5374866, -0.3, 26.708725)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts6" unique_id=491734670 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts6" unique_id=2099763288 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.8444755, 0, 0, 0, 5.1645393, 0, 0, 0, 5.5512304, 0.0008730562, 4.470747, 0.04497673)
 
-[node name="FelsObenRechts6" type="Node3D" parent="Affenschlucht/Waende" unique_id=1873232331]
+[node name="FelsObenRechts6" type="Node3D" parent="Affenschlucht/Waende" unique_id=751078634]
 transform = Transform3D(-0.5124251, 0, 0.8587319, 0, 1, 0, -0.8587319, 0, -0.5124251, 10.037487, 7.439722, 28.208725)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts6" unique_id=1138976102 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts6" unique_id=168287223 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.8444755, 0, 0, 0, 2.3231022, 0, 0, 0, 5.5512304, 0.0008730562, 2.011022, 0.04497673)
 
-[node name="FelsRechts7" type="Node3D" parent="Affenschlucht/Waende" unique_id=1324227084]
+[node name="FelsRechts7" type="Node3D" parent="Affenschlucht/Waende" unique_id=2031709324]
 transform = Transform3D(-0.1741511, 0, 0.9847189, 0, 1, 0, -0.9847189, 0, -0.1741511, 7.058801, -0.3, 31.101376)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts7" unique_id=47820572 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts7" unique_id=475764055 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.431839, 0, 0, 0, 3.9516568, 0, 0, 0, 5.4351115, 0.000779349, 3.4208004, 0.04403592)
 
-[node name="FelsRechts8" type="Node3D" parent="Affenschlucht/Waende" unique_id=308185749]
+[node name="FelsRechts8" type="Node3D" parent="Affenschlucht/Waende" unique_id=1170932225]
 transform = Transform3D(0.10839208, 0, 0.9941082, 0, 1, 0, -0.9941082, 0, 0.10839208, 7.531511, -0.3, 35.022552)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts8" unique_id=1074451029 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts8" unique_id=1470573915 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.8982935, 0, 0, 0, 3.849236, 0, 0, 0, 5.6485405, 0.0006581842, 3.3321385, 0.045765147)
 
-[node name="FelsObenRechts8" type="Node3D" parent="Affenschlucht/Waende" unique_id=968723301]
+[node name="FelsObenRechts8" type="Node3D" parent="Affenschlucht/Waende" unique_id=544770314]
 transform = Transform3D(-0.28728834, 0, 0.95784414, 0, 1, 0, -0.95784414, 0, -0.28728834, 10.031511, 5.162956, 36.522552)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts8" unique_id=687806179 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts8" unique_id=1171515451 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.8982935, 0, 0, 0, 1.9971521, 0, 0, 0, 5.6485405, 0.0006581842, 1.7288593, 0.045765147)
 
-[node name="FelsRechts9" type="Node3D" parent="Affenschlucht/Waende" unique_id=190580986]
+[node name="FelsRechts9" type="Node3D" parent="Affenschlucht/Waende" unique_id=75773941]
 transform = Transform3D(0.19472182, 0, 0.9808585, 0, 1, 0, -0.9808585, 0, 0.19472182, 7.688488, -0.3, 38.33411)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts9" unique_id=631777573 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts9" unique_id=857141838 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4580767, 0, 0, 0, 5.0999694, 0, 0, 0, 6.0805874, 0.00078530743, 4.414851, 0.04926564)
 
-[node name="FelsRechts10" type="Node3D" parent="Affenschlucht/Waende" unique_id=1349355141]
+[node name="FelsRechts10" type="Node3D" parent="Affenschlucht/Waende" unique_id=738194481]
 transform = Transform3D(0.16441888, 0, 0.9863906, 0, 1, 0, -0.9863906, 0, 0.16441888, 7.245908, -0.3, 42.285267)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts10" unique_id=264122551 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts10" unique_id=2133204644 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.9921124, 0, 0, 0, 4.178076, 0, 0, 0, 5.0972605, 0.00067948987, 3.616803, 0.04129861)
 
-[node name="FelsObenRechts10" type="Node3D" parent="Affenschlucht/Waende" unique_id=1942101022]
+[node name="FelsObenRechts10" type="Node3D" parent="Affenschlucht/Waende" unique_id=1101098400]
 transform = Transform3D(-0.23267876, 0, 0.9725537, 0, 1, 0, -0.9725537, 0, -0.23267876, 9.745908, 5.732172, 43.785267)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts10" unique_id=919606235 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts10" unique_id=1632146283 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.9921124, 0, 0, 0, 1.7360421, 0, 0, 0, 5.0972605, 0.00067948987, 1.5028263, 0.04129861)
 
-[node name="FelsRechts11" type="Node3D" parent="Affenschlucht/Waende" unique_id=1290253620]
+[node name="FelsRechts11" type="Node3D" parent="Affenschlucht/Waende" unique_id=922772960]
 transform = Transform3D(0.0638573, 0, 0.997959, 0, 1, 0, -0.997959, 0, 0.0638573, 7.6118803, -0.3, 45.704018)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts11" unique_id=455062091 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts11" unique_id=1595182415 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.332192, 0, 0, 0, 3.989814, 0, 0, 0, 6.2582426, 0.0007567198, 3.4538317, 0.050705027)
 
-[node name="FelsRechts12" type="Node3D" parent="Affenschlucht/Waende" unique_id=1386290428]
+[node name="FelsRechts12" type="Node3D" parent="Affenschlucht/Waende" unique_id=1950975189]
 transform = Transform3D(0.22382641, 0, 0.97462904, 0, 1, 0, -0.97462904, 0, 0.22382641, 7.2595596, -0.3, 49.51134)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts12" unique_id=1794658327 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts12" unique_id=1654166849 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4295285, 0, 0, 0, 3.8852122, 0, 0, 0, 5.770314, 0.0007788243, 3.363282, 0.04675177)
 
-[node name="FelsObenRechts12" type="Node3D" parent="Affenschlucht/Waende" unique_id=1810427046]
+[node name="FelsObenRechts12" type="Node3D" parent="Affenschlucht/Waende" unique_id=118471071]
 transform = Transform3D(-0.17338063, 0, 0.9848549, 0, 1, 0, -0.9848549, 0, -0.17338063, 9.75956, 5.22523, 51.01134)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts12" unique_id=1271611342 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts12" unique_id=1164618553 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4295285, 0, 0, 0, 1.8141373, 0, 0, 0, 5.770314, 0.0007788243, 1.5704304, 0.04675177)
 
-[node name="FelsRechts13" type="Node3D" parent="Affenschlucht/Waende" unique_id=120512403]
+[node name="FelsRechts13" type="Node3D" parent="Affenschlucht/Waende" unique_id=557155548]
 transform = Transform3D(-0.008215737, 0, 0.99996626, 0, 1, 0, -0.99996626, 0, -0.008215737, 7.245267, -0.3, 53.42988)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts13" unique_id=1679442775 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts13" unique_id=1172033694 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.36493, 0, 0, 0, 4.282937, 0, 0, 0, 5.1434426, 0.00076415436, 3.7075772, 0.041672785)
 
-[node name="FelsRechts14" type="Node3D" parent="Affenschlucht/Waende" unique_id=559567508]
+[node name="FelsRechts14" type="Node3D" parent="Affenschlucht/Waende" unique_id=1973232304]
 transform = Transform3D(0.08712813, 0, 0.9961971, 0, 1, 0, -0.9961971, 0, 0.08712813, 7.7456827, -0.3, 57.27461)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts14" unique_id=891729926 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts14" unique_id=2085548170 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4080346, 0, 0, 0, 4.6961255, 0, 0, 0, 6.465278, 0.00077394315, 4.065259, 0.052382454)
 
-[node name="FelsObenRechts14" type="Node3D" parent="Affenschlucht/Waende" unique_id=1720632413]
+[node name="FelsObenRechts14" type="Node3D" parent="Affenschlucht/Waende" unique_id=342874262]
 transform = Transform3D(-0.30768707, 0, 0.9514876, 0, 1, 0, -0.9514876, 0, -0.30768707, 10.245683, 6.6289063, 58.77461)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts14" unique_id=1740109742 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts14" unique_id=566610402 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4080346, 0, 0, 0, 2.7803545, 0, 0, 0, 6.465278, 0.00077394315, 2.4068482, 0.052382454)
 
-[node name="FelsRechts15" type="Node3D" parent="Affenschlucht/Waende" unique_id=2124959391]
+[node name="FelsRechts15" type="Node3D" parent="Affenschlucht/Waende" unique_id=114830498]
 transform = Transform3D(-0.17692673, 0, 0.984224, 0, 1, 0, -0.984224, 0, -0.17692673, 7.5454717, -0.3, 61.168587)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts15" unique_id=1769950885 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts15" unique_id=1341086321 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.5142155, 0, 0, 0, 3.813256, 0, 0, 0, 6.431094, 0.0007980562, 3.300992, 0.05210549)
 
-[node name="FelsRechts16" type="Node3D" parent="Affenschlucht/Waende" unique_id=1472086112]
+[node name="FelsRechts16" type="Node3D" parent="Affenschlucht/Waende" unique_id=1782220206]
 transform = Transform3D(-0.12732626, 0, 0.99186087, 0, 1, 0, -0.99186087, 0, -0.12732626, 7.1562524, -0.3, 65.18388)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts16" unique_id=587644663 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts16" unique_id=34796030 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.0746875, 0, 0, 0, 4.3137374, 0, 0, 0, 5.341488, 0.00069824216, 3.73424, 0.04327737)
 
-[node name="FelsObenRechts16" type="Node3D" parent="Affenschlucht/Waende" unique_id=1438346513]
+[node name="FelsObenRechts16" type="Node3D" parent="Affenschlucht/Waende" unique_id=1305688122]
 transform = Transform3D(-0.50352395, 0, 0.86398125, 0, 1, 0, -0.86398125, 0, -0.50352395, 9.656253, 5.9669995, 66.68388)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts16" unique_id=1932458841 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts16" unique_id=967465737 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.0746875, 0, 0, 0, 2.0537467, 0, 0, 0, 5.341488, 0.00069824216, 1.7778512, 0.04327737)
 
-[node name="FelsRechts17" type="Node3D" parent="Affenschlucht/Waende" unique_id=1315993577]
+[node name="FelsRechts17" type="Node3D" parent="Affenschlucht/Waende" unique_id=1717949533]
 transform = Transform3D(-0.06425735, 0, 0.9979334, 0, 1, 0, -0.9979334, 0, -0.06425735, 7.712338, -0.3, 68.69699)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts17" unique_id=1537890627 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts17" unique_id=264683417 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4949305, 0, 0, 0, 4.9689794, 0, 0, 0, 6.108587, 0.0007936767, 4.3014584, 0.049492497)
 
-[node name="FelsRechts18" type="Node3D" parent="Affenschlucht/Waende" unique_id=288125359]
+[node name="FelsRechts18" type="Node3D" parent="Affenschlucht/Waende" unique_id=865901800]
 transform = Transform3D(-0.22663549, 0, 0.97397965, 0, 1, 0, -0.97397965, 0, -0.22663549, 7.650932, -0.3, 72.690254)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts18" unique_id=1213198030 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts18" unique_id=984483744 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.923604, 0, 0, 0, 4.4074306, 0, 0, 0, 6.2932816, 0.00089102576, 3.8153467, 0.050988916)
 
-[node name="FelsObenRechts18" type="Node3D" parent="Affenschlucht/Waende" unique_id=2129125036]
+[node name="FelsObenRechts18" type="Node3D" parent="Affenschlucht/Waende" unique_id=24224724]
 transform = Transform3D(-0.5880307, 0, 0.8088386, 0, 1, 0, -0.8088386, 0, -0.5880307, 10.150931, 6.129181, 74.190254)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts18" unique_id=1226257621 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts18" unique_id=863929886 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.923604, 0, 0, 0, 2.4658597, 0, 0, 0, 6.2932816, 0.00089102576, 2.1346018, 0.050988916)
 
-[node name="FelsRechts19" type="Node3D" parent="Affenschlucht/Waende" unique_id=1148041573]
+[node name="FelsRechts19" type="Node3D" parent="Affenschlucht/Waende" unique_id=614735884]
 transform = Transform3D(0.066796795, 0, 0.9977666, 0, 1, 0, -0.9977666, 0, 0.066796795, 7.6723595, -0.3, 77.17332)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts19" unique_id=1189388774 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts19" unique_id=1251854617 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.2393627, 0, 0, 0, 5.018795, 0, 0, 0, 6.378995, 0.00073563884, 4.3445816, 0.051683377)
 
-[node name="FelsRechts20" type="Node3D" parent="Affenschlucht/Waende" unique_id=890080944]
+[node name="FelsRechts20" type="Node3D" parent="Affenschlucht/Waende" unique_id=2033211783]
 transform = Transform3D(-0.12703043, 0, 0.99189883, 0, 1, 0, -0.99189883, 0, -0.12703043, 7.2112436, -0.3, 80.87457)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsRechts20" unique_id=2015842857 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsRechts20" unique_id=209888617 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4005024, 0, 0, 0, 4.2956853, 0, 0, 0, 6.0065217, 0.00077223266, 3.718613, 0.048665553)
 
-[node name="FelsObenRechts20" type="Node3D" parent="Affenschlucht/Waende" unique_id=2127028965]
+[node name="FelsObenRechts20" type="Node3D" parent="Affenschlucht/Waende" unique_id=308245039]
 transform = Transform3D(-0.50326645, 0, 0.8641313, 0, 1, 0, -0.8641313, 0, -0.50326645, 9.711244, 5.9357514, 82.37457)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts20" unique_id=942122792 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/FelsObenRechts20" unique_id=60253510 instance=ExtResource("51_dtala")]
 transform = Transform3D(3.4005024, 0, 0, 0, 1.9302356, 0, 0, 0, 6.0065217, 0.00077223266, 1.6709323, 0.048665553)
 
-[node name="EingangLinks" type="Node3D" parent="Affenschlucht/Waende" unique_id=1446181869]
+[node name="EingangLinks" type="Node3D" parent="Affenschlucht/Waende" unique_id=492746073]
 transform = Transform3D(0.921061, 0, -0.38941833, 0, 1, 0, 0.38941833, 0, 0.921061, -8.5, -0.3, 81.5)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/EingangLinks" unique_id=529424437 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/EingangLinks" unique_id=2128447787 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.6256185, 0, 0, 0, 5.7770696, 0, 0, 0, 5.241181, 0.0005962614, 5.0009913, 0.04246467)
 
-[node name="EingangRechts" type="Node3D" parent="Affenschlucht/Waende" unique_id=1102209970]
+[node name="EingangRechts" type="Node3D" parent="Affenschlucht/Waende" unique_id=2002766364]
 transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, 8.5, -0.3, 81.5)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/EingangRechts" unique_id=1316772449 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/EingangRechts" unique_id=1804791427 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.6256185, 0, 0, 0, 5.7770696, 0, 0, 0, 5.241181, 0.0005962614, 5.0009913, 0.04246467)
 
-[node name="AusgangLinks" type="Node3D" parent="Affenschlucht/Waende" unique_id=1962133904]
+[node name="AusgangLinks" type="Node3D" parent="Affenschlucht/Waende" unique_id=761886281]
 transform = Transform3D(0.921061, 0, -0.38941833, 0, 1, 0, 0.38941833, 0, 0.921061, -8.5, -0.3, 5)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/AusgangLinks" unique_id=1247110151 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/AusgangLinks" unique_id=1894613160 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.6256185, 0, 0, 0, 5.7770696, 0, 0, 0, 5.241181, 0.0005962614, 5.0009913, 0.04246467)
 
-[node name="AusgangRechts" type="Node3D" parent="Affenschlucht/Waende" unique_id=1751886837]
+[node name="AusgangRechts" type="Node3D" parent="Affenschlucht/Waende" unique_id=1067397443]
 transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, 8.5, -0.3, 5)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Waende/AusgangRechts" unique_id=503739765 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Waende/AusgangRechts" unique_id=123441839 instance=ExtResource("51_dtala")]
 transform = Transform3D(2.6256185, 0, 0, 0, 5.7770696, 0, 0, 0, 5.241181, 0.0005962614, 5.0009913, 0.04246467)
 
-[node name="Affen" type="Node3D" parent="Affenschlucht" unique_id=557775074]
+[node name="KeinSprint" type="Area3D" parent="Affenschlucht" unique_id=1151737655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 43.25)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("52_qmoov")
+message = "In der Affenschlucht kannst du nicht sprinten - zu eng und zu laut."
 
-[node name="Affe01" type="Node3D" parent="Affenschlucht/Affen" unique_id=1628412832]
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/KeinSprint" unique_id=226383512]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("BoxShape3D_jpfju")
+
+[node name="Affen" type="Node3D" parent="Affenschlucht" unique_id=1757688279]
+
+[node name="Affe01" type="Node3D" parent="Affenschlucht/Affen" unique_id=1072409337]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.2, 0, 73)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.5
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe01" unique_id=1014602090]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe01" unique_id=979094116]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe01/Model" unique_id=1840065542 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe01/Model" unique_id=454855271 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe02" type="Node3D" parent="Affenschlucht/Affen" unique_id=2146438098]
+[node name="Affe02" type="Node3D" parent="Affenschlucht/Affen" unique_id=1764224154]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.2, 0, 69.5)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.5
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe02" unique_id=997019932]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe02" unique_id=1810158863]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe02/Model" unique_id=1356987374 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe02/Model" unique_id=1491805007 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe03" type="Node3D" parent="Affenschlucht/Affen" unique_id=2070739100]
+[node name="Affe03" type="Node3D" parent="Affenschlucht/Affen" unique_id=9861898]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.2, 0, 60)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.0
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe03" unique_id=1974942478]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe03" unique_id=1333893843]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe03/Model" unique_id=645428600 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe03/Model" unique_id=790839686 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe04_Absatz" type="StaticBody3D" parent="Affenschlucht/Affen" unique_id=758491122]
+[node name="Affe04_Absatz" type="StaticBody3D" parent="Affenschlucht/Affen" unique_id=1103067201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1.85, 62)
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Affen/Affe04_Absatz" unique_id=1852177064]
-shape = SubResource("BoxShape3D_i4lni")
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Affen/Affe04_Absatz" unique_id=1638019748]
+shape = SubResource("BoxShape3D_2wcyd")
 
-[node name="Fels" type="Node3D" parent="Affenschlucht/Affen/Affe04_Absatz" unique_id=792485726]
+[node name="Fels" type="Node3D" parent="Affenschlucht/Affen/Affe04_Absatz" unique_id=1118499136]
 transform = Transform3D(-0.29552022, 0, 0.9553365, 0, 1, 0, -0.9553365, 0, -0.29552022, 0, -2.35, 0)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Affen/Affe04_Absatz/Fels" unique_id=953426898 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Affen/Affe04_Absatz/Fels" unique_id=872345618 instance=ExtResource("51_dtala")]
 transform = Transform3D(1.575371, 0, 0, 0, 1.3864967, 0, 0, 0, 3.6688268, 0.00035775683, 1.200238, 0.029725272)
 
-[node name="Affe04" type="Node3D" parent="Affenschlucht/Affen" unique_id=1031966286]
+[node name="Affe04" type="Node3D" parent="Affenschlucht/Affen" unique_id=797864716]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.9, 2.2, 62)
 script = ExtResource("52_fw1tk")
 hear_radius = 6.0
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe04" unique_id=78452516]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe04" unique_id=417357726]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe04/Model" unique_id=62104314 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe04/Model" unique_id=2111326840 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe05" type="Node3D" parent="Affenschlucht/Affen" unique_id=223018962]
+[node name="Affe05" type="Node3D" parent="Affenschlucht/Affen" unique_id=1829299409]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.3, 0, 49.5)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.0
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe05" unique_id=598016357]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe05" unique_id=1412939301]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe05/Model" unique_id=681502200 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe05/Model" unique_id=1553044558 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe06" type="Node3D" parent="Affenschlucht/Affen" unique_id=1582023784]
+[node name="Affe06" type="Node3D" parent="Affenschlucht/Affen" unique_id=2090736557]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.3, 0, 46.5)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.0
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe06" unique_id=1505479075]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe06" unique_id=2058491798]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe06/Model" unique_id=958685483 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe06/Model" unique_id=222325920 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe07" type="Node3D" parent="Affenschlucht/Affen" unique_id=1596393581]
+[node name="Affe07" type="Node3D" parent="Affenschlucht/Affen" unique_id=1456076151]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 0, 36.5)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.5
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe07" unique_id=190331592]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe07" unique_id=334703445]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe07/Model" unique_id=947677402 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe07/Model" unique_id=1413679466 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe08_Absatz" type="StaticBody3D" parent="Affenschlucht/Affen" unique_id=1867842820]
+[node name="Affe08_Absatz" type="StaticBody3D" parent="Affenschlucht/Affen" unique_id=1100629655]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 2.05, 27)
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Affen/Affe08_Absatz" unique_id=1241668310]
-shape = SubResource("BoxShape3D_urkhs")
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Affen/Affe08_Absatz" unique_id=1321135142]
+shape = SubResource("BoxShape3D_017xt")
 
-[node name="Fels" type="Node3D" parent="Affenschlucht/Affen/Affe08_Absatz" unique_id=1016643665]
+[node name="Fels" type="Node3D" parent="Affenschlucht/Affen/Affe08_Absatz" unique_id=1593802647]
 transform = Transform3D(0.29552025, 0, -0.95533645, 0, 1, 0, 0.95533645, 0, 0.29552025, 0, -2.55, 0)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Affen/Affe08_Absatz/Fels" unique_id=697777355 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Affen/Affe08_Absatz/Fels" unique_id=16724595 instance=ExtResource("51_dtala")]
 transform = Transform3D(1.575371, 0, 0, 0, 1.502038, 0, 0, 0, 3.6688268, 0.00035775683, 1.3002577, 0.029725272)
 
-[node name="Affe08" type="Node3D" parent="Affenschlucht/Affen" unique_id=962647742]
+[node name="Affe08" type="Node3D" parent="Affenschlucht/Affen" unique_id=641989311]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.9, 2.4, 27)
 script = ExtResource("52_fw1tk")
 hear_radius = 6.0
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe08" unique_id=1692322559]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe08" unique_id=1303275811]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe08/Model" unique_id=323105160 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe08/Model" unique_id=1190238206 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe09" type="Node3D" parent="Affenschlucht/Affen" unique_id=233085189]
+[node name="Affe09" type="Node3D" parent="Affenschlucht/Affen" unique_id=316752411]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.3, 0, 24)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.0
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe09" unique_id=679762188]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe09" unique_id=1294265600]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe09/Model" unique_id=1074655673 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe09/Model" unique_id=379482089 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe10" type="Node3D" parent="Affenschlucht/Affen" unique_id=1538585961]
+[node name="Affe10" type="Node3D" parent="Affenschlucht/Affen" unique_id=1468402806]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.4, 0, 18.5)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.5
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe10" unique_id=1195012907]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe10" unique_id=2119782454]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe10/Model" unique_id=584598772 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe10/Model" unique_id=863328377 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe11" type="Node3D" parent="Affenschlucht/Affen" unique_id=509921018]
+[node name="Affe11" type="Node3D" parent="Affenschlucht/Affen" unique_id=652106344]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.4, 0, 16)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.5
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe11" unique_id=1803634388]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe11" unique_id=236540231]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe11/Model" unique_id=1551257828 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe11/Model" unique_id=789137659 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe12" type="Node3D" parent="Affenschlucht/Affen" unique_id=93503373]
+[node name="Affe12" type="Node3D" parent="Affenschlucht/Affen" unique_id=1494654967]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.4, 0, 12)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.5
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe12" unique_id=87041463]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe12" unique_id=910525617]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe12/Model" unique_id=1273069352 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe12/Model" unique_id=1819400816 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe13" type="Node3D" parent="Affenschlucht/Affen" unique_id=445406655]
+[node name="Affe13" type="Node3D" parent="Affenschlucht/Affen" unique_id=1910145158]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.4, 0, 9.5)
 script = ExtResource("52_fw1tk")
 hear_radius = 5.5
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe13" unique_id=929415811]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe13" unique_id=163583402]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe13/Model" unique_id=1316551589 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe13/Model" unique_id=1492210882 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe14_Absatz" type="StaticBody3D" parent="Affenschlucht/Affen" unique_id=53324460]
+[node name="Affe14_Absatz" type="StaticBody3D" parent="Affenschlucht/Affen" unique_id=882443256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 2.25, 20.5)
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Affen/Affe14_Absatz" unique_id=152411205]
-shape = SubResource("BoxShape3D_0bcjp")
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Affen/Affe14_Absatz" unique_id=491626846]
+shape = SubResource("BoxShape3D_ukaxa")
 
-[node name="Fels" type="Node3D" parent="Affenschlucht/Affen/Affe14_Absatz" unique_id=771916552]
+[node name="Fels" type="Node3D" parent="Affenschlucht/Affen/Affe14_Absatz" unique_id=160455073]
 transform = Transform3D(-0.29552022, 0, 0.9553365, 0, 1, 0, -0.9553365, 0, -0.29552022, 0, -2.75, 0)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Affen/Affe14_Absatz/Fels" unique_id=202571037 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Affen/Affe14_Absatz/Fels" unique_id=555941029 instance=ExtResource("51_dtala")]
 transform = Transform3D(1.575371, 0, 0, 0, 1.6175793, 0, 0, 0, 3.6688268, 0.00035775683, 1.4002775, 0.029725272)
 
-[node name="Affe14" type="Node3D" parent="Affenschlucht/Affen" unique_id=1554685775]
+[node name="Affe14" type="Node3D" parent="Affenschlucht/Affen" unique_id=1988953631]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.9, 2.6, 20.5)
 script = ExtResource("52_fw1tk")
 hear_radius = 6.5
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe14" unique_id=411665760]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe14" unique_id=787629572]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe14/Model" unique_id=1345939210 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe14/Model" unique_id=1872551360 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="Affe15_Absatz" type="StaticBody3D" parent="Affenschlucht/Affen" unique_id=155862526]
+[node name="Affe15_Absatz" type="StaticBody3D" parent="Affenschlucht/Affen" unique_id=1556075991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 2.25, 9)
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Affen/Affe15_Absatz" unique_id=809074769]
-shape = SubResource("BoxShape3D_yxtms")
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Affen/Affe15_Absatz" unique_id=1597929392]
+shape = SubResource("BoxShape3D_bjb0b")
 
-[node name="Fels" type="Node3D" parent="Affenschlucht/Affen/Affe15_Absatz" unique_id=767812862]
+[node name="Fels" type="Node3D" parent="Affenschlucht/Affen/Affe15_Absatz" unique_id=198113564]
 transform = Transform3D(0.29552025, 0, -0.95533645, 0, 1, 0, 0.95533645, 0, 0.29552025, 0, -2.75, 0)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Affen/Affe15_Absatz/Fels" unique_id=480953203 instance=ExtResource("51_dtala")]
+[node name="Model" parent="Affenschlucht/Affen/Affe15_Absatz/Fels" unique_id=969260395 instance=ExtResource("51_dtala")]
 transform = Transform3D(1.575371, 0, 0, 0, 1.6175793, 0, 0, 0, 3.6688268, 0.00035775683, 1.4002775, 0.029725272)
 
-[node name="Affe15" type="Node3D" parent="Affenschlucht/Affen" unique_id=1565959817]
+[node name="Affe15" type="Node3D" parent="Affenschlucht/Affen" unique_id=1392274296]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.9, 2.6, 9)
 script = ExtResource("52_fw1tk")
 hear_radius = 6.5
 throw_range = 14.0
-tempo = 1.6
+tempo = 2.0
+lead = 0.9
+threat_speed = 1.8
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe15" unique_id=557173721]
+[node name="Model" type="Node3D" parent="Affenschlucht/Affen/Affe15" unique_id=1765953928]
 script = ExtResource("53_7i8ch")
 start_animation = &"sleep"
 
-[node name="Monkey" parent="Affenschlucht/Affen/Affe15/Model" unique_id=1473293150 instance=ExtResource("54_i4lni")]
+[node name="Monkey" parent="Affenschlucht/Affen/Affe15/Model" unique_id=85873294 instance=ExtResource("54_i4lni")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
-[node name="HinweisSchlucht" type="Area3D" parent="Affenschlucht" unique_id=344746208]
+[node name="HinweisSchlucht" type="Area3D" parent="Affenschlucht" unique_id=1405160774]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 79.5)
 collision_layer = 0
 collision_mask = 2
@@ -4487,27 +4555,27 @@ hint = "Die Affenschlucht. Überall schlafen Affen.
 Geduckt schleichen (%s) – nicht rennen, nicht platschen."
 action = "crouch"
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/HinweisSchlucht" unique_id=514153315]
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/HinweisSchlucht" unique_id=1359073352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-shape = SubResource("BoxShape3D_bt3ed")
+shape = SubResource("BoxShape3D_rbite")
 
-[node name="Brocken1" type="StaticBody3D" parent="Affenschlucht" unique_id=999783965]
+[node name="Brocken1" type="StaticBody3D" parent="Affenschlucht" unique_id=1386304324]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 63.5)
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Brocken1" unique_id=962063047]
-shape = SubResource("BoxShape3D_jpfju")
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/Brocken1" unique_id=792673631]
+shape = SubResource("BoxShape3D_egb33")
 
-[node name="Model" type="Node3D" parent="Affenschlucht/Brocken1" unique_id=972679485]
+[node name="Model" type="Node3D" parent="Affenschlucht/Brocken1" unique_id=1289138006]
 transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, 0, -0.8, 0)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Brocken1/Model" unique_id=985661232 instance=ExtResource("56_0bcjp")]
+[node name="Model" parent="Affenschlucht/Brocken1/Model" unique_id=126747448 instance=ExtResource("56_0bcjp")]
 transform = Transform3D(1.2454444, 0, 0, 0, 1.3937709, 0, 0, 0, 1.2326335, 0.026021488, 0.18722442, 0.025544139)
 
 [node name="Muenze1" parent="Affenschlucht" unique_id=804164784 instance=ExtResource("15_coin")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.6, 63.5)
 
-[node name="HinweisAst" type="Area3D" parent="Affenschlucht" unique_id=1392695747]
+[node name="HinweisAst" type="Area3D" parent="Affenschlucht" unique_id=1685597869]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 57.5)
 collision_layer = 0
 collision_mask = 2
@@ -4515,11 +4583,11 @@ script = ExtResource("55_urkhs")
 hint = "Ein trockener Ast quer über den Weg.
 In der Mitte drüberspringen, weit weg von den Affen."
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/HinweisAst" unique_id=1014301993]
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/HinweisAst" unique_id=1620642543]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-shape = SubResource("BoxShape3D_2wcyd")
+shape = SubResource("BoxShape3D_1h7x3")
 
-[node name="TrockenerAst1" type="Area3D" parent="Affenschlucht" unique_id=141701049]
+[node name="TrockenerAst1" type="Area3D" parent="Affenschlucht" unique_id=1698046707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 54.5)
 collision_layer = 0
 collision_mask = 2
@@ -4527,40 +4595,40 @@ script = ExtResource("49_s7a0h")
 noise_radius = 9.0
 message = "Knack!"
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/TrockenerAst1" unique_id=1192167625]
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/TrockenerAst1" unique_id=632515226]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-shape = SubResource("BoxShape3D_017xt")
+shape = SubResource("BoxShape3D_jekav")
 
-[node name="Model" type="Node3D" parent="Affenschlucht/TrockenerAst1" unique_id=306356710]
+[node name="Model" type="Node3D" parent="Affenschlucht/TrockenerAst1" unique_id=1712274103]
 
-[node name="Ast" parent="Affenschlucht/TrockenerAst1/Model" unique_id=1900991126 instance=ExtResource("14_branch")]
+[node name="Ast" parent="Affenschlucht/TrockenerAst1/Model" unique_id=754133346 instance=ExtResource("14_branch")]
 transform = Transform3D(1.1772066, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, -0.0021533966)
 
-[node name="Mesh" parent="Affenschlucht/TrockenerAst1/Model/Ast" index="0" unique_id=845972696]
-material_override = SubResource("StandardMaterial3D_ukaxa")
+[node name="Mesh" parent="Affenschlucht/TrockenerAst1/Model/Ast" index="0" unique_id=852002091]
+material_override = SubResource("StandardMaterial3D_qs8wu")
 
-[node name="Muenze2" parent="Affenschlucht" unique_id=879129500 instance=ExtResource("15_coin")]
+[node name="Muenze2" parent="Affenschlucht" unique_id=2419617 instance=ExtResource("15_coin")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.6, 1, 44.5)
 
-[node name="Checkpoint_l2_schlucht" parent="Affenschlucht" unique_id=2117606710 instance=ExtResource("v_checkpoint")]
+[node name="Checkpoint_l2_schlucht" parent="Affenschlucht" unique_id=708334320 instance=ExtResource("v_checkpoint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 41)
 checkpoint_id = "l2_schlucht"
 
-[node name="Muenze3" parent="Affenschlucht" unique_id=2115672090 instance=ExtResource("15_coin")]
+[node name="Muenze3" parent="Affenschlucht" unique_id=1520645109 instance=ExtResource("15_coin")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3.5, 1, 34.5)
 
-[node name="HinweisBande" type="Area3D" parent="Affenschlucht" unique_id=1556754572]
+[node name="HinweisBande" type="Area3D" parent="Affenschlucht" unique_id=1428771558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 21.5)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("55_urkhs")
 hint = "Eine ganze Bande. Um den Ast herum, ganz leise."
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/HinweisBande" unique_id=679194029]
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/HinweisBande" unique_id=1467321795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-shape = SubResource("BoxShape3D_bjb0b")
+shape = SubResource("BoxShape3D_2h4mn")
 
-[node name="TrockenerAst2" type="Area3D" parent="Affenschlucht" unique_id=1520053041]
+[node name="TrockenerAst2" type="Area3D" parent="Affenschlucht" unique_id=881322759]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14.5)
 collision_layer = 0
 collision_mask = 2
@@ -4568,544 +4636,544 @@ script = ExtResource("49_s7a0h")
 noise_radius = 8.0
 message = "Knack!"
 
-[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/TrockenerAst2" unique_id=1090423792]
+[node name="Shape" type="CollisionShape3D" parent="Affenschlucht/TrockenerAst2" unique_id=202122318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-shape = SubResource("BoxShape3D_rbite")
+shape = SubResource("BoxShape3D_01aa8")
 
-[node name="Model" type="Node3D" parent="Affenschlucht/TrockenerAst2" unique_id=1631012356]
+[node name="Model" type="Node3D" parent="Affenschlucht/TrockenerAst2" unique_id=753521044]
 
-[node name="Ast" parent="Affenschlucht/TrockenerAst2/Model" unique_id=261989663 instance=ExtResource("14_branch")]
+[node name="Ast" parent="Affenschlucht/TrockenerAst2/Model" unique_id=655979534 instance=ExtResource("14_branch")]
 transform = Transform3D(0.353162, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, -0.0021533966)
 
-[node name="Mesh" parent="Affenschlucht/TrockenerAst2/Model/Ast" index="0" unique_id=845972696]
-material_override = SubResource("StandardMaterial3D_egb33")
+[node name="Mesh" parent="Affenschlucht/TrockenerAst2/Model/Ast" index="0" unique_id=852002091]
+material_override = SubResource("StandardMaterial3D_0h80i")
 
-[node name="Muenze4" parent="Affenschlucht" unique_id=2138486656 instance=ExtResource("15_coin")]
+[node name="Muenze4" parent="Affenschlucht" unique_id=86612232 instance=ExtResource("15_coin")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1, 11)
 
-[node name="Deko" type="Node3D" parent="Affenschlucht" unique_id=82089842]
+[node name="Deko" type="Node3D" parent="Affenschlucht" unique_id=2115079953]
 
-[node name="Pflanze0" type="Node3D" parent="Affenschlucht/Deko" unique_id=665328524]
+[node name="Pflanze0" type="Node3D" parent="Affenschlucht/Deko" unique_id=1763169206]
 transform = Transform3D(-0.106772274, 0, 0.9942835, 0, 1, 0, -0.9942835, 0, -0.106772274, -5.074437, 0, 7)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze0" unique_id=686481537 instance=ExtResource("57_yxtms")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze0" unique_id=1788077391 instance=ExtResource("57_yxtms")]
 transform = Transform3D(0.38373712, 0, 0, 0, 0.38373712, 0, 0, 0, 0.38373712, 0.055626504, 0.09843292, 0.00552879)
 
-[node name="Pflanze1" type="Node3D" parent="Affenschlucht/Deko" unique_id=19571524]
+[node name="Pflanze1" type="Node3D" parent="Affenschlucht/Deko" unique_id=1208050775]
 transform = Transform3D(0.6543945, 0, 0.7561533, 0, 1, 0, -0.7561533, 0, 0.6543945, 5.1545405, 0, 9.632204)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze1" unique_id=1861568184 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze1" unique_id=1063678605 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.279778, 0, 0, 0, 1.279778, 0, 0, 0, 1.279778, -0.11227575, -0.052018847, -0.013493143)
 
-[node name="Pflanze2" type="Node3D" parent="Affenschlucht/Deko" unique_id=578362168]
+[node name="Pflanze2" type="Node3D" parent="Affenschlucht/Deko" unique_id=387938813]
 transform = Transform3D(-0.6712226, 0, 0.7412558, 0, 1, 0, -0.7412558, 0, -0.6712226, -4.7145066, 0, 13.51722)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze2" unique_id=880795857 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze2" unique_id=380331011 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.2957156, 0, 0, 0, 1.2957156, 0, 0, 0, 1.2957156, -0.11367396, -0.052666657, -0.013661178)
 
-[node name="Pflanze3" type="Node3D" parent="Affenschlucht/Deko" unique_id=1808291239]
+[node name="Pflanze3" type="Node3D" parent="Affenschlucht/Deko" unique_id=515074374]
 transform = Transform3D(-0.279851, 0, 0.96004343, 0, 1, 0, -0.96004343, 0, -0.279851, 4.8063655, 0, 17.672451)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze3" unique_id=1385482416 instance=ExtResource("57_yxtms")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze3" unique_id=1671384565 instance=ExtResource("57_yxtms")]
 transform = Transform3D(0.6015577, 0, 0, 0, 0.6015577, 0, 0, 0, 0.6015577, 0.08720176, 0.15430635, 0.008667095)
 
-[node name="Pflanze4" type="Node3D" parent="Affenschlucht/Deko" unique_id=1527323381]
+[node name="Pflanze4" type="Node3D" parent="Affenschlucht/Deko" unique_id=1344708181]
 transform = Transform3D(-0.758579, 0, -0.65158105, 0, 1, 0, 0.65158105, 0, -0.758579, -5.172603, 0, 20.956032)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze4" unique_id=1406108930 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze4" unique_id=1427300778 instance=ExtResource("j_fern_large")]
 transform = Transform3D(0.82156146, 0, 0, 0, 0.82156146, 0, 0, 0, 0.82156146, -0.07207612, -0.033393823, -0.008662007)
 
-[node name="Pflanze5" type="Node3D" parent="Affenschlucht/Deko" unique_id=1909117679]
+[node name="Pflanze5" type="Node3D" parent="Affenschlucht/Deko" unique_id=1619505004]
 transform = Transform3D(0.99314946, 0, -0.1168511, 0, 1, 0, 0.1168511, 0, 0.99314946, 4.6392827, 0, 23.52189)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze5" unique_id=14213647 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze5" unique_id=1484210881 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.2909664, 0, 0, 0, 1.2909664, 0, 0, 0, 1.2909664, -0.11325732, -0.052473616, -0.013611106)
 
-[node name="Pflanze6" type="Node3D" parent="Affenschlucht/Deko" unique_id=71232973]
+[node name="Pflanze6" type="Node3D" parent="Affenschlucht/Deko" unique_id=405853034]
 transform = Transform3D(0.36720234, 0, -0.9301411, 0, 1, 0, 0.9301411, 0, 0.36720234, -4.962076, 0, 27.20683)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze6" unique_id=314378789 instance=ExtResource("57_yxtms")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze6" unique_id=678857283 instance=ExtResource("57_yxtms")]
 transform = Transform3D(0.40698227, 0, 0, 0, 0.40698227, 0, 0, 0, 0.40698227, 0.05899612, 0.10439556, 0.0058637005)
 
-[node name="Pflanze7" type="Node3D" parent="Affenschlucht/Deko" unique_id=1921631901]
+[node name="Pflanze7" type="Node3D" parent="Affenschlucht/Deko" unique_id=1818297033]
 transform = Transform3D(-0.9537987, 0, -0.30044636, 0, 1, 0, 0.30044636, 0, -0.9537987, 4.9436593, 0, 29.749258)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze7" unique_id=77038709 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze7" unique_id=1226315661 instance=ExtResource("j_fern_large")]
 transform = Transform3D(0.8130609, 0, 0, 0, 0.8130609, 0, 0, 0, 0.8130609, -0.07133035, -0.033048302, -0.008572383)
 
-[node name="Pflanze8" type="Node3D" parent="Affenschlucht/Deko" unique_id=1766592476]
+[node name="Pflanze8" type="Node3D" parent="Affenschlucht/Deko" unique_id=1123654525]
 transform = Transform3D(-0.9899532, 0, -0.14139539, 0, 1, 0, 0.14139539, 0, -0.9899532, -4.902323, 0, 32.811096)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze8" unique_id=1745077680 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze8" unique_id=391251169 instance=ExtResource("j_fern_large")]
 transform = Transform3D(0.81726867, 0, 0, 0, 0.81726867, 0, 0, 0, 0.81726867, -0.07169951, -0.033219334, -0.008616746)
 
-[node name="Pflanze9" type="Node3D" parent="Affenschlucht/Deko" unique_id=1752691751]
+[node name="Pflanze9" type="Node3D" parent="Affenschlucht/Deko" unique_id=1648160606]
 transform = Transform3D(-0.21317548, 0, 0.97701395, 0, 1, 0, -0.97701395, 0, -0.21317548, 4.970226, 0, 36.21272)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze9" unique_id=1511223012 instance=ExtResource("57_yxtms")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze9" unique_id=2010066883 instance=ExtResource("57_yxtms")]
 transform = Transform3D(0.63855976, 0, 0, 0, 0.63855976, 0, 0, 0, 0.63855976, 0.092565574, 0.16379781, 0.009200212)
 
-[node name="Pflanze10" type="Node3D" parent="Affenschlucht/Deko" unique_id=564176526]
+[node name="Pflanze10" type="Node3D" parent="Affenschlucht/Deko" unique_id=1125835546]
 transform = Transform3D(-0.59205925, 0, -0.80589443, 0, 1, 0, 0.80589443, 0, -0.59205925, -4.6447287, 0, 39.84189)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze10" unique_id=594965159 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze10" unique_id=1363401939 instance=ExtResource("j_fern_large")]
 transform = Transform3D(0.9869855, 0, 0, 0, 0.9869855, 0, 0, 0, 0.9869855, -0.086588874, -0.040117774, -0.01040613)
 
-[node name="Pflanze11" type="Node3D" parent="Affenschlucht/Deko" unique_id=220112117]
+[node name="Pflanze11" type="Node3D" parent="Affenschlucht/Deko" unique_id=1256997096]
 transform = Transform3D(0.80245674, 0, 0.5967103, 0, 1, 0, -0.5967103, 0, 0.80245674, 4.7219434, 0, 42.55532)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze11" unique_id=1521207746 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze11" unique_id=1174644511 instance=ExtResource("j_fern_large")]
 transform = Transform3D(0.83407587, 0, 0, 0, 0.83407587, 0, 0, 0, 0.83407587, -0.073174015, -0.033902492, -0.008793951)
 
-[node name="Pflanze12" type="Node3D" parent="Affenschlucht/Deko" unique_id=1808324943]
+[node name="Pflanze12" type="Node3D" parent="Affenschlucht/Deko" unique_id=740701181]
 transform = Transform3D(-0.26766834, 0, -0.9635111, 0, 1, 0, 0.9635111, 0, -0.26766834, -4.985222, 0, 46.373783)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze12" unique_id=446721141 instance=ExtResource("57_yxtms")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze12" unique_id=1981897385 instance=ExtResource("57_yxtms")]
 transform = Transform3D(0.41377902, 0, 0, 0, 0.41377902, 0, 0, 0, 0.41377902, 0.059981376, 0.106139004, 0.0059616263)
 
-[node name="Pflanze13" type="Node3D" parent="Affenschlucht/Deko" unique_id=427648287]
+[node name="Pflanze13" type="Node3D" parent="Affenschlucht/Deko" unique_id=595077179]
 transform = Transform3D(-0.8015993, 0, -0.59786165, 0, 1, 0, 0.59786165, 0, -0.8015993, 4.780364, 0, 49.74575)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze13" unique_id=490250390 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze13" unique_id=1536580296 instance=ExtResource("j_fern_large")]
 transform = Transform3D(0.9749484, 0, 0, 0, 0.9749484, 0, 0, 0, 0.9749484, -0.08553285, -0.039628506, -0.010279219)
 
-[node name="Pflanze14" type="Node3D" parent="Affenschlucht/Deko" unique_id=440808999]
+[node name="Pflanze14" type="Node3D" parent="Affenschlucht/Deko" unique_id=498180849]
 transform = Transform3D(0.86253285, 0, -0.50600106, 0, 1, 0, 0.50600106, 0, 0.86253285, -4.7405047, 0, 53.288925)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze14" unique_id=1952986506 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze14" unique_id=1781703055 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.2012032, 0, 0, 0, 1.2012032, 0, 0, 0, 1.2012032, -0.10538234, -0.048825033, -0.012664702)
 
-[node name="Pflanze15" type="Node3D" parent="Affenschlucht/Deko" unique_id=1348533057]
+[node name="Pflanze15" type="Node3D" parent="Affenschlucht/Deko" unique_id=335339715]
 transform = Transform3D(-0.8016633, 0, -0.5977758, 0, 1, 0, 0.5977758, 0, -0.8016633, 4.960658, 0, 57.294926)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze15" unique_id=1650882467 instance=ExtResource("57_yxtms")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze15" unique_id=2010146466 instance=ExtResource("57_yxtms")]
 transform = Transform3D(0.3984467, 0, 0, 0, 0.3984467, 0, 0, 0, 0.3984467, 0.057758804, 0.102206096, 0.005740722)
 
-[node name="Pflanze16" type="Node3D" parent="Affenschlucht/Deko" unique_id=1944378406]
+[node name="Pflanze16" type="Node3D" parent="Affenschlucht/Deko" unique_id=63303911]
 transform = Transform3D(-0.8912967, 0, 0.45342055, 0, 1, 0, -0.45342055, 0, -0.8912967, -4.6414886, 0, 60.46166)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze16" unique_id=1507867937 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze16" unique_id=416700436 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.3919879, 0, 0, 0, 1.3919879, 0, 0, 0, 1.3919879, -0.12212, -0.056579817, -0.0146762105)
 
-[node name="Pflanze17" type="Node3D" parent="Affenschlucht/Deko" unique_id=1590861958]
+[node name="Pflanze17" type="Node3D" parent="Affenschlucht/Deko" unique_id=202783024]
 transform = Transform3D(0.7237716, 0, 0.69003963, 0, 1, 0, -0.69003963, 0, 0.7237716, 4.600771, 0, 63.183273)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze17" unique_id=1226382565 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze17" unique_id=1140681875 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.1281606, 0, 0, 0, 1.1281606, 0, 0, 0, 1.1281606, -0.09897426, -0.04585609, -0.011894588)
 
-[node name="Pflanze18" type="Node3D" parent="Affenschlucht/Deko" unique_id=2128090452]
+[node name="Pflanze18" type="Node3D" parent="Affenschlucht/Deko" unique_id=1985753642]
 transform = Transform3D(-0.9925928, 0, 0.12148875, 0, 1, 0, -0.12148875, 0, -0.9925928, -4.968255, 0, 67.37169)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze18" unique_id=1269210687 instance=ExtResource("57_yxtms")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze18" unique_id=1835186017 instance=ExtResource("57_yxtms")]
 transform = Transform3D(0.4526235, 0, 0, 0, 0.4526235, 0, 0, 0, 0.4526235, 0.065612264, 0.11610305, 0.006521288)
 
-[node name="Pflanze19" type="Node3D" parent="Affenschlucht/Deko" unique_id=829728993]
+[node name="Pflanze19" type="Node3D" parent="Affenschlucht/Deko" unique_id=1785389194]
 transform = Transform3D(-0.17281783, 0, -0.9849538, 0, 1, 0, 0.9849538, 0, -0.17281783, 4.6133413, 0, 70.47677)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze19" unique_id=1395374425 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze19" unique_id=1934390962 instance=ExtResource("j_fern_large")]
 transform = Transform3D(0.8242032, 0, 0, 0, 0.8242032, 0, 0, 0, 0.8242032, -0.07230788, -0.0335012, -0.00868986)
 
-[node name="Pflanze20" type="Node3D" parent="Affenschlucht/Deko" unique_id=795343589]
+[node name="Pflanze20" type="Node3D" parent="Affenschlucht/Deko" unique_id=695731821]
 transform = Transform3D(0.080891356, 0, -0.99672294, 0, 1, 0, 0.99672294, 0, 0.080891356, -5.1732283, 0, 73.750916)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze20" unique_id=2060319372 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze20" unique_id=562213045 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.1897317, 0, 0, 0, 1.1897317, 0, 0, 0, 1.1897317, -0.10437593, -0.048358753, -0.012543754)
 
-[node name="Pflanze21" type="Node3D" parent="Affenschlucht/Deko" unique_id=1774290357]
+[node name="Pflanze21" type="Node3D" parent="Affenschlucht/Deko" unique_id=517128038]
 transform = Transform3D(0.3253827, 0, 0.9455824, 0, 1, 0, -0.9455824, 0, 0.3253827, 4.943287, 0, 76.53226)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze21" unique_id=1915038196 instance=ExtResource("57_yxtms")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze21" unique_id=1353034478 instance=ExtResource("57_yxtms")]
 transform = Transform3D(0.52943474, 0, 0, 0, 0.52943474, 0, 0, 0, 0.52943474, 0.07674682, 0.13580601, 0.0076279654)
 
-[node name="Pflanze22" type="Node3D" parent="Affenschlucht/Deko" unique_id=513290955]
+[node name="Pflanze22" type="Node3D" parent="Affenschlucht/Deko" unique_id=1827373492]
 transform = Transform3D(0.81488174, 0, -0.5796272, 0, 1, 0, 0.5796272, 0, 0.81488174, -5.112276, 0, 80.114525)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Pflanze22" unique_id=221679269 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Affenschlucht/Deko/Pflanze22" unique_id=248454714 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.0353063, 0, 0, 0, 1.0353063, 0, 0, 0, 1.0353063, -0.09082809, -0.042081863, -0.010915593)
 
-[node name="Palme0" type="Node3D" parent="Affenschlucht/Deko" unique_id=1347286801]
+[node name="Palme0" type="Node3D" parent="Affenschlucht/Deko" unique_id=1225593082]
 transform = Transform3D(0.63042814, 0, 0.7762476, 0, 1, 0, -0.7762476, 0, 0.63042814, -9.205074, 0, 14)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Palme0" unique_id=2019533918 instance=ExtResource("v_palm")]
+[node name="Model" parent="Affenschlucht/Deko/Palme0" unique_id=468223007 instance=ExtResource("v_palm")]
 transform = Transform3D(1.3996918, 0, 0, 0, 1.3996918, 0, 0, 0, 1.3996918, -0.7600513, 0.005252256, -0.03294143)
 
-[node name="Palme1" type="Node3D" parent="Affenschlucht/Deko" unique_id=1065556814]
+[node name="Palme1" type="Node3D" parent="Affenschlucht/Deko" unique_id=1944772422]
 transform = Transform3D(-0.34684074, 0, 0.937924, 0, 1, 0, -0.937924, 0, -0.34684074, 10.058985, 0, 26)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Palme1" unique_id=804271282 instance=ExtResource("v_palm")]
+[node name="Model" parent="Affenschlucht/Deko/Palme1" unique_id=2115566896 instance=ExtResource("v_palm")]
 transform = Transform3D(1.3087807, 0, 0, 0, 1.3087807, 0, 0, 0, 1.3087807, -0.7106854, 0.0049111177, -0.030801859)
 
-[node name="Palme2" type="Node3D" parent="Affenschlucht/Deko" unique_id=666074538]
+[node name="Palme2" type="Node3D" parent="Affenschlucht/Deko" unique_id=569293895]
 transform = Transform3D(-0.94899076, 0, 0.3153039, 0, 1, 0, -0.3153039, 0, -0.94899076, -9.262343, 0, 38)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Palme2" unique_id=1857858468 instance=ExtResource("v_palm")]
+[node name="Model" parent="Affenschlucht/Deko/Palme2" unique_id=1550363193 instance=ExtResource("v_palm")]
 transform = Transform3D(1.4279639, 0, 0, 0, 1.4279639, 0, 0, 0, 1.4279639, -0.77540344, 0.005358345, -0.03360681)
 
-[node name="Palme3" type="Node3D" parent="Affenschlucht/Deko" unique_id=1018561930]
+[node name="Palme3" type="Node3D" parent="Affenschlucht/Deko" unique_id=437259228]
 transform = Transform3D(-0.928429, 0, 0.37150982, 0, 1, 0, -0.37150982, 0, -0.928429, 10.482495, 0, 50)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Palme3" unique_id=1499091810 instance=ExtResource("v_palm")]
+[node name="Model" parent="Affenschlucht/Deko/Palme3" unique_id=443149188 instance=ExtResource("v_palm")]
 transform = Transform3D(1.384057, 0, 0, 0, 1.384057, 0, 0, 0, 1.384057, -0.7515614, 0.0051935874, -0.03257347)
 
-[node name="Palme4" type="Node3D" parent="Affenschlucht/Deko" unique_id=858163730]
+[node name="Palme4" type="Node3D" parent="Affenschlucht/Deko" unique_id=1511747420]
 transform = Transform3D(0.60845554, 0, 0.793588, 0, 1, 0, -0.793588, 0, 0.60845554, -11.152375, 0, 62)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Palme4" unique_id=2044106037 instance=ExtResource("v_palm")]
+[node name="Model" parent="Affenschlucht/Deko/Palme4" unique_id=1179267017 instance=ExtResource("v_palm")]
 transform = Transform3D(1.1824768, 0, 0, 0, 1.1824768, 0, 0, 0, 1.1824768, -0.64210063, 0.00443717, -0.027829325)
 
-[node name="Palme5" type="Node3D" parent="Affenschlucht/Deko" unique_id=1842155627]
+[node name="Palme5" type="Node3D" parent="Affenschlucht/Deko" unique_id=1910738778]
 transform = Transform3D(0.9272024, 0, 0.3745607, 0, 1, 0, -0.3745607, 0, 0.9272024, 9.877563, 0, 74)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Affenschlucht/Deko/Palme5" unique_id=1286004449 instance=ExtResource("v_palm")]
+[node name="Model" parent="Affenschlucht/Deko/Palme5" unique_id=224959250 instance=ExtResource("v_palm")]
 transform = Transform3D(1.2237327, 0, 0, 0, 1.2237327, 0, 0, 0, 1.2237327, -0.66450316, 0.0045919805, -0.028800273)
 
-[node name="Dschungelpfad" type="Node3D" parent="." unique_id=873021901]
+[node name="Dschungelpfad" type="Node3D" parent="." unique_id=1661483496]
 
-[node name="Boden" type="Node3D" parent="Dschungelpfad" unique_id=1358816839]
+[node name="Boden" type="Node3D" parent="Dschungelpfad" unique_id=1808717694]
 script = ExtResource("v_grass")
 tile_scenes = PackedStringArray("res://assets/terrain/ground_straight.glb", "res://assets/terrain/ground_end.glb", "res://assets/terrain/ground_narrow.glb", "res://assets/terrain/ground_corner_inner.glb", "res://assets/terrain/ground_corner_outer.glb")
 blades_per_m2 = 20.0
 random_seed = 2413
 flower_colors = PackedColorArray(1, 0.84, 0.22, 1, 0.96, 0.95, 0.88, 1, 0.72, 0.42, 0.95, 1, 1, 0.42, 0.28, 1)
 
-[node name="Boden_-6_84" parent="Dschungelpfad/Boden" unique_id=375030806 instance=ExtResource("v_ground")]
+[node name="Boden_-6_84" parent="Dschungelpfad/Boden" unique_id=749223055 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 84)
 
-[node name="Boden_-2_84" parent="Dschungelpfad/Boden" unique_id=1648774229 instance=ExtResource("v_ground")]
+[node name="Boden_-2_84" parent="Dschungelpfad/Boden" unique_id=541369955 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 84)
 
-[node name="Boden_2_84" parent="Dschungelpfad/Boden" unique_id=1593991804 instance=ExtResource("v_ground")]
+[node name="Boden_2_84" parent="Dschungelpfad/Boden" unique_id=1574019191 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 84)
 
-[node name="Boden_6_84" parent="Dschungelpfad/Boden" unique_id=942478289 instance=ExtResource("v_ground")]
+[node name="Boden_6_84" parent="Dschungelpfad/Boden" unique_id=263913296 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 84)
 
-[node name="Boden_-6_88" parent="Dschungelpfad/Boden" unique_id=20004139 instance=ExtResource("v_ground")]
+[node name="Boden_-6_88" parent="Dschungelpfad/Boden" unique_id=581093740 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 88)
 
-[node name="Boden_-2_88" parent="Dschungelpfad/Boden" unique_id=403098105 instance=ExtResource("v_ground")]
+[node name="Boden_-2_88" parent="Dschungelpfad/Boden" unique_id=259577706 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 88)
 
-[node name="Boden_2_88" parent="Dschungelpfad/Boden" unique_id=434874604 instance=ExtResource("v_ground")]
+[node name="Boden_2_88" parent="Dschungelpfad/Boden" unique_id=1806811410 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 88)
 
-[node name="Boden_6_88" parent="Dschungelpfad/Boden" unique_id=151174062 instance=ExtResource("v_ground")]
+[node name="Boden_6_88" parent="Dschungelpfad/Boden" unique_id=404372956 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 88)
 
-[node name="Boden_-6_92" parent="Dschungelpfad/Boden" unique_id=1289921779 instance=ExtResource("v_ground")]
+[node name="Boden_-6_92" parent="Dschungelpfad/Boden" unique_id=1489369501 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 92)
 
-[node name="Boden_-2_92" parent="Dschungelpfad/Boden" unique_id=480335169 instance=ExtResource("v_ground")]
+[node name="Boden_-2_92" parent="Dschungelpfad/Boden" unique_id=830859451 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 92)
 
-[node name="Boden_2_92" parent="Dschungelpfad/Boden" unique_id=183525887 instance=ExtResource("v_ground")]
+[node name="Boden_2_92" parent="Dschungelpfad/Boden" unique_id=1557231693 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 92)
 
-[node name="Boden_6_92" parent="Dschungelpfad/Boden" unique_id=244516995 instance=ExtResource("v_ground")]
+[node name="Boden_6_92" parent="Dschungelpfad/Boden" unique_id=2063836174 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 92)
 
-[node name="Boden_-6_96" parent="Dschungelpfad/Boden" unique_id=465985232 instance=ExtResource("v_ground")]
+[node name="Boden_-6_96" parent="Dschungelpfad/Boden" unique_id=1632058455 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 96)
 
-[node name="Boden_-2_96" parent="Dschungelpfad/Boden" unique_id=607363679 instance=ExtResource("v_ground")]
+[node name="Boden_-2_96" parent="Dschungelpfad/Boden" unique_id=445365989 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 96)
 
-[node name="Boden_2_96" parent="Dschungelpfad/Boden" unique_id=994236681 instance=ExtResource("v_ground")]
+[node name="Boden_2_96" parent="Dschungelpfad/Boden" unique_id=2046074304 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 96)
 
-[node name="Boden_6_96" parent="Dschungelpfad/Boden" unique_id=109230814 instance=ExtResource("v_ground")]
+[node name="Boden_6_96" parent="Dschungelpfad/Boden" unique_id=2040552880 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 96)
 
-[node name="Boden_-6_100" parent="Dschungelpfad/Boden" unique_id=1017961203 instance=ExtResource("v_ground")]
+[node name="Boden_-6_100" parent="Dschungelpfad/Boden" unique_id=433178381 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 100)
 
-[node name="Boden_-2_100" parent="Dschungelpfad/Boden" unique_id=1001303863 instance=ExtResource("v_ground")]
+[node name="Boden_-2_100" parent="Dschungelpfad/Boden" unique_id=658932998 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 100)
 
-[node name="Boden_2_100" parent="Dschungelpfad/Boden" unique_id=2014390530 instance=ExtResource("v_ground")]
+[node name="Boden_2_100" parent="Dschungelpfad/Boden" unique_id=2092862770 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 100)
 
-[node name="Boden_6_100" parent="Dschungelpfad/Boden" unique_id=1913951355 instance=ExtResource("v_ground")]
+[node name="Boden_6_100" parent="Dschungelpfad/Boden" unique_id=209193110 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 100)
 
-[node name="Boden_-6_104" parent="Dschungelpfad/Boden" unique_id=590741067 instance=ExtResource("v_ground")]
+[node name="Boden_-6_104" parent="Dschungelpfad/Boden" unique_id=1176908261 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 104)
 
-[node name="Boden_-2_104" parent="Dschungelpfad/Boden" unique_id=1484396615 instance=ExtResource("v_ground")]
+[node name="Boden_-2_104" parent="Dschungelpfad/Boden" unique_id=1410685341 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 104)
 
-[node name="Boden_2_104" parent="Dschungelpfad/Boden" unique_id=590636026 instance=ExtResource("v_ground")]
+[node name="Boden_2_104" parent="Dschungelpfad/Boden" unique_id=2027111234 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 104)
 
-[node name="Boden_6_104" parent="Dschungelpfad/Boden" unique_id=1600876417 instance=ExtResource("v_ground")]
+[node name="Boden_6_104" parent="Dschungelpfad/Boden" unique_id=1632261895 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 104)
 
-[node name="Boden_-6_108" parent="Dschungelpfad/Boden" unique_id=1293788805 instance=ExtResource("v_ground")]
+[node name="Boden_-6_108" parent="Dschungelpfad/Boden" unique_id=665693318 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 108)
 
-[node name="Boden_-2_108" parent="Dschungelpfad/Boden" unique_id=1064264543 instance=ExtResource("v_ground")]
+[node name="Boden_-2_108" parent="Dschungelpfad/Boden" unique_id=155388492 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 108)
 
-[node name="Boden_2_108" parent="Dschungelpfad/Boden" unique_id=1070191918 instance=ExtResource("v_ground")]
+[node name="Boden_2_108" parent="Dschungelpfad/Boden" unique_id=465746483 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 108)
 
-[node name="Boden_6_108" parent="Dschungelpfad/Boden" unique_id=423967553 instance=ExtResource("v_ground")]
+[node name="Boden_6_108" parent="Dschungelpfad/Boden" unique_id=1519207128 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 108)
 
-[node name="Boden_-6_112" parent="Dschungelpfad/Boden" unique_id=1858207130 instance=ExtResource("v_ground")]
+[node name="Boden_-6_112" parent="Dschungelpfad/Boden" unique_id=570821566 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 112)
 
-[node name="Boden_-2_112" parent="Dschungelpfad/Boden" unique_id=832404028 instance=ExtResource("v_ground")]
+[node name="Boden_-2_112" parent="Dschungelpfad/Boden" unique_id=433501400 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 112)
 
-[node name="Boden_2_112" parent="Dschungelpfad/Boden" unique_id=1859471702 instance=ExtResource("v_ground")]
+[node name="Boden_2_112" parent="Dschungelpfad/Boden" unique_id=927861762 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 112)
 
-[node name="Boden_6_112" parent="Dschungelpfad/Boden" unique_id=1723579059 instance=ExtResource("v_ground")]
+[node name="Boden_6_112" parent="Dschungelpfad/Boden" unique_id=751329035 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 112)
 
-[node name="Boden_-6_116" parent="Dschungelpfad/Boden" unique_id=802470795 instance=ExtResource("v_ground")]
+[node name="Boden_-6_116" parent="Dschungelpfad/Boden" unique_id=567468460 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 116)
 
-[node name="Boden_-2_116" parent="Dschungelpfad/Boden" unique_id=25161284 instance=ExtResource("v_ground")]
+[node name="Boden_-2_116" parent="Dschungelpfad/Boden" unique_id=1076432499 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 116)
 
-[node name="Boden_2_116" parent="Dschungelpfad/Boden" unique_id=1302445541 instance=ExtResource("v_ground")]
+[node name="Boden_2_116" parent="Dschungelpfad/Boden" unique_id=534420564 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 116)
 
-[node name="Boden_6_116" parent="Dschungelpfad/Boden" unique_id=513254338 instance=ExtResource("v_ground")]
+[node name="Boden_6_116" parent="Dschungelpfad/Boden" unique_id=1517406925 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 116)
 
-[node name="Dschungelwand" type="Node3D" parent="Dschungelpfad" unique_id=1185367548]
+[node name="Dschungelwand" type="Node3D" parent="Dschungelpfad" unique_id=999772238]
 
-[node name="Wuerfel0" parent="Dschungelpfad/Dschungelwand" unique_id=1244375309 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel0" parent="Dschungelpfad/Dschungelwand" unique_id=49636605 instance=ExtResource("v_junglebox")]
 transform = Transform3D(-0.7060186, 0, -0.7081933, 0, 2.5241065, 0, 0.7081933, 0, -0.7060186, -5.367218, -1.2, 82.5)
 
-[node name="Wuerfel1" parent="Dschungelpfad/Dschungelwand" unique_id=885651226 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel1" parent="Dschungelpfad/Dschungelwand" unique_id=1600945872 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.3691509, 0, 0.92936945, 0, 2.156797, 0, -0.92936945, 0, 0.3691509, 5.3589463, -1.2, 82.5)
 
-[node name="Wuerfel2" parent="Dschungelpfad/Dschungelwand" unique_id=2057217967 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel2" parent="Dschungelpfad/Dschungelwand" unique_id=1258984911 instance=ExtResource("v_junglebox")]
 transform = Transform3D(-0.30863976, 0, -0.951179, 0, 2.221068, 0, 0.951179, 0, -0.30863976, -5.2595553, -1.2, 86.5)
 
-[node name="Wuerfel3" parent="Dschungelpfad/Dschungelwand" unique_id=368272940 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel3" parent="Dschungelpfad/Dschungelwand" unique_id=559969785 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.18332994, 0, 0.9830514, 0, 2.5125008, 0, -0.9830514, 0, 0.18332994, 5.076535, -1.2, 86.5)
 
-[node name="Wuerfel4" parent="Dschungelpfad/Dschungelwand" unique_id=1133496119 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel4" parent="Dschungelpfad/Dschungelwand" unique_id=192614538 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.99347013, 0, 0.11409262, 0, 2.1107635, 0, -0.11409262, 0, 0.99347013, -4.955683, -1.2, 90.5)
 
-[node name="Wuerfel5" parent="Dschungelpfad/Dschungelwand" unique_id=1106474801 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel5" parent="Dschungelpfad/Dschungelwand" unique_id=900978048 instance=ExtResource("v_junglebox")]
 transform = Transform3D(-0.17016296, 0, 0.98541594, 0, 2.5947003, 0, -0.98541594, 0, -0.17016296, 4.830247, -1.2, 90.5)
 
-[node name="Wuerfel6" parent="Dschungelpfad/Dschungelwand" unique_id=1915474184 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel6" parent="Dschungelpfad/Dschungelwand" unique_id=1760881418 instance=ExtResource("v_junglebox")]
 transform = Transform3D(-0.56715566, 0, 0.8236106, 0, 2.5163321, 0, -0.8236106, 0, -0.56715566, -4.6915917, -1.2, 94.5)
 
-[node name="Wuerfel7" parent="Dschungelpfad/Dschungelwand" unique_id=1561282067 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel7" parent="Dschungelpfad/Dschungelwand" unique_id=1279381904 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.13442169, 0, 0.99092424, 0, 2.2746387, 0, -0.99092424, 0, 0.13442169, 4.9886503, -1.2, 94.5)
 
-[node name="Wuerfel8" parent="Dschungelpfad/Dschungelwand" unique_id=1867105490 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel8" parent="Dschungelpfad/Dschungelwand" unique_id=1491051279 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.53807825, 0, 0.8428949, 0, 2.095903, 0, -0.8428949, 0, 0.53807825, -4.628047, -1.2, 98.5)
 
-[node name="Wuerfel9" parent="Dschungelpfad/Dschungelwand" unique_id=292773679 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel9" parent="Dschungelpfad/Dschungelwand" unique_id=263616783 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.99578685, 0, 0.09169806, 0, 2.594174, 0, -0.09169806, 0, 0.99578685, 4.7401147, -1.2, 98.5)
 
-[node name="Wuerfel10" parent="Dschungelpfad/Dschungelwand" unique_id=1110052713 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel10" parent="Dschungelpfad/Dschungelwand" unique_id=535491278 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.89176464, 0, 0.45249957, 0, 2.473281, 0, -0.45249957, 0, 0.89176464, -5.259474, -1.2, 102.5)
 
-[node name="Wuerfel11" parent="Dschungelpfad/Dschungelwand" unique_id=553482285 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel11" parent="Dschungelpfad/Dschungelwand" unique_id=451213327 instance=ExtResource("v_junglebox")]
 transform = Transform3D(-0.9838007, 0, 0.17926575, 0, 2.0034332, 0, -0.17926575, 0, -0.9838007, 4.897318, -1.2, 102.5)
 
-[node name="Wuerfel12" parent="Dschungelpfad/Dschungelwand" unique_id=1950424059 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel12" parent="Dschungelpfad/Dschungelwand" unique_id=2143956904 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.9998068, 0, -0.019655218, 0, 2.5447893, 0, 0.019655218, 0, 0.9998068, -5.143586, -1.2, 106.5)
 
-[node name="Wuerfel13" parent="Dschungelpfad/Dschungelwand" unique_id=71961782 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel13" parent="Dschungelpfad/Dschungelwand" unique_id=784570202 instance=ExtResource("v_junglebox")]
 transform = Transform3D(-0.9985832, 0, 0.053212684, 0, 2.0774617, 0, -0.053212684, 0, -0.9985832, 5.3182535, -1.2, 106.5)
 
-[node name="Wuerfel14" parent="Dschungelpfad/Dschungelwand" unique_id=752603373 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel14" parent="Dschungelpfad/Dschungelwand" unique_id=1075322873 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.8032934, 0, 0.59558344, 0, 2.5044572, 0, -0.59558344, 0, 0.8032934, -5.140151, -1.2, 110.5)
 
-[node name="Wuerfel15" parent="Dschungelpfad/Dschungelwand" unique_id=1288745632 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel15" parent="Dschungelpfad/Dschungelwand" unique_id=1502599447 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.68781185, 0, 0.725889, 0, 2.0899248, 0, -0.725889, 0, 0.68781185, 4.722714, -1.2, 110.5)
 
-[node name="Wuerfel16" parent="Dschungelpfad/Dschungelwand" unique_id=214548246 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel16" parent="Dschungelpfad/Dschungelwand" unique_id=988024453 instance=ExtResource("v_junglebox")]
 transform = Transform3D(-0.92507493, 0, -0.37978458, 0, 2.1695385, 0, 0.37978458, 0, -0.92507493, -5.3035583, -1.2, 114.5)
 
-[node name="Wuerfel17" parent="Dschungelpfad/Dschungelwand" unique_id=892843134 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel17" parent="Dschungelpfad/Dschungelwand" unique_id=1438701813 instance=ExtResource("v_junglebox")]
 transform = Transform3D(-0.87457144, 0, 0.4848967, 0, 2.0063772, 0, -0.4848967, 0, -0.87457144, 4.903138, -1.2, 114.5)
 
-[node name="Wuerfel18" parent="Dschungelpfad/Dschungelwand" unique_id=899836146 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel18" parent="Dschungelpfad/Dschungelwand" unique_id=1254914222 instance=ExtResource("v_junglebox")]
 transform = Transform3D(1, 0, 0, 0, 2.5, 0, 0, 0, 1, -6, -1.2, 116)
 
-[node name="Wuerfel19" parent="Dschungelpfad/Dschungelwand" unique_id=894176940 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel19" parent="Dschungelpfad/Dschungelwand" unique_id=242644695 instance=ExtResource("v_junglebox")]
 transform = Transform3D(1, 0, 0, 0, 2.5, 0, 0, 0, 1, -2, -1.2, 116)
 
-[node name="Wuerfel20" parent="Dschungelpfad/Dschungelwand" unique_id=374823238 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel20" parent="Dschungelpfad/Dschungelwand" unique_id=1752367624 instance=ExtResource("v_junglebox")]
 transform = Transform3D(1, 0, 0, 0, 2.5, 0, 0, 0, 1, 2, -1.2, 116)
 
-[node name="Wuerfel21" parent="Dschungelpfad/Dschungelwand" unique_id=801158922 instance=ExtResource("v_junglebox")]
+[node name="Wuerfel21" parent="Dschungelpfad/Dschungelwand" unique_id=1614836983 instance=ExtResource("v_junglebox")]
 transform = Transform3D(1, 0, 0, 0, 2.5, 0, 0, 0, 1, 6, -1.2, 116)
 
-[node name="Ende" type="StaticBody3D" parent="Dschungelpfad" unique_id=1032080007]
+[node name="Ende" type="StaticBody3D" parent="Dschungelpfad" unique_id=570392670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 117.5)
 
-[node name="Shape" type="CollisionShape3D" parent="Dschungelpfad/Ende" unique_id=730835317]
-shape = SubResource("BoxShape3D_1h7x3")
+[node name="Shape" type="CollisionShape3D" parent="Dschungelpfad/Ende" unique_id=1007144381]
+shape = SubResource("BoxShape3D_cjk1e")
 
-[node name="SeiteLinks" type="StaticBody3D" parent="Dschungelpfad" unique_id=686613548]
+[node name="SeiteLinks" type="StaticBody3D" parent="Dschungelpfad" unique_id=820240770]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 6, 98.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Dschungelpfad/SeiteLinks" unique_id=1346029361]
-shape = SubResource("BoxShape3D_jekav")
+[node name="Shape" type="CollisionShape3D" parent="Dschungelpfad/SeiteLinks" unique_id=1809175373]
+shape = SubResource("BoxShape3D_1fb61")
 
-[node name="SeiteRechts" type="StaticBody3D" parent="Dschungelpfad" unique_id=1843030520]
+[node name="SeiteRechts" type="StaticBody3D" parent="Dschungelpfad" unique_id=1928877347]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 6, 98.25)
 
-[node name="Shape" type="CollisionShape3D" parent="Dschungelpfad/SeiteRechts" unique_id=80463757]
-shape = SubResource("BoxShape3D_qs8wu")
+[node name="Shape" type="CollisionShape3D" parent="Dschungelpfad/SeiteRechts" unique_id=2080725947]
+shape = SubResource("BoxShape3D_e2yjn")
 
-[node name="Deko" type="Node3D" parent="Dschungelpfad" unique_id=422265319]
+[node name="Deko" type="Node3D" parent="Dschungelpfad" unique_id=1612085825]
 
-[node name="Baum0" type="Node3D" parent="Dschungelpfad/Deko" unique_id=778503625]
+[node name="Baum0" type="Node3D" parent="Dschungelpfad/Deko" unique_id=491373333]
 transform = Transform3D(0.24258259, 0, -0.97013074, 0, 1, 0, 0.97013074, 0, 0.24258259, -9.874352, 0, 85.5)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Baum0" unique_id=788399490 instance=ExtResource("j_giant_tree")]
+[node name="Model" parent="Dschungelpfad/Deko/Baum0" unique_id=1610911580 instance=ExtResource("j_giant_tree")]
 transform = Transform3D(0.9084625, 0, 0, 0, 0.9084625, 0, 0, 0, 0.9084625, -0.61177766, 0.12711804, 0.38400358)
 
-[node name="Baum1" type="Node3D" parent="Dschungelpfad/Deko" unique_id=65868754]
+[node name="Baum1" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1170249638]
 transform = Transform3D(-0.16174567, 0, -0.9868325, 0, 1, 0, 0.9868325, 0, -0.16174567, 10.682631, 0, 91)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Baum1" unique_id=1217885768 instance=ExtResource("j_giant_tree")]
+[node name="Model" parent="Dschungelpfad/Deko/Baum1" unique_id=1276601652 instance=ExtResource("j_giant_tree")]
 transform = Transform3D(0.8032029, 0, 0, 0, 0.8032029, 0, 0, 0, 0.8032029, -0.5408936, 0.112389416, 0.33951077)
 
-[node name="Baum2" type="Node3D" parent="Dschungelpfad/Deko" unique_id=15518769]
+[node name="Baum2" type="Node3D" parent="Dschungelpfad/Deko" unique_id=983211225]
 transform = Transform3D(0.89347, 0, -0.4491229, 0, 1, 0, 0.4491229, 0, 0.89347, -10.726171, 0, 96.5)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Baum2" unique_id=1362371883 instance=ExtResource("j_giant_tree")]
+[node name="Model" parent="Dschungelpfad/Deko/Baum2" unique_id=1071837400 instance=ExtResource("j_giant_tree")]
 transform = Transform3D(0.8005531, 0, 0, 0, 0.8005531, 0, 0, 0, 0.8005531, -0.5391092, 0.11201863, 0.33839068)
 
-[node name="Baum3" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1755586855]
+[node name="Baum3" type="Node3D" parent="Dschungelpfad/Deko" unique_id=495283261]
 transform = Transform3D(0.77611876, 0, -0.63058674, 0, 1, 0, 0.63058674, 0, 0.77611876, 10.7174835, 0, 102)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Baum3" unique_id=332794384 instance=ExtResource("j_giant_tree")]
+[node name="Model" parent="Dschungelpfad/Deko/Baum3" unique_id=1241711421 instance=ExtResource("j_giant_tree")]
 transform = Transform3D(0.927261, 0, 0, 0, 0.927261, 0, 0, 0, 0.927261, -0.6244369, 0.12974843, 0.39194962)
 
-[node name="Baum4" type="Node3D" parent="Dschungelpfad/Deko" unique_id=865803991]
+[node name="Baum4" type="Node3D" parent="Dschungelpfad/Deko" unique_id=2111140170]
 transform = Transform3D(-0.99561995, 0, -0.09349271, 0, 1, 0, 0.09349271, 0, -0.99561995, -10.274794, 0, 107.5)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Baum4" unique_id=211829662 instance=ExtResource("j_giant_tree")]
+[node name="Model" parent="Dschungelpfad/Deko/Baum4" unique_id=541953417 instance=ExtResource("j_giant_tree")]
 transform = Transform3D(0.78865886, 0, 0, 0, 0.78865886, 0, 0, 0, 0.78865886, -0.5310994, 0.11035431, 0.33336303)
 
-[node name="Baum5" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1492897643]
+[node name="Baum5" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1067355807]
 transform = Transform3D(-0.9837525, 0, -0.17953004, 0, 1, 0, 0.17953004, 0, -0.9837525, 8.914885, 0, 113)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Baum5" unique_id=97327722 instance=ExtResource("j_giant_tree")]
+[node name="Model" parent="Dschungelpfad/Deko/Baum5" unique_id=1185139599 instance=ExtResource("j_giant_tree")]
 transform = Transform3D(0.9600834, 0, 0, 0, 0.9600834, 0, 0, 0, 0.9600834, -0.6465402, 0.13434117, 0.40582353)
 
-[node name="Pflanze0" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1224453635]
+[node name="Pflanze0" type="Node3D" parent="Dschungelpfad/Deko" unique_id=938975820]
 transform = Transform3D(0.22854899, 0, 0.97353244, 0, 1, 0, -0.97353244, 0, 0.22854899, -3.3276536, 0, 84.5)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Pflanze0" unique_id=1773439841 instance=ExtResource("j_banana_plant")]
+[node name="Model" parent="Dschungelpfad/Deko/Pflanze0" unique_id=1148892574 instance=ExtResource("j_banana_plant")]
 transform = Transform3D(0.46106586, 0, 0, 0, 0.46106586, 0, 0, 0, 0.46106586, 0.048513055, 0, 0.0333883)
 
-[node name="Pflanze1" type="Node3D" parent="Dschungelpfad/Deko" unique_id=239224583]
+[node name="Pflanze1" type="Node3D" parent="Dschungelpfad/Deko" unique_id=166002902]
 transform = Transform3D(-0.9413473, 0, -0.3374392, 0, 1, 0, 0.3374392, 0, -0.9413473, 3.29159, 0, 87.82456)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Pflanze1" unique_id=870757777 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Dschungelpfad/Deko/Pflanze1" unique_id=828131105 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.5803407, 0, 0, 0, 1.5803407, 0, 0, 0, 1.5803407, -0.13864431, -0.064235754, -0.01666208)
 
-[node name="Pflanze2" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1258935496]
-transform = Transform3D(-0.9662238, 0, -0.25770453, 0, 1, 0, 0.25770453, 0, -0.9662238, -3.1881616, 0, 90.20678)
+[node name="Pflanze2" type="Node3D" parent="Dschungelpfad/Deko" unique_id=974620154]
+transform = Transform3D(-0.9662238, 0, -0.2577045, 0, 1, 0, 0.2577045, 0, -0.9662238, -3.1881616, 0, 90.20678)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Pflanze2" unique_id=718538043 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Dschungelpfad/Deko/Pflanze2" unique_id=1861660992 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.4244051, 0, 0, 0, 1.4244051, 0, 0, 0, 1.4244051, -0.12496398, -0.05789747, -0.015017997)
 
-[node name="Pflanze3" type="Node3D" parent="Dschungelpfad/Deko" unique_id=80643248]
+[node name="Pflanze3" type="Node3D" parent="Dschungelpfad/Deko" unique_id=784087576]
 transform = Transform3D(0.91340333, 0, 0.40705565, 0, 1, 0, -0.40705565, 0, 0.91340333, 3.4987483, 0, 93.50118)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Pflanze3" unique_id=1567329681 instance=ExtResource("j_banana_plant")]
+[node name="Model" parent="Dschungelpfad/Deko/Pflanze3" unique_id=991265713 instance=ExtResource("j_banana_plant")]
 transform = Transform3D(0.5526862, 0, 0, 0, 0.5526862, 0, 0, 0, 0.5526862, 0.05815329, 0, 0.040023033)
 
-[node name="Pflanze4" type="Node3D" parent="Dschungelpfad/Deko" unique_id=2105638007]
+[node name="Pflanze4" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1713066564]
 transform = Transform3D(-0.999881, 0, 0.015425221, 0, 1, 0, -0.015425221, 0, -0.999881, -3.775926, 0, 96.756645)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Pflanze4" unique_id=723228559 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Dschungelpfad/Deko/Pflanze4" unique_id=178201199 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.3463905, 0, 0, 0, 1.3463905, 0, 0, 0, 1.3463905, -0.11811971, -0.05472643, -0.014195461)
 
-[node name="Pflanze5" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1349922228]
+[node name="Pflanze5" type="Node3D" parent="Dschungelpfad/Deko" unique_id=312965765]
 transform = Transform3D(-0.89889973, 0, -0.4381544, 0, 1, 0, 0.4381544, 0, -0.89889973, 3.7085695, 0, 98.762665)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Pflanze5" unique_id=18199900 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Dschungelpfad/Deko/Pflanze5" unique_id=812199214 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.6103333, 0, 0, 0, 1.6103333, 0, 0, 0, 1.6103333, -0.14127558, -0.065454856, -0.016978303)
 
-[node name="Pflanze6" type="Node3D" parent="Dschungelpfad/Deko" unique_id=878721404]
+[node name="Pflanze6" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1456397387]
 transform = Transform3D(0.769789, 0, -0.63829845, 0, 1, 0, 0.63829845, 0, 0.769789, -3.1389673, 0, 101.893745)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Pflanze6" unique_id=1612139611 instance=ExtResource("j_banana_plant")]
+[node name="Model" parent="Dschungelpfad/Deko/Pflanze6" unique_id=1936735004 instance=ExtResource("j_banana_plant")]
 transform = Transform3D(0.29512456, 0, 0, 0, 0.29512456, 0, 0, 0, 0.29512456, 0.031052819, 0, 0.021371584)
 
-[node name="Pflanze7" type="Node3D" parent="Dschungelpfad/Deko" unique_id=701248269]
+[node name="Pflanze7" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1206708972]
 transform = Transform3D(0.9144452, 0, 0.40470976, 0, 1, 0, -0.40470976, 0, 0.9144452, 2.97055, 0, 105.26581)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Pflanze7" unique_id=213606192 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Dschungelpfad/Deko/Pflanze7" unique_id=1441314218 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.1362555, 0, 0, 0, 1.1362555, 0, 0, 0, 1.1362555, -0.09968443, -0.04618512, -0.011979936)
 
-[node name="Pflanze8" type="Node3D" parent="Dschungelpfad/Deko" unique_id=900319840]
+[node name="Pflanze8" type="Node3D" parent="Dschungelpfad/Deko" unique_id=388383071]
 transform = Transform3D(0.9886508, 0, -0.15023199, 0, 1, 0, 0.15023199, 0, 0.9886508, -3.1373, 0, 107.747246)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Pflanze8" unique_id=1022657876 instance=ExtResource("j_fern_large")]
+[node name="Model" parent="Dschungelpfad/Deko/Pflanze8" unique_id=222352040 instance=ExtResource("j_fern_large")]
 transform = Transform3D(1.4323894, 0, 0, 0, 1.4323894, 0, 0, 0, 1.4323894, -0.12566444, -0.058222007, -0.015102178)
 
-[node name="Pflanze9" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1448643845]
+[node name="Pflanze9" type="Node3D" parent="Dschungelpfad/Deko" unique_id=1880868224]
 transform = Transform3D(-0.9997741, 0, 0.021253567, 0, 1, 0, -0.021253567, 0, -0.9997741, 3.0459375, 0, 110.21326)
 script = ExtResource("50_qmoov")
 
-[node name="Model" parent="Dschungelpfad/Deko/Pflanze9" unique_id=2047129571 instance=ExtResource("j_banana_plant")]
+[node name="Model" parent="Dschungelpfad/Deko/Pflanze9" unique_id=1408060562 instance=ExtResource("j_banana_plant")]
 transform = Transform3D(0.55483764, 0, 0, 0, 0.55483764, 0, 0, 0, 0.55483764, 0.058379665, 0, 0.040178828)
 
-[node name="HinweisPfad" type="Area3D" parent="Dschungelpfad" unique_id=2109942013]
+[node name="HinweisPfad" type="Area3D" parent="Dschungelpfad" unique_id=809799654]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 86.5)
 collision_layer = 0
 collision_mask = 2
@@ -5114,9 +5182,9 @@ hint = "Vorne wird es eng. Hörst du das Schnarchen?
 Geduckt schleichen: %s"
 action = "crouch"
 
-[node name="Shape" type="CollisionShape3D" parent="Dschungelpfad/HinweisPfad" unique_id=1538866972]
+[node name="Shape" type="CollisionShape3D" parent="Dschungelpfad/HinweisPfad" unique_id=55842470]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-shape = SubResource("BoxShape3D_2h4mn")
+shape = SubResource("BoxShape3D_v6eub")
 
 [node name="KillZoneKrokodile" parent="." unique_id=1833648554 instance=ExtResource("5_killzone")]
 transform = Transform3D(3, 0, 0, 0, 2, 0, 0, 0, 4.9, 0, -0.49, -32)
