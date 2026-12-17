@@ -570,3 +570,25 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
 - Skelett und Animationen in Blender (Meshy riggt nur Menschen): `tools/blender/rig_jaguar.py` baut 27 Knochen (Rücken, Hals, Kopf, 5 Schwanzglieder, je Bein 3), gewichtet nach Abstand zu den Knochen und legt die Animationen Idle, Walk, Crouch, Leap und Recover an. Ergebnis: `assets/animals/jaguar.glb` (1,8 MB, Textur `jaguar_Image_0.jpg`) und die Blender-Datei `blender/jaguar_rig.blend` zum Weiterbearbeiten (Animationen als Actions). Neu exportieren aus Blender: glTF mit Animation-Modus "Actions".
 - Einbau: `scenes/animals/jaguar.tscn` (Modell 1,4-fach), `scripts/jaguar.gd` spielt die Animationen je nach Zustand (Walk schneller beim Anschleichen).
 - 2026-12-17, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`, je 3 Credits: `01a28416-40cc-73f6-906a-89dc9797eb7a` action 187 "Knock Down", `01a28416-489a-7658-a24b-0607793189ee` action 3 "Arise", `01a28416-44d3-739f-a3d7-ce743efca9d6` action 7 "BeHit FlyUp" (nicht verwendet). Mit `retarget.gd ... 0 strip` übertragen → `assets/character/anims/knock_down.res` und `arise.res`, genutzt von `scripts/knockdown.gd` (Spieler fällt um, wenn der Jaguar trifft). Guthaben danach 961.
+
+## Felsen und Baumstämme für Level 1 und 2
+
+- 2026-12-17 (Paul: einfache Felsen und Baumstämme realistischer). Meshy CLI 0.4.0, text-to-3d, je Vorschau 20 und Refine 10 Credits (Textur 2k, PBR), zusammen 120. Guthaben danach 841.
+- Schluchtfels: Vorschau `01a285be-82a2-75a6-b0a4-af626fccef89`, Refine `01a285cd-ad85-7762-a594-90acffcb5f0d`.
+  - Prompt: Realistic tall layered sandstone cliff rock pillar, vertical cracked rock face with ledges and horizontal strata, weathered, moss in crevices, photorealistic canyon wall segment, game asset
+  - Texturprompt: warm reddish brown sandstone with darker strata, green moss in cracks, realistic
+- Granitbrocken: Vorschau `01a285be-703f-76cd-af53-8747eb5714fc`, Refine `01a285cd-9d65-7742-95a8-ac3bb4bafed9`.
+  - Prompt: Realistic large weathered granite boulder, irregular rounded shape with cracks, patches of green moss on top, jungle rock, photorealistic, game asset
+  - Texturprompt: grey granite with green moss patches and lichen, realistic
+- Umgestürzter Stamm: Vorschau `01a285be-9b59-7701-bee9-86a072fab459`, Refine `01a285cd-bdbc-7584-86a9-51b79319f70f`.
+  - Prompt: Realistic fallen jungle tree trunk lying on the ground, thick rough bark, broken splintered ends, exposed roots on one end, moss and small ferns growing on it, photorealistic, game asset
+  - Texturprompt: dark brown wet bark, green moss, small green ferns, realistic
+- Kapok-Stumpf: Vorschau `01a285be-ab1f-71ed-ae82-a152349d3222`, Refine `01a285cd-d406-7060-896e-7d7ce5903673`.
+  - Prompt: Realistic tropical kapok tree trunk with large buttress roots spreading on the ground, rough grey bark with moss and lichen, trunk broken off at the top, no leaves, photorealistic, game asset
+  - Texturprompt: grey brown bark with moss and lichen on buttress roots, realistic
+- Nachbearbeitung in Blender 5.2: `tools/blender/clean_meshy_prop.py` (Decimate, Origin unten Mitte, Größe in Metern, Texturen verkleinern, optional Grundfarbe tönen). Ergebnis:
+  - `assets/props/gorge_cliff.glb`: 20 000 Dreiecke, 9 m hoch, Textur 2048, 4,9 MB
+  - `assets/nature/jungle_boulder.glb`: 12 000 Dreiecke, 1,8 m hoch, Textur 1024, Tönung 1.12,1.08,0.92, mit Kollision
+  - `assets/obstacle/fallen_jungle_log.glb`: 20 000 Dreiecke, 6,5 m lang, Textur 1024, Tönung 1.9,1.75,1.5 (Rinde war fast schwarz), mit Kollision
+  - `assets/nature/jungle/kapok_stump.glb`: 18 000 Dreiecke, 5 m hoch, Textur 1024, mit Kollision
+- Einbau: `tools/level2/build_monkey_gorge.gd` (Schluchtwände, Felsabsätze, Brocken, kleine Steine am Wandfuß), `tools/level1/build_jaguar_wilds.gd` (Stämme, Felsen, Steine, zwei Bäume als Kapok-Stümpfe auf der Jaguar-Lichtung).

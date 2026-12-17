@@ -59,6 +59,8 @@ var last_vine: Node3D = null     # zuletzt losgelassene Liane – erst nach Land
 var vine_cooldown: float = 0.0
 var is_sneaking: bool = false   # geduckt: langsamer, leiser, schwerer zu sehen
 var is_sprinting: bool = false  # schneller laufen, bis man stehen bleibt oder sich duckt
+var sprint_blocks: int = 0      # in so vielen Sprint-Sperrzonen steht der Spieler gerade
+var sprint_block_message := ""  # Hinweis, wenn man in einer Sperrzone sprinten will
 var hiding_zones: int = 0       # in so vielen Verstecken (hohes Gras) steht der Spieler gerade
 var vine_climb_up_armed: bool = false  # Hochklettern erst, nachdem VOR einmal losgelassen wurde
 var air_momentum: Vector3 = Vector3.ZERO
@@ -296,9 +298,15 @@ func setup_sneak_animations() -> bool:
 
 
 ## Sprinten an mit "sprint"; aus, wenn man stehen bleibt, sich duckt oder noch mal drückt.
+## In Zonen mit no_sprint_zone.gd (z. B. Affenschlucht) geht Sprinten nicht.
 func _update_sprint(input_dir: Vector2, staggered: bool) -> void:
 	if staggered:
 		return   # Tritt, Rolle, Treffer: Sprint bleibt, wie er war
+	if sprint_blocks > 0:
+		is_sprinting = false
+		if Input.is_action_just_pressed("sprint") and sprint_block_message != "":
+			GameState.show_message(sprint_block_message)
+		return
 	if Input.is_action_just_pressed("sprint"):
 		is_sprinting = not is_sprinting
 		if is_sprinting:
