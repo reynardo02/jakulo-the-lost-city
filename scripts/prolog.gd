@@ -9,9 +9,21 @@ extends Node3D
 ##
 ## Erzeugt wird die Szene von tools/cutscenes/build_prolog.gd; danach lässt sich alles
 ## normal im Editor bearbeiten. SPRINGEN oder BENUTZEN überspringt den Prolog.
+##
+## Das Erwachen spielt am echten Strand von Level 1: Level 1 wird während des Sturms im
+## Hintergrund geladen und beim Schnitt zum Strand ohne Spiellogik eingehängt (_level_view).
+## Held, Kamera und Sonne der Strand-Einstellungen werden dafür mit STRAND_IN_LEVEL_1 in
+## Weltkoordinaten von Level 1 umgerechnet, so liegt der Held genau am Startpunkt und
+## blickt am Ende in den Dschungelpfad.
 
 const NEXT_SCENE := "res://scenes/level_1.tscn"
 const ANIMATION := &"prolog"
+const BEACH_TIME := 35.01   # ab hier zeigt die Kamera den Strand (Schwarzblende)
+## Prolog-Strand -> Level 1: +X (in den Dschungel) wird -Z (der Pfad), der liegende Held
+## (Prolog 0, 0.2, 0) landet am Startpunkt des Spielers (0, Sand -0.4, 12).
+const STRAND_IN_LEVEL_1 := Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(0.0, -0.6, 12.0))
+## Was aus Level 1 im Prolog bleiben darf: reine Optik.
+const VIEW_SCRIPTS := ["res://scripts/grass_field.gd", "res://scripts/mesh_collision.gd"]
 
 ## 0 = ruhige See, 1 = voller Sturm
 @export_range(0.0, 1.0) var storm := 0.0
@@ -85,8 +97,9 @@ func _ready() -> void:
 	_play_hero(_ship_hero, &"Idle_9", true)
 	_lie_down(_beach_hero)
 	_camera.make_current()
+	ResourceLoader.load_threaded_request(NEXT_SCENE)
 	_anim.animation_finished.connect(func(_name: StringName) -> void: _go_next())
-	_anim.play(ANIMATION)
+	_anim.play(_beach_in_level_1())
 	get_tree().create_timer(0.6).timeout.connect(func() -> void: _skip_ready = true)
 
 
@@ -206,9 +219,17 @@ func to_beach() -> void:
 	_on_beach = true
 	_ship.visible = false
 	_reef.visible = false
-	_beach.visible = true
+	_sea.visible = false   # Level 1 hat sein eigenes Meer
 	_map.visible = false
 	_crew.visible = false
+	_sun.basis = STRAND_IN_LEVEL_1.basis * _sun.basis
+	_level_view()
+	# Vom Prolog-Strand bleibt nur der Held, Sand, Wrack und Dschungel kommen aus Level 1.
+	for child in _beach.get_children():
+		if child != _beach_hero:
+			child.queue_free()
+	_beach_hero.transform = STRAND_IN_LEVEL_1 * _beach_hero.transform
+	_beach.visible = true
 
 
 func birds(on: bool) -> void:
@@ -221,6 +242,54 @@ func stand_up() -> void:
 	player.play_backwards(&"Knock_Down")
 	await player.animation_finished
 	_play_hero(_beach_hero, &"Idle_9", true)
+
+
+# ---------- Level 1 als Kulisse ----------
+
+## Kopie der Zeitleiste, deren Strand-Einstellungen in Level-1-Koordinaten liegen.
+## Kopie, weil die geladene Animation geteilt wird und sonst beim nächsten Prolog doppelt
+## verschoben würde.
+func _beach_in_level_1() -> StringName:
+	var anim := _anim.get_animation(ANIMATION).duplicate(true) as Animation
+	for track in anim.get_track_count():
+		var path := String(anim.track_get_path(track))
+		if path != "Camera:position" and path != "Camera:quaternion":
+			continue
+		for key in anim.track_get_key_count(track):
+			if anim.track_get_key_time(track, key) < BEACH_TIME:
+				continue
+			var value: Variant = anim.track_get_key_value(track, key)
+			if value is Vector3:
+				anim.track_set_key_value(track, key, STRAND_IN_LEVEL_1 * (value as Vector3))
+			elif value is Quaternion:
+				anim.track_set_key_value(track, key, STRAND_IN_LEVEL_1.basis.get_rotation_quaternion() * (value as Quaternion))
+	var lib := AnimationLibrary.new()
+	lib.add_animation(ANIMATION, anim)
+	_anim.add_animation_library(&"strand", lib)
+	return &"strand/" + String(ANIMATION)
+
+
+## Hängt Level 1 ohne Spieler, Gegner, Münzen, Portal, Licht und Geräusche ein.
+func _level_view() -> void:
+	var packed := ResourceLoader.load_threaded_get(NEXT_SCENE) as PackedScene
+	if packed == null:
+		return
+	var level := packed.instantiate()
+	level.name = "Level1Kulisse"
+	_strip_gameplay(level)
+	add_child(level)
+
+
+func _strip_gameplay(node: Node) -> void:
+	for child in node.get_children():
+		var script := child.get_script() as Script
+		if (script and script.resource_path not in VIEW_SCRIPTS) or child is Camera3D \
+				or child is WorldEnvironment or child is DirectionalLight3D \
+				or child is AudioStreamPlayer or child is AudioStreamPlayer3D:
+			node.remove_child(child)
+			child.free()
+		else:
+			_strip_gameplay(child)
 
 
 # ---------- Held ----------

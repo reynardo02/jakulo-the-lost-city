@@ -60,6 +60,7 @@ const LAST_STRETCH := [["stone", Vector2(0.5, -77.0)], ["pad", Vector2(-1.5, -81
 const BARO_ROCK := Vector3(-2.0, 0, -54.6)  # Felsen links, Baro springt drauf; Oberkante 0,2, begehbar
 const VINE_LEFT := Vector3(-1.8, 8.0, -60.0)  # zweite Liane: vom Felsen zu Insel B
 const PRINCESS_POS := Vector3(0, 0, -150)
+const BOOK_RUIN := Vector3(-3.5, 0, -1.0)  # Ruine mit dem alten Buch am Startufer, links vom Weg
 ## Nebenwege im Blütenpfad (Mittellinie in x/z, Breite PATH_W). Dort sitzen je zwei Falter.
 const SIDE_PATHS := [
 	# erster Abschnitt geht gerade (quer) aus dem Hauptweg heraus, damit die Wände dicht an
@@ -94,6 +95,7 @@ func _build() -> void:
 	_ground()
 	_lake()
 	_lake_dressing()
+	_book_ruin()
 	_blossom_path()
 	_side_paths()
 	_pits()
@@ -513,6 +515,22 @@ func _ground() -> void:
 		far.set("max_bulge", Vector4(0.6, 0.6, 0.0, 1.0 if absf(x) > 2.0 else 0.5))
 		far.set("island_seed", 320 + k)
 		k += 1
+
+
+## Das alte Buch (früher in der Ruine am Ende von Level 1) liegt auf einem Podest am Startufer,
+## noch vor Baro. Lesen setzt "book_found": ab dann meldet das Buch neue Notizen, alles aus
+## Level 1 und 2 steht schon drin (GameState.unlock_note schreibt vorher still mit).
+func _book_ruin() -> void:
+	var ruin := _node("Node3D", "BuchRuine", level, BOOK_RUIN) as Node3D
+	ruin.rotation.y = PI / 2.0   # lokal -z zeigt vom Weg weg (-x): Mauerreste hinter dem Podest
+	var pedestal := _scene("res://scenes/ruins/ruin_pedestal.tscn", "Pedestal", ruin)
+	pedestal.scale = Vector3(1.0, 1.17, 1.0)
+	_scene("res://scenes/ruins/ruin_wall_corner_ruin.tscn", "WallCornerRuin", ruin, Vector3(-1.2, 0, -2.0), PI / 2.0)
+	_scene("res://scenes/ruins/ruin_pillar_broken.tscn", "PillarBroken", ruin, Vector3(2.2, 0, -1.6))
+	_scene("res://scenes/ruins/ruin_column_fallen.tscn", "ColumnFallen", ruin, Vector3(2.6, 0, -2.2), 0.4)
+	var book := _scene("res://assets/props/old_book.glb", "old_book", ruin, Vector3(0, 1.48, 0))
+	book.scale = Vector3(0.5, 0.1, 0.5)
+	_scene("res://scenes/book_interaction.tscn", "BookInteraction", ruin)
 
 
 func _island(parent: Node, node_name: String, center: Vector3, half: Vector2, bulge: Vector4, seed_value: int) -> void:

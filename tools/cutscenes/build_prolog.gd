@@ -219,6 +219,8 @@ func _reef() -> void:
 		_fit(model, rocks[i][1])
 
 
+## Hinweis: Im Spiel bleibt davon nur der Held. prolog.gd hängt beim Schnitt zum Strand
+## Level 1 als Kulisse ein und rechnet Held und Kamera auf dessen Startpunkt um.
 func _beach() -> void:
 	var beach := Node3D.new()
 	beach.name = "Beach"

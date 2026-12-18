@@ -47,7 +47,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ruins/stone_floor.tscn" id="44_x3eym"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/stone_wall.tscn" id="45_ffvxj"]
 [ext_resource type="PackedScene" uid="uid://c30pniq2wh047" path="res://assets/ruins/ruin_rubble.glb" id="46_yfehg"]
-[ext_resource type="PackedScene" uid="uid://b21omyqgoa25y" path="res://assets/props/old_book.glb" id="47_48b18"]
 [ext_resource type="PackedScene" uid="uid://byje4g46lh4ny" path="res://assets/ruins/ruin_column_fallen.glb" id="50_88rua"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/ruin_pillar_broken.tscn" id="51_4ila6"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/ruin_rubble.tscn" id="52_lvvyj"]
@@ -57,7 +56,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ruins/ruin_column_fallen.tscn" id="56_7dh7s"]
 [ext_resource type="PackedScene" path="res://scenes/animals/crocodile_stepping_stone.tscn" id="60_croc"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="61_checkpoint"]
-[ext_resource type="PackedScene" path="res://scenes/book_interaction.tscn" id="62_book"]
 [ext_resource type="PackedScene" path="res://scenes/level_1_beach.tscn" id="90_beach"]
 [ext_resource type="PackedScene" path="res://scenes/level1/jaguar_wilds.tscn" id="91_jaguar"]
 [ext_resource type="Script" uid="uid://cickteinopf72" path="res://scripts/jungle_ambience.gd" id="polish_ambience"]
@@ -2138,12 +2136,6 @@ transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 108.0, 0, -127)
 [node name="ruin_rubble2" parent="Umgebung/ruins" unique_id=1305467586 instance=ExtResource("46_yfehg")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 108.0, 0, -119)
 
-[node name="old_book" parent="Umgebung/ruins" unique_id=739949724 instance=ExtResource("47_48b18")]
-transform = Transform3D(0.5, 0, 0, 0, 0.1, 0, 0, 0, 0.5, 104.0, 1.48, -116)
-
-[node name="BookInteraction" parent="Umgebung/ruins" unique_id=760436440 instance=ExtResource("62_book")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.0, 0, -116)
-
 [node name="LandscapeDetails" parent="Umgebung" unique_id=448175167 instance=ExtResource("polish_dressing")]
 
 [node name="KillZone" parent="." unique_id=1393769249 instance=ExtResource("25_x2fux")]
@@ -2253,7 +2245,6 @@ transform = Transform3D(1.9470718e-07, 0, 1, 0, 1, 0, -1, 0, 1.9470718e-07, -99.
 [node name="MagicPortal" parent="." unique_id=1388502832 instance=ExtResource("55_mteb0")]
 transform = Transform3D(2.3364863e-07, 0, 1, 0, 1.8, 0, -1.2, 0, 1.9470718e-07, -110.00002, 0, 115.99999)
 next_scene = "res://scenes/level_2.tscn"
-required_flag = "book_read"
 
 [node name="PillarBroken2" parent="." unique_id=965917503 instance=ExtResource("51_4ila6")]
 transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -94.00002, 0, 125.99999)
