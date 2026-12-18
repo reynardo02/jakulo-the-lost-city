@@ -1,8 +1,8 @@
 extends SceneTree
 ## Magisches Portal: verschlossen ist die Fläche schwarz und eine Barriere hält den Spieler auf
 ## (der Hinweis "verschlossen" kommt trotzdem). Nach dem Öffnen schimmert die Fläche blau,
-## die Barriere ist weg und der Spieler kommt durch. Portale ohne Flag (Level 1, Level 4–6)
-## sind von Anfang an offen. Verschlossen geprüft wird das Portal im Grünen Pfad ("gp_shield").
+## die Barriere ist weg und der Spieler kommt durch. Portale ohne Flag (Level 4–6) sind
+## von Anfang an offen.
 ## Aufruf: godot --headless --path . -s res://tools/test_magic_portal.gd
 
 var _failed := false
@@ -35,7 +35,7 @@ func _walk_through(player: CharacterBody3D, portal: Node3D) -> float:
 func _run() -> void:
 	_state = root.get_node("GameState")
 	_state.clear_checkpoint()
-	var scene: Node3D = load("res://scenes/green_path.tscn").instantiate()
+	var scene: Node3D = load("res://scenes/level_1.tscn").instantiate()
 	root.add_child(scene)
 	current_scene = scene
 	var player := scene.get_node("Player") as CharacterBody3D
@@ -46,7 +46,7 @@ func _run() -> void:
 	for i in 3:
 		await physics_frame
 
-	_check(not portal.is_active(), "Portal im Grünen Pfad ist am Anfang verschlossen")
+	_check(not portal.is_active(), "Portal in Level 1 ist am Anfang verschlossen")
 	_check(mat != null and float(mat.get_shader_parameter("activation")) == 0.0, "Fläche verschlossen schwarz (activation 0)")
 	_check(portal.get_node("Void").visible, "Fläche ist sichtbar (nicht mehr durchsichtig)")
 	_check(not (portal.get_node("Barrier/Shape") as CollisionShape3D).disabled, "Barriere aktiv")
@@ -58,7 +58,7 @@ func _run() -> void:
 	_check(area.get_overlapping_bodies().has(player), "Spieler berührt die PortalArea -> Hinweis 'verschlossen' erscheint")
 
 	# Öffnen
-	_state.set_flag("gp_shield")
+	_state.set_flag("book_read")
 	await physics_frame
 	await physics_frame
 	_check((portal.get_node("Barrier/Shape") as CollisionShape3D).disabled, "Barriere nach dem Öffnen aus")
@@ -71,18 +71,6 @@ func _run() -> void:
 	_check(depth > 1.0, "Spieler kommt durch das offene Portal (%.2f m dahinter)" % depth)
 
 	scene.queue_free()
-	await process_frame
-
-	# Level 1: seit das Buch im Grünen Pfad liegt, ohne Flag -> sofort offen
-	var l1: Node3D = load("res://scenes/level_1.tscn").instantiate()
-	root.add_child(l1)
-	current_scene = l1
-	await physics_frame
-	var p1 := l1.get_node("MagicPortal")
-	await physics_frame
-	_check(p1.is_active(), "Portal in Level 1 ist ohne Buch offen")
-	_check((p1.get_node("Barrier/Shape") as CollisionShape3D).disabled, "Level 1: keine Barriere")
-	l1.queue_free()
 	await process_frame
 
 	# Level 4: kein Flag -> sofort offen

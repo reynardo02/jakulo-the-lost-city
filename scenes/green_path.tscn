@@ -54,12 +54,7 @@
 [ext_resource type="Script" path="res://scripts/cutscene.gd" id="52_6vv7g"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="53_oanch"]
 [ext_resource type="Script" path="res://scripts/jungle_ambience.gd" id="54_p0f15"]
-[ext_resource type="PackedScene" path="res://scenes/ruins/ruin_pedestal.tscn" id="55_buch1"]
-[ext_resource type="PackedScene" path="res://scenes/ruins/ruin_wall_corner_ruin.tscn" id="56_buch2"]
-[ext_resource type="PackedScene" path="res://scenes/ruins/ruin_pillar_broken.tscn" id="57_buch3"]
-[ext_resource type="PackedScene" path="res://scenes/ruins/ruin_column_fallen.tscn" id="58_buch4"]
-[ext_resource type="PackedScene" path="res://assets/props/old_book.glb" id="59_buch5"]
-[ext_resource type="PackedScene" path="res://scenes/book_interaction.tscn" id="60_buch6"]
+[ext_resource type="PackedScene" path="res://assets/props/field_chest.glb" id="55_kiste"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_822fd"]
 sky_top_color = Color(0.34, 0.56, 0.8, 1)
@@ -7000,25 +6995,8 @@ Die Prinzessin wartet noch auf ihre Falter."
 [node name="JungleAmbience" type="Node3D" parent="." unique_id=1729321301]
 script = ExtResource("54_p0f15")
 
-[node name="BuchRuine" type="Node3D" parent="." unique_id=1450631806]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.5, 0, -1)
-
-[node name="Pedestal" parent="BuchRuine" unique_id=130232453 instance=ExtResource("55_buch1")]
-transform = Transform3D(1, 0, 0, 0, 1.17, 0, 0, 0, 1, 0, 0, 0)
-
-[node name="WallCornerRuin" parent="BuchRuine" unique_id=101118543 instance=ExtResource("56_buch2")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.2, 0, -2)
-
-[node name="PillarBroken" parent="BuchRuine" unique_id=1867900338 instance=ExtResource("57_buch3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, -1.6)
-
-[node name="ColumnFallen" parent="BuchRuine" unique_id=1049971491 instance=ExtResource("58_buch4")]
-transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, 2.6, 0, -2.2)
-
-[node name="old_book" parent="BuchRuine" unique_id=1743047780 instance=ExtResource("59_buch5")]
-transform = Transform3D(0.5, 0, 0, 0, 0.1, 0, 0, 0, 0.5, 0, 1.48, 0)
-
-[node name="BookInteraction" parent="BuchRuine" unique_id=458032353 instance=ExtResource("60_buch6")]
+[node name="Ruinenlager" parent="." unique_id=1450631806 instance=ExtResource("55_kiste")]
+transform = Transform3D(0.9129453, 0, -0.40806416, 0, 1, 0, 0.40806416, 0, 0.9129453, -3.5, 0, -1)
 
 [editable path="See/Parcours/Checkpoint_gp_insel_a"]
 [editable path="See/Parcours/Checkpoint_gp_insel_b"]
