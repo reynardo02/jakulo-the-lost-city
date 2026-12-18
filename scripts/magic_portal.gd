@@ -8,7 +8,7 @@ extends Node3D
 @export_file("*.tscn") var next_scene: String = ""
 ## GameState-Flag, das das Portal öffnet (z. B. "book_read"). Leer = immer offen.
 @export var required_flag: String = ""
-@export var locked_hint: String = "Das Portal ist verschlossen.\nVielleicht verrät das alte Buch mehr."
+@export var locked_hint: String = "Das Portal ist verschlossen."
 
 @onready var _portal_area: Area3D = $PortalArea
 @onready var _void: Node3D = $Void
