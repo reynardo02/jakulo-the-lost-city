@@ -114,6 +114,10 @@ func _ready() -> void:
 	var kick := preload("res://scripts/kick_attack.gd").new()
 	kick.name = "Tritt"
 	add_child(kick)
+	# Greifen (z. B. Falter fangen, scripts/grab_action.gd)
+	var grab := preload("res://scripts/grab_action.gd").new()
+	grab.name = "Greifen"
+	add_child(grab)
 	# Ausweichrolle (V / Kreis)
 	_roll = preload("res://scripts/dodge_roll.gd").new()
 	_roll.name = "Rolle"
@@ -182,7 +186,7 @@ func _physics_process(delta: float) -> void:
 		"move_right",
 		"move_forward",
 		"move_backward")
-	var staggered := stagger_left > 0.0 or action_anim == "Kick"
+	var staggered := stagger_left > 0.0 or action_anim in ["Kick", "Greifen"]
 	if staggered:
 		stagger_left = maxf(0.0, stagger_left - delta)
 		input_dir = Vector2.ZERO

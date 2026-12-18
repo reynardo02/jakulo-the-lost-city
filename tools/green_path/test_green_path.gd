@@ -215,6 +215,13 @@ func _run() -> void:
 	await _press("interact")
 	await _frames(2)
 	_check(_state.get_item_count("butterfly") == caught_before + 1, "langsam heran und BENUTZEN fängt einen Falter")
+	var grab := player.get_node("Greifen")
+	_check(grab.get("grabbing") and (player.get("action_anim") == "Greifen" or not ResourceLoader.exists(grab.ANIM_RES)), "beim Fangen greift der Spieler zu")
+	_check(not ResourceLoader.exists(grab.ANIM_RES) or (player.get("playback") as AnimationNodeStateMachinePlayback).get_travel_path().has(&"Greifen") \
+		or (player.get("playback") as AnimationNodeStateMachinePlayback).get_current_node() == &"Greifen", "Greif-Animation läuft")
+	await _frames(int(grab.GRAB_TIME * 60.0) + 10)
+	_check(not is_instance_valid(falter2), "Falter ist nach dem Greifen in der Hand verschwunden")
+	_check(player.get("action_anim") == "", "nach dem Greifen kann man wieder laufen")
 
 	# Gruben: in der Mitte kein Boden, mit Anlauf kommt man hinüber
 	var space := scene.get_world_3d().direct_space_state
