@@ -6996,7 +6996,10 @@ Die Prinzessin wartet noch auf ihre Falter."
 script = ExtResource("54_p0f15")
 
 [node name="Ruinenlager" parent="." unique_id=1450631806 instance=ExtResource("55_kiste")]
-transform = Transform3D(0.9129453, 0, -0.40806416, 0, 1, 0, 0.40806416, 0, 0.9129453, -3.5, 0, -1)
+transform = Transform3D(0.9129453, 0, -0.40806416, 0, 1, 0, 0.40806416, 0, 0.9129453, -10.6, 0, -11.2)
+
+[node name="VersteckFels" parent="." instance=ExtResource("11_xhum0")]
+position = Vector3(-9.45, -0.18, -10.1)
 
 [editable path="See/Parcours/Checkpoint_gp_insel_a"]
 [editable path="See/Parcours/Checkpoint_gp_insel_b"]

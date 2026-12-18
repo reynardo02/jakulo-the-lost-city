@@ -206,7 +206,6 @@ void fragment() {
 
 		// Einfärbung mit der Tiefe: flach klar und hell, tief in der Wasserfarbe
 		float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		float wet_bank = 0.0;
 		if (bed_depth > 0.0) {
 			// Abstand zu echten Ufern in Metern, ohne Linien zwischen benachbarten Blöcken.
 			vec2 local = surf_world.xz - NODE_POSITION_WORLD.xz;
@@ -214,9 +213,10 @@ void fragment() {
 			distances += (1.0 - bank_edges) * 4.0;
 			float bank = min(min(distances.x, distances.y), min(distances.z, distances.w));
 			float margin = bank - 0.32 * value_noise(p * 1.7) - 0.16 * wind;
-			wet_bank = 1.0 - smoothstep(-0.15, 0.25, margin);
 			float shallows = smoothstep(0.0, 1.25, margin);
-			thick += bed_depth * shallows * smoothstep(0.0, 0.1, depth_y) / max(ndv, 0.25);
+			// Unter manchen Blöcken ist kein Boden. Dort darf kein Himmel durchscheinen.
+			float bed = mix(0.4, 1.0, shallows) * smoothstep(0.0, 0.1, depth_y);
+			thick += bed_depth * bed / max(ndv, 0.25);
 		}
 		RADIANCE = local_reflection(VERTEX, reflect(-VIEW, NORMAL), PROJECTION_MATRIX, INV_PROJECTION_MATRIX);
 		float murk = 1.0 - exp(-thick / max(clarity, 0.01));
@@ -241,9 +241,8 @@ void fragment() {
 		see *= 1.0 - foam;
 
 		ALBEDO = mix(water * (1.0 - see), foam_color, foam);
-		EMISSION = mix(through * see + ALBEDO * self_light, behind * 0.82, wet_bank);
-		ALBEDO *= 1.0 - wet_bank;
-		ROUGHNESS = mix(roughness + storm * 0.1, 0.7, max(foam, wet_bank));
-		SPECULAR = 0.5 * (1.0 - wet_bank);
+		EMISSION = through * see + ALBEDO * self_light;
+		ROUGHNESS = mix(roughness + storm * 0.1, 0.7, foam);
+		SPECULAR = 0.5;
 	}
 }

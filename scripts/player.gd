@@ -25,9 +25,9 @@ const SNEAK_ANIMS := {
 }
 const SNEAK_BLEND_TIME = 0.2      # Überblenden zwischen aufrecht und geduckt
 ## Sprinten (Taste "sprint": Alt, Controller L3): einmal drücken, gilt bis man stehen bleibt.
-const SPRINT_FACTOR = 1.7
-const SPRINT_ANIM = "Sprint"      # tools/ice_climb_anim/build_run.gd
-const SPRINT_ANIM_RES = "res://assets/character/anims/scout_run.res"
+const SPRINT_FACTOR = 1.55
+const SPRINT_ANIM = "Sprint"      # Meshy Run 2, Aktion 14
+const SPRINT_ANIM_RES = "res://assets/character/anims/run_2.res"
 const AIR_CONTROL = 0.3
 
 # Sprung nach vorne: einmal SPRINGEN = kurzer Sprung (etwa 2/3 der Weite), ein zweites
