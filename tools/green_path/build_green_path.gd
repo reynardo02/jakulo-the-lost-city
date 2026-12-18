@@ -25,6 +25,7 @@ const HEDGE := "res://assets/terrain/Meshy_AI_Verdant_Jungle_Cube_1025140322_tex
 const STONE := "res://assets/deco/river_stone.glb"
 const BOULDER := "res://assets/nature/jungle_boulder.glb"
 const CLIFF := "res://assets/props/gorge_cliff.glb"
+const PIT_WALL := "res://assets/props/pit_wall.glb"
 const KAPOK := "res://assets/nature/jungle/kapok_stump.glb"
 const FALLEN_LOG := "res://assets/obstacle/fallen_jungle_log.glb"
 const LOG := "res://assets/deco/swamp_log.glb"
@@ -924,9 +925,19 @@ func _pits() -> void:
 			wm.name = "Fels"
 			wm.mesh = _rock_face_mesh(30.0, 6.4, 900 + n * 2 + k)
 			wm.material_override = rock_mat
-			wm.position = Vector3(0, 3.3, -s * 0.25)   # Oberkante auf Bodenhöhe, Fläche an der Grubenseite
+			wm.position = Vector3(0, 3.1, -s * 0.25 + s * 0.7)   # zurückgesetzt: sichtbar erst unter der Meshy-Wand
 			wm.rotation.y = 0.0 if s > 0 else PI
 			_own(wm, wall)
+			# Meshy-Grubenwand (Erde, Felsschichten, Wurzeln, Farn an der Kante), Stück an Stück
+			var px := -14.0
+			var piece := 0
+			while px < 14.5:
+				var sc := rng.randf_range(0.9, 1.1)
+				var w := _model(PIT_WALL, pit, "Wand%d_%d" % [k, piece],
+					Vector3(px, -4.2 * sc + rng.randf_range(-0.05, 0.0), s * (1.5 + 0.29 * sc)),
+					Vector3(4.0 * sc, 4.19 * sc, 0.58 * sc), (PI if s > 0 else 0.0) + rng.randf_range(-0.06, 0.06))
+				px += 3.5 * sc
+				piece += 1
 		var bottom := _node("MeshInstance3D", "Grund", pit, Vector3(0, -6.0, 0)) as MeshInstance3D
 		var bottom_mesh := BoxMesh.new()
 		bottom_mesh.size = Vector3(30, 0.4, 3.6)

@@ -602,10 +602,13 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
 - Schild: `assets/props/shield.glb` (~26 000 Dreiecke), Spieler trägt es über `scripts/shield_block.gd`.
 - Prompts (Kurzform): Puma "A lean muscular jungle puma, plain tawny sandy-brown fur ..."; Prinzessin "Original fantasy character: young jungle princess ..."; Schild "Round handheld tribal jungle shield ...". Rohdaten nicht im Repo.
 
-## Grüner Pfad: blauer Falter, Grubenwand (verworfen)
+## Grüner Pfad: blauer Falter, Grubenwand
 
-- 2026-12-18, Meshy CLI 0.4.0. Guthaben vorher 732, danach 682.
-- Grubenwand-Vorschau `01a2893c-aee5-7627-bbef-13285287deee` (20 Credits), nicht verwendet: Paul wollte doch die Falter mit Meshy. Prompt: "Realistic jungle pit wall section, long vertical earthen cliff face ...".
+- 2026-12-18, Meshy CLI 0.4.0. Guthaben vorher 732, danach 672.
+- Grubenwand: Vorschau `01a2893c-aee5-7627-bbef-13285287deee` (20), Refine `01a28980-f701-73a7-baab-92553f64d402` (10, 2k, PBR).
+  - Prompt: Realistic jungle pit wall section, long vertical earthen cliff face of dark brown soil and layered grey rock, exposed tangled tree roots hanging down the face, embedded stones, patches of moss, grass and ferns along the top edge, wide flat front face, thin depth, photorealistic, game asset
+  - Texturprompt: Dark brown moist jungle soil with layered grey rock strata below, tangled brown tree roots hanging over the face, small embedded stones, green moss patches, lush green ferns and grass on the top edge, realistic
+  - `blender -b --factory-startup -P tools/blender/clean_meshy_prop.py -- <refine.glb> assets/props/pit_wall.glb 16000 length 4.0 1024` → 4 x 4,19 x 0,58 m, Vorderseite +z. Im Builder Stück an Stück an beiden Grubenwänden (_pits).
 - Falter: Vorschau `01a2893f-229f-7398-bfb5-0fef01339e9c` (20), Refine `01a2894d-9468-7057-b881-1b1b7e16059d` (10, 2k, PBR).
   - Prompt: Realistic blue morpho butterfly with wings fully spread flat, top view symmetric, iridescent bright metallic blue wings with black edges and small white spots, thin dark body and antennae, photorealistic, game asset, single insect, no base
   - Texturprompt: Blue morpho butterfly: iridescent bright metallic electric blue wings, thick black borders along the outer wing edges with small white spots, dark brown underside, thin black body and antennae
