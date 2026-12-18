@@ -12,6 +12,12 @@ const SHOTS := [
 	["06_bluetenpfad", Vector3(0.0, 2.2, -98.0), Vector3(0.0, 0.5, -140.0)],
 	["07_prinzessin", Vector3(0.6, 1.5, -146.6), Vector3(0.0, 1.2, -150.0)],
 	["08_portal", Vector3(-2.0, 2.5, -140.0), Vector3(0.0, 2.0, -166.0)],
+	["09_grube", Vector3(1.0, 2.0, -100.0), Vector3(0.0, -0.5, -110.0)],
+	["10_nebenweg_links", Vector3(-9.0, 2.0, -116.5), Vector3(-20.0, 0.6, -114.0)],
+	["11_nebenweg_rechts", Vector3(14.5, 1.9, -141.5), Vector3(24.0, 0.8, -140.0)],
+	["12_seeufer", Vector3(6.0, 3.0, -20.0), Vector3(-10.0, 0.0, -40.0)],
+	["13_nebenweg_innen", Vector3(-24.0, 1.8, -116.0), Vector3(-27.0, 0.6, -126.0)],
+	["14_grube_nah", Vector3(3.0, 1.6, -102.5), Vector3(0.0, -2.5, -107.0)],
 ]
 
 
@@ -39,7 +45,10 @@ func _run() -> void:
 	cam.make_current()
 	for k in 20:
 		await physics_frame
+	var only: PackedStringArray = OS.get_cmdline_user_args()[1].split(",") if OS.get_cmdline_user_args().size() > 1 else PackedStringArray()
 	for shot in SHOTS:
+		if not only.is_empty() and not (shot[0] as String).left(2) in only:
+			continue
 		cam.global_position = shot[1]
 		cam.look_at(shot[2])
 		for k in 6:

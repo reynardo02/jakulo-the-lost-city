@@ -66,6 +66,17 @@ func _run() -> void:
 	var pap := scene.get_node("Prinzessin").find_children("*", "AnimationPlayer", true, false)
 	_check(pap.size() > 0 and (pap[0] as AnimationPlayer).has_animation("Talk"), "Prinzessin hat Animationen (Talk)")
 	_check(scene.get_node("Bluetenpfad/Falter").get_child_count() == 5, "fünf Falter im Blütenpfad")
+	var in_side := 0
+	for f in scene.get_node("Bluetenpfad/Falter").get_children():
+		var all_side := true
+		for a in (f.get("anchors") as PackedVector3Array):
+			if absf(a.x) < 13.0:
+				all_side = false
+		if all_side:
+			in_side += 1
+	_check(in_side == 4, "vier Falter sitzen in den Nebenwegen und bleiben dort (%d)" % in_side)
+	_check(scene.get_node("Nebenwege").get_child_count() == 2, "zwei Nebenwege")
+	_check(scene.get_node("Gruben").find_children("KillZone", "Area3D", true, false).size() == 3, "drei Gruben mit Todeszone")
 	_check(not portal.call("is_active"), "Portal am Anfang verschlossen")
 
 	# Baro-Treffen am Ufer
@@ -95,7 +106,7 @@ func _run() -> void:
 	_check(not baro.visible, "Baro ist vorausgelaufen")
 
 	# Falter: Rennen scheucht auf, Anschleichen und BENUTZEN fängt
-	var falter := scene.get_node("Bluetenpfad/Falter/Falter1") as Node3D
+	var falter := scene.get_node("Bluetenpfad/Falter/Falter2") as Node3D
 	var spot := falter.global_position
 	player.set_physics_process(false)
 	player.global_position = Vector3(spot.x, 0.05, spot.z + 3.0)
@@ -104,7 +115,7 @@ func _run() -> void:
 	_check(falter.get("state") == 1, "Falter fliegt auf, wenn man auf ihn zurennt")
 	await create_timer(3.0).timeout
 	var caught_before: int = _state.get_item_count("butterfly")
-	var falter2 := scene.get_node("Bluetenpfad/Falter/Falter2") as Node3D
+	var falter2 := scene.get_node("Bluetenpfad/Falter/Falter1") as Node3D
 	var p2 := falter2.global_position
 	player.velocity = Vector3.ZERO
 	player.global_position = Vector3(p2.x, 0.05, p2.z + 6.0)
@@ -119,6 +130,33 @@ func _run() -> void:
 	await _press("interact")
 	await _frames(2)
 	_check(_state.get_item_count("butterfly") == caught_before + 1, "langsam heran und BENUTZEN fängt einen Falter")
+
+	# Gruben: in der Mitte kein Boden, mit Anlauf kommt man hinüber
+	var space := scene.get_world_3d().direct_space_state
+	for pz in [-106.0, -130.0, -158.0]:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(2.0, 5.0, pz), Vector3(2.0, -1.4, pz)))
+		if not hit.is_empty(): print("Treffer ", hit.position, " ", (hit.collider as Node).get_path())
+		_check(hit.is_empty(), "Grube bei z %.0f: kein Boden über der Todeszone" % pz)
+	var lives_pit: int = _state.lives
+	player.velocity = Vector3.ZERO
+	player.global_position = Vector3(0.5, 0.3, -100.0)
+	await _frames(10)
+	Input.action_press("move_forward")
+	var jumped := false
+	for k in 240:
+		await physics_frame
+		if not jumped and player.global_position.z < -103.9:
+			Input.action_press("jump")
+			jumped = true
+		elif jumped:
+			Input.action_release("jump")
+		if jumped and player.is_on_floor() and player.global_position.z < -108.0:
+			break
+	Input.action_release("move_forward")
+	Input.action_release("jump")
+	print("Grube: z %.2f y %.2f" % [player.global_position.z, player.global_position.y])
+	_check(jumped and player.global_position.z < -108.0 and player.global_position.y > -0.3 and _state.lives == lives_pit,
+		"mit Anlauf über die erste Grube gesprungen")
 
 	# Prinzessin: Auftrag, dann mit fünf Faltern das Schild
 	var talk := scene.get_node("Prinzessin/Sprechen")

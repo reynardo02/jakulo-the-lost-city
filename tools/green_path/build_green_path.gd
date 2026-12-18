@@ -24,6 +24,8 @@ const GROUND := "res://assets/terrain/ground_straight.glb"
 const HEDGE := "res://assets/terrain/Meshy_AI_Verdant_Jungle_Cube_1025140322_texture.glb"
 const STONE := "res://assets/deco/river_stone.glb"
 const BOULDER := "res://assets/nature/jungle_boulder.glb"
+const KAPOK := "res://assets/nature/jungle/kapok_stump.glb"
+const FALLEN_LOG := "res://assets/obstacle/fallen_jungle_log.glb"
 const LOG := "res://assets/deco/swamp_log.glb"
 const VINE_MODEL := "res://assets/elements/Meshy_AI__1026211657_texture.glb"
 const MANGROVE := "res://assets/level3/mangrove.glb"
@@ -55,6 +57,14 @@ const LAST_STRETCH := [["stone", Vector2(0.5, -77.0)], ["pad", Vector2(-1.5, -81
 	["stone", Vector2(0.0, -85.0)], ["pad", Vector2(1.5, -89.0)]]
 const BARO_ROCK := Vector3(-6.0, 0, -58.0)  # Felsen, über den nur Baro springt (Oberkante 1,5)
 const PRINCESS_POS := Vector3(0, 0, -150)
+## Nebenwege im Blütenpfad (Mittellinie in x/z, Breite PATH_W). Dort sitzen je zwei Falter.
+const SIDE_PATHS := [
+	["NebenwegLinks", [Vector2(-13.0, -116.0), Vector2(-18.0, -113.0), Vector2(-24.5, -116.5), Vector2(-27.5, -124.0), Vector2(-24.0, -131.5)]],
+	["NebenwegRechts", [Vector2(13.0, -141.0), Vector2(18.0, -144.0), Vector2(24.0, -140.0), Vector2(29.5, -143.5), Vector2(29.0, -152.0)]],
+]
+const PATH_W := 4.6
+## Gruben quer über den Blütenpfad: Mitte der fehlenden Kachelreihe (Kachel 4 m, Lücke ~2,6 m).
+const PITS := [-106.0, -130.0, -158.0]
 const PORTAL_Z := -166.0
 
 var level: Node3D
@@ -80,6 +90,8 @@ func _build() -> void:
 	_lake()
 	_lake_dressing()
 	_blossom_path()
+	_side_paths()
+	_pits()
 	_baro()
 	_princess()
 	_triggers()
@@ -276,41 +288,82 @@ func _player() -> void:
 	player.set("collision_layer", 3)
 
 
-## Unsichtbare Wände um den ganzen Weg, außen eine Hecke aus Dschungelwürfeln.
+## Unsichtbare Wände um den ganzen Weg, außen eine unregelmäßige Hecke aus Dschungelwürfeln.
+## Links und rechts bleiben Lücken für die Nebenwege.
 func _bounds() -> void:
 	var g := _node("StaticBody3D", "Spielgrenze", level)
-	var length := START_Z + 6.0 - END_Z
-	var mid := (START_Z + 6.0 + END_Z) * 0.5
-	for entry in [["Links", Vector3(-HALF - 1.0, 15, mid), Vector3(2, 40, length)],
-			["Rechts", Vector3(HALF + 1.0, 15, mid), Vector3(2, 40, length)],
-			["Hinten", Vector3(0, 15, START_Z + 6.0), Vector3(2 * HALF + 4.0, 40, 2)],
-			["Vorn", Vector3(0, 15, END_Z), Vector3(2 * HALF + 4.0, 40, 2)]]:
-		var shape := CollisionShape3D.new()
-		shape.name = entry[0]
-		shape.position = entry[1]
-		var box := BoxShape3D.new()
-		box.size = entry[2]
-		shape.shape = box
-		_own(shape, g)
+	var top := START_Z + 6.0
+	var gaps := _side_gaps()
+	var n := 0
+	for side in [-1.0, 1.0]:
+		var from := top
+		var cuts := []
+		for gap in gaps:
+			if signf(gap.x) == side:
+				cuts.append(gap)
+		cuts.sort_custom(func(a, b): return a.y > b.y)
+		for gap in cuts:
+			_wall_shape(g, "Seite%d" % n, Vector3(side * (HALF + 1.0), 15, (from + gap.y + PATH_W * 0.5) * 0.5),
+				Vector3(2, 40, from - (gap.y + PATH_W * 0.5)))
+			n += 1
+			from = gap.y - PATH_W * 0.5
+		_wall_shape(g, "Seite%d" % n, Vector3(side * (HALF + 1.0), 15, (from + END_Z) * 0.5), Vector3(2, 40, from - END_Z))
+		n += 1
+	_wall_shape(g, "Hinten", Vector3(0, 15, top), Vector3(2 * HALF + 4.0, 40, 2))
+	_wall_shape(g, "Vorn", Vector3(0, 15, END_Z), Vector3(2 * HALF + 4.0, 40, 2))
+
 	var hedges := _node("Node3D", "Hecken", level)
 	var packed := load(HEDGE) as PackedScene
-	var n := 0
-	var z := START_Z + 6.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9090
+	n = 0
+	var z := top
 	while z > END_Z - 2.0:
-		for x in [-HALF - 2.0, HALF + 2.0]:
-			_hedge(hedges, packed, "Hecke%d" % n, x, z)
-			n += 1
-		z -= 4.0
+		for side in [-1.0, 1.0]:
+			var blocked := false
+			for gap in gaps:
+				if signf(gap.x) == side and absf(z - gap.y) < PATH_W * 0.5 + 2.4:
+					blocked = true
+			if not blocked:
+				_hedge_at(hedges, packed, "Hecke%d" % n, Vector2(side * rng.randf_range(16.2, 17.6), z + rng.randf_range(-1.0, 1.0)), rng)
+				n += 1
+				if rng.randf() < 0.5:   # zweite Reihe dahinter, damit die Kante nicht wie eine Mauer wirkt
+					_hedge_at(hedges, packed, "Hecke%d" % n, Vector2(side * rng.randf_range(18.0, 20.0), z + rng.randf_range(-1.5, 1.5)), rng)
+					n += 1
+		z -= rng.randf_range(2.8, 4.2)
 	for x in [-10.0, -6.0, -2.0, 2.0, 6.0, 10.0]:
-		_hedge(hedges, packed, "Hecke%d" % n, x, START_Z + 8.0)
-		_hedge(hedges, packed, "Hecke%d" % (n + 1), x, END_Z - 2.0)
+		_hedge_at(hedges, packed, "Hecke%d" % n, Vector2(x + rng.randf_range(-1, 1), top + 2.6 + rng.randf_range(0, 1.2)), rng)
+		_hedge_at(hedges, packed, "Hecke%d" % (n + 1), Vector2(x + rng.randf_range(-1, 1), END_Z - 3.0 - rng.randf_range(0, 1.2)), rng)
 		n += 2
 
 
-func _hedge(parent: Node, packed: PackedScene, node_name: String, x: float, z: float) -> void:
+## Eingänge der Nebenwege in der Seitenwand: (x der Wand, z der Mitte).
+func _side_gaps() -> Array:
+	var out := []
+	for entry in SIDE_PATHS:
+		var first: Vector2 = entry[1][0]
+		out.append(Vector2(signf(first.x) * HALF, first.y))
+	return out
+
+
+func _wall_shape(body: Node, node_name: String, pos: Vector3, size: Vector3, yaw := 0.0) -> void:
+	var shape := CollisionShape3D.new()
+	shape.name = node_name
+	shape.position = pos
+	shape.rotation.y = yaw
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	_own(shape, body)
+
+
+## Ein Dschungelwürfel, beliebig gedreht, leicht gekippt und verschieden hoch: keine Reihe sieht gleich aus.
+func _hedge_at(parent: Node, packed: PackedScene, node_name: String, p: Vector2, rng: RandomNumberGenerator) -> void:
 	var h := packed.instantiate() as Node3D
 	h.name = node_name
-	h.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(1, 2.4, 1)), Vector3(x, -1.6, z))
+	var basis := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.12, 0.12)) \
+		* Basis.from_scale(Vector3(rng.randf_range(0.85, 1.25), rng.randf_range(1.7, 3.0), rng.randf_range(0.85, 1.25)))
+	h.transform = Transform3D(basis, Vector3(p.x, rng.randf_range(-2.2, -1.2), p.y))
 	_own(h, parent)
 
 
@@ -358,10 +411,26 @@ func _ground() -> void:
 	meadow.set("path_grass_retention", 0.5)
 	var z := LAKE_END - 2.0
 	while z > END_Z:
-		for x in [-12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0]:
-			_scene(GROUND, "Kachel%d" % n, meadow, Vector3(x, 0, z))
-			n += 1
+		if not PITS.has(z):   # Gruben: hier fehlt eine Kachelreihe
+			for x in [-12.0, -8.0, -4.0, 0.0, 4.0, 8.0, 12.0]:
+				_scene(GROUND, "Kachel%d" % n, meadow, Vector3(x, 0, z))
+				n += 1
 		z -= 4.0
+	# Ufer: unregelmäßige Grasränder über der geraden Kachelkante, damit das Wasser
+	# nicht wie mit dem Lineal gezogen aussieht (Oberkante knapp unter den Kacheln).
+	var k := 0
+	for x in [-10.0, -5.0, 0.0, 5.0, 10.0]:
+		var shore := _node("Node3D", "UferStart%d" % k, g, Vector3(x + 0.3 * k - 0.6, -0.02, LAKE_START - 0.2)) as Node3D
+		shore.set_script(load("res://scripts/swamp_island.gd"))
+		shore.set("half_size", Vector2(2.6, 0.5))
+		shore.set("max_bulge", Vector4(0.6, 0.6, 1.0 if absf(x) > 2.0 else 0.6, 0.0))
+		shore.set("island_seed", 300 + k)
+		var far := _node("Node3D", "UferZiel%d" % k, meadow, Vector3(x - 0.4 * k + 0.8, -0.02, LAKE_END - 0.2)) as Node3D
+		far.set_script(load("res://scripts/swamp_island.gd"))
+		far.set("half_size", Vector2(2.6, 0.5))
+		far.set("max_bulge", Vector4(0.6, 0.6, 0.0, 1.0 if absf(x) > 2.0 else 0.5))
+		far.set("island_seed", 320 + k)
+		k += 1
 
 
 func _island(parent: Node, node_name: String, center: Vector3, half: Vector2, bulge: Vector4, seed_value: int) -> void:
@@ -467,7 +536,13 @@ func _stone(parent: Node, node_name: String, p: Vector2) -> void:
 	cyl.height = 1.2
 	shape.shape = cyl
 	_own(shape, body)
-	_model(STONE, body, "Model", Vector3(0, -1.0, 0), Vector3(2.5, 1.62, 2.4), p.x * 1.7)
+	# Echter Fels (Meshy) statt glattem Kiesel: jeder Stein anders gedreht, gekippt und groß.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(p.y * 37.0 + p.x * 101.0)
+	var holder := _model(BOULDER, body, "Model", Vector3(0, -1.05 + rng.randf_range(-0.05, 0.08), 0),
+		Vector3(rng.randf_range(2.4, 2.9), rng.randf_range(1.6, 1.85), rng.randf_range(2.3, 2.8)), rng.randf() * TAU)
+	holder.rotation.x = rng.randf_range(-0.06, 0.06)
+	holder.rotation.z = rng.randf_range(-0.06, 0.06)
 
 
 func _pad(parent: Node, node_name: String, p: Vector2) -> void:
@@ -490,6 +565,38 @@ func _lake_dressing() -> void:
 			z -= rng.randf_range(4.0, 6.5)
 	for p in [Vector3(-8, 0, -10), Vector3(8.5, 0, -6), Vector3(-9, 0, 2), Vector3(9, 0, 5)]:
 		_deco(PALM, d, p, rng.randf_range(7.0, 9.0), rng.randf() * TAU)
+	# Seeufer links und rechts: Felsen, Uferbäume und umgestürzte Stämme in unregelmäßigen
+	# Abständen, halb im Wasser. Sie brechen die gerade Kante (nur Kulisse, ohne Kollision).
+	for side in [-1.0, 1.0]:
+		var z := LAKE_START - rng.randf_range(1.0, 4.0)
+		while z > LAKE_END + 3.0:
+			var roll := rng.randf()
+			var x: float = side * rng.randf_range(10.6, 13.0)
+			if roll < 0.45:
+				var s := rng.randf_range(1.6, 3.4)
+				var rock := _model(BOULDER, d, "UferFels%d" % _i, Vector3(x, WY - s * 0.35, z),
+					Vector3(s * rng.randf_range(0.9, 1.5), s, s * rng.randf_range(0.9, 1.4)), rng.randf() * TAU)
+				rock.rotation.z = rng.randf_range(-0.2, 0.2)
+				_i += 1
+			elif roll < 0.62:   # Gruppe aus zwei, drei Brocken
+				for c in rng.randi_range(2, 3):
+					var s2 := rng.randf_range(1.0, 2.2)
+					_model(BOULDER, d, "UferBrocken%d" % _i, Vector3(x + rng.randf_range(-1.2, 1.2), WY - s2 * 0.4, z + rng.randf_range(-1.5, 1.5)),
+						Vector3(s2 * rng.randf_range(0.9, 1.4), s2, 0), rng.randf() * TAU)
+					_i += 1
+			elif roll < 0.78:
+				_deco(KAPOK, d, Vector3(side * rng.randf_range(12.0, 13.5), WY - 0.6, z), rng.randf_range(3.5, 5.5), rng.randf() * TAU)
+			elif roll < 0.9:
+				var log_deco := _model(FALLEN_LOG, d, "UferStamm%d" % _i, Vector3(x - side * 1.0, WY - 0.7, z),
+					Vector3(rng.randf_range(5.0, 7.0), 0, 0), side * rng.randf_range(0.3, 0.9) + (PI if rng.randf() < 0.5 else 0.0))
+				log_deco.rotation.z = rng.randf_range(-0.12, 0.12)
+				_i += 1
+			else:
+				_deco(MANGROVE, d, Vector3(side * rng.randf_range(12.0, 13.5), -1.0, z), rng.randf_range(6.0, 9.0), rng.randf() * TAU)
+			if rng.randf() < 0.7:
+				_deco([FERN, MONSTERA, BANANA][rng.randi() % 3], d, Vector3(side * rng.randf_range(12.5, 14.0), WY + 0.1, z + rng.randf_range(-1.5, 1.5)),
+					rng.randf_range(1.2, 2.4), rng.randf() * TAU)
+			z -= rng.randf_range(2.5, 6.0)
 	for p in [Vector3(-6, 0, 4), Vector3(6, 0, -2), Vector3(-5, 0, -8)]:
 		_deco(FERN, d, p, 1.2, rng.randf() * TAU)
 	# Insel A und B
@@ -516,9 +623,9 @@ func _blossom_path() -> void:
 	rng.seed = 777
 	_checkpoint("gp_ufer", b, Vector3(0, 0, LAKE_END - 4.0), 3.0)
 	# große Blütenstauden links und rechts, die Falter sitzen darauf
-	var spots := [Vector3(-5.5, 0, -114), Vector3(6.0, 0, -118), Vector3(-7.0, 0, -124), Vector3(4.5, 0, -129),
-		Vector3(-4.0, 0, -134), Vector3(7.5, 0, -137), Vector3(-7.5, 0, -142), Vector3(5.0, 0, -144),
-		Vector3(-6.0, 0, -157), Vector3(6.5, 0, -160)]
+	var spots := [Vector3(-5.5, 0, -114), Vector3(6.0, 0, -118), Vector3(-7.0, 0, -124), Vector3(4.5, 0, -124.5),
+		Vector3(-4.0, 0, -136), Vector3(7.5, 0, -137), Vector3(-7.5, 0, -142), Vector3(5.0, 0, -146),
+		Vector3(-6.0, 0, -163), Vector3(6.5, 0, -163)]
 	var kinds := [HELICONIA, PARADISE, BROMELIAD]
 	for i in spots.size():
 		var p: Vector3 = spots[i]
@@ -533,6 +640,12 @@ func _blossom_path() -> void:
 	var z := LAKE_END - 8.0
 	while z > END_Z + 4.0:
 		for side in [-1.0, 1.0]:
+			var near_gap := false
+			for gap in _side_gaps():
+				if signf(gap.x) == side and absf(z - gap.y) < 5.0:
+					near_gap = true
+			if near_gap or PITS.any(func(pz): return absf(z - pz) < 2.6):
+				continue
 			if rng.randf() < 0.55:
 				_deco([BANANA, MONSTERA, FERN][rng.randi() % 3], b, Vector3(side * rng.randf_range(9.0, 10.5), 0, z), rng.randf_range(1.4, 2.6), rng.randf() * TAU)
 			if rng.randf() < 0.3:
@@ -544,18 +657,215 @@ func _blossom_path() -> void:
 		if absf(p.x) < 1.4:
 			continue
 		_deco(FLOWERS[i % 3], b, p, rng.randf_range(0.4, 0.7), rng.randf() * TAU)
-	# Die fünf blauen Falter
+	# Ein Falter am Hauptweg (er fliegt nur zwischen den Blüten am Weg hin und her),
+	# die anderen vier sitzen in den Nebenwegen (_side_paths).
 	var falter := _node("Node3D", "Falter", b)
-	var starts := [0, 3, 5, 6, 9]
-	for i in starts.size():
-		var f := _node("Node3D", "Falter%d" % (i + 1), falter, _flower_spots[starts[i]]) as Node3D
-		f.set_script(load("res://scripts/butterfly.gd"))
-		f.set("butterfly_id", str(i + 1))
-		f.set("anchors", _flower_spots)
-	_hint("HinweisFalter", b, Vector3(0, 0, -110),
-		"Blaue Falter! Sie fliegen auf, wenn man rennt oder springt.\nGeduckt (%s) anschleichen und mit BENUTZEN fangen.", "crouch")
+	var f := _node("Node3D", "Falter1", falter, _flower_spots[1]) as Node3D
+	f.set_script(load("res://scripts/butterfly.gd"))
+	f.set("butterfly_id", "1")
+	f.set("anchors", _flower_spots)
+	_hint("HinweisFalter", b, Vector3(0, 0, -112),
+		"Blaue Falter! Sie fliegen auf, wenn man rennt oder springt.\nGeduckt (%s) anschleichen und mit BENUTZEN fangen.\nDie meisten verstecken sich in den Nebenwegen.", "crouch")
 	_coin(b, Vector3(-7.0, 1.0, -150))
-	_coin(b, Vector3(7.0, 1.0, -128))
+	_checkpoint("gp_wiese", b, Vector3(0, 0, -135.0), 3.0)
+
+
+# ---------- Nebenwege ----------
+
+## Zwei verwinkelte Wege links und rechts vom Blütenpfad, dicht umwachsen. In jedem sitzen
+## zwei Falter, die nur zwischen den Blüten ihres Weges hin und her fliegen.
+func _side_paths() -> void:
+	var root_node := _node("Node3D", "Nebenwege", level)
+	var meadow := level.get_node("Wiese")
+	var packed := load(HEDGE) as PackedScene
+	var falter := level.get_node("Bluetenpfad/Falter")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5150
+	var butterfly := 2
+	for entry in SIDE_PATHS:
+		var name_str: String = entry[0]
+		var pts: Array = entry[1]
+		var node := _node("Node3D", name_str, root_node) as Node3D
+		# Waldboden unter dem ganzen Bereich (dunkles Laub), darauf der grasige Weg
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for q in pts:
+			lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
+			hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
+		lo -= Vector2(6, 6)
+		hi += Vector2(6, 6)
+		var floor_center := Vector3((lo.x + hi.x) * 0.5, -0.06, (lo.y + hi.y) * 0.5)
+		var floor_mesh := _node("MeshInstance3D", "Waldboden", node, floor_center) as MeshInstance3D
+		var plane := PlaneMesh.new()
+		plane.size = hi - lo
+		plane.material = load("res://assets/terrain/materials/grass_ground.tres")
+		floor_mesh.mesh = plane
+		_box_body("WaldbodenKollision", node, floor_center - Vector3(0, 0.5, 0), Vector3(plane.size.x, 1.0, plane.size.y))
+		# Weg aus organischen Grasflächen, eine je Abschnitt und eine an jeder Biegung
+		for i in pts.size() - 1:
+			var a: Vector2 = pts[i]
+			var c: Vector2 = pts[i + 1]
+			var mid := (a + c) * 0.5
+			var seg := c - a
+			var isl := _node("Node3D", "%sWeg%d" % [name_str, i], meadow, Vector3(mid.x, -0.01 * (i % 2), mid.y)) as Node3D
+			isl.rotation.y = atan2(seg.x, seg.y)
+			isl.set_script(load("res://scripts/swamp_island.gd"))
+			isl.set("half_size", Vector2(PATH_W * 0.5 - 0.5, seg.length() * 0.5))
+			isl.set("max_bulge", Vector4(0.5, 0.5, 0.6, 0.6))
+			isl.set("island_seed", 700 + i + butterfly * 10)
+			isl.set("dry", true)
+		for i in range(1, pts.size()):
+			var q: Vector2 = pts[i]
+			var last := i == pts.size() - 1
+			var corner := _node("Node3D", "%sBiegung%d" % [name_str, i], meadow, Vector3(q.x, -0.005, q.y)) as Node3D
+			corner.rotation.y = rng.randf() * TAU
+			corner.set_script(load("res://scripts/swamp_island.gd"))
+			var r := PATH_W * (0.62 if last else 0.38)
+			corner.set("half_size", Vector2(r, r))
+			corner.set("max_bulge", Vector4(0.5, 0.5, 0.5, 0.5))
+			corner.set("island_seed", 760 + i + butterfly * 10)
+			corner.set("dry", true)
+		# Unsichtbare Wände entlang beider Ränder, am Ende eine Querwand
+		var walls := _node("StaticBody3D", "Waende", node)
+		var half_w := PATH_W * 0.5 + 1.0
+		for side in [-1.0, 1.0]:
+			var line := _offset_line(pts, side * half_w)
+			for i in line.size() - 1:
+				var a: Vector2 = line[i]
+				var c: Vector2 = line[i + 1]
+				var seg := c - a
+				var mid := (a + c) * 0.5
+				_wall_shape(walls, "Wand%d_%d" % [int(side), i], Vector3(mid.x, 15, mid.y), Vector3(1.0, 40, seg.length() + 1.0), atan2(seg.x, seg.y))
+			# Dichter Dschungel dahinter
+			var outer := _offset_line(pts, side * (half_w + 2.6))
+			for i in outer.size() - 1:
+				var a: Vector2 = outer[i]
+				var c: Vector2 = outer[i + 1]
+				var steps := maxi(1, int((c - a).length() / 3.2))
+				for s in steps:
+					var q := a.lerp(c, (s + rng.randf()) / steps)
+					_hedge_at(node, packed, "Hecke%d" % _i, q + Vector2(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.6, 0.6)), rng)
+					_i += 1
+		var end_a: Vector2 = pts[pts.size() - 2]
+		var end_b: Vector2 = pts[pts.size() - 1]
+		var dir := (end_b - end_a).normalized()
+		var cap := end_b + dir * (PATH_W * 0.62 + 1.0)
+		_wall_shape(walls, "Ende", Vector3(cap.x, 15, cap.y), Vector3(2 * half_w + 2.0, 40, 1.0), atan2(dir.x, dir.y))
+		var cap_hedge := cap + dir * 2.6
+		_hedge_at(node, packed, "HeckeEnde", cap_hedge, rng)
+		_hedge_at(node, packed, "HeckeEnde2", cap_hedge + Vector2(dir.y, -dir.x) * 3.5, rng)
+		_hedge_at(node, packed, "HeckeEnde3", cap_hedge - Vector2(dir.y, -dir.x) * 3.5, rng)
+		# Bäume, die über den Weg ragen, Farn und Blüten am Rand
+		for i in range(1, pts.size()):
+			var q: Vector2 = pts[i]
+			var side := 1.0 if i % 2 == 0 else -1.0
+			var seg_dir := ((pts[i] as Vector2) - (pts[i - 1] as Vector2)).normalized()
+			var normal := Vector2(-seg_dir.y, seg_dir.x) * side
+			_deco([TREE_M, PALM, TREE_L][i % 3], node, Vector3(q.x + normal.x * (half_w + 0.8), 0, q.y + normal.y * (half_w + 0.8)),
+				rng.randf_range(6.0, 9.0), rng.randf() * TAU)
+			_deco([FERN, MONSTERA][i % 2], node, Vector3(q.x - normal.x * (half_w - 0.3), 0, q.y - normal.y * (half_w - 0.3)),
+				rng.randf_range(1.2, 1.8), rng.randf() * TAU)
+		# Blütenstauden für die Falter: an jeder Biegung am Wegrand
+		var anchors := PackedVector3Array()
+		var kinds := [HELICONIA, PARADISE, HELICONIA, PARADISE]
+		for i in range(1, pts.size()):
+			var q: Vector2 = pts[i]
+			var seg_dir := ((pts[i] as Vector2) - (pts[i - 1] as Vector2)).normalized()
+			var normal := Vector2(-seg_dir.y, seg_dir.x) * (1.0 if i % 2 == 1 else -1.0)
+			var spot := Vector3(q.x + normal.x * (PATH_W * 0.5 - 0.4), 0, q.y + normal.y * (PATH_W * 0.5 - 0.4))
+			_deco(kinds[(i - 1) % kinds.size()], node, spot, 1.6, rng.randf() * TAU)
+			for k in 2:
+				var off := Vector3(rng.randf_range(-0.9, 0.9), 0, rng.randf_range(-0.9, 0.9))
+				_deco(FLOWERS[(i + k) % 3], node, spot + off, rng.randf_range(0.5, 0.8), rng.randf() * TAU)
+			anchors.append(spot + Vector3(0, 1.6 * 0.85, 0))
+		for start in [1, 3]:
+			var bf := _node("Node3D", "Falter%d" % butterfly, falter, anchors[start]) as Node3D
+			bf.set_script(load("res://scripts/butterfly.gd"))
+			bf.set("butterfly_id", str(butterfly))
+			bf.set("anchors", anchors)
+			butterfly += 1
+		var tip: Vector2 = pts[pts.size() - 1]
+		_coin(node, Vector3(tip.x, 1.0, tip.y))
+
+
+## Polylinie um `dist` seitlich versetzt (Gehrung an den Ecken), x/z.
+func _offset_line(pts: Array, dist: float) -> Array:
+	var out := []
+	for i in pts.size():
+		var n_prev := Vector2.ZERO
+		var n_next := Vector2.ZERO
+		if i > 0:
+			var d := ((pts[i] as Vector2) - (pts[i - 1] as Vector2)).normalized()
+			n_prev = Vector2(-d.y, d.x)
+		if i < pts.size() - 1:
+			var d2 := ((pts[i + 1] as Vector2) - (pts[i] as Vector2)).normalized()
+			n_next = Vector2(-d2.y, d2.x)
+		var n := (n_prev + n_next).normalized() if i > 0 and i < pts.size() - 1 else (n_next if i == 0 else n_prev)
+		var ref := n_next if i < pts.size() - 1 else n_prev
+		out.append((pts[i] as Vector2) + n * dist / maxf(n.dot(ref), 0.5))
+	return out
+
+
+# ---------- Gruben ----------
+
+## Quer über den Blütenpfad fehlt je eine Kachelreihe. Die Ränder sind unregelmäßige
+## Grasböschungen, die Lücke ist 2,6 bis 3,2 m breit: mit Anlauf springen, wer hineinfällt,
+## verliert ein Leben.
+func _pits() -> void:
+	var pits := _node("Node3D", "Gruben", level)
+	var meadow := level.get_node("Wiese")
+	var earth := _mat(Color(0.22, 0.15, 0.09))
+	earth.roughness = 1.0
+	var dark := _mat(Color(0.07, 0.05, 0.035))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4711
+	var n := 0
+	for zc in PITS:
+		var z: float = zc
+		var pit := _node("Node3D", "Grube%d" % n, pits, Vector3(0, 0, z)) as Node3D
+		# Böschungen an beiden Kanten (über die Kachelkante hinaus in die Grube)
+		for k in 2:
+			var s := 1.0 if k == 0 else -1.0
+			var edge := _node("Node3D", "Grube%dRand%d" % [n, k], meadow, Vector3(0, -0.01, z + s * 1.85)) as Node3D
+			edge.set_script(load("res://scripts/swamp_island.gd"))
+			edge.set("half_size", Vector2(14.0, 0.35))
+			edge.set("max_bulge", Vector4(0.0, 0.0, 0.3 if k == 0 else 0.0, 0.0 if k == 0 else 0.3))
+			edge.set("island_seed", 900 + n * 2 + k)
+			edge.set("dry", true)
+		# Erdwände und Grund
+		for k in 2:
+			var s := 1.0 if k == 0 else -1.0
+			var wall := _box_body("Wand%d" % k, pit, Vector3(0, -3.2, s * 1.75), Vector3(30, 5.6, 0.5))
+			var wm := MeshInstance3D.new()
+			wm.name = "Mesh"
+			var bm := BoxMesh.new()
+			bm.size = Vector3(30, 5.6, 0.5)
+			bm.material = earth
+			wm.mesh = bm
+			_own(wm, wall)
+		var bottom := _node("MeshInstance3D", "Grund", pit, Vector3(0, -6.0, 0)) as MeshInstance3D
+		var bottom_mesh := BoxMesh.new()
+		bottom_mesh.size = Vector3(30, 0.4, 3.6)
+		bottom_mesh.material = dark
+		bottom.mesh = bottom_mesh
+		# ein paar Felsbrocken und Wurzelstämme unten, damit die Grube nicht leer aussieht
+		for k in 4:
+			_model(BOULDER, pit, "Brocken%d" % k, Vector3(rng.randf_range(-10, 10), -5.9, rng.randf_range(-0.8, 0.8)),
+				Vector3(rng.randf_range(1.0, 1.8), rng.randf_range(0.8, 1.4), 0), rng.randf() * TAU)
+		# Steine und Farn an den Rändern brechen die gerade Kante (außerhalb der Sprungbahn)
+		for k in 6:
+			var rx := rng.randf_range(3.0, 11.5) * (1.0 if k % 2 == 0 else -1.0)
+			var rz := (2.3 if k < 3 else -2.3) + rng.randf_range(-0.2, 0.4) * (1.0 if k < 3 else -1.0)
+			if k % 3 == 2:
+				_deco(FERN, pit, Vector3(rx, 0, rz), rng.randf_range(0.9, 1.4), rng.randf() * TAU)
+			else:
+				_model(BOULDER, pit, "Randstein%d" % k, Vector3(rx, -0.35, rz),
+					Vector3(rng.randf_range(0.9, 1.5), rng.randf_range(0.6, 0.9), 0), rng.randf() * TAU)
+		var kill := _area("res://scripts/kill_zone.gd", "KillZone", pit, Vector3(0, -3.0, 0), Vector3(30, 3.0, 3.6))
+		kill.name = "KillZone"
+		n += 1
+	_hint("HinweisGrube", pits, Vector3(0, 0, -100.0), "Eine Grube! Mit Anlauf (%s) hinüberspringen.", "jump")
+	_coin(pits, Vector3(0, 1.8, -130.0))
 
 
 # ---------- Figuren ----------
@@ -711,7 +1021,7 @@ func _cutscenes() -> void:
 		[[0.0, PRINCESS_POS + Vector3(2.4, 1.7, 3.6), pr], [17.0, PRINCESS_POS + Vector3(1.6, 1.55, 2.6), pr]],
 		[[".", 0.2, "say", ["Prinzessin", "Halt, Fremder! Du stehst mitten in meinem Blütengarten."]],
 		[".", 4.0, "say", ["Prinzessin", "Ich bin die Tochter des Häuptlings. Unser Dorf liegt hinter dem großen Baum."]],
-		[".", 8.0, "say", ["Prinzessin", "Früher tanzten hier hunderte blaue Falter. Jetzt sind nur noch ein paar übrig."]],
+		[".", 8.0, "say", ["Prinzessin", "Früher tanzten hier hunderte blaue Falter. Die letzten verstecken sich in den Seitenwegen links und rechts."]],
 		[".", 12.0, "say", ["Prinzessin", "Fang mir fünf, dann schenke ich dir etwas, das dich beschützt. Aber nicht rennen: anschleichen!"]]])
 
 	_cutscene(c, "PrinzessinSchild", 15.0,

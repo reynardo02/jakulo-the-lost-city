@@ -31,6 +31,7 @@ const RIM := 0.35        # so weit vor dem Rand beginnt die Rundung der Oberkant
 		island_seed = value
 		_rebuild()
 @export var solid: bool = true   ## aus = nur Kulisse (Schlammbank ohne Kollision)
+@export var dry: bool = false    ## an = trockene Erdböschung ohne nassen Schlamm (z. B. Grubenrand an Land)
 
 var _top_polygon := PackedVector2Array()
 var _top_area := 0.0
@@ -155,6 +156,8 @@ func _rebuild() -> void:
 	if not solid:
 		bank_material.set_shader_parameter("grass_amount", 0.0)
 		bank_material.set_shader_parameter("waterline", 0.1)
+	if dry:
+		bank_material.set_shader_parameter("waterline", -50.0)
 	mesh.surface_set_material(0, GRASS_MATERIAL if solid else bank_material)
 
 	var bank := SurfaceTool.new()
