@@ -26,8 +26,8 @@ const SNEAK_ANIMS := {
 const SNEAK_BLEND_TIME = 0.2      # Überblenden zwischen aufrecht und geduckt
 ## Sprinten (Taste "sprint": Alt, Controller L3): einmal drücken, gilt bis man stehen bleibt.
 const SPRINT_FACTOR = 1.55
-const SPRINT_ANIM = "Sprint"      # Meshy Run 2, Aktion 14
-const SPRINT_ANIM_RES = "res://assets/character/anims/run_2.res"
+const SPRINT_ANIM = "Sprint"
+const SPRINT_CLIP := &"Running"  # Originalanimation des Meshy-Spielermodells
 const AIR_CONTROL = 0.3
 
 # Sprung nach vorne: einmal SPRINGEN = kurzer Sprung (etwa 2/3 der Weite), ein zweites
@@ -283,11 +283,10 @@ func setup_sneak_animations() -> bool:
 			var node := AnimationNodeAnimation.new()
 			node.animation = "extra/" + state
 			machine.add_node(state, node)
-	if ResourceLoader.exists(SPRINT_ANIM_RES) and not machine.has_node(SPRINT_ANIM):
-		if not library.has_animation(SPRINT_ANIM):
-			library.add_animation(SPRINT_ANIM, load(SPRINT_ANIM_RES))
+	if anim_player.has_animation(SPRINT_CLIP) and not machine.has_node(SPRINT_ANIM):
+		anim_player.get_animation(SPRINT_CLIP).loop_mode = Animation.LOOP_LINEAR
 		var sprint_node := AnimationNodeAnimation.new()
-		sprint_node.animation = "extra/" + SPRINT_ANIM
+		sprint_node.animation = SPRINT_CLIP
 		machine.add_node(SPRINT_ANIM, sprint_node)
 		for other in ["Idle_9", "Walking", SNEAK_IDLE_ANIM, SNEAK_WALK_ANIM, "Jump_with_Arms_Open"]:
 			if not machine.has_node(other):

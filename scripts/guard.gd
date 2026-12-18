@@ -51,7 +51,7 @@ var detection := 0.0   # 0 .. 1
 
 var _anim: AnimationPlayer
 var _cone: MeshInstance3D
-var _cone_material: StandardMaterial3D
+var _cone_material: ShaderMaterial
 var _player: Node3D
 var _start := Vector3.ZERO
 var _base_yaw := 0.0
@@ -258,14 +258,14 @@ func _update_signs() -> void:
 	_mark.visible = detection > 0.05 or awareness in [Awareness.SEARCH, Awareness.CHASE]
 	_mark.text = "!" if awareness == Awareness.CHASE else "?"
 	_mark.modulate = Color(1.0, 0.9, 0.2).lerp(Color(1.0, 0.15, 0.1), detection)
-	_cone_material.albedo_color = Color(1.0, 0.9, 0.3, 0.16).lerp(Color(1.0, 0.1, 0.05, 0.4), detection)
+	_cone_material.set_shader_parameter("alert", detection)
 
 
 ## Sichtkegel als flacher Fächer knapp über dem Boden.
 func _build_cone() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var steps := 16
+	var steps := 48
 	var half := deg_to_rad(view_angle)
 	for i in steps:
 		var a0 := lerpf(-half, half, float(i) / steps)
@@ -273,11 +273,10 @@ func _build_cone() -> void:
 		st.add_vertex(Vector3.ZERO)
 		st.add_vertex(Vector3(sin(a1), 0.0, cos(a1)) * view_distance)
 		st.add_vertex(Vector3(sin(a0), 0.0, cos(a0)) * view_distance)
-	_cone_material = StandardMaterial3D.new()
-	_cone_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_cone_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_cone_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_cone_material.albedo_color = Color(1.0, 0.9, 0.3, 0.16)
+	_cone_material = ShaderMaterial.new()
+	_cone_material.shader = preload("res://assets/village/guard_cone.gdshader")
+	_cone_material.set_shader_parameter("radius", view_distance)
+	_cone_material.set_shader_parameter("edge_normal", Vector2(-cos(half), sin(half)))
 	_cone = MeshInstance3D.new()
 	_cone.mesh = st.commit()
 	_cone.material_override = _cone_material

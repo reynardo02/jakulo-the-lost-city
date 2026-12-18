@@ -41,15 +41,17 @@ func _run() -> void:
 
 	Input.action_press("move_forward")
 	Input.action_press("sprint")
-	for i in 20:
+	for i in 58:
 		await physics_frame
 	var tree := player.get_node("AnimationTree") as AnimationTree
 	var animator := tree.get_node(tree.anim_player) as AnimationPlayer
-	var clip := animator.get_animation("extra/Sprint")
+	var machine := tree.tree_root as AnimationNodeStateMachine
+	var sprint := machine.get_node(&"Sprint") as AnimationNodeAnimation
+	var clip := animator.get_animation(sprint.animation)
 	var playback := tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
 	var sprint_ok := playback.get_current_node() == &"Sprint" and is_equal_approx(player.velocity.length(), 7.75)
-	sprint_ok = sprint_ok and clip != null and clip.resource_name == "Run2" and clip.loop_mode == Animation.LOOP_LINEAR
-	print("Sprint mit Run 2 und 7,75 m/s: ", sprint_ok)
+	sprint_ok = sprint_ok and clip != null and sprint.animation == &"Running" and clip.loop_mode == Animation.LOOP_LINEAR
+	print("Sprint mit Meshy Running und 7,75 m/s: ", sprint_ok)
 	Input.action_release("move_forward")
 	Input.action_release("sprint")
 	# Schritte ausklingen lassen, bevor die Szene abgebaut wird.

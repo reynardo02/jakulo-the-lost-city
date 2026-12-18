@@ -255,6 +255,10 @@ func _path() -> void:
 	floor_node.set_script(load("res://scripts/grass_field.gd"))
 	floor_node.set("blades_per_m2", 20.0)
 	floor_node.set("random_seed", 2413)
+	floor_node.set("worn_paths", [Vector4(0, 113, -0.65, 103), Vector4(-0.65, 103, 0.55, 92), Vector4(0.55, 92, 0, 81)] as Array[Vector4])
+	floor_node.set("path_half_width", 0.85)
+	floor_node.set("path_opacity", 0.32)
+	floor_node.set("path_grass_retention", 0.32)
 	var z := GORGE_START + 3.5
 	while z < PATH_START + 6.0:
 		for x in [-6.0, -2.0, 2.0, 6.0]:

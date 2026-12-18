@@ -1,0 +1,210 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/nature/jungle/monstera.glb" id="monstera"]
+[ext_resource type="PackedScene" path="res://assets/nature/jungle/elephant_ear.glb" id="elephant_ear"]
+[ext_resource type="PackedScene" path="res://assets/nature/jungle/heliconia.glb" id="heliconia"]
+[ext_resource type="PackedScene" path="res://assets/nature/jungle/bamboo_cluster.glb" id="bamboo_cluster"]
+[ext_resource type="PackedScene" path="res://assets/nature/jungle/jungle_bush_dense.glb" id="jungle_bush_dense"]
+[ext_resource type="PackedScene" path="res://assets/nature/jungle/ground_leaves.glb" id="ground_leaves"]
+[ext_resource type="Script" path="res://scripts/strip_collision.gd" id="deco"]
+
+[node name="Pfadrand" type="Node3D"]
+script = ExtResource("deco")
+
+[node name="Abendlicht0" type="SpotLight3D" parent="."]
+position = Vector3(0.30000000000000004, 4.1, 103.4)
+rotation = Vector3(-1.06, 2.35619, 0)
+light_color = Color(1, 0.79, 0.49, 1)
+light_energy = 2.1
+light_specular = 0.25
+spot_range = 6.0
+spot_attenuation = 0.62
+spot_angle = 37
+spot_angle_attenuation = 1.4
+
+[node name="Abendlicht1" type="SpotLight3D" parent="."]
+position = Vector3(2.8, 4.1, 96.4)
+rotation = Vector3(-1.06, 2.35619, 0)
+light_color = Color(1, 0.79, 0.49, 1)
+light_energy = 2.6
+light_specular = 0.25
+spot_range = 6.5
+spot_attenuation = 0.62
+spot_angle = 37
+spot_angle_attenuation = 1.4
+
+[node name="Abendlicht2" type="SpotLight3D" parent="."]
+position = Vector3(0.5, 4.1, 86.4)
+rotation = Vector3(-1.06, 2.35619, 0)
+light_color = Color(1, 0.79, 0.49, 1)
+light_energy = 2.2
+light_specular = 0.25
+spot_range = 7
+spot_attenuation = 0.62
+spot_angle = 37
+spot_angle_attenuation = 1.4
+
+[node name="bamboo_cluster_0" parent="." instance=ExtResource("bamboo_cluster")]
+position = Vector3(4.2, -0.04, 103)
+rotation = Vector3(0, 2, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="jungle_bush_dense_1" parent="." instance=ExtResource("jungle_bush_dense")]
+position = Vector3(3.8, -0.04, 103)
+rotation = Vector3(0, 1, 0)
+scale = Vector3(1.22, 1.22, 1.22)
+
+[node name="monstera_2" parent="." instance=ExtResource("monstera")]
+position = Vector3(2.75, -0.04, 104)
+rotation = Vector3(0, 0.6, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="heliconia_3" parent="." instance=ExtResource("heliconia")]
+position = Vector3(2.26, -0.04, 103.1)
+rotation = Vector3(0, 0.7, 0)
+scale = Vector3(0.87, 0.87, 0.87)
+
+[node name="ground_leaves_4" parent="." instance=ExtResource("ground_leaves")]
+position = Vector3(1.82, -0.04, 104)
+rotation = Vector3(0, 1.7, 0)
+scale = Vector3(0.87, 0.87, 0.87)
+
+[node name="jungle_bush_dense_5" parent="." instance=ExtResource("jungle_bush_dense")]
+position = Vector3(-3.9, -0.04, 105)
+rotation = Vector3(0, 0.3, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="elephant_ear_6" parent="." instance=ExtResource("elephant_ear")]
+position = Vector3(-3, -0.04, 104.8)
+rotation = Vector3(0, 1.1, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="heliconia_7" parent="." instance=ExtResource("heliconia")]
+position = Vector3(-2.36, -0.04, 105.5)
+rotation = Vector3(0, 2.4, 0)
+scale = Vector3(0.74, 0.74, 0.74)
+
+[node name="ground_leaves_8" parent="." instance=ExtResource("ground_leaves")]
+position = Vector3(-1.9, -0.04, 105.8)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.85, 0.85, 0.85)
+
+[node name="bamboo_cluster_9" parent="." instance=ExtResource("bamboo_cluster")]
+position = Vector3(-3.35, -0.04, 98.8)
+rotation = Vector3(0, 1.7, 0)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="monstera_10" parent="." instance=ExtResource("monstera")]
+position = Vector3(-2.72, -0.04, 99.1)
+rotation = Vector3(0, 1.4, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="jungle_bush_dense_11" parent="." instance=ExtResource("jungle_bush_dense")]
+position = Vector3(-3.4, -0.04, 97.3)
+rotation = Vector3(0, 2, 0)
+scale = Vector3(0.96, 0.96, 0.96)
+
+[node name="heliconia_12" parent="." instance=ExtResource("heliconia")]
+position = Vector3(-2.21, -0.04, 98.7)
+rotation = Vector3(0, 1.6, 0)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="ground_leaves_13" parent="." instance=ExtResource("ground_leaves")]
+position = Vector3(-1.72, -0.04, 98.3)
+rotation = Vector3(0, 2.5, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="elephant_ear_14" parent="." instance=ExtResource("elephant_ear")]
+position = Vector3(3.04, -0.04, 97)
+rotation = Vector3(0, -0.6, 0)
+scale = Vector3(0.91, 0.91, 0.91)
+
+[node name="jungle_bush_dense_15" parent="." instance=ExtResource("jungle_bush_dense")]
+position = Vector3(3.85, -0.04, 98)
+rotation = Vector3(0, 0.85, 0)
+scale = Vector3(1.16, 1.16, 1.16)
+
+[node name="ground_leaves_16" parent="." instance=ExtResource("ground_leaves")]
+position = Vector3(2.18, -0.04, 98.6)
+rotation = Vector3(0, 2.1, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="heliconia_17" parent="." instance=ExtResource("heliconia")]
+position = Vector3(2.51, -0.04, 97.5)
+rotation = Vector3(0, 0.2, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="jungle_bush_dense_18" parent="." instance=ExtResource("jungle_bush_dense")]
+position = Vector3(-3.4, -0.04, 92)
+rotation = Vector3(0, 1, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="elephant_ear_19" parent="." instance=ExtResource("elephant_ear")]
+position = Vector3(-2.71, -0.04, 91)
+rotation = Vector3(0, 0.8, 0)
+scale = Vector3(0.76, 0.76, 0.76)
+
+[node name="ground_leaves_20" parent="." instance=ExtResource("ground_leaves")]
+position = Vector3(-1.44, -0.04, 91)
+rotation = Vector3(0, 1, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="bamboo_cluster_21" parent="." instance=ExtResource("bamboo_cluster")]
+position = Vector3(3.5, -0.04, 90)
+rotation = Vector3(0, 1.1, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="jungle_bush_dense_22" parent="." instance=ExtResource("jungle_bush_dense")]
+position = Vector3(3.5, -0.04, 90)
+rotation = Vector3(0, 3, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="monstera_23" parent="." instance=ExtResource("monstera")]
+position = Vector3(2.76, -0.04, 90)
+rotation = Vector3(0, 2.8, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="heliconia_24" parent="." instance=ExtResource("heliconia")]
+position = Vector3(2.16, -0.04, 89.7)
+rotation = Vector3(0, 0.5, 0)
+scale = Vector3(0.69, 0.69, 0.69)
+
+[node name="jungle_bush_dense_25" parent="." instance=ExtResource("jungle_bush_dense")]
+position = Vector3(-3.8, -0.04, 86)
+rotation = Vector3(0, 2.8, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="monstera_26" parent="." instance=ExtResource("monstera")]
+position = Vector3(-2.5, -0.04, 86)
+rotation = Vector3(0, 1.8, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="heliconia_27" parent="." instance=ExtResource("heliconia")]
+position = Vector3(-2, -0.04, 86.6)
+rotation = Vector3(0, 2.7, 0)
+scale = Vector3(0.81, 0.81, 0.81)
+
+[node name="ground_leaves_28" parent="." instance=ExtResource("ground_leaves")]
+position = Vector3(-1.61, -0.04, 86.2)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="jungle_bush_dense_29" parent="." instance=ExtResource("jungle_bush_dense")]
+position = Vector3(3.7, -0.04, 85)
+rotation = Vector3(0, 0.8, 0)
+scale = Vector3(0.93, 0.93, 0.93)
+
+[node name="elephant_ear_30" parent="." instance=ExtResource("elephant_ear")]
+position = Vector3(3.2, -0.04, 84)
+rotation = Vector3(0, 1.7, 0)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="jungle_bush_dense_31" parent="." instance=ExtResource("jungle_bush_dense")]
+position = Vector3(3.62, -0.04, 109)
+rotation = Vector3(0, 2.2, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="monstera_32" parent="." instance=ExtResource("monstera")]
+position = Vector3(-3.01, -0.04, 109)
+rotation = Vector3(0, 0.4, 0)
+scale = Vector3(0.9, 0.9, 0.9)
