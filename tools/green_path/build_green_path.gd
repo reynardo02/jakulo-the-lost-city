@@ -62,8 +62,10 @@ const VINE_LEFT := Vector3(-1.8, 8.0, -60.0)  # zweite Liane: vom Felsen zu Inse
 const PRINCESS_POS := Vector3(0, 0, -150)
 ## Nebenwege im Blütenpfad (Mittellinie in x/z, Breite PATH_W). Dort sitzen je zwei Falter.
 const SIDE_PATHS := [
-	["NebenwegLinks", [Vector2(-13.0, -116.0), Vector2(-18.0, -113.0), Vector2(-24.5, -116.5), Vector2(-27.5, -124.0), Vector2(-24.0, -131.5)]],
-	["NebenwegRechts", [Vector2(13.0, -141.0), Vector2(18.0, -144.0), Vector2(24.0, -140.0), Vector2(29.5, -143.5), Vector2(29.0, -152.0)]],
+	# erster Abschnitt geht gerade (quer) aus dem Hauptweg heraus, damit die Wände dicht an
+	# die Seitenwand anschließen
+	["NebenwegLinks", [Vector2(-12.5, -116.0), Vector2(-17.0, -116.0), Vector2(-21.0, -113.5), Vector2(-25.5, -117.0), Vector2(-27.5, -124.0), Vector2(-24.0, -131.5)]],
+	["NebenwegRechts", [Vector2(12.5, -141.0), Vector2(17.0, -141.0), Vector2(21.0, -144.0), Vector2(25.0, -140.0), Vector2(29.5, -143.5), Vector2(29.0, -152.0)]],
 ]
 const PATH_W := 4.6
 ## Gruben quer über den Blütenpfad: Mitte der fehlenden Kachelreihe (Kachel 4 m, Lücke ~2,6 m).
@@ -306,10 +308,11 @@ func _bounds() -> void:
 				cuts.append(gap)
 		cuts.sort_custom(func(a, b): return a.y > b.y)
 		for gap in cuts:
-			_wall_shape(g, "Seite%d" % n, Vector3(side * (HALF + 1.0), 15, (from + gap.y + PATH_W * 0.5) * 0.5),
-				Vector3(2, 40, from - (gap.y + PATH_W * 0.5)))
+			var gh := PATH_W * 0.5 + 0.5   # = Innenseite der Nebenweg-Wände
+			_wall_shape(g, "Seite%d" % n, Vector3(side * (HALF + 1.0), 15, (from + gap.y + gh) * 0.5),
+				Vector3(2, 40, from - (gap.y + gh)))
 			n += 1
-			from = gap.y - PATH_W * 0.5
+			from = gap.y - gh
 		_wall_shape(g, "Seite%d" % n, Vector3(side * (HALF + 1.0), 15, (from + END_Z) * 0.5), Vector3(2, 40, from - END_Z))
 		n += 1
 	# Hinten und vorn genau an der Kachelkante, sonst fällt man in die Lücke zur Hecke und steckt fest
@@ -755,10 +758,13 @@ func _blossom_path() -> void:
 	# Ein Falter am Hauptweg (er fliegt nur zwischen den Blüten am Weg hin und her),
 	# die anderen vier sitzen in den Nebenwegen (_side_paths).
 	var falter := _node("Node3D", "Falter", b)
-	var f := _node("Node3D", "Falter1", falter, _flower_spots[1]) as Node3D
+	# Paul (18.12.): der fünfte Falter sitzt nahe bei der Prinzessin und fliegt nur zwischen
+	# den Blüten vor ihr hin und her (zwischen zweiter und dritter Grube)
+	var near_princess := PackedVector3Array([_flower_spots[4], _flower_spots[5], _flower_spots[6], _flower_spots[7]])
+	var f := _node("Node3D", "Falter1", falter, _flower_spots[7]) as Node3D
 	f.set_script(load("res://scripts/butterfly.gd"))
 	f.set("butterfly_id", "1")
-	f.set("anchors", _flower_spots)
+	f.set("anchors", near_princess)
 	_hint("HinweisFalter", b, Vector3(0, 0, -112),
 		"Blaue Falter! Sie fliegen auf, wenn man rennt oder springt.\nGeduckt (%s) anschleichen und mit BENUTZEN fangen.\nDie meisten verstecken sich in den Nebenwegen.", "crouch")
 	_coin(b, Vector3(-7.0, 1.0, -150))
@@ -838,7 +844,7 @@ func _side_paths() -> void:
 				_wall_shape(walls, "Wand%d_%d" % [int(side), i], Vector3(mid.x, 15, mid.y), Vector3(1.0, 40, seg.length() + 1.0), atan2(seg.x, seg.y))
 			# Dichter Dschungel dahinter
 			for row in 2:
-				var outer := _offset_line(pts, side * (half_w + 2.6 + row * 3.0))
+				var outer := _offset_line(pts, side * (half_w + 4.3 + row * 3.0))   # Würfel ragen bis 3,8 m
 				for i in outer.size() - 1:
 					var a: Vector2 = outer[i]
 					var c: Vector2 = outer[i + 1]

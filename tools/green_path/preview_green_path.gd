@@ -13,7 +13,7 @@ const SHOTS := [
 	["07_prinzessin", Vector3(0.6, 1.5, -146.6), Vector3(0.0, 1.2, -150.0)],
 	["08_portal", Vector3(-2.0, 2.5, -140.0), Vector3(0.0, 2.0, -166.0)],
 	["09_grube", Vector3(1.0, 2.0, -100.0), Vector3(0.0, -0.5, -110.0)],
-	["10_nebenweg_links", Vector3(-9.0, 2.0, -116.5), Vector3(-20.0, 0.6, -114.0)],
+	["10_nebenweg_links", Vector3(-6.0, 2.0, -116.0), Vector3(-18.0, 0.6, -116.0)],
 	["11_nebenweg_rechts", Vector3(14.5, 1.9, -141.5), Vector3(24.0, 0.8, -140.0)],
 	["12_seeufer", Vector3(6.0, 3.0, -20.0), Vector3(-10.0, 0.0, -40.0)],
 	["13_nebenweg_innen", Vector3(-24.0, 1.8, -116.0), Vector3(-27.0, 0.6, -126.0)],
@@ -22,7 +22,7 @@ const SHOTS := [
 	["16_rand_see", Vector3(-4.0, 2.0, -30.0), Vector3(-16.0, 2.5, -22.0)],
 	["17_grube_seite", Vector3(6.0, 1.3, -126.8), Vector3(1.0, -2.8, -130.0)],
 	["19_grube_oben", Vector3(-2.0, 2.4, -103.0), Vector3(1.0, -2.5, -107.5)],
-	["20_falter", Vector3(7.2, 1.9, -116.6), Vector3(6.07, 1.55, -117.9)],
+	["20_falter", Vector3(6.2, 1.9, -144.6), Vector3(5.0, 1.55, -146.0)],
 	["18_nebenweg_ende", Vector3(-26.5, 1.8, -120.0), Vector3(-23.0, 1.2, -134.0)],
 ]
 
