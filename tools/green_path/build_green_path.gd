@@ -54,10 +54,11 @@ const ISLAND_A := Vector3(0, 0, -45)
 const LOG_Z := -52.0
 const STONE_LOG := Vector2(5.0, -56.0)      # Stein nach dem Treibholz, Absprung zur Liane
 const VINE := Vector3(5.0, 8.0, -61.5)
-const ISLAND_B := Vector3(3.0, 0, -70)
+const ISLAND_B := Vector3(2.0, 0, -70)
 const LAST_STRETCH := [["stone", Vector2(0.5, -77.0)], ["pad", Vector2(-1.5, -81.0)],
 	["stone", Vector2(0.0, -85.0)], ["pad", Vector2(1.5, -89.0)]]
-const BARO_ROCK := Vector3(-6.0, 0, -58.0)  # Felsen, über den nur Baro springt (Oberkante 1,5)
+const BARO_ROCK := Vector3(-2.0, 0, -54.6)  # Felsen links, Baro springt drauf; Oberkante 0,2, begehbar
+const VINE_LEFT := Vector3(-1.8, 8.0, -60.0)  # zweite Liane: vom Felsen zu Insel B
 const PRINCESS_POS := Vector3(0, 0, -150)
 ## Nebenwege im Blütenpfad (Mittellinie in x/z, Breite PATH_W). Dort sitzen je zwei Falter.
 const SIDE_PATHS := [
@@ -469,7 +470,7 @@ func _ground() -> void:
 			n += 1
 	# Inseln im See
 	_island(g, "InselA", ISLAND_A, Vector2(3.5, 4.0), Vector4(0.8, 0.8, 0.4, 0.4), 21)
-	_island(g, "InselB", ISLAND_B, Vector2(3.5, 3.5), Vector4(0.8, 0.8, 0.4, 0.4), 22)
+	_island(g, "InselB", ISLAND_B, Vector2(4.5, 3.5), Vector4(0.8, 0.8, 0.4, 0.4), 22)
 	# Gegenüber: Ufer und Blütenwiese z -92 .. -174 (eigene Gruppe mit vielen Blumen)
 	var meadow := _node("Node3D", "Wiese", level)
 	meadow.set_script(load("res://scripts/grass_field.gd"))
@@ -583,7 +584,8 @@ func _lake() -> void:
 	var ranke := _scene(VINE_MODEL, "Ranke", vine)
 	ranke.transform = Transform3D(Basis.from_scale(Vector3(1, 3.25, 1)), Vector3(0.00172, -6.5, -0.002062))
 	var tree := _node("Node3D", "LianenBaum", parcours, Vector3(VINE.x - 7.5, -1, VINE.z)) as Node3D
-	tree.transform = Transform3D(Basis(Vector3.UP, 0.8).orthonormalized(), Vector3(VINE.x - 7.5, -1, VINE.z))
+	# Stamm links neben beiden Lianen (die Krone reicht über beide)
+	tree.transform = Transform3D(Basis(Vector3.UP, 0.8).orthonormalized(), Vector3(-5.5, -1, VINE.z - 1.0))
 	var mangrove := _scene(MANGROVE, "Model", tree)
 	mangrove.transform = Transform3D(Basis.from_scale(Vector3.ONE * 7.832035), Vector3(0.10831756, 5.718404, -0.04134488))
 	_coin(parcours, VINE + Vector3(0, -5.0, -2.5))
@@ -598,8 +600,23 @@ func _lake() -> void:
 		n += 1
 	_coin(parcours, Vector3(0.0, 1.0, -85.0))
 
-	# Baros Felsen: zu weit weg für Menschen, ein Puma schafft es
-	_model(BOULDER, parcours, "BarosFelsen", BARO_ROCK + Vector3(0, -2.0, 0), Vector3(3.2, 3.5, 3.0), 0.7)
+	# Baros Felsen links: auch der Spieler kann darauf (weiter Sprung von Insel A oder vom
+	# Treibholz), von dort geht es mit der linken Liane zu Insel B.
+	var rock := _node("StaticBody3D", "BarosFelsen", parcours, BARO_ROCK + Vector3(0, -1.3, 0)) as StaticBody3D
+	var rock_shape := CollisionShape3D.new()
+	rock_shape.name = "Shape"
+	var rock_cyl := CylinderShape3D.new()
+	rock_cyl.radius = 1.35
+	rock_cyl.height = 3.0
+	rock_shape.shape = rock_cyl
+	_own(rock_shape, rock)
+	_model(BOULDER, rock, "Model", Vector3(0, -1.3, 0), Vector3(3.1, 2.6, 2.9), 0.7)
+	var vine_l := _node("Node3D", "LianeLinks", parcours, VINE_LEFT) as Node3D
+	vine_l.set_script(load("res://scripts/vine.gd"))
+	vine_l.set("length", 6.5)
+	var ranke_l := _scene(VINE_MODEL, "Ranke", vine_l)
+	ranke_l.transform = Transform3D(Basis.from_scale(Vector3(1, 3.25, 1)), Vector3(0.00172, -6.5, -0.002062))
+	_coin(parcours, BARO_ROCK + Vector3(0, 1.2, 0))
 
 	_hint("HinweisSee", lake, Vector3(0, 0, LAKE_START + 3.0),
 		"Graue Steine tragen. Seerosen sinken, wenn man stehen bleibt.\nIm Laufen zweimal %s: weiter Sprung.", "jump")
@@ -1053,7 +1070,7 @@ func _baro() -> void:
 		_node("Marker3D", "P%d" % k, a, Vector3(p.x, WY + 0.1, p.y))
 		k += 1
 	var b := _node("Node3D", "ZurInselB", routes)
-	_node("Marker3D", "P0", b, BARO_ROCK + Vector3(0, 1.5, 0))
+	_node("Marker3D", "P0", b, BARO_ROCK + Vector3(0, 0.2, 0))
 	var c := _node("Node3D", "ZumUfer", routes)
 	k = 0
 	for entry in LAST_STRETCH:

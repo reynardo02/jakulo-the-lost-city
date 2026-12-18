@@ -119,6 +119,77 @@ func _run() -> void:
 	await _skip(bye)
 	_check(not baro.visible, "Baro ist vorausgelaufen")
 
+	# Linker Weg: weiter Sprung von Insel A auf Baros Felsen, mit der linken Liane zu Insel B
+	var kills := scene.find_children("KillZone*", "Area3D", true, false)
+	for kz in kills:
+		kz.set_deferred("monitoring", false)
+	player.global_position = Vector3(-2.0, 0.3, -45.5)
+	player.velocity = Vector3.ZERO
+	await _frames(20)
+	Input.action_press("move_forward")
+	var step := 0
+	for k in 300:
+		await physics_frame
+		if step == 0 and player.global_position.z < -48.8:
+			Input.action_press("jump")
+			step = 1
+		elif step >= 1 and step < 6:
+			step += 1
+			if step == 3:
+				Input.action_release("jump")
+			if step == 5:
+				Input.action_press("jump")
+		elif step == 6:
+			Input.action_release("jump")
+			step = 7
+		elif step == 7 and player.is_on_floor():
+			break
+	Input.action_release("move_forward")
+	_check(player.global_position.y > 0.1 and player.global_position.z < -53.0, "weiter Sprung von Insel A auf Baros Felsen (%s)" % player.global_position)
+	var vine_l := scene.get_node("See/Parcours/LianeLinks")
+	player.global_position = Vector3(-2.0, 0.5, -54.0)
+	player.velocity = Vector3.ZERO
+	await _frames(20)
+	Input.action_press("move_forward")
+	var v_jumped := false
+	var v_grabbed := false
+	var v_released := false
+	var prev_av := 0.0
+	for k in 600:
+		await physics_frame
+		if not v_jumped and player.global_position.z < -55.8:
+			Input.action_press("jump")
+			v_jumped = true
+		elif v_jumped and not v_grabbed:
+			Input.action_release("jump")
+		if vine_l.get("has_player"):
+			v_grabbed = true
+		if v_grabbed and not v_released:
+			var av: float = vine_l.get("angular_velocity")
+			if prev_av != 0.0 and signf(av) != signf(prev_av) and k > 30:
+				Input.action_press("jump")
+				v_released = true
+			prev_av = av
+		elif v_released:
+			Input.action_release("jump")
+			if player.is_on_floor():
+				break
+	Input.action_release("move_forward")
+	Input.action_release("jump")
+	_check(v_grabbed and v_released and player.global_position.y > -0.2 and player.global_position.z < -65.0,
+		"linke Liane: vom Felsen auf Insel B (%s)" % player.global_position)
+	for kz in kills:
+		kz.set_deferred("monitoring", true)
+	await _frames(2)
+
+	# Falter sind zu sehen: Flügel liegen beim Falter, nicht irgendwo im Level
+	for f in scene.get_node("Bluetenpfad/Falter").get_children():
+		var near := true
+		for m in f.find_children("*", "MeshInstance3D", true, false):
+			if (m as MeshInstance3D).global_position.distance_to((f as Node3D).global_position) > 0.5:
+				near = false
+		_check(near and f.find_children("*", "MeshInstance3D", true, false).size() >= 3, "%s: Körper und Flügel am Falter" % f.name)
+
 	# Falter: Rennen scheucht auf, Anschleichen und BENUTZEN fängt
 	var falter := scene.get_node("Bluetenpfad/Falter/Falter2") as Node3D
 	var spot := falter.global_position

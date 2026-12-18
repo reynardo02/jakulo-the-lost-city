@@ -91,12 +91,15 @@ func _build_model() -> bool:
 	add_child(_wing_r)
 	for pair in [[wl, _wing_l], [wr, _wing_r]]:
 		var wing: Node3D = pair[0]
-		var xf := wing.global_transform if wing.is_inside_tree() else wing.transform
+		# Lage relativ zum Falter (nicht global, sonst käme die Weltposition doppelt dazu)
+		var xf := model.transform * wing.transform
+		if wing.get_parent() != model and wing.is_inside_tree():
+			xf = global_transform.affine_inverse() * wing.global_transform
 		wing.get_parent().remove_child(wing)
 		(pair[1] as Node3D).add_child(wing)
 		wing.transform = xf
 	_flap_sign = -1.0
-	scale = Vector3.ONE * 1.5
+	scale = Vector3.ONE * 2.2   # 40 cm Spannweite: im Gras gut zu sehen
 	return true
 
 
