@@ -30,6 +30,9 @@ func _run() -> void:
 	_check(state.has_note("jaguar"), "Notiz aus Level 1 steht schon im Buch")
 
 	var scene: Node3D = load("res://scenes/green_path.tscn").instantiate()
+	var open_ev := InputEventAction.new()
+	open_ev.action = "open_book"
+	open_ev.pressed = true
 	root.add_child(scene)
 	current_scene = scene
 	var player := scene.get_node("Player") as CharacterBody3D
@@ -38,6 +41,10 @@ func _run() -> void:
 	var model := ruin.get_node("old_book") as Node3D
 	for i in 3:
 		await physics_frame
+	Input.parse_input_event(open_ev)
+	for i in 3:
+		await process_frame
+	_check(not book_ui.is_open, "B öffnet das Buch vor dem Fund nicht")
 	_check(ruin.global_position.z > -5.0, "Buch liegt vor Baros Auslöser (z %.1f)" % ruin.global_position.z)
 
 	player.global_position = ruin.global_position + Vector3(1.2, 0.3, 0)
@@ -56,6 +63,15 @@ func _run() -> void:
 		await process_frame
 	_check(state.has_flag("book_read"), "Schließen setzt book_read")
 	_check(not model.visible, "Buchmodell verschwindet nach dem Lesen")
+	var release := InputEventAction.new()
+	release.action = "open_book"
+	Input.parse_input_event(release)
+	await process_frame
+	Input.parse_input_event(open_ev)
+	for i in 3:
+		await process_frame
+	_check(book_ui.is_open, "Nach dem Fund öffnet B das Buch")
+	book_ui.close()
 
 	print("FERTIG: " + ("FEHLER" if _failed else "alles ok"))
 	quit(1 if _failed else 0)

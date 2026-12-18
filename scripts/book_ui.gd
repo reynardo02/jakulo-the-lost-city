@@ -97,7 +97,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("move_right") or event.is_action_pressed("book_next"):
 			_tabs.current_tab = wrapi(_tabs.current_tab + 1, 0, _tabs.get_tab_count())
 	elif event.is_action_pressed("open_book") and GameState.current_level_index() >= 0 \
-			and not get_tree().paused:
+			and GameState.has_flag("book_found") and not get_tree().paused:
+		# Erst nach dem Fund im Grünen Pfad (scripts/book_interaction.gd)
 		open()
 		get_viewport().set_input_as_handled()
 
