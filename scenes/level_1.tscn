@@ -58,6 +58,7 @@
 [ext_resource type="PackedScene" path="res://scenes/book_interaction.tscn" id="62_book"]
 [ext_resource type="PackedScene" path="res://scenes/level_1_beach.tscn" id="90_beach"]
 [ext_resource type="PackedScene" path="res://scenes/level1/jaguar_wilds.tscn" id="91_jaguar"]
+[ext_resource type="Script" path="res://scripts/water_banks.gd" id="water_banks"]
 [ext_resource type="Script" uid="uid://cickteinopf72" path="res://scripts/jungle_ambience.gd" id="polish_ambience"]
 [ext_resource type="PackedScene" path="res://scenes/dressing/level_1.tscn" id="polish_dressing"]
 [ext_resource type="Script" path="res://scripts/meshy_pit.gd" id="meshy_pit"]
@@ -1675,6 +1676,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, -121)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, -115)
 
 [node name="water" type="Node" parent="Umgebung" unique_id=1226647722]
+script = ExtResource("water_banks")
 
 [node name="Meshy_AI_Sapphire_Water_Block_1025143846_texture" parent="Umgebung/water" unique_id=1641988947 instance=ExtResource("17_1s4pk")]
 transform = Transform3D(1.21, 0, 0, 0, 1, 0, 0, 0, 1.21, -4, -1, -84)

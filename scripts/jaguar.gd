@@ -15,15 +15,15 @@ enum State { ROAM, STALK, CROUCH, LEAP, RECOVER, LEAVE }
 ## Aus dieser Entfernung springt er.
 @export var pounce_range: float = 8.5
 @export var min_pounce_range: float = 3.0
-@export var roam_speed: float = 2.0
-@export var stalk_speed: float = 3.6
+@export var roam_speed: float = 2.5
+@export var stalk_speed: float = 4.8
 ## Warnzeit vor dem Sprung (s): so lange duckt er sich und knurrt.
-@export var crouch_time: float = 0.75
+@export var crouch_time: float = 0.65
 ## Flugzeit des Sprungs (s).
-@export var leap_time: float = 0.5
+@export var leap_time: float = 0.42
 ## Er springt etwas über die Stelle hinaus, an der der Spieler stand.
 @export var overshoot: float = 1.5
-@export var recover_time: float = 1.1
+@export var recover_time: float = 0.9
 @export var hit_radius: float = 1.5
 @export var knockback_force: float = 5.0
 ## Nach so vielen verfehlten Sprüngen gibt er auf (0 = nie).
@@ -341,7 +341,7 @@ func _animate(_delta: float) -> void:
 			if speed > 0.1:
 				next = "Walk"
 				# Walk ist für 1,6 m/s gemacht: schneller laufen = schneller abspielen.
-				_anim.speed_scale = clampf(speed / 1.6, 0.6, 2.4)
+				_anim.speed_scale = clampf(speed / 1.6, 0.6, 3.0)
 		State.CROUCH:
 			next = "Crouch"
 			blend = 0.15

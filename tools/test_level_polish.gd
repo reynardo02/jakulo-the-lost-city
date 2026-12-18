@@ -59,6 +59,18 @@ func _run() -> void:
 	arena.add_child(guard)
 	await frames(40)
 	check(guard.detection == 0.0, "Guard cannot hear a stationary player behind it")
+	player.global_position = Vector3(0, 0.1, 12)
+	player.is_sneaking = true
+	check(guard._notice_rate() > 0.0, "Guard sees a sneaking player at 12 m")
+	player.global_position.z = 8.0
+	var sneak_rate: float = guard._notice_rate()
+	check(sneak_rate >= 0.5, "Guard spots an exposed sneaking player at 8 m within two seconds")
+	player.hiding_zones += 1
+	check(guard._notice_rate() == 0.0, "Tall grass still hides a sneaking player")
+	player.hiding_zones -= 1
+	player.is_sneaking = false
+	check(guard._notice_rate() > sneak_rate, "Sneaking still delays detection")
+	player.global_position = Vector3(0, 0.1, -3)
 	guard.hear_noise(player.global_position, 8.0)
 	await frames(2)
 	check(guard.awareness == guard.Awareness.INVESTIGATE, "Noise prompts investigation")
