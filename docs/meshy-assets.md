@@ -601,3 +601,12 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
 - Puma (Baro) ohne Meshy-Rig: `tools/blender/rig_jaguar.py` auf das Puma-Modell → `assets/animals/puma.glb` (Crouch, Idle, Leap, Recover, Walk) und `blender/puma_rig.blend`.
 - Schild: `assets/props/shield.glb` (~26 000 Dreiecke), Spieler trägt es über `scripts/shield_block.gd`.
 - Prompts (Kurzform): Puma "A lean muscular jungle puma, plain tawny sandy-brown fur ..."; Prinzessin "Original fantasy character: young jungle princess ..."; Schild "Round handheld tribal jungle shield ...". Rohdaten nicht im Repo.
+
+## Grüner Pfad: blauer Falter, Grubenwand (verworfen)
+
+- 2026-12-18, Meshy CLI 0.4.0. Guthaben vorher 732, danach 682.
+- Grubenwand-Vorschau `01a2893c-aee5-7627-bbef-13285287deee` (20 Credits), nicht verwendet: Paul wollte doch die Falter mit Meshy. Prompt: "Realistic jungle pit wall section, long vertical earthen cliff face ...".
+- Falter: Vorschau `01a2893f-229f-7398-bfb5-0fef01339e9c` (20), Refine `01a2894d-9468-7057-b881-1b1b7e16059d` (10, 2k, PBR).
+  - Prompt: Realistic blue morpho butterfly with wings fully spread flat, top view symmetric, iridescent bright metallic blue wings with black edges and small white spots, thin dark body and antennae, photorealistic, game asset, single insect, no base
+  - Texturprompt: Blue morpho butterfly: iridescent bright metallic electric blue wings, thick black borders along the outer wing edges with small white spots, dark brown underside, thin black body and antennae
+- Nachbearbeitung: `blender -b -P tools/blender/split_butterfly.py -- <refine.glb> assets/animals/blue_butterfly.glb 0.18 6000` (Flügel waagrecht, Kopf +z, 18 cm Spannweite, 6000 Dreiecke, Objekte Body/WingL/WingR mit Scharnier auf der Körperachse, Textur 1024). `scripts/butterfly.gd` hängt die Flügel an Scharniere und lässt sie nach oben schlagen. Nahaufnahme: tools/green_path/preview_butterfly.gd.

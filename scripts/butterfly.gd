@@ -11,6 +11,8 @@ const ITEM := "butterfly"
 const GOAL := 5
 const WING_COLOR := Color(0.12, 0.45, 1.0)
 const SPEED_LIMIT := 3.2   # m/s: schneller als Schleichen gilt als Rennen
+## Meshy-Modell (tools/blender/split_butterfly.py): Body, WingL, WingR, Kopf nach +z
+const MODEL := "res://assets/animals/blue_butterfly.glb"
 
 @export var butterfly_id: String = "1"
 @export var anchors: PackedVector3Array = PackedVector3Array()
@@ -28,6 +30,7 @@ var _from := Vector3.ZERO
 var _to := Vector3.ZERO
 var _wing_l: Node3D
 var _wing_r: Node3D
+var _flap_sign := 1.0   # Meshy-Flügel schlagen nach oben, die alten Platten nach unten
 var _in_reach := false
 var _rng := RandomNumberGenerator.new()
 
@@ -49,6 +52,8 @@ func _flag() -> String:
 
 
 func _build() -> void:
+	if ResourceLoader.exists(MODEL) and _build_model():
+		return
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = WING_COLOR
 	mat.emission_enabled = true
@@ -69,6 +74,30 @@ func _build() -> void:
 	_wing_l = _wing(mat, edge, -1.0)
 	_wing_r = _wing(mat, edge, 1.0)
 	scale = Vector3.ONE * 1.6
+
+
+## Meshy-Falter: die beiden Flügel kommen an je ein Scharnier auf der Körperachse.
+func _build_model() -> bool:
+	var model := (load(MODEL) as PackedScene).instantiate() as Node3D
+	add_child(model)
+	var wl := model.find_child("WingL", true, false) as Node3D
+	var wr := model.find_child("WingR", true, false) as Node3D
+	if wl == null or wr == null:
+		model.queue_free()
+		return false
+	_wing_l = Node3D.new()
+	_wing_r = Node3D.new()
+	add_child(_wing_l)
+	add_child(_wing_r)
+	for pair in [[wl, _wing_l], [wr, _wing_r]]:
+		var wing: Node3D = pair[0]
+		var xf := wing.global_transform if wing.is_inside_tree() else wing.transform
+		wing.get_parent().remove_child(wing)
+		(pair[1] as Node3D).add_child(wing)
+		wing.transform = xf
+	_flap_sign = -1.0
+	scale = Vector3.ONE * 1.5
+	return true
 
 
 ## Ein Flügel: Vorder- und Hinterflügel als zwei flache Platten mit dunklem Rand.
@@ -100,8 +129,8 @@ func _physics_process(delta: float) -> void:
 	_flap += delta * (22.0 if state == State.FLEE else 7.0)
 	var open := (sin(_flap) * 0.5 + 0.5) * (1.3 if state == State.FLEE else 0.9)
 	if _wing_l:
-		_wing_l.rotation.z = open
-		_wing_r.rotation.z = -open
+		_wing_l.rotation.z = open * _flap_sign
+		_wing_r.rotation.z = -open * _flap_sign
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	match state:
 		State.PERCH:
