@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="7_portal"]
 [ext_resource type="PackedScene" path="res://scenes/traps/round_pit.tscn" id="9_pit"]
 [ext_resource type="PackedScene" path="res://scenes/lily_pad.tscn" id="10_lily"]
-[ext_resource type="PackedScene" path="res://assets/terrain/ground_straight_earth.glb" id="11_earth"]
 [ext_resource type="PackedScene" path="res://assets/elements/Meshy_AI__1026211657_texture.glb" id="12_vine"]
 [ext_resource type="Script" path="res://scripts/vine.gd" id="13_vinescript"]
 [ext_resource type="PackedScene" path="res://assets/elements/Meshy_AI_Mossy_Fallen_Branch_1026211759_texture.glb" id="14_branch"]
@@ -64,6 +63,7 @@
 [ext_resource type="PackedScene" path="res://assets/props/torch.glb" id="v_torch"]
 [ext_resource type="PackedScene" path="res://assets/nature/tree_large.glb" id="v_tree_large"]
 [ext_resource type="PackedScene" path="res://assets/nature/tree_medium.glb" id="v_tree_medium"]
+[ext_resource type="Script" path="res://scripts/meshy_pit.gd" id="meshy_pit"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bswci"]
 sky_top_color = Color(0.24, 0.32, 0.55, 1)
@@ -113,16 +113,6 @@ metadata/authored = {
 "ssr_enabled": false,
 "volumetric_fog_enabled": true
 }
-
-[sub_resource type="StandardMaterial3D" id="Mat_Grubenboden"]
-albedo_color = Color(0, 0, 0, 1)
-
-[sub_resource type="BoxMesh" id="Mesh_Grubenboden"]
-material = SubResource("Mat_Grubenboden")
-size = Vector3(12, 1, 24)
-
-[sub_resource type="BoxShape3D" id="Shape_Box_0"]
-size = Vector3(12, 1, 24)
 
 [sub_resource type="StandardMaterial3D" id="Mat_JungleFloor"]
 albedo_color = Color(0.14, 0.24, 0.1, 1)
@@ -1058,177 +1048,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -108.7)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -114.1)
 
 [node name="GrubeLinks" type="Node3D" parent="Umgebung/obstacle" unique_id=506495856]
-
-[node name="earth1" parent="Umgebung/obstacle/GrubeLinks" unique_id=211614631 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -2, -128)
-
-[node name="earth2" parent="Umgebung/obstacle/GrubeLinks" unique_id=1419916307 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -2, -128)
-
-[node name="earth3" parent="Umgebung/obstacle/GrubeLinks" unique_id=309433125 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -2, -128)
-
-[node name="earth4" parent="Umgebung/obstacle/GrubeLinks" unique_id=1782339267 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -2, -156)
-
-[node name="earth5" parent="Umgebung/obstacle/GrubeLinks" unique_id=854942395 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -2, -156)
-
-[node name="earth6" parent="Umgebung/obstacle/GrubeLinks" unique_id=101602494 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -2, -156)
-
-[node name="earth7" parent="Umgebung/obstacle/GrubeLinks" unique_id=356173931 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -2, -132)
-
-[node name="earth8" parent="Umgebung/obstacle/GrubeLinks" unique_id=559685369 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -2, -132)
-
-[node name="earth9" parent="Umgebung/obstacle/GrubeLinks" unique_id=1802714785 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -2, -136)
-
-[node name="earth10" parent="Umgebung/obstacle/GrubeLinks" unique_id=598561639 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -2, -136)
-
-[node name="earth11" parent="Umgebung/obstacle/GrubeLinks" unique_id=581994418 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -2, -140)
-
-[node name="earth12" parent="Umgebung/obstacle/GrubeLinks" unique_id=334924567 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -2, -140)
-
-[node name="earth13" parent="Umgebung/obstacle/GrubeLinks" unique_id=488232905 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -2, -144)
-
-[node name="earth14" parent="Umgebung/obstacle/GrubeLinks" unique_id=151653888 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -2, -144)
-
-[node name="earth15" parent="Umgebung/obstacle/GrubeLinks" unique_id=1749701304 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -2, -148)
-
-[node name="earth16" parent="Umgebung/obstacle/GrubeLinks" unique_id=2076919172 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -2, -148)
-
-[node name="earth17" parent="Umgebung/obstacle/GrubeLinks" unique_id=860229662 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -2, -152)
-
-[node name="earth18" parent="Umgebung/obstacle/GrubeLinks" unique_id=1669186339 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -2, -152)
-
-[node name="earth19" parent="Umgebung/obstacle/GrubeLinks" unique_id=1617103423 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -4, -128)
-
-[node name="earth20" parent="Umgebung/obstacle/GrubeLinks" unique_id=204287832 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -4, -128)
-
-[node name="earth21" parent="Umgebung/obstacle/GrubeLinks" unique_id=630443148 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -4, -128)
-
-[node name="earth22" parent="Umgebung/obstacle/GrubeLinks" unique_id=320995608 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -4, -156)
-
-[node name="earth23" parent="Umgebung/obstacle/GrubeLinks" unique_id=1663870692 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -4, -156)
-
-[node name="earth24" parent="Umgebung/obstacle/GrubeLinks" unique_id=964521723 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -4, -156)
-
-[node name="earth25" parent="Umgebung/obstacle/GrubeLinks" unique_id=1697028277 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -4, -132)
-
-[node name="earth26" parent="Umgebung/obstacle/GrubeLinks" unique_id=1099180098 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -4, -132)
-
-[node name="earth27" parent="Umgebung/obstacle/GrubeLinks" unique_id=165162739 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -4, -136)
-
-[node name="earth28" parent="Umgebung/obstacle/GrubeLinks" unique_id=624418007 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -4, -136)
-
-[node name="earth29" parent="Umgebung/obstacle/GrubeLinks" unique_id=1651996401 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -4, -140)
-
-[node name="earth30" parent="Umgebung/obstacle/GrubeLinks" unique_id=91094960 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -4, -140)
-
-[node name="earth31" parent="Umgebung/obstacle/GrubeLinks" unique_id=1721526498 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -4, -144)
-
-[node name="earth32" parent="Umgebung/obstacle/GrubeLinks" unique_id=614968593 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -4, -144)
-
-[node name="earth33" parent="Umgebung/obstacle/GrubeLinks" unique_id=1281181639 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -4, -148)
-
-[node name="earth34" parent="Umgebung/obstacle/GrubeLinks" unique_id=1760105777 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -4, -148)
-
-[node name="earth35" parent="Umgebung/obstacle/GrubeLinks" unique_id=1319755871 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -4, -152)
-
-[node name="earth36" parent="Umgebung/obstacle/GrubeLinks" unique_id=1055356345 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -4, -152)
-
-[node name="earth37" parent="Umgebung/obstacle/GrubeLinks" unique_id=459226367 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -6, -128)
-
-[node name="earth38" parent="Umgebung/obstacle/GrubeLinks" unique_id=244900474 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -6, -128)
-
-[node name="earth39" parent="Umgebung/obstacle/GrubeLinks" unique_id=70920693 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -6, -128)
-
-[node name="earth40" parent="Umgebung/obstacle/GrubeLinks" unique_id=1949255356 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -6, -156)
-
-[node name="earth41" parent="Umgebung/obstacle/GrubeLinks" unique_id=1257731128 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -6, -156)
-
-[node name="earth42" parent="Umgebung/obstacle/GrubeLinks" unique_id=2012767919 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -6, -156)
-
-[node name="earth43" parent="Umgebung/obstacle/GrubeLinks" unique_id=946012886 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -6, -132)
-
-[node name="earth44" parent="Umgebung/obstacle/GrubeLinks" unique_id=1226656168 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -6, -132)
-
-[node name="earth45" parent="Umgebung/obstacle/GrubeLinks" unique_id=275470700 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -6, -136)
-
-[node name="earth46" parent="Umgebung/obstacle/GrubeLinks" unique_id=39449179 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -6, -136)
-
-[node name="earth47" parent="Umgebung/obstacle/GrubeLinks" unique_id=295121895 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -6, -140)
-
-[node name="earth48" parent="Umgebung/obstacle/GrubeLinks" unique_id=1970211374 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -6, -140)
-
-[node name="earth49" parent="Umgebung/obstacle/GrubeLinks" unique_id=800848949 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -6, -144)
-
-[node name="earth50" parent="Umgebung/obstacle/GrubeLinks" unique_id=2117827079 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -6, -144)
-
-[node name="earth51" parent="Umgebung/obstacle/GrubeLinks" unique_id=675692545 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -6, -148)
-
-[node name="earth52" parent="Umgebung/obstacle/GrubeLinks" unique_id=1314993868 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -6, -148)
-
-[node name="earth53" parent="Umgebung/obstacle/GrubeLinks" unique_id=77151615 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -6, -152)
-
-[node name="earth54" parent="Umgebung/obstacle/GrubeLinks" unique_id=1088377679 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -6, -152)
-
-[node name="Boden" type="StaticBody3D" parent="Umgebung/obstacle/GrubeLinks" unique_id=332787744]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -7, -142)
-
-[node name="Mesh" type="MeshInstance3D" parent="Umgebung/obstacle/GrubeLinks/Boden" unique_id=386005947]
-mesh = SubResource("Mesh_Grubenboden")
-
-[node name="Shape" type="CollisionShape3D" parent="Umgebung/obstacle/GrubeLinks/Boden" unique_id=1639006271]
-shape = SubResource("Shape_Box_0")
+position = Vector3(-12, 0, -142)
+script = ExtResource("meshy_pit")
+size = Vector2(12, 24)
+seed_value = 21
 
 [node name="VineLinks1" parent="Umgebung/obstacle" unique_id=702213298 instance=ExtResource("12_vine")]
 process_physics_priority = -10
@@ -1270,177 +1093,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -108.7)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -114.1)
 
 [node name="GrubeRechts" type="Node3D" parent="Umgebung/obstacle" unique_id=1991454123]
-
-[node name="earth1" parent="Umgebung/obstacle/GrubeRechts" unique_id=1223782633 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -2, -128)
-
-[node name="earth2" parent="Umgebung/obstacle/GrubeRechts" unique_id=1092398173 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -2, -128)
-
-[node name="earth3" parent="Umgebung/obstacle/GrubeRechts" unique_id=1655973668 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -2, -128)
-
-[node name="earth4" parent="Umgebung/obstacle/GrubeRechts" unique_id=1705795544 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -2, -156)
-
-[node name="earth5" parent="Umgebung/obstacle/GrubeRechts" unique_id=941667642 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -2, -156)
-
-[node name="earth6" parent="Umgebung/obstacle/GrubeRechts" unique_id=1470356746 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -2, -156)
-
-[node name="earth7" parent="Umgebung/obstacle/GrubeRechts" unique_id=178943532 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -2, -132)
-
-[node name="earth8" parent="Umgebung/obstacle/GrubeRechts" unique_id=503390927 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -2, -132)
-
-[node name="earth9" parent="Umgebung/obstacle/GrubeRechts" unique_id=1017448586 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -2, -136)
-
-[node name="earth10" parent="Umgebung/obstacle/GrubeRechts" unique_id=656926718 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -2, -136)
-
-[node name="earth11" parent="Umgebung/obstacle/GrubeRechts" unique_id=561007754 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -2, -140)
-
-[node name="earth12" parent="Umgebung/obstacle/GrubeRechts" unique_id=12055100 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -2, -140)
-
-[node name="earth13" parent="Umgebung/obstacle/GrubeRechts" unique_id=149260208 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -2, -144)
-
-[node name="earth14" parent="Umgebung/obstacle/GrubeRechts" unique_id=1515819391 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -2, -144)
-
-[node name="earth15" parent="Umgebung/obstacle/GrubeRechts" unique_id=1358265764 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -2, -148)
-
-[node name="earth16" parent="Umgebung/obstacle/GrubeRechts" unique_id=1465653533 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -2, -148)
-
-[node name="earth17" parent="Umgebung/obstacle/GrubeRechts" unique_id=1189358668 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -2, -152)
-
-[node name="earth18" parent="Umgebung/obstacle/GrubeRechts" unique_id=840977350 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -2, -152)
-
-[node name="earth19" parent="Umgebung/obstacle/GrubeRechts" unique_id=1185138846 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -4, -128)
-
-[node name="earth20" parent="Umgebung/obstacle/GrubeRechts" unique_id=139152993 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -4, -128)
-
-[node name="earth21" parent="Umgebung/obstacle/GrubeRechts" unique_id=1128278004 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -4, -128)
-
-[node name="earth22" parent="Umgebung/obstacle/GrubeRechts" unique_id=513357301 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -4, -156)
-
-[node name="earth23" parent="Umgebung/obstacle/GrubeRechts" unique_id=294941539 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -4, -156)
-
-[node name="earth24" parent="Umgebung/obstacle/GrubeRechts" unique_id=1614643150 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -4, -156)
-
-[node name="earth25" parent="Umgebung/obstacle/GrubeRechts" unique_id=101373009 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -4, -132)
-
-[node name="earth26" parent="Umgebung/obstacle/GrubeRechts" unique_id=27186089 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -4, -132)
-
-[node name="earth27" parent="Umgebung/obstacle/GrubeRechts" unique_id=753036671 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -4, -136)
-
-[node name="earth28" parent="Umgebung/obstacle/GrubeRechts" unique_id=1035267152 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -4, -136)
-
-[node name="earth29" parent="Umgebung/obstacle/GrubeRechts" unique_id=323157564 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -4, -140)
-
-[node name="earth30" parent="Umgebung/obstacle/GrubeRechts" unique_id=94907117 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -4, -140)
-
-[node name="earth31" parent="Umgebung/obstacle/GrubeRechts" unique_id=1824278114 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -4, -144)
-
-[node name="earth32" parent="Umgebung/obstacle/GrubeRechts" unique_id=697039513 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -4, -144)
-
-[node name="earth33" parent="Umgebung/obstacle/GrubeRechts" unique_id=1550823307 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -4, -148)
-
-[node name="earth34" parent="Umgebung/obstacle/GrubeRechts" unique_id=259623125 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -4, -148)
-
-[node name="earth35" parent="Umgebung/obstacle/GrubeRechts" unique_id=326704067 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -4, -152)
-
-[node name="earth36" parent="Umgebung/obstacle/GrubeRechts" unique_id=1827058834 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -4, -152)
-
-[node name="earth37" parent="Umgebung/obstacle/GrubeRechts" unique_id=1929972913 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -6, -128)
-
-[node name="earth38" parent="Umgebung/obstacle/GrubeRechts" unique_id=255727611 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -6, -128)
-
-[node name="earth39" parent="Umgebung/obstacle/GrubeRechts" unique_id=365508389 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -6, -128)
-
-[node name="earth40" parent="Umgebung/obstacle/GrubeRechts" unique_id=853171165 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -6, -156)
-
-[node name="earth41" parent="Umgebung/obstacle/GrubeRechts" unique_id=1308482707 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -6, -156)
-
-[node name="earth42" parent="Umgebung/obstacle/GrubeRechts" unique_id=1396827791 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -6, -156)
-
-[node name="earth43" parent="Umgebung/obstacle/GrubeRechts" unique_id=1904893542 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -6, -132)
-
-[node name="earth44" parent="Umgebung/obstacle/GrubeRechts" unique_id=562666879 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -6, -132)
-
-[node name="earth45" parent="Umgebung/obstacle/GrubeRechts" unique_id=709241418 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -6, -136)
-
-[node name="earth46" parent="Umgebung/obstacle/GrubeRechts" unique_id=621370558 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -6, -136)
-
-[node name="earth47" parent="Umgebung/obstacle/GrubeRechts" unique_id=1413209892 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -6, -140)
-
-[node name="earth48" parent="Umgebung/obstacle/GrubeRechts" unique_id=1643556352 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -6, -140)
-
-[node name="earth49" parent="Umgebung/obstacle/GrubeRechts" unique_id=1872223363 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -6, -144)
-
-[node name="earth50" parent="Umgebung/obstacle/GrubeRechts" unique_id=1544593185 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -6, -144)
-
-[node name="earth51" parent="Umgebung/obstacle/GrubeRechts" unique_id=1079343436 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -6, -148)
-
-[node name="earth52" parent="Umgebung/obstacle/GrubeRechts" unique_id=408145129 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -6, -148)
-
-[node name="earth53" parent="Umgebung/obstacle/GrubeRechts" unique_id=136140311 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -6, -152)
-
-[node name="earth54" parent="Umgebung/obstacle/GrubeRechts" unique_id=1148589407 instance=ExtResource("11_earth")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -6, -152)
-
-[node name="Boden" type="StaticBody3D" parent="Umgebung/obstacle/GrubeRechts" unique_id=41002462]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -7, -142)
-
-[node name="Mesh" type="MeshInstance3D" parent="Umgebung/obstacle/GrubeRechts/Boden" unique_id=1336266744]
-mesh = SubResource("Mesh_Grubenboden")
-
-[node name="Shape" type="CollisionShape3D" parent="Umgebung/obstacle/GrubeRechts/Boden" unique_id=466601361]
-shape = SubResource("Shape_Box_0")
+position = Vector3(12, 0, -142)
+script = ExtResource("meshy_pit")
+size = Vector2(12, 24)
+seed_value = 22
 
 [node name="VineRechts1" parent="Umgebung/obstacle" unique_id=180026743 instance=ExtResource("12_vine")]
 process_physics_priority = -10

@@ -29,7 +29,6 @@
 [ext_resource type="PackedScene" uid="uid://dt1kmcuwidgu2" path="res://assets/nature/jungle/bird_of_paradise.glb" id="17_0bysi"]
 [ext_resource type="PackedScene" uid="uid://dxlc4tf0dlt84" path="res://assets/terrain/Meshy_AI_Sapphire_Water_Block_1025143846_texture.glb" id="17_1s4pk"]
 [ext_resource type="PackedScene" uid="uid://dihe5ggh8f7f0" path="res://assets/obstacle/Meshy_AI_Mossy_Fallen_Log_1026200851_texture.glb" id="17_x2xxo"]
-[ext_resource type="PackedScene" uid="uid://dymtvg3skbofb" path="res://assets/terrain/ground_straight_earth.glb" id="18_2cbcq"]
 [ext_resource type="PackedScene" uid="uid://codr4vqstc7a4" path="res://scenes/traps/round_pit.tscn" id="18_tr1x6"]
 [ext_resource type="PackedScene" uid="uid://f8actc71chse" path="res://assets/nature/jungle/giant_tree.glb" id="18_y0ove"]
 [ext_resource type="PackedScene" uid="uid://ds7mbftvgx7ik" path="res://assets/elements/Meshy_AI_Mossy_Fallen_Branch_1026211759_texture.glb" id="19_isj1j"]
@@ -62,6 +61,7 @@
 [ext_resource type="PackedScene" path="res://scenes/level1/jaguar_wilds.tscn" id="91_jaguar"]
 [ext_resource type="Script" uid="uid://cickteinopf72" path="res://scripts/jungle_ambience.gd" id="polish_ambience"]
 [ext_resource type="PackedScene" path="res://scenes/dressing/level_1.tscn" id="polish_dressing"]
+[ext_resource type="Script" path="res://scripts/meshy_pit.gd" id="meshy_pit"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bswci"]
 sky_top_color = Color(0.36, 0.56, 0.78, 1)
@@ -116,16 +116,6 @@ size = Vector2(152, 320)
 [sub_resource type="PlaneMesh" id="PlaneMesh_hnsmf"]
 material = SubResource("Mat_JungleFloor")
 size = Vector2(20, 50)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l3403"]
-albedo_color = Color(0, 0, 0, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_h8c8n"]
-material = SubResource("StandardMaterial3D_l3403")
-size = Vector3(12, 1, 8)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_h8c8n"]
-size = Vector3(12, 1, 12)
 
 [sub_resource type="BoxShape3D" id="Shape_Grenze"]
 size = Vector3(1, 12, 106)
@@ -1738,126 +1728,10 @@ transform = Transform3D(1.21, 0, 0, 0, 1, 0, 0, 0, 1.21, 4, -1, -96)
 transform = Transform3D(1, 0, 6.3573026e-08, 0, 1, 0, -6.3573026e-08, 0, 1, -2.0000036, 5, -59)
 
 [node name="Hole" type="Node3D" parent="Umgebung/obstacle" unique_id=1444227735]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 0, 0, 0)
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Umgebung/obstacle/Hole" unique_id=87330796]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, 0)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Umgebung/obstacle/Hole/StaticBody3D" unique_id=660765550]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.54, 1.2714622e-07, -7, -60)
-mesh = SubResource("BoxMesh_h8c8n")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Umgebung/obstacle/Hole/StaticBody3D" unique_id=1478979404]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2714622e-07, -7, -60)
-shape = SubResource("BoxShape3D_h8c8n")
-
-[node name="ground_straight_earth" parent="Umgebung/obstacle/Hole" unique_id=779375604 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -4.000006, -2, 68)
-
-[node name="ground_straight_earth3" parent="Umgebung/obstacle/Hole" unique_id=936600794 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3.999994, -2, 68)
-
-[node name="ground_straight_earth2" parent="Umgebung/obstacle/Hole" unique_id=1823124560 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, -6.1990413e-06, -2, 68)
-
-[node name="ground_straight_earth4" parent="Umgebung/obstacle/Hole" unique_id=1801687037 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -4.000006, -4, 68)
-
-[node name="ground_straight_earth5" parent="Umgebung/obstacle/Hole" unique_id=1277573670 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3.999994, -4, 68)
-
-[node name="ground_straight_earth7" parent="Umgebung/obstacle/Hole" unique_id=62634159 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3.999994, -6, 68)
-
-[node name="ground_straight_earth6" parent="Umgebung/obstacle/Hole" unique_id=1261639130 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(4.808253e-07, 0, 1, 0, 1, 0, -1, 0, 4.808253e-07, -6.1990413e-06, -4, 68)
-
-[node name="ground_straight_earth8" parent="Umgebung/obstacle/Hole" unique_id=2124370465 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(4.808253e-07, 0, 1, 0, 1, 0, -1, 0, 4.808253e-07, -6.1990413e-06, -6, 68)
-
-[node name="ground_straight_earth9" parent="Umgebung/obstacle/Hole" unique_id=1481933061 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(4.808253e-07, 0, 1, 0, 1, 0, -1, 0, 4.808253e-07, -4.000006, -6, 68)
-
-[node name="ground_straight_earth10" parent="Umgebung/obstacle/Hole" unique_id=1672410104 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -4.000005, -2, 52)
-
-[node name="ground_straight_earth11" parent="Umgebung/obstacle/Hole" unique_id=856180822 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3.9999955, -2, 52)
-
-[node name="ground_straight_earth19" parent="Umgebung/obstacle/Hole" unique_id=1409662708 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.999995, -2, 56)
-
-[node name="ground_straight_earth20" parent="Umgebung/obstacle/Hole" unique_id=991765870 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.9999948, -2, 60)
-
-[node name="ground_straight_earth21" parent="Umgebung/obstacle/Hole" unique_id=630754243 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.9999948, -4, 60)
-
-[node name="ground_straight_earth33" parent="Umgebung/obstacle/Hole" unique_id=1519554886 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.9999943, -4, 64)
-
-[node name="ground_straight_earth34" parent="Umgebung/obstacle/Hole" unique_id=876232990 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.9999943, -2, 64)
-
-[node name="ground_straight_earth22" parent="Umgebung/obstacle/Hole" unique_id=1698162010 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.999995, -4, 56)
-
-[node name="ground_straight_earth23" parent="Umgebung/obstacle/Hole" unique_id=797983041 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.999995, -6, 56)
-
-[node name="ground_straight_earth24" parent="Umgebung/obstacle/Hole" unique_id=504099299 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.9999948, -6, 60)
-
-[node name="ground_straight_earth35" parent="Umgebung/obstacle/Hole" unique_id=1975817050 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 7.9999943, -6, 64)
-
-[node name="ground_straight_earth25" parent="Umgebung/obstacle/Hole" unique_id=1520513842 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.000005, -2, 56)
-
-[node name="ground_straight_earth26" parent="Umgebung/obstacle/Hole" unique_id=390527436 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.000006, -2, 60)
-
-[node name="ground_straight_earth32" parent="Umgebung/obstacle/Hole" unique_id=1111450839 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.000007, -2, 64)
-
-[node name="ground_straight_earth27" parent="Umgebung/obstacle/Hole" unique_id=359498857 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.000006, -4, 60)
-
-[node name="ground_straight_earth31" parent="Umgebung/obstacle/Hole" unique_id=2099252526 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.000006, -4, 64)
-
-[node name="ground_straight_earth28" parent="Umgebung/obstacle/Hole" unique_id=615684760 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.000005, -4, 56)
-
-[node name="ground_straight_earth29" parent="Umgebung/obstacle/Hole" unique_id=593775193 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.000005, -6, 56)
-
-[node name="ground_straight_earth30" parent="Umgebung/obstacle/Hole" unique_id=603967570 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.000006, -6, 60)
-
-[node name="ground_straight_earth36" parent="Umgebung/obstacle/Hole" unique_id=1227189412 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.000007, -6, 64)
-
-[node name="ground_straight_earth12" parent="Umgebung/obstacle/Hole" unique_id=367844541 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, -4.545984e-06, -2, 52)
-
-[node name="ground_straight_earth13" parent="Umgebung/obstacle/Hole" unique_id=322998761 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -4.000005, -4, 52)
-
-[node name="ground_straight_earth14" parent="Umgebung/obstacle/Hole" unique_id=1612412497 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3.9999955, -4, 52)
-
-[node name="ground_straight_earth18" parent="Umgebung/obstacle/Hole" unique_id=639170288 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -4.545984e-06, -4, 52)
-
-[node name="ground_straight_earth15" parent="Umgebung/obstacle/Hole" unique_id=1609141429 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -4.000005, -6, 52)
-
-[node name="ground_straight_earth16" parent="Umgebung/obstacle/Hole" unique_id=310898024 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 3.9999955, -6, 52)
-
-[node name="ground_straight_earth17" parent="Umgebung/obstacle/Hole" unique_id=1657032569 instance=ExtResource("18_2cbcq")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, -4.545984e-06, -6, 52)
+position = Vector3(0, 0, -60)
+script = ExtResource("meshy_pit")
+size = Vector2(12, 12)
+seed_value = 11
 
 [node name="Meshy_AI_Mossy_Fallen_Log_1026200851_texture" parent="Umgebung/obstacle" unique_id=1813438665 instance=ExtResource("17_x2xxo")]
 transform = Transform3D(1.6, 0, -6.357302e-08, 0, 0.7, 0, 1.0171683e-07, 0, 1, -1, 0, -22)
