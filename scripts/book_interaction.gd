@@ -2,7 +2,6 @@ extends Node3D
 ## Interaktion mit dem alten Buch auf dem Podest: Steht der Spieler davor,
 ## erscheint ein Hinweis, mit "interact" (E) wird das Buch geöffnet.
 ## Beim ersten Lesen werden die Flags "book_found" und "book_read" gesetzt.
-## Steht im Grünen Pfad (früher am Ende von Level 1).
 
 ## %s wird durch die Taste des gerade benutzten Eingabegeräts ersetzt (E bzw. DREIECK).
 @export var hint: String = "%s drücken, um das Buch zu lesen"
@@ -69,6 +68,6 @@ func _on_book_closed() -> void:
 	if GameState.has_flag("book_found") and not GameState.has_flag("book_read"):
 		GameState.set_flag("book_read")
 		_remove_book()
-		GameState.flash_message("Das alte Buch gehört jetzt dir!\n(%s: Buch jederzeit öffnen)" % GameState.action_label("open_book"), 3.0)
+		GameState.flash_message("Das Portal ist erwacht!\n(%s: Buch jederzeit öffnen)" % GameState.action_label("open_book"), 3.0)
 	else:
 		GameState.show_message(_hint_text())

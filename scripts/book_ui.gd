@@ -23,7 +23,7 @@ const ITEM_NAMES := {
 
 const MISSION_TEXT := """[font_size=26][b]Die Lost City[/b][/font_size]
 Wer dieses Buch findet, ist weiter gekommen als die meisten. Tief im Dschungel, jenseits der Dörfer, unter den Höhlen und hinter den Tempeln, liegt die [b]verlorene Stadt[/b]. Seit Jahrhunderten hat sie niemand mehr betreten.
-Die alten Portale öffnen den Weg, eins nach dem anderen. Jeder Abschnitt der Reise ist gefährlicher als der vorige.
+Das Portal in dieser Ruine öffnet den Weg. Jeder Abschnitt der Reise ist gefährlicher als der vorige.
 
 [font_size=22][b]Missionsziele[/b][/font_size]
 """
@@ -98,7 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_tabs.current_tab = wrapi(_tabs.current_tab + 1, 0, _tabs.get_tab_count())
 	elif event.is_action_pressed("open_book") and GameState.current_level_index() >= 0 \
 			and GameState.has_flag("book_found") and not get_tree().paused:
-		# Erst nach dem Fund im Grünen Pfad (scripts/book_interaction.gd)
+		# Erst nach dem Fund in der Ruine von Level 1 (scripts/book_interaction.gd)
 		open()
 		get_viewport().set_input_as_handled()
 
@@ -144,9 +144,9 @@ func _refresh() -> void:
 func _goals_text() -> String:
 	var level_1_done := GameState.is_level_unlocked("level_2")
 	var goals := [
-		["Den Dschungelpfad durchqueren", level_1_done],
+		["Den Dschungelpfad durchqueren", GameState.has_flag("book_found") or level_1_done],
+		["Das alte Buch in der Ruine finden", GameState.has_flag("book_found")],
 		["Durch das Portal reisen", level_1_done],
-		["Das alte Buch am Grünen Pfad finden", GameState.has_flag("book_found")],
 		["Die Lost City erreichen", false],
 	]
 	var text := ""
