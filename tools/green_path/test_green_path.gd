@@ -271,9 +271,24 @@ func _run() -> void:
 	player.global_position = Vector3(0, 0.1, -120)
 	player.velocity = Vector3.ZERO
 	await _frames(10)
+	var shield_node := player.find_child("SchildArmHalter", true, false) as Node3D
+	_check(shield_node != null, "Schild hängt am linken Unterarm")
+	var shield_model := shield_node.get_node("Griff/Schild") as Node3D if shield_node else null
+	_check(shield_model != null and not shield_model.visible, "ohne Blocken kein Schild zu sehen")
+	var sk := player.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var hand_probe := BoneAttachment3D.new()   # folgt der Hand samt Schild-Haltung
+	hand_probe.bone_name = "mixamorig_LeftHand"
+	sk.add_child(hand_probe)
 	Input.action_press("block")
-	await _frames(4)
+	await _frames(14)
 	_check(player.call("is_blocking"), "X / L1 gehalten: Schild oben")
+	_check(shield_model != null and shield_model.visible, "beim Blocken ist der Schild zu sehen")
+	if shield_model:
+		var gap := shield_model.global_position.distance_to(hand_probe.global_position)
+		_check(gap < 0.2, "Faust am Schild (Handgelenk %.2f m von der Mitte)" % gap)
+		var face := shield_model.global_basis.z.normalized()
+		var fwd0: Vector3 = player.call("get_visual_forward")
+		_check(face.dot(fwd0) > 0.8, "Schild zeigt nach vorn")
 	var fwd: Vector3 = player.call("get_visual_forward")
 	var lives: int = _state.lives
 	_check(_state.try_block(player, player.global_position + fwd * 3.0), "Treffer von vorn wird geblockt")
@@ -289,8 +304,10 @@ func _run() -> void:
 	await _frames(3)
 	_check(player.is_on_floor(), "mit Schild kein Sprung")
 	Input.action_release("block")
-	await _frames(4)
+	await _frames(14)
 	_check(not player.call("is_blocking"), "losgelassen: Schild runter")
+	_check(shield_model != null and not shield_model.visible, "losgelassen: Schild nicht mehr zu sehen")
+	hand_probe.queue_free()
 	_check(not Input.is_action_pressed("crouch"), "L1 ist nicht mehr Schleichen")
 	print("z", z0)
 

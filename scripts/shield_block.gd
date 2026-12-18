@@ -9,23 +9,36 @@ extends Node
 ## L1 + R1 am Controller ist Schleichen (Pauls Belegung vom 16.12.): Solange R1 ("dynamite")
 ## mit gedrückt ist, blockt das Schild nicht.
 ##
-## Ohne Block hängt das Schild auf dem Rücken, mit Block wandert es vor die Brust.
+## Den Schild sieht man nur, solange man ihn trägt, also beim Blocken. Dann liegt er am linken
+## Unterarm (BoneAttachment), die linke Faust hält den Griff hinter dem Buckel, und der linke
+## Arm spielt die Meshy-Haltung "Block1" (scripts/shield_arm_pose.gd): Unterarm quer vor der
+## Brust, Schild vor Oberkörper und Gesicht. Beine und rechter Arm laufen normal weiter.
 
 const MODEL := "res://assets/props/shield.glb"
+const ARM_ANIM := "res://assets/character/anims/shield_block.res"
+const ARM_POSE := preload("res://scripts/shield_arm_pose.gd")
+const GRIP := preload("res://scripts/hand_grip.gd")
+const FOREARM := "mixamorig_LeftForeArm"
+const HAND := "mixamorig_LeftHand"
 const DIAMETER := 0.62          # Meter
 const SPEED_FACTOR := 0.4       # Anteil der normalen Laufgeschwindigkeit beim Blocken
-const RAISE_TIME := 0.12        # Sekunden bis das Schild oben ist
+const RAISE_TIME := 0.16        # Sekunden bis das Schild oben ist
 const IMPACT_PUSH := 2.2        # m/s Rückstoß bei einem geblockten Treffer
 const THUD := preload("res://assets/music/sounds/stone_hit.wav")
-
-## Lage im Modellraum der Figur (Blick +z): auf dem Rücken und vor der Brust.
-var back_pose := Transform3D(Basis.from_euler(Vector3(0.0, PI, 0.25)), Vector3(0.02, 1.2, -0.2))
-var front_pose := Transform3D(Basis.from_euler(Vector3(-0.1, 0.0, 0.0)), Vector3(0.08, 1.12, 0.42))
+## Lage des Schilds zum Unterarm in der Block-Haltung: Mitte so weit vom Ellbogen zum
+## Handgelenk (Anteil) und so weit vor dem Arm (m). Dort liegt die Faust am Griff.
+const GRIP_ALONG := 0.95
+const GRIP_FRONT := 0.125
 
 var blocking := false
 
 var _player: CharacterBody3D
+var _skeleton: Skeleton3D
+var _attachment: BoneAttachment3D
 var _holder: Node3D
+var _anchor: Node3D        # Griffpunkt am Unterarm, dort sitzt die Schildmitte
+var _arm: SkeletonModifier3D
+var _fist: SkeletonModifier3D
 var _raise := 0.0
 var _sound: AudioStreamPlayer3D
 
@@ -40,12 +53,36 @@ func _ready() -> void:
 
 
 func _build_model() -> void:
-	var visuals := _player.get_node_or_null("visuals") as Node3D
-	if visuals == null:
+	var skeletons := _player.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
 		return
+	_skeleton = skeletons[0] as Skeleton3D
+	var forearm := _skeleton.find_bone(FOREARM)
+	if forearm < 0 or _skeleton.find_bone(HAND) < 0:
+		return
+	# Linker Arm: Meshy-Block-Haltung, danach die Faust um den Griff
+	_arm = ARM_POSE.new()
+	_arm.name = "SchildArm"
+	_skeleton.add_child(_arm)
+	_fist = GRIP.new()
+	_fist.name = "SchildFaust"
+	_fist.only_hand = 0
+	_fist.curl_degrees = Vector3(72, 85, 55)
+	_fist.active = false
+	_skeleton.add_child(_fist)
+	if ResourceLoader.exists(ARM_ANIM):
+		_arm.setup(_skeleton, load(ARM_ANIM) as Animation)
+	# Schild am Unterarm
+	_attachment = BoneAttachment3D.new()
+	_attachment.name = "SchildArmHalter"
+	_attachment.bone_name = FOREARM
+	_skeleton.add_child(_attachment)
+	_anchor = Node3D.new()
+	_anchor.name = "Griff"
+	_attachment.add_child(_anchor)
 	_holder = Node3D.new()
 	_holder.name = "Schild"
-	visuals.add_child(_holder)
+	_anchor.add_child(_holder)
 	var model: Node3D
 	if ResourceLoader.exists(MODEL):
 		model = (load(MODEL) as PackedScene).instantiate() as Node3D
@@ -53,11 +90,35 @@ func _build_model() -> void:
 	else:
 		model = _fallback_model()
 	_holder.add_child(model)
-	_holder.transform = back_pose
-	_holder.visible = GameState.has_item(GameState.SHIELD_ITEM)
-	GameState.items_changed.connect(func(_items: Dictionary) -> void:
-		if is_instance_valid(_holder):
-			_holder.visible = GameState.has_item(GameState.SHIELD_ITEM))
+	_anchor.transform = _grip_offset(forearm)
+	_holder.visible = false
+
+
+## Griffpunkt im Raum des Unterarmknochens, ausgerechnet in der Block-Haltung: kurz vor dem
+## Handgelenk und etwas vor dem Arm. Weil er am Knochen hängt, bleibt die Faust immer am
+## Griff; die Drehung stellt _physics_process jedes Bild nach vorn.
+func _grip_offset(forearm: int) -> Transform3D:
+	var anim: Animation = _arm.animation
+	if anim == null:
+		return Transform3D(Basis.IDENTITY.scaled(Vector3.ONE / _skeleton_scale()), Vector3.ZERO)
+	var elbow: Transform3D = _arm.animated_global_pose(_skeleton, forearm, 0.0)
+	var wrist: Transform3D = _arm.animated_global_pose(_skeleton, _skeleton.find_bone(HAND), 0.0)
+	var to_skeleton := _skeleton.global_basis.orthonormalized().inverse()
+	var visuals := _player.get_node_or_null("visuals") as Node3D
+	var forward_world: Vector3 = visuals.global_basis.z if visuals else _player.global_basis.z
+	var forward := (to_skeleton * forward_world).normalized()
+	var up := (to_skeleton * Vector3.UP).normalized()
+	var right := up.cross(forward).normalized()
+	up = forward.cross(right).normalized()
+	var unit := 1.0 / _skeleton_scale()
+	var center := elbow.origin.lerp(wrist.origin, GRIP_ALONG) + forward * GRIP_FRONT * unit
+	var shield := Transform3D(Basis(right, up, forward).scaled(Vector3.ONE * unit), center)
+	return elbow.affine_inverse() * shield
+
+
+## Meter je Einheit des Skeletts (Meshy-Figuren sind oft skaliert importiert).
+func _skeleton_scale() -> float:
+	return maxf(_skeleton.global_basis.get_scale().x, 0.0001)
 
 
 ## Meshy-Modell: Vorderseite zeigt nach +z, Mitte auf den Halter, Durchmesser DIAMETER.
@@ -95,8 +156,27 @@ func _fallback_model() -> Node3D:
 func _physics_process(delta: float) -> void:
 	blocking = _wants_block()
 	_raise = move_toward(_raise, 1.0 if blocking else 0.0, delta / RAISE_TIME)
-	if is_instance_valid(_holder) and _holder.visible:
-		_holder.transform = back_pose.interpolate_with(front_pose, _raise)
+	if _arm == null:
+		return
+	# Weiches Hochnehmen: langsam los, schnell oben
+	var w := _raise * _raise * (3.0 - 2.0 * _raise)
+	_arm.weight = w
+	_arm.advance(delta)
+	_fist.active = _raise > 0.0
+	_fist.influence = w
+	# Sichtbar nur, solange er getragen wird. Beim Hochnehmen wächst er kurz aus der Hand.
+	_holder.visible = _raise > 0.0
+	if _holder.visible:
+		# Vorderseite in Blickrichtung, oben bleibt oben, leicht nach hinten gekippt wie
+		# gegen einen Schlag von vorn. Mitte am Griffpunkt des Unterarms.
+		var visuals := _player.get_node_or_null("visuals") as Node3D
+		var forward: Vector3 = (visuals.global_basis.z if visuals else _player.global_basis.z)
+		forward = Vector3(forward.x, 0.0, forward.z).normalized() \
+			+ Vector3.UP * 0.12
+		var basis := Basis.looking_at(-forward.normalized(), Vector3.UP)
+		var size := clampf(_raise * 2.5, 0.0, 1.0)
+		_holder.global_transform = Transform3D(basis.scaled(Vector3.ONE * maxf(size, 0.01)),
+			_anchor.global_position)
 
 
 func _wants_block() -> bool:
