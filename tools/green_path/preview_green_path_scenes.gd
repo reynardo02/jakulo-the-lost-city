@@ -48,7 +48,7 @@ func _run() -> void:
 	await _shot("14_prinzessin_auftrag.png")
 	await create_timer(9.0).timeout
 
-	# Schild: einmal auf dem Rücken, einmal erhoben
+	# Schild: ohne Blocken nicht zu sehen, beim Blocken am linken Arm
 	_state.add_item("shield")
 	player.global_position = Vector3(0, 0.1, -120)
 	var cam := Camera3D.new()
@@ -61,7 +61,7 @@ func _run() -> void:
 	cam.make_current()
 	for k in 5:
 		await process_frame
-	await _shot("15_schild_ruecken.png")
+	await _shot("15_ohne_schild.png")
 	cam.global_position = player.global_position + fwd * 2.6 + Vector3(1.0, 1.5, 0)
 	cam.look_at(player.global_position + Vector3(0, 1.1, 0))
 	Input.action_press("block")
