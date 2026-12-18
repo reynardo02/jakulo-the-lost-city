@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://assets/elements/Meshy_AI_Mossy_Fallen_Branch_1026211759_texture.glb" id="14_branch"]
 [ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="15_coin"]
 [ext_resource type="Script" path="res://scripts/noise_zone.gd" id="49_s7a0h"]
+[ext_resource type="PackedScene" path="res://scenes/dressing/jungle_entrance.tscn" id="path_deco"]
 [ext_resource type="Script" path="res://scripts/strip_collision.gd" id="50_qmoov"]
 [ext_resource type="PackedScene" path="res://assets/props/gorge_cliff.glb" id="51_fw1tk"]
 [ext_resource type="Script" path="res://scripts/sleeping_monkey.gd" id="52_fw1tk"]
@@ -4567,6 +4568,8 @@ script = ExtResource("50_qmoov")
 [node name="Model" parent="Affenschlucht/Deko/Palme5" unique_id=230973947 instance=ExtResource("v_palm")]
 transform = Transform3D(1.2237327, 0, 0, 0, 1.2237327, 0, 0, 0, 1.2237327, -0.66450316, 0.0045919805, -0.028800273)
 
+[node name="Pfadrand" parent="." instance=ExtResource("path_deco")]
+
 [node name="Dschungelpfad" type="Node3D" parent="." unique_id=1594420361]
 
 [node name="Boden" type="Node3D" parent="Dschungelpfad" unique_id=1426244564]
@@ -4574,6 +4577,10 @@ script = ExtResource("v_grass")
 tile_scenes = PackedStringArray("res://assets/terrain/ground_straight.glb", "res://assets/terrain/ground_end.glb", "res://assets/terrain/ground_narrow.glb", "res://assets/terrain/ground_corner_inner.glb", "res://assets/terrain/ground_corner_outer.glb")
 blades_per_m2 = 20.0
 random_seed = 2413
+worn_paths = Array[Vector4]([Vector4(0, 113, -0.65, 103), Vector4(-0.65, 103, 0.55, 92), Vector4(0.55, 92, 0, 81)])
+path_half_width = 0.85
+path_opacity = 0.32
+path_grass_retention = 0.32
 flower_colors = PackedColorArray(1, 0.84, 0.22, 1, 0.96, 0.95, 0.88, 1, 0.72, 0.42, 0.95, 1, 1, 0.42, 0.28, 1)
 
 [node name="Boden_-6_84" parent="Dschungelpfad/Boden" unique_id=1829904611 instance=ExtResource("v_ground")]
