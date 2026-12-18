@@ -3,25 +3,37 @@ extends Node
 ## "Greifen" am Spieler. Spielt die Meshy-Animation "Collect Object" (aufs Spielerskelett
 ## übertragen, assets/character/anims/grab.res) als Zustand "Greifen" im AnimationTree.
 ## Der Spieler dreht sich zum Ziel und steht still, bis die Bewegung vorbei ist. Im Moment
-## des Zugreifens (GRAB_AT) meldet sich `grabbed`; `hand_position()` sagt, wo die Hand ist.
+## des Zugreifens (GRAB_AT) meldet sich `grabbed`, beim Wegstecken (STASH_AT) `stashed`;
+## `hand_position()` sagt, wo die Hand ist.
 
 signal grabbed
+signal stashed
 
 const STATE := "Greifen"
 const ANIM_RES := "res://assets/character/anims/grab.res"
-## Ausschnitt der Originalanimation (s) und Tempo
-const TRIM_START := 0.0
-const TRIM_END := 2.0
-const SPEED := 1.4
-## Zeitpunkt des Zugreifens in der Originalanimation (s)
-const SOURCE_GRAB := 0.9
+## Ausschnitt der Originalanimation (6 s: bückt sich ab 0,5 s, Hände unten bei 1,25 s,
+## steckt das Gefundene ab 2,8 s mit rechts weg, steht bis 4,7 s wieder) und Tempo
+const TRIM_START := 0.5
+const TRIM_END := 4.8
+const SPEED := 2.0
+## Zeitpunkte in der Originalanimation (s): Zugreifen, Wegstecken
+const SOURCE_GRAB := 1.2
+const SOURCE_STASH := 3.1
 const GRAB_TIME := (TRIM_END - TRIM_START) / SPEED
 const GRAB_AT := (SOURCE_GRAB - TRIM_START) / SPEED
+const STASH_AT := (SOURCE_STASH - TRIM_START) / SPEED
 const HAND_BONE := "mixamorig_RightHand"
+## So nah (m, waagrecht) tritt der Spieler beim Bücken an das Ziel heran: Die Hände sind
+## in der Animation gut 0,3 m vor dem Körper.
+const REACH := 0.45
+## Weiter tritt er nicht heran (m), auch wenn das Ziel weiter weg ist.
+const MAX_STEP := 1.4
 
 var grabbing := false
 var _t := 0.0
 var _fired := false
+var _stashed := false
+var _step := Vector3.ZERO   # waagrechter Schritt zum Ziel, verteilt auf die Zeit bis GRAB_AT
 var _ready_anim := false
 @onready var _player := get_parent() as CharacterBody3D
 
@@ -83,9 +95,13 @@ func start_grab(target: Vector3) -> bool:
 	grabbing = true
 	_t = 0.0
 	_fired = false
+	_stashed = false
 	var flat := target - _player.global_position
-	if Vector2(flat.x, flat.z).length() > 0.05:
+	flat.y = 0.0
+	_step = Vector3.ZERO
+	if flat.length() > 0.05:
 		_player.visuals.global_rotation.y = atan2(flat.x, flat.z)
+		_step = flat.normalized() * clampf(flat.length() - REACH, 0.0, MAX_STEP)
 	_player.velocity = Vector3.ZERO
 	if _ready_anim:
 		_player.set("action_anim", STATE)
@@ -98,10 +114,17 @@ func start_grab(target: Vector3) -> bool:
 func _physics_process(delta: float) -> void:
 	if not grabbing:
 		return
+	var before := minf(_t / GRAB_AT, 1.0)
 	_t += delta
+	var move := _step * (minf(_t / GRAB_AT, 1.0) - before)
+	if move.length_squared() > 0.0:
+		_player.move_and_collide(move)
 	if not _fired and _t >= GRAB_AT:
 		_fired = true
 		grabbed.emit()
+	if not _stashed and _t >= STASH_AT:
+		_stashed = true
+		stashed.emit()
 	if _t >= GRAB_TIME:
 		grabbing = false
 		if _player.get("action_anim") == STATE:

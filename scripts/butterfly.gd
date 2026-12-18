@@ -235,10 +235,13 @@ func catch() -> void:
 	if grab and grab.start_grab(global_position):
 		set_physics_process(false)
 		await grab.grabbed
-		var to_hand := create_tween()
-		to_hand.tween_method(func(f: float): global_position = global_position.lerp(grab.hand_position(), f), 0.0, 1.0, 0.12)
-		to_hand.tween_property(self, "scale", Vector3.ONE * 0.05, 0.2)
-		to_hand.tween_callback(queue_free)
+		# in der Hand mitgehen, bis der Spieler ihn wegsteckt
+		var follow := func(_f: float): global_position = grab.hand_position()
+		var in_hand := create_tween()
+		in_hand.tween_method(follow, 0.0, 1.0, maxf(grab.STASH_AT - grab.GRAB_AT, 0.05))
+		in_hand.tween_property(self, "scale", Vector3.ONE * 0.05, 0.2)
+		in_hand.parallel().tween_method(follow, 0.0, 1.0, 0.2)
+		in_hand.tween_callback(queue_free)
 		return
 	var tween := create_tween()
 	tween.tween_property(self, "scale", Vector3.ONE * 0.05, 0.35)
