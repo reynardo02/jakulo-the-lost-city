@@ -416,6 +416,10 @@ func _water() -> void:
 	mat.set_shader_parameter("roughness", 0.15)
 	mat.set_shader_parameter("self_light", 0.12)
 	mat.set_shader_parameter("ripple_strength", 0.6)
+	mat.set_shader_parameter("shallow_color", Color(0.36, 0.38, 0.22))
+	mat.set_shader_parameter("clarity", 0.6)
+	mat.set_shader_parameter("shore_foam", 0.35)
+	mat.set_shader_parameter("shore_foam_width", 0.2)
 	var surface := MeshInstance3D.new()
 	surface.name = "Surface"
 	surface.mesh = plane

@@ -9,7 +9,18 @@ shader_type spatial;
 // Auf Leistung getrimmt (läuft pro Pixel, in 4K also sehr oft): Alle Steigungen werden direkt
 // aus den Sinuswellen berechnet statt über mehrfaches Abtasten, Rauschen gibt es nur einmal
 // für den Schaum und nur, wenn überhaupt Schaum zu sehen ist.
-render_mode cull_disabled, specular_schlick_ggx;
+//
+// Realistisches Wasser: Der Shader liest Tiefe und Bild hinter der Wasserfläche. Dadurch
+// - sieht man in flachem Wasser den Grund (gebrochen durch die Wellen), tiefes Wasser wird dunkel,
+// - färbt das Wasser mit der Tiefe ein (erst `shallow_color`, dann `calm_color`),
+// - bildet sich Schaum, wo das Wasser auf Ufer, Steine, Stämme oder Figuren trifft,
+// - spiegelt flach angesehenes Wasser stärker (Fresnel), steil von oben sieht man hinein.
+// `clarity` = Sichttiefe in Metern (klein = trüb, z. B. Sumpf). `depth_effects` = 0 schaltet alles
+// davon ab und ergibt das alte, deckende Wasser.
+render_mode cull_disabled, specular_schlick_ggx, depth_draw_always;
+
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 
 uniform vec3 calm_color : source_color = vec3(0.05, 0.25, 0.36);
 uniform vec3 storm_color : source_color = vec3(0.03, 0.07, 0.09);
@@ -25,6 +36,16 @@ uniform float self_light : hint_range(0.0, 1.0) = 0.0;
 uniform float ripple_strength : hint_range(0.0, 2.0) = 0.5;
 uniform float ripple_scale = 0.9;   // Wiederholungen pro Meter
 uniform float ripple_speed = 0.6;
+// Durchsicht und Tiefe
+uniform float depth_effects : hint_range(0.0, 1.0) = 1.0;
+uniform vec3 shallow_color : source_color = vec3(0.32, 0.62, 0.58);
+uniform float clarity = 1.6;            // Meter, bis das Wasser die Wasserfarbe annimmt
+uniform float refraction : hint_range(0.0, 0.2) = 0.05;
+uniform float shore_foam : hint_range(0.0, 1.0) = 0.7;
+uniform float shore_foam_width = 0.25;  // Meter Wassertiefe, bis zu der Uferschaum entsteht
+// Zusätzliche gedachte Tiefe in Metern für Becken, deren sichtbarer Boden direkt unter der
+// Wasserfläche liegt (Wasserblöcke in Level 1/2: Boden nur 12 cm tiefer). Färbt sie wie tiefes Wasser.
+uniform float bed_depth = 0.0;
 
 varying float v_height;
 varying vec2 v_pos;
@@ -69,6 +90,18 @@ float value_noise(vec2 p) {
 		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
+// Abstand zur Kamera des Geländes hinter der Wasserfläche an der Bildposition uv
+vec3 scene_view_pos(vec2 uv, mat4 inv_proj) {
+	float d = texture(depth_tex, uv).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec3 ndc = vec3(uv, d) * 2.0 - 1.0;
+#else
+	vec3 ndc = vec3(uv * 2.0 - 1.0, d);
+#endif
+	vec4 v = inv_proj * vec4(ndc, 1.0);
+	return v.xyz / v.w;
+}
+
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 p = world.xz + offset;
@@ -102,8 +135,58 @@ void fragment() {
 		foam *= 0.08 + storm * 0.85;
 	}
 
-	ALBEDO = mix(water, foam_color, foam);
-	EMISSION = ALBEDO * self_light;
-	ROUGHNESS = mix(roughness + storm * 0.1, 0.7, foam);
-	SPECULAR = 0.5;
+	if (depth_effects <= 0.0) {
+		ALBEDO = mix(water, foam_color, foam);
+		EMISSION = ALBEDO * self_light;
+		ROUGHNESS = mix(roughness + storm * 0.1, 0.7, foam);
+		SPECULAR = 0.5;
+	} else {
+		// Wie viel Wasser liegt hinter diesem Pixel? (entlang des Blickstrahls und senkrecht)
+		vec3 bottom = scene_view_pos(SCREEN_UV, INV_PROJECTION_MATRIX);
+		float thick = max(VERTEX.z - bottom.z, 0.0);
+		vec3 bottom_world = (INV_VIEW_MATRIX * vec4(bottom, 1.0)).xyz;
+		vec3 surf_world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		// Tiefe ab der ruhenden Wasserfläche, damit Wellentäler keinen Schaum auf den Grund malen
+		float depth_y = max(surf_world.y - v_height * wave_height - bottom_world.y, 0.0);
+
+		// Brechung: Bild dahinter verschoben durch die Wellen; nie Dinge vor dem Wasser einmischen
+		vec2 shift = slope * refraction * clamp(thick, 0.0, 1.0) * depth_effects;
+		vec2 ruv = clamp(SCREEN_UV + shift, vec2(0.001), vec2(0.999));
+		vec3 rbottom = scene_view_pos(ruv, INV_PROJECTION_MATRIX);
+		if (rbottom.z > VERTEX.z) {
+			ruv = SCREEN_UV;
+		} else {
+			thick = max(VERTEX.z - rbottom.z, 0.0);
+		}
+		vec3 behind = textureLod(screen_tex, ruv, 0.0).rgb;
+
+		// Einfärbung mit der Tiefe: flach klar und hell, tief in der Wasserfarbe
+		float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		thick += bed_depth / max(ndv, 0.25);
+		float murk = 1.0 - exp(-thick / max(clarity, 0.01));
+		float tint = 1.0 - exp(-thick / max(clarity * 0.35, 0.01));
+		vec3 through = behind * mix(vec3(1.0), shallow_color * 1.15, tint) * exp(-thick * 0.12);
+
+		// Fresnel: flach angesehen spiegelt das Wasser, steil sieht man hinein
+		float fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
+		float see = (1.0 - murk) * (1.0 - fres) * depth_effects * (1.0 - storm * 0.8);
+
+		// Uferschaum dort, wo das Wasser flach wird oder auf etwas trifft
+		float shore = 1.0 - smoothstep(0.0, shore_foam_width, depth_y);
+		if (shore > 0.0 && shore_foam > 0.0) {
+			float n = value_noise(p * 2.3 + vec2(t * 0.35, -t * 0.2));
+			// schmale Linie direkt am Rand + einzelne Schaumstreifen, die zum Ufer laufen
+			float edge = smoothstep(0.55, 0.95, shore + (n - 0.5) * 0.5);
+			float band = 0.5 + 0.5 * sin(depth_y / max(shore_foam_width, 0.01) * 7.0 - t * 1.6 + n * 4.0);
+			float streak = smoothstep(0.8, 0.97, band) * smoothstep(0.4, 0.7, n) * shore;
+			float sf = max(edge, streak * 0.45);
+			foam = max(foam, sf * shore_foam);
+		}
+		see *= 1.0 - foam;
+
+		ALBEDO = mix(water * (1.0 - see), foam_color, foam);
+		EMISSION = through * see + ALBEDO * self_light;
+		ROUGHNESS = mix(roughness + storm * 0.1, 0.7, foam);
+		SPECULAR = 0.5;
+	}
 }

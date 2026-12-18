@@ -153,6 +153,10 @@ func _sea() -> void:
 	plane.subdivide_depth = 127
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://assets/prolog/sea.gdshader")
+	mat.set_shader_parameter("shallow_color", Color(0.35, 0.75, 0.7))
+	mat.set_shader_parameter("clarity", 3.0)
+	mat.set_shader_parameter("shore_foam", 0.65)
+	mat.set_shader_parameter("shore_foam_width", 0.3)
 	var sea := MeshInstance3D.new()
 	sea.name = "Sea"
 	sea.mesh = plane

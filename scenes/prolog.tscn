@@ -48,6 +48,10 @@ shader_parameter/foam_color = null
 shader_parameter/wave_height = null
 shader_parameter/storm = null
 shader_parameter/offset = null
+shader_parameter/shallow_color = Color(0.35, 0.75, 0.7, 1)
+shader_parameter/clarity = 3.0
+shader_parameter/shore_foam = 0.65
+shader_parameter/shore_foam_width = 0.3
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_pf8fa"]
 size = Vector2(320, 320)

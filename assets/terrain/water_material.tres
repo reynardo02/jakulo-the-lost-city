@@ -13,3 +13,6 @@ shader_parameter/storm = 0.0
 shader_parameter/offset = Vector2(0, 0)
 shader_parameter/roughness = 0.12
 shader_parameter/self_light = 0.18
+shader_parameter/bed_depth = 1.4
+shader_parameter/shore_foam_width = 0.07
+shader_parameter/clarity = 1.8

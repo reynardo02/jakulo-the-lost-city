@@ -139,6 +139,10 @@ shader_parameter/self_light = 0.12
 shader_parameter/ripple_strength = 0.6
 shader_parameter/ripple_scale = null
 shader_parameter/ripple_speed = null
+shader_parameter/shallow_color = Color(0.36, 0.38, 0.22, 1)
+shader_parameter/clarity = 0.6
+shader_parameter/shore_foam = 0.35
+shader_parameter/shore_foam_width = 0.2
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_pwyku"]
 size = Vector2(110, 210)

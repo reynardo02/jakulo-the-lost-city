@@ -139,6 +139,10 @@ func _sea() -> void:
 	mat.shader = load("res://assets/prolog/sea.gdshader")
 	mat.set_shader_parameter("wave_height", 0.25)
 	mat.set_shader_parameter("calm_color", Color(0.03, 0.16, 0.24))   # etwas dunkler als im Prolog
+	mat.set_shader_parameter("shallow_color", Color(0.35, 0.75, 0.7))
+	mat.set_shader_parameter("clarity", 3.0)
+	mat.set_shader_parameter("shore_foam", 0.65)
+	mat.set_shader_parameter("shore_foam_width", 0.3)
 	var sea := MeshInstance3D.new()
 	sea.name = "Meer"
 	sea.mesh = plane
