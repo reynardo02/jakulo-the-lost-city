@@ -18,6 +18,10 @@ const SHOTS := [
 	["12_seeufer", Vector3(6.0, 3.0, -20.0), Vector3(-10.0, 0.0, -40.0)],
 	["13_nebenweg_innen", Vector3(-24.0, 1.8, -116.0), Vector3(-27.0, 0.6, -126.0)],
 	["14_grube_nah", Vector3(3.0, 1.6, -102.5), Vector3(0.0, -2.5, -107.0)],
+	["15_rand_wiese", Vector3(4.0, 1.8, -118.0), Vector3(14.0, 2.5, -126.0)],
+	["16_rand_see", Vector3(-4.0, 2.0, -30.0), Vector3(-16.0, 2.5, -22.0)],
+	["17_grube_seite", Vector3(6.0, 1.3, -126.8), Vector3(1.0, -2.8, -130.0)],
+	["18_nebenweg_ende", Vector3(-26.5, 1.8, -120.0), Vector3(-23.0, 1.2, -134.0)],
 ]
 
 

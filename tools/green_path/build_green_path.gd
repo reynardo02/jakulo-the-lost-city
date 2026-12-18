@@ -24,6 +24,7 @@ const GROUND := "res://assets/terrain/ground_straight.glb"
 const HEDGE := "res://assets/terrain/Meshy_AI_Verdant_Jungle_Cube_1025140322_texture.glb"
 const STONE := "res://assets/deco/river_stone.glb"
 const BOULDER := "res://assets/nature/jungle_boulder.glb"
+const CLIFF := "res://assets/props/gorge_cliff.glb"
 const KAPOK := "res://assets/nature/jungle/kapok_stump.glb"
 const FALLEN_LOG := "res://assets/obstacle/fallen_jungle_log.glb"
 const LOG := "res://assets/deco/swamp_log.glb"
@@ -317,24 +318,99 @@ func _bounds() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9090
 	n = 0
-	var z := top
-	while z > END_Z - 2.0:
-		for side in [-1.0, 1.0]:
-			var blocked := false
-			for gap in gaps:
-				if signf(gap.x) == side and absf(z - gap.y) < PATH_W * 0.5 + 2.4:
-					blocked = true
-			if not blocked:
-				_hedge_at(hedges, packed, "Hecke%d" % n, Vector2(side * rng.randf_range(16.2, 17.6), z + rng.randf_range(-1.0, 1.0)), rng)
-				n += 1
-				if rng.randf() < 0.5:   # zweite Reihe dahinter, damit die Kante nicht wie eine Mauer wirkt
-					_hedge_at(hedges, packed, "Hecke%d" % n, Vector2(side * rng.randf_range(18.0, 20.0), z + rng.randf_range(-1.5, 1.5)), rng)
+	# Drei Reihen: dichte Dschungelwürfel, versetzt eine zweite Reihe, dahinter große Bäume.
+	# Ganz außen eine dunkelgrüne Kulisse, damit nirgends Himmel oder Leere durchscheint.
+	for side in [-1.0, 1.0]:
+		for row in 2:
+			var z := top + 1.0 + row * 1.3
+			while z > END_Z - 3.0:
+				var blocked := false
+				for gap in gaps:
+					if signf(gap.x) == side and absf(z - gap.y) < PATH_W * 0.5 + 2.4 + row * 1.5:
+						blocked = true
+				if not blocked:
+					var x: float = side * (rng.randf_range(16.0, 17.0) if row == 0 else rng.randf_range(19.0, 20.5))
+					_hedge_at(hedges, packed, "Hecke%d" % n, Vector2(x, z + rng.randf_range(-0.6, 0.6)), rng)
 					n += 1
-		z -= rng.randf_range(2.8, 4.2)
-	for x in [-10.0, -6.0, -2.0, 2.0, 6.0, 10.0]:
-		_hedge_at(hedges, packed, "Hecke%d" % n, Vector2(x + rng.randf_range(-1, 1), top + 2.6 + rng.randf_range(0, 1.2)), rng)
-		_hedge_at(hedges, packed, "Hecke%d" % (n + 1), Vector2(x + rng.randf_range(-1, 1), END_Z - 3.0 - rng.randf_range(0, 1.2)), rng)
-		n += 2
+				z -= rng.randf_range(2.3, 2.9)
+		var tz := top - 2.0
+		while tz > END_Z:
+			if not _near_side_path(side, tz, 8.0):
+				_deco(TREE_L, hedges, Vector3(side * rng.randf_range(22.5, 24.5), 0, tz), rng.randf_range(10.0, 14.0), rng.randf() * TAU)
+			tz -= rng.randf_range(6.0, 9.0)
+	for row in 2:
+		var x := -21.0 + row * 1.4
+		while x < 21.0:
+			_hedge_at(hedges, packed, "Hecke%d" % n, Vector2(x, top + 2.4 + row * 3.0 + rng.randf_range(0, 0.8)), rng)
+			_hedge_at(hedges, packed, "Hecke%d" % (n + 1), Vector2(x, END_Z - 2.8 - row * 3.0 - rng.randf_range(0, 0.8)), rng)
+			n += 2
+			x += rng.randf_range(2.4, 3.0)
+	_backdrop_main()
+
+
+## Liegt z auf dieser Seite (side = ±1) in der Nähe eines Nebenwegs?
+func _near_side_path(side: float, z: float, margin: float) -> bool:
+	for entry in SIDE_PATHS:
+		var pts: Array = entry[1]
+		if signf((pts[0] as Vector2).x) != side:
+			continue
+		var lo := INF
+		var hi := -INF
+		for q in pts:
+			lo = minf(lo, (q as Vector2).y)
+			hi = maxf(hi, (q as Vector2).y)
+		if z > lo - margin and z < hi + margin:
+			return true
+	return false
+
+
+## Dunkelgrüne Kulisse hinter den Hecken (nur Bild, keine Kollision).
+func _backdrop_panel(parent: Node, node_name: String, a: Vector2, b: Vector2) -> void:
+	var mid := (a + b) * 0.5
+	var mi := _node("MeshInstance3D", node_name, parent, Vector3(mid.x, 1.5, mid.y)) as MeshInstance3D
+	mi.rotation.y = atan2((b - a).x, (b - a).y)
+	var box := BoxMesh.new()
+	box.size = Vector3(0.4, 10.0, (b - a).length() + 0.6)
+	box.material = _backdrop_mat
+	mi.mesh = box
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+var _backdrop_mat: StandardMaterial3D = null
+
+
+func _backdrop_main() -> void:
+	_backdrop_mat = _mat(Color(0.05, 0.1, 0.035))
+	_backdrop_mat.roughness = 1.0
+	var parent := _node("Node3D", "Kulisse", level)
+	var top := START_Z + 6.0
+	var bx := 26.0
+	for side in [-1.0, 1.0]:
+		# Seitenwand in Stücken, unterbrochen dort, wo ein Nebenweg nach außen geht
+		var cuts := []
+		for entry in SIDE_PATHS:
+			var pts: Array = entry[1]
+			if signf((pts[0] as Vector2).x) != side:
+				continue
+			var lo := INF
+			var hi := -INF
+			for q in pts:
+				lo = minf(lo, (q as Vector2).y)
+				hi = maxf(hi, (q as Vector2).y)
+			cuts.append(Vector2(hi + 7.0, lo - 7.0))
+		var from := top + 9.0
+		var k := 0
+		for c in cuts:
+			_backdrop_panel(parent, "Seite%d_%d" % [int(side), k], Vector2(side * bx, from), Vector2(side * bx, c.x))
+			# Querstücke bis zur Kulisse des Nebenwegs
+			_backdrop_panel(parent, "Quer%d_%da" % [int(side), k], Vector2(side * bx, c.x), Vector2(side * (bx + 14.0), c.x))
+			_backdrop_panel(parent, "Quer%d_%db" % [int(side), k], Vector2(side * bx, c.y), Vector2(side * (bx + 14.0), c.y))
+			_backdrop_panel(parent, "Aussen%d_%d" % [int(side), k], Vector2(side * (bx + 14.0), c.x), Vector2(side * (bx + 14.0), c.y))
+			from = c.y
+			k += 1
+		_backdrop_panel(parent, "Seite%d_%d" % [int(side), k], Vector2(side * bx, from), Vector2(side * bx, END_Z - 9.0))
+	_backdrop_panel(parent, "Hinten", Vector2(-bx, top + 9.0), Vector2(bx, top + 9.0))
+	_backdrop_panel(parent, "Vorn", Vector2(-bx, END_Z - 9.0), Vector2(bx, END_Z - 9.0))
 
 
 ## Eingänge der Nebenwege in der Seitenwand: (x der Wand, z der Mitte).
@@ -737,15 +813,16 @@ func _side_paths() -> void:
 				var mid := (a + c) * 0.5
 				_wall_shape(walls, "Wand%d_%d" % [int(side), i], Vector3(mid.x, 15, mid.y), Vector3(1.0, 40, seg.length() + 1.0), atan2(seg.x, seg.y))
 			# Dichter Dschungel dahinter
-			var outer := _offset_line(pts, side * (half_w + 2.6))
-			for i in outer.size() - 1:
-				var a: Vector2 = outer[i]
-				var c: Vector2 = outer[i + 1]
-				var steps := maxi(1, int((c - a).length() / 3.2))
-				for s in steps:
-					var q := a.lerp(c, (s + rng.randf()) / steps)
-					_hedge_at(node, packed, "Hecke%d" % _i, q + Vector2(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.6, 0.6)), rng)
-					_i += 1
+			for row in 2:
+				var outer := _offset_line(pts, side * (half_w + 2.6 + row * 3.0))
+				for i in outer.size() - 1:
+					var a: Vector2 = outer[i]
+					var c: Vector2 = outer[i + 1]
+					var steps := maxi(2, int(ceilf((c - a).length() / 2.3)) + 1)
+					for s in steps + 1:
+						var q := a.lerp(c, (s + rng.randf_range(-0.2, 0.2)) / steps)
+						_hedge_at(node, packed, "Hecke%d" % _i, q + Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4)), rng)
+						_i += 1
 		var end_a: Vector2 = pts[pts.size() - 2]
 		var end_b: Vector2 = pts[pts.size() - 1]
 		var dir := (end_b - end_a).normalized()
@@ -814,9 +891,8 @@ func _offset_line(pts: Array, dist: float) -> Array:
 func _pits() -> void:
 	var pits := _node("Node3D", "Gruben", level)
 	var meadow := level.get_node("Wiese")
-	var earth := _mat(Color(0.22, 0.15, 0.09))
-	earth.roughness = 1.0
-	var dark := _mat(Color(0.07, 0.05, 0.035))
+	# Echte Felstextur (dieselben PBR-Bilder wie die Höhlen in Level 4), weltbezogen projiziert
+	var ground := _pbr_mat("rocky_terrain", 0.5, Color(0.5, 0.45, 0.38))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4711
 	var n := 0
@@ -832,21 +908,35 @@ func _pits() -> void:
 			edge.set("max_bulge", Vector4(0.0, 0.0, 0.3 if k == 0 else 0.0, 0.0 if k == 0 else 0.3))
 			edge.set("island_seed", 900 + n * 2 + k)
 			edge.set("dry", true)
-		# Erdwände und Grund
+			edge.set("steep", true)
+		# Felswände (unter der Grasnarbe) und Grund
 		for k in 2:
 			var s := 1.0 if k == 0 else -1.0
-			var wall := _box_body("Wand%d" % k, pit, Vector3(0, -3.2, s * 1.75), Vector3(30, 5.6, 0.5))
-			var wm := MeshInstance3D.new()
-			wm.name = "Mesh"
-			var bm := BoxMesh.new()
-			bm.size = Vector3(30, 5.6, 0.5)
-			bm.material = earth
-			wm.mesh = bm
-			_own(wm, wall)
+			var wall := _box_body("Wand%d" % k, pit, Vector3(0, -3.45, s * 1.75), Vector3(30, 6.6, 0.5))
+			# Felswand aus dem Meshy-Schluchtfels (geschichteter Sandstein mit Moos), Stück an
+			# Stück, Vorderseite zur Grube. Die Box oben ist nur die Kollision.
+			var x := -14.5
+			while x < 14.5:
+				var w := rng.randf_range(2.9, 3.6)
+				var cliff := _model(CLIFF, pit, "Fels%d_%d" % [k, int(x * 10 + 200)],
+					Vector3(x, -6.9 + rng.randf_range(-0.15, 0.05), s * rng.randf_range(2.05, 2.25)),
+					Vector3(w, 6.8, 1.6), (0.0 if s > 0 else PI) + rng.randf_range(-0.25, 0.25))
+				cliff.rotation.x = rng.randf_range(-0.06, 0.06)
+				cliff.rotation.z = rng.randf_range(-0.3, 0.3)   # Schichten schräg, nicht wie Mauerwerk
+				x += w * rng.randf_range(0.55, 0.75)
+			# bemooste Brocken stecken in der Wand und brechen die Fläche auf
+			var bx := -13.0
+			while bx < 13.0:
+				var sz := rng.randf_range(0.9, 1.6)
+				var stone := _model(BOULDER, pit, "WandFels%d_%d" % [k, int(bx * 10 + 200)],
+					Vector3(bx, rng.randf_range(-3.2, -0.9) - sz * 0.5, s * rng.randf_range(1.65, 1.85)),
+					Vector3(sz * rng.randf_range(1.0, 1.4), sz, sz * 0.7), rng.randf() * TAU)
+				stone.rotation.x = rng.randf_range(-0.4, 0.4)
+				bx += rng.randf_range(2.2, 4.0)
 		var bottom := _node("MeshInstance3D", "Grund", pit, Vector3(0, -6.0, 0)) as MeshInstance3D
 		var bottom_mesh := BoxMesh.new()
 		bottom_mesh.size = Vector3(30, 0.4, 3.6)
-		bottom_mesh.material = dark
+		bottom_mesh.material = ground
 		bottom.mesh = bottom_mesh
 		# ein paar Felsbrocken und Wurzelstämme unten, damit die Grube nicht leer aussieht
 		for k in 4:
@@ -866,6 +956,21 @@ func _pits() -> void:
 		n += 1
 	_hint("HinweisGrube", pits, Vector3(0, 0, -100.0), "Eine Grube! Mit Anlauf (%s) hinüberspringen.", "jump")
 	_coin(pits, Vector3(0, 1.8, -130.0))
+
+
+## PBR-Material aus assets/cave/textures/<name>_*_1k.jpg, Triplanar in Weltkoordinaten.
+func _pbr_mat(tex_name: String, scale: float, tint: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var base := "res://assets/cave/textures/" + tex_name
+	m.albedo_texture = load(base + "_diffuse_1k.jpg")
+	m.albedo_color = tint
+	m.normal_enabled = true
+	m.normal_texture = load(base + "_nor_gl_1k.jpg")
+	m.roughness_texture = load(base + "_rough_1k.jpg")
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * scale
+	return m
 
 
 # ---------- Figuren ----------

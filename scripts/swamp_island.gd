@@ -32,6 +32,7 @@ const RIM := 0.35        # so weit vor dem Rand beginnt die Rundung der Oberkant
 		_rebuild()
 @export var solid: bool = true   ## aus = nur Kulisse (Schlammbank ohne Kollision)
 @export var dry: bool = false    ## an = trockene Erdböschung ohne nassen Schlamm (z. B. Grubenrand an Land)
+@export var steep: bool = false  ## an = Rand fällt fast senkrecht ab (Grubenkante statt flachem Ufer)
 
 var _top_polygon := PackedVector2Array()
 var _top_area := 0.0
@@ -128,6 +129,8 @@ func _rebuild() -> void:
 	# Ringe von innen nach außen: (horizontaler Abstand zum Rand, Höhe)
 	var rings: Array[PackedVector3Array] = []
 	var ring_defs := [[-RIM, 0.0], [0.0, -0.06], [0.24, -0.24], [0.55, -0.62], [1.0, -2.0]]
+	if steep:
+		ring_defs = [[-RIM, 0.0], [0.0, -0.06], [0.05, -0.12], [0.06, -0.2], [0.03, -0.3]]
 	for r in ring_defs.size():
 		var ring := PackedVector3Array()
 		for i in count:
