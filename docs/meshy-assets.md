@@ -613,3 +613,7 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
   - Prompt: Realistic blue morpho butterfly with wings fully spread flat, top view symmetric, iridescent bright metallic blue wings with black edges and small white spots, thin dark body and antennae, photorealistic, game asset, single insect, no base
   - Texturprompt: Blue morpho butterfly: iridescent bright metallic electric blue wings, thick black borders along the outer wing edges with small white spots, dark brown underside, thin black body and antennae
 - Nachbearbeitung: `blender -b -P tools/blender/split_butterfly.py -- <refine.glb> assets/animals/blue_butterfly.glb 0.18 6000` (Flügel waagrecht, Kopf +z, 18 cm Spannweite, 6000 Dreiecke, Objekte Body/WingL/WingR mit Scharnier auf der Körperachse, Textur 1024). `scripts/butterfly.gd` hängt die Flügel an Scharniere und lässt sie nach oben schlagen. Nahaufnahme: tools/green_path/preview_butterfly.gd.
+
+## Greifen beim Falterfangen
+
+- 2026-12-18, Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`: `01a28a44-a59e-7171-a609-2c83f37f6450` action 284 "Collect Object", 3 Credits. Mit `retarget.gd ... 0 strip` übertragen → `assets/character/anims/grab.res` (6 s: bücken 0,5–1,25 s, wegstecken ab 2,8 s, stehen bei 4,7 s), genutzt von `scripts/grab_action.gd` (Ausschnitt 0,5–4,8 s, doppelt so schnell). Guthaben danach 669.
