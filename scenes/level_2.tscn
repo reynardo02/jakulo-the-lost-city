@@ -5448,7 +5448,7 @@ shape = SubResource("Shape_Dorf_Z")
 
 [node name="MagicPortal" parent="." unique_id=866163846 instance=ExtResource("7_portal")]
 transform = Transform3D(1.2, 0, 0, 0, 1.8, 0, 0, 0, 1, 0, 0, -232)
-next_scene = "res://scenes/level_3.tscn"
+next_scene = "res://scenes/green_path.tscn"
 required_flag = "villager_freed"
 locked_hint = "Das Portal ist verschlossen.
 Vielleicht weiß der Gefangene im Käfig mehr."

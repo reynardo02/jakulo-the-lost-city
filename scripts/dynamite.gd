@@ -54,6 +54,9 @@ func _ready() -> void:
 	_build_crosshair()
 
 
+var _after_combo := false
+
+
 func _process(delta: float) -> void:
 	_cooldown -= delta
 	_pulse += delta
@@ -64,6 +67,14 @@ func _process(delta: float) -> void:
 		_stop_aiming()
 		return
 	var held := Input.is_action_pressed(ACTION)
+	# L1 + R1 ist am Controller Schleichen: mit gehaltenem Schild-Knopf wird nicht gezielt.
+	# Bis R1 losgelassen ist, bleibt das so, auch wenn L1 zuerst losgelassen wird.
+	if Input.is_action_pressed("block") or (_after_combo and held):
+		_after_combo = held
+		if is_aiming:
+			_stop_aiming()
+		return
+	_after_combo = false
 	var sling_busy: bool = Sling.is_aiming if is_instance_valid(Sling) else false
 	if held and not is_aiming and _cooldown <= 0.0 and not sling_busy:
 		_start_aiming()

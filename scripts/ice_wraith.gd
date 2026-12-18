@@ -352,7 +352,8 @@ func _strike(player: CharacterBody3D) -> void:
 	var dy := absf(to_player.y)
 	to_player.y = 0.0
 	# Wer während des Ausholens aus dem Ring gegangen ist, wird verfehlt.
-	if to_player.length() <= strike_radius + 0.35 and dy < 2.0 and not _rolling(player):
+	if to_player.length() <= strike_radius + 0.35 and dy < 2.0 and not _rolling(player) \
+			and not GameState.try_block(player, global_position):
 		GameState.hurt(player, "Der Eiswicht schlägt zu!")
 		var push := player.global_position - global_position
 		push.y = 0.0

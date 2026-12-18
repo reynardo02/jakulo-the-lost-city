@@ -39,6 +39,12 @@ const LEVELS: Array[Dictionary] = [
 		"description": "Ein Dschungelpfad, eine Schlucht voller schlafender Affen, Krokodile und ein Dorf feindlicher Ureinwohner. Hier hilft nur Schleichen.",
 	},
 	{
+		"id": "green_path",
+		"name": "Der Grüne Pfad",
+		"scene": "res://scenes/green_path.tscn",
+		"description": "Ein See voller Trittsteine mit Baro, dem sprechenden Puma, dann ein Blütenpfad, auf dem die Tochter des Häuptlings auf ihre Schmetterlinge wartet.",
+	},
+	{
 		"id": "level_3",
 		"name": "Sumpf und der große Baum",
 		"scene": "res://scenes/level_3.tscn",
@@ -179,6 +185,22 @@ const NOTES := {
 		"title": "Der Kapitän",
 		"text": "Er ist vom Schiffbruch allein bis in die Mine gekommen und hat sich in den Gängen verirrt. Ein Skorpion hat ihn ins Bein gestochen, er kann nicht weiter. Er sagt, hinter der markierten Wand gibt es einen Ausweg.",
 	},
+	"baro": {
+		"title": "Baro",
+		"text": "Ein Puma, der spricht. Er sagt, er war einmal ein Mensch, bis ihn ein Zauber in diesen Pelz gesteckt hat. Seitdem stolpert er über seine eigenen Pfoten und fällt ständig ins Wasser. Er kennt den Weg über den See.",
+	},
+	"lake": {
+		"title": "Der See",
+		"text": "Klares Wasser, viel zu tief zum Waten. Graue Steine tragen immer, Seerosen sinken langsam, wenn man stehen bleibt, und das Treibholz fährt hin und her. An der Liane über der breiten Stelle schwingt man am besten vom vorderen Umkehrpunkt ab.",
+	},
+	"butterflies": {
+		"title": "Die blauen Falter",
+		"text": "Die Prinzessin wünscht sich fünf blaue Falter. Sie sitzen auf den Blüten am Pfad und fliegen auf, sobald jemand rennt oder springt. Geduckt anschleichen und mit BENUTZEN fangen.",
+	},
+	"shield": {
+		"title": "Der Schild",
+		"text": "Ein Geschenk der Prinzessin, der Tochter des Häuptlings. Gedrückt halten (X, Controller: L1) hebt ihn vor den Körper: Steine, Stiche und Hiebe von vorn prallen ab. Mit erhobenem Schild gehe ich nur langsam und kann nicht springen. Schleichen ist am Controller jetzt L1 + R1.",
+	},
 	"ice_axe": {
 		"title": "Der Eispickel",
 		"text": "Blankes Eis hält keine Liane. Zwei Pickel, einer pro Hand. Vor der Wand R (Controller: R3) drücken: Jeder Druck schlägt abwechselnd den linken oder rechten Pickel über dem anderen ins Eis und zieht mich einen Zug höher, oben geht es über die Kante. Springen lässt los. Der Pickel greift nur im Eis.",
@@ -279,7 +301,8 @@ const ACTION_LABELS := {
 	"interact": ["E", "DREIECK"],
 	"open_book": ["B", "TOUCHPAD"],
 	"close": ["E", "KREIS"],
-	"crouch": ["STRG", "L1"],
+	"crouch": ["STRG", "L1 + R1"],
+	"block": ["X", "L1"],
 	"use_item": ["Q", "L2"],
 	"torch": ["T", "DREIECK HALTEN"],
 	"pages": ["A / D", "L1 / R1"],
@@ -310,6 +333,8 @@ var _dynamite_box: HBoxContainer
 var _dynamite_label: Label
 var _ice_axe_box: HBoxContainer
 var _ice_axe_label: Label
+var _shield_box: HBoxContainer
+var _shield_label: Label
 var _flash_id := 0
 
 const BLACKOUT_PHYSICS_FRAMES := 3
@@ -522,6 +547,9 @@ func reset() -> void:
 # ---------- Laden (Schamane) ----------
 
 const SPIN_ITEM := "spin_attack"
+## Schild der Prinzessin (Grüner Pfad). Blockt Treffer aus diesem Kegel vor dem Spieler.
+const SHIELD_ITEM := "shield"
+const BLOCK_COS := 0.35   # etwa 70° zu jeder Seite
 
 ## Bezahlt `price` Münzen. Gekauft ist gekauft: Auch nach einem Tod oder Game Over (beide
 ## setzen die Münzen auf den Levelanfang zurück) bleibt das Geld ausgegeben.
@@ -641,6 +669,14 @@ func unlock_level(id: String) -> void:
 
 func is_level_unlocked(id: String) -> bool:
 	return id in unlocked_levels
+
+
+## Index eines Levels in LEVELS nach seiner ID, -1 wenn es sie nicht gibt.
+func level_index(id: String) -> int:
+	for i in LEVELS.size():
+		if LEVELS[i].id == id:
+			return i
+	return -1
 
 
 ## Index des gerade geladenen Levels in LEVELS, -1 wenn es keins davon ist.
@@ -800,6 +836,28 @@ func hurt(player: Node3D = null, text: String = "Autsch!") -> void:
 	lives_changed.emit(lives)
 	_update_hud()
 	flash_message(text, 1.5)
+
+
+## Schild: Hält der Spieler es hoch und kommt der Treffer von vorn (aus `from`, Weltposition),
+## prallt er ab. Dann gibt es kein hurt(), nur einen kleinen Rückstoß und "Geblockt!".
+## Gegner fragen das vor ihrem hurt() ab: `if GameState.try_block(player, pos): return`.
+func try_block(player: Node3D, from: Vector3) -> bool:
+	if player == null or not is_instance_valid(player) or not player.has_method("is_blocking"):
+		return false
+	if not player.call("is_blocking"):
+		return false
+	var to_source := from - player.global_position
+	to_source.y = 0.0
+	if to_source.length() < 0.01:
+		return true
+	var forward: Vector3 = player.call("get_visual_forward")
+	forward.y = 0.0
+	if forward.length() < 0.01 or forward.normalized().dot(to_source.normalized()) < BLOCK_COS:
+		return false
+	if player.has_method("block_impact"):
+		player.call("block_impact", -to_source.normalized())
+	flash_message("Geblockt!", 0.8)
+	return true
 
 
 ## Spieler ist gestorben: ein Leben weniger, Level neu laden – der Spieler startet
@@ -1038,6 +1096,18 @@ func _build_hud() -> void:
 	_dynamite_label = _dynamite_box.get_child(1) as Label
 	_ice_axe_box = _item_box(layer, IceAxeIcon.new(), Color(0.7, 0.9, 1.0))
 	_ice_axe_label = _ice_axe_box.get_child(1) as Label
+	_shield_box = _item_box(layer, ShieldIcon.new(), Color(0.95, 0.75, 0.5))
+	_shield_label = _shield_box.get_child(1) as Label
+
+
+## Rundes Holzschild mit bemaltem Rand und Buckel (Schild-Anzeige).
+class ShieldIcon extends Control:
+	func _draw() -> void:
+		var c := Vector2(13, 24)
+		draw_circle(c, 12.0, Color(0.32, 0.18, 0.08))
+		draw_circle(c, 10.0, Color(0.62, 0.4, 0.2))
+		draw_arc(c, 7.0, 0.0, TAU, 24, Color(0.15, 0.45, 0.4), 2.0)
+		draw_circle(c, 3.0, Color(0.78, 0.66, 0.42))
 
 
 ## Eine Zeile rechts oben: Symbol und zweizeiliger Text. Lage setzt _update_item_hud().
@@ -1076,12 +1146,13 @@ func _update_hud() -> void:
 ## Schlinge, Dynamit und Eispickel: sichtbar, sobald man sie hat; rücken unter Flasche und
 ## Fackel nach oben. Schlinge und Dynamit hält man zum Zielen, den Pickel drückt man je Zug.
 func _update_item_hud() -> void:
-	if _sling_box == null or _dynamite_box == null or _ice_axe_box == null:
+	if _sling_box == null or _dynamite_box == null or _ice_axe_box == null or _shield_box == null:
 		return
 	var top := 142.0
 	for entry in [[_sling_box, _sling_label, "sling", "Schlinge", "halten"],
 			[_dynamite_box, _dynamite_label, "dynamite", "Dynamit", "halten"],
-			[_ice_axe_box, _ice_axe_label, "ice_axe", "Eispickel", "drücken"]]:
+			[_ice_axe_box, _ice_axe_label, "ice_axe", "Eispickel", "drücken"],
+			[_shield_box, _shield_label, SHIELD_ITEM, "Schild", "halten"]]:
 		var box: HBoxContainer = entry[0]
 		box.visible = has_item(entry[2])
 		if not box.visible:
@@ -1089,7 +1160,8 @@ func _update_item_hud() -> void:
 		var how: String = entry[4]
 		if entry[2] == "ice_axe" and has_item(SPIN_ITEM):
 			how = "/ VIERECK halten: Wirbel" if using_gamepad else "/ halten: Wirbel"
-		(entry[1] as Label).text = "%s\n%s %s" % [entry[3], action_label(entry[2]), how]
+		var key: String = "block" if entry[2] == SHIELD_ITEM else entry[2]
+		(entry[1] as Label).text = "%s\n%s %s" % [entry[3], action_label(key), how]
 		box.offset_top = top
 		box.offset_bottom = top + 58.0
 		top += 64.0
@@ -1116,8 +1188,11 @@ func _consider_debug_bottle() -> void:
 			break
 	if index >= 2 and not has_bottle and not _skip_debug_bottle:
 		grant_bottle()
-	if index == 4 and not has_torch:
+	if index >= 0 and LEVELS[index].id == "level_5" and not has_torch:
 		grant_torch()
+	# Nach dem Grünen Pfad direkt geöffnet (Editor): das Schild der Prinzessin nachreichen.
+	if index > level_index("green_path") and not has_item(SHIELD_ITEM):
+		add_item(SHIELD_ITEM)
 	if index >= 0 and LEVELS[index].id != _level_start_id:
 		_capture_level_start(LEVELS[index].id)
 

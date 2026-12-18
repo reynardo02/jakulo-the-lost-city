@@ -510,6 +510,9 @@ func _update_stones(delta: float) -> void:
 func _hit_player(point: Vector3) -> void:
 	_throws_left = 0   # getroffen: der Affe gibt Ruhe – höchstens ein Leben pro Aufwachen
 	_calm_until = Time.get_ticks_msec() + int(CALM_AFTER_HIT * 1000.0)
+	if GameState.try_block(_player, global_position):
+		_sound_at(HURT_SOUND, point, -8.0)
+		return
 	# Schonfrist für alle Affen: kein zweiter Treffer kurz nach dem ersten
 	if Time.get_ticks_msec() < _grace_until:
 		return

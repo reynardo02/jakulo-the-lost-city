@@ -592,3 +592,24 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
   - `assets/obstacle/fallen_jungle_log.glb`: 20 000 Dreiecke, 6,5 m lang, Textur 1024, Tönung 1.9,1.75,1.5 (Rinde war fast schwarz), mit Kollision
   - `assets/nature/jungle/kapok_stump.glb`: 18 000 Dreiecke, 5 m hoch, Textur 1024, mit Kollision
 - Einbau: `tools/level2/build_monkey_gorge.gd` (Schluchtwände, Felsabsätze, Brocken, kleine Steine am Wandfuß), `tools/level1/build_jaguar_wilds.gd` (Stämme, Felsen, Steine, zwei Bäume als Kapok-Stümpfe auf der Jaguar-Lichtung).
+## Grüner Pfad: Baro (Puma), Prinzessin, Schild
+
+- 2026-12-17, Meshy CLI 0.4.0. Guthaben vorher 841, danach 732.
+- Text-to-3D-Vorschauen je 20 Credits: Puma `01a285ee-8807-74f2-bcd9-2b757b7598b8`, Prinzessin `01a285ee-a4a2-7268-9166-3b3c2f824fdf` (A-Pose), Schild `01a285ee-b4e4-73e3-815a-61a0cbc8aaea`.
+- Refine je 10 Credits (2k, PBR): Puma `01a285f1-c146-72c8-b3fa-ca2be4fdf05a`, Prinzessin `01a285f1-cf59-769e-9446-66912be11f75`, Schild `01a285f1-d8f5-778a-b738-ffba95af49a8`.
+- Prinzessin: Remesh auf 30 000 Dreiecke `01a285f4-ddcc-7697-a89a-9270d06d6383` (Rig lehnt über 380 000 ab), Rig `01a285f5-4fee-76ff-8915-b6364b8c6a62`, Animationen action 0 Idle `01a285f5-c41d-7591-a3ba-4042cbef65b8`, 313 "Talk with Hands Open" `01a285f5-c6ac-7246-a616-5d3df9933fd5`, 290 "Wave One Hand" `01a285f5-c926-7496-9e1f-bc3771591840`. Zusammengeführt mit `tools/blender/merge_meshy_anims.py` → `assets/character/princess.glb` (Actions Idle, Talk, Wave; Figur 1,55 m, im Level Maßstab 1,05).
+- Puma (Baro) ohne Meshy-Rig: `tools/blender/rig_jaguar.py` auf das Puma-Modell → `assets/animals/puma.glb` (Crouch, Idle, Leap, Recover, Walk) und `blender/puma_rig.blend`.
+- Schild: `assets/props/shield.glb` (~26 000 Dreiecke), Spieler trägt es über `scripts/shield_block.gd`.
+- Prompts (Kurzform): Puma "A lean muscular jungle puma, plain tawny sandy-brown fur ..."; Prinzessin "Original fantasy character: young jungle princess ..."; Schild "Round handheld tribal jungle shield ...". Rohdaten nicht im Repo.
+
+## Grüner Pfad: blauer Falter, Grubenwand
+
+- 2026-12-18, Meshy CLI 0.4.0. Guthaben vorher 732, danach 672.
+- Grubenwand: Vorschau `01a2893c-aee5-7627-bbef-13285287deee` (20), Refine `01a28980-f701-73a7-baab-92553f64d402` (10, 2k, PBR).
+  - Prompt: Realistic jungle pit wall section, long vertical earthen cliff face of dark brown soil and layered grey rock, exposed tangled tree roots hanging down the face, embedded stones, patches of moss, grass and ferns along the top edge, wide flat front face, thin depth, photorealistic, game asset
+  - Texturprompt: Dark brown moist jungle soil with layered grey rock strata below, tangled brown tree roots hanging over the face, small embedded stones, green moss patches, lush green ferns and grass on the top edge, realistic
+  - `blender -b --factory-startup -P tools/blender/clean_meshy_prop.py -- <refine.glb> assets/props/pit_wall.glb 16000 length 4.0 1024` → 4 x 4,19 x 0,58 m, Vorderseite +z. Im Builder Stück an Stück an beiden Grubenwänden (_pits).
+- Falter: Vorschau `01a2893f-229f-7398-bfb5-0fef01339e9c` (20), Refine `01a2894d-9468-7057-b881-1b1b7e16059d` (10, 2k, PBR).
+  - Prompt: Realistic blue morpho butterfly with wings fully spread flat, top view symmetric, iridescent bright metallic blue wings with black edges and small white spots, thin dark body and antennae, photorealistic, game asset, single insect, no base
+  - Texturprompt: Blue morpho butterfly: iridescent bright metallic electric blue wings, thick black borders along the outer wing edges with small white spots, dark brown underside, thin black body and antennae
+- Nachbearbeitung: `blender -b -P tools/blender/split_butterfly.py -- <refine.glb> assets/animals/blue_butterfly.glb 0.18 6000` (Flügel waagrecht, Kopf +z, 18 cm Spannweite, 6000 Dreiecke, Objekte Body/WingL/WingR mit Scharnier auf der Körperachse, Textur 1024). `scripts/butterfly.gd` hängt die Flügel an Scharniere und lässt sie nach oben schlagen. Nahaufnahme: tools/green_path/preview_butterfly.gd.
