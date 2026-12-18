@@ -6,9 +6,7 @@ shader_type spatial;
 // `storm` (0 .. 1) macht das Wasser dunkler, rauer und legt Schaum auf die Kämme,
 // `offset` verschiebt das Wellenmuster (so sieht es aus, als fahre das Schiff).
 //
-// Auf Leistung getrimmt (läuft pro Pixel, in 4K also sehr oft): Alle Steigungen werden direkt
-// aus den Sinuswellen berechnet statt über mehrfaches Abtasten, Rauschen gibt es nur einmal
-// für den Schaum und nur, wenn überhaupt Schaum zu sehen ist.
+// Steigungen direkt aus Sinuswellen. Die Suche nach Spiegelungen bleibt auf den Nahbereich begrenzt.
 //
 // Realistisches Wasser: Der Shader liest Tiefe und Bild hinter der Wasserfläche. Dadurch
 // - sieht man in flachem Wasser den Grund (gebrochen durch die Wellen), tiefes Wasser wird dunkel,
@@ -46,6 +44,7 @@ uniform float shore_foam_width = 0.25;  // Meter Wassertiefe, bis zu der Ufersch
 // Zusätzliche gedachte Tiefe in Metern für Becken, deren sichtbarer Boden direkt unter der
 // Wasserfläche liegt (Wasserblöcke in Level 1/2: Boden nur 12 cm tiefer). Färbt sie wie tiefes Wasser.
 uniform float bed_depth = 0.0;
+instance uniform vec4 bank_edges = vec4(0.0); // -X, +X, -Z, +Z
 
 varying float v_height;
 varying vec2 v_pos;
@@ -102,6 +101,45 @@ vec3 scene_view_pos(vec2 uv, mat4 inv_proj) {
 	return v.xyz / v.w;
 }
 
+// Kurze Strahlsuche im Tiefenbild. Bei Lücken und am Bildrand übernimmt der Himmel.
+vec4 local_reflection(vec3 origin, vec3 ray, mat4 proj, mat4 inv_proj) {
+	float weight = 1.0 - smoothstep(14.0, 32.0, -origin.z);
+	if (weight > 0.0 && ray.z < -0.05) {
+		float previous = 0.0;
+		for (int i = 1; i <= 12; i++) {
+			float travel = 0.12 * float(i * i);
+			vec3 point = origin + ray * travel;
+			vec4 clip = proj * vec4(point, 1.0);
+			vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
+			vec2 border = min(uv, 1.0 - uv);
+			float edge = min(border.x, border.y);
+			if (edge <= 0.0) { break; }
+			float gap = scene_view_pos(uv, inv_proj).z - point.z;
+			if (gap > 0.0) {
+				float step_size = travel - previous;
+				float hit = 1.0 - smoothstep(step_size * 0.7, step_size + 0.65, gap);
+				// Zwei Halbierungen mindern horizontale Streifen an den Treffern.
+				for (int j = 0; j < 2; j++) {
+					float mid = (previous + travel) * 0.5;
+					vec3 sample_pos = origin + ray * mid;
+					vec4 projected = proj * vec4(sample_pos, 1.0);
+					vec2 mid_uv = projected.xy / projected.w * 0.5 + 0.5;
+					if (scene_view_pos(mid_uv, inv_proj).z > sample_pos.z) {
+						travel = mid;
+						uv = mid_uv;
+					} else {
+						previous = mid;
+					}
+				}
+				return vec4(textureLod(screen_tex, uv, 1.5).rgb,
+					0.72 * hit * weight * smoothstep(0.0, 0.08, edge));
+			}
+			previous = travel;
+		}
+	}
+	return vec4(0.0);
+}
+
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 p = world.xz + offset;
@@ -116,8 +154,14 @@ void fragment() {
 	float t = TIME;
 
 	vec2 slope = waves(p, t).yz * wave_height;
-	slope += ripple_slope(p * ripple_scale, t * ripple_speed)
-		* ripple_strength * (1.0 + storm * 3.0) * 0.15;
+	// Wind verzerrt die Wellenzüge. Feine Wellen in der Ferne ausblenden gegen Flimmern.
+	vec2 drift = vec2(t * 0.13, -t * 0.08);
+	float wind = value_noise(p * 0.56 + drift);
+	vec2 q = p * ripple_scale + vec2(wind, -wind) * 1.6;
+	float detail = 1.0 - smoothstep(0.06, 0.35, length(fwidth(q)));
+	vec2 ripples = ripple_slope(q, t * ripple_speed);
+	ripples += ripple_slope(q.yx * 4.7, t * ripple_speed * 2.2).yx * (0.56 * detail);
+	slope += ripples * ripple_strength * (1.0 + storm * 3.0) * mix(0.12, 0.22, wind);
 	vec3 world_normal = normalize(vec3(-slope.x, 1.0, -slope.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_normal, 0.0)).xyz);
 
@@ -132,7 +176,7 @@ void fragment() {
 	if (v_height > foam_line - 0.45) {
 		float n = value_noise(p * 1.7 + t * vec2(0.5, 0.3));
 		foam = smoothstep(foam_line, foam_line + 0.4, v_height + (n - 0.5) * mix(0.4, 0.9, storm));
-		foam *= 0.08 + storm * 0.85;
+		foam *= 0.08 * smoothstep(0.08, 0.25, wave_height) + storm * 0.85;
 	}
 
 	if (depth_effects <= 0.0) {
@@ -150,10 +194,10 @@ void fragment() {
 		float depth_y = max(surf_world.y - v_height * wave_height - bottom_world.y, 0.0);
 
 		// Brechung: Bild dahinter verschoben durch die Wellen; nie Dinge vor dem Wasser einmischen
-		vec2 shift = slope * refraction * clamp(thick, 0.0, 1.0) * depth_effects;
+		vec2 shift = NORMAL.xy * refraction * clamp(thick, 0.0, 1.0) * depth_effects;
 		vec2 ruv = clamp(SCREEN_UV + shift, vec2(0.001), vec2(0.999));
 		vec3 rbottom = scene_view_pos(ruv, INV_PROJECTION_MATRIX);
-		if (rbottom.z > VERTEX.z) {
+		if (rbottom.z > VERTEX.z || (INV_VIEW_MATRIX * vec4(rbottom, 1.0)).y > surf_world.y) {
 			ruv = SCREEN_UV;
 		} else {
 			thick = max(VERTEX.z - rbottom.z, 0.0);
@@ -162,7 +206,19 @@ void fragment() {
 
 		// Einfärbung mit der Tiefe: flach klar und hell, tief in der Wasserfarbe
 		float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		thick += bed_depth / max(ndv, 0.25);
+		if (bed_depth > 0.0) {
+			// Abstand zu echten Ufern in Metern, ohne Linien zwischen benachbarten Blöcken.
+			vec2 local = surf_world.xz - NODE_POSITION_WORLD.xz;
+			vec4 distances = vec4(2.0 + local.x, 2.0 - local.x, 2.0 + local.y, 2.0 - local.y);
+			distances += (1.0 - bank_edges) * 4.0;
+			float bank = min(min(distances.x, distances.y), min(distances.z, distances.w));
+			float margin = bank - 0.32 * value_noise(p * 1.7) - 0.16 * wind;
+			float shallows = smoothstep(0.0, 1.25, margin);
+			// Unter manchen Blöcken ist kein Boden. Dort darf kein Himmel durchscheinen.
+			float bed = mix(0.4, 1.0, shallows) * smoothstep(0.0, 0.1, depth_y);
+			thick += bed_depth * bed / max(ndv, 0.25);
+		}
+		RADIANCE = local_reflection(VERTEX, reflect(-VIEW, NORMAL), PROJECTION_MATRIX, INV_PROJECTION_MATRIX);
 		float murk = 1.0 - exp(-thick / max(clarity, 0.01));
 		float tint = 1.0 - exp(-thick / max(clarity * 0.35, 0.01));
 		vec3 through = behind * mix(vec3(1.0), shallow_color * 1.15, tint) * exp(-thick * 0.12);
@@ -179,7 +235,7 @@ void fragment() {
 			float edge = smoothstep(0.55, 0.95, shore + (n - 0.5) * 0.5);
 			float band = 0.5 + 0.5 * sin(depth_y / max(shore_foam_width, 0.01) * 7.0 - t * 1.6 + n * 4.0);
 			float streak = smoothstep(0.8, 0.97, band) * smoothstep(0.4, 0.7, n) * shore;
-			float sf = max(edge, streak * 0.45);
+			float sf = max(edge * smoothstep(0.18, 0.72, n), streak * 0.45);
 			foam = max(foam, sf * shore_foam);
 		}
 		see *= 1.0 - foam;

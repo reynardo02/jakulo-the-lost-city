@@ -8,13 +8,13 @@ extends AnimatableBody3D
 ## Steht fest oder patrouilliert zwischen ihrem Startpunkt und Start + `patrol_offset`.
 
 @export_group("Wahrnehmung")
-@export var view_distance: float = 11.0       ## Reichweite des Sichtkegels in Metern
-@export var view_angle: float = 35.0          ## halber Öffnungswinkel des Sichtkegels in Grad
+@export var view_distance: float = 13.5       ## Reichweite des Sichtkegels in Metern
+@export var view_angle: float = 40.0          ## halber Öffnungswinkel des Sichtkegels in Grad
 @export var hear_radius: float = 3.5          ## so nah hört sie einen Spieler, der nicht schleicht
 @export var touch_radius: float = 1.3         ## so nah bemerkt sie jeden, auch versteckt und von hinten
-@export var detect_time_near: float = 0.5     ## Sekunden bis zur Entdeckung direkt vor der Wache
-@export var detect_time_far: float = 2.0      ## ... und am Rand der Sichtweite
-@export var sneak_factor: float = 0.6         ## Schleichen bremst die Anzeige auf diesen Anteil
+@export var detect_time_near: float = 0.4     ## Sekunden bis zur Entdeckung direkt vor der Wache
+@export var detect_time_far: float = 1.6      ## ... und am Rand der Sichtweite
+@export var sneak_factor: float = 0.7         ## Schleichen bremst die Anzeige auf diesen Anteil
 @export var forget_time: float = 2.0          ## Sekunden, bis eine volle Anzeige wieder leer ist
 @export var costs_life: bool = false          ## an = Entdeckung kostet ein Leben wie jeder andere Tod
 @export var note_id: String = "natives"       ## Notiz im Buch, sobald der Spieler der Wache nahe kommt

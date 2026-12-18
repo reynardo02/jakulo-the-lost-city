@@ -60,7 +60,7 @@ const LAST_STRETCH := [["stone", Vector2(0.5, -77.0)], ["pad", Vector2(-1.5, -81
 const BARO_ROCK := Vector3(-2.0, 0, -54.6)  # Felsen links, Baro springt drauf; Oberkante 0,2, begehbar
 const VINE_LEFT := Vector3(-1.8, 8.0, -60.0)  # zweite Liane: vom Felsen zu Insel B
 const PRINCESS_POS := Vector3(0, 0, -150)
-const CHEST_POS := Vector3(-3.5, 0, -1.0)  # Fundkiste aus Level 1 am Startufer, links vom Weg
+const CHEST_POS := Vector3(-10.6, 0, -11.2)  # hinter Palme und Felsen am linken Ufer
 ## Nebenwege im Blütenpfad (Mittellinie in x/z, Breite PATH_W). Dort sitzen je zwei Falter.
 const SIDE_PATHS := [
 	# erster Abschnitt geht gerade (quer) aus dem Hauptweg heraus, damit die Wände dicht an
@@ -522,6 +522,7 @@ func _ground() -> void:
 func _field_chest() -> void:
 	var chest := _scene("res://assets/props/field_chest.glb", "Ruinenlager", level, CHEST_POS)
 	chest.rotation.y = -0.42
+	_scene(BOULDER, "VersteckFels", level, Vector3(-9.45, -0.18, -10.1))
 
 
 func _island(parent: Node, node_name: String, center: Vector3, half: Vector2, bulge: Vector4, seed_value: int) -> void:

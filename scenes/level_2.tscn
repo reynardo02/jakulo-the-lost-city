@@ -53,6 +53,7 @@
 [ext_resource type="Script" path="res://scripts/grass_field.gd" id="v_grass"]
 [ext_resource type="PackedScene" path="res://assets/terrain/ground_straight.glb" id="v_ground"]
 [ext_resource type="PackedScene" path="res://scenes/village/guard.tscn" id="v_guard"]
+[ext_resource type="Script" path="res://scripts/water_banks.gd" id="water_banks"]
 [ext_resource type="PackedScene" path="res://scenes/village/hiding_zone.tscn" id="v_hide"]
 [ext_resource type="PackedScene" path="res://scenes/village/hint_zone.tscn" id="v_hint"]
 [ext_resource type="PackedScene" path="res://scenes/village/hut.tscn" id="v_hut"]
@@ -258,7 +259,7 @@ size = Vector3(13, 12, 1)
 size = Vector3(1, 12, 76)
 
 [sub_resource type="BoxShape3D" id="Shape_Box_5"]
-size = Vector3(1, 12, 17.5)
+size = Vector3(1, 12, 19)
 
 [sub_resource type="BoxShape3D" id="Shape_Box_7"]
 size = Vector3(12, 12, 1)
@@ -844,7 +845,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -48)
 [node name="ground_grass_ufer6" parent="Umgebung/ground" unique_id=1455546986 instance=ExtResource("v_ground")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -48)
 
+[node name="RandLinks168" parent="Umgebung/ground" instance=ExtResource("v_ground")]
+position = Vector3(-16, 0, -168)
+
+[node name="RandLinks172" parent="Umgebung/ground" instance=ExtResource("v_ground")]
+position = Vector3(-12, 0, -172)
+
+[node name="RandLinks176" parent="Umgebung/ground" instance=ExtResource("v_ground")]
+position = Vector3(-8, 0, -176)
+
+[node name="RandLinks76" parent="Umgebung/ground" instance=ExtResource("v_ground")]
+position = Vector3(-8, 0, -76)
+
+[node name="RandLinks164" parent="Umgebung/ground" instance=ExtResource("v_ground")]
+position = Vector3(-20, 0, -164)
+
+[node name="RandRechts168" parent="Umgebung/ground" instance=ExtResource("v_ground")]
+position = Vector3(16, 0, -168)
+
+[node name="RandRechts172" parent="Umgebung/ground" instance=ExtResource("v_ground")]
+position = Vector3(12, 0, -172)
+
+[node name="RandRechts176" parent="Umgebung/ground" instance=ExtResource("v_ground")]
+position = Vector3(8, 0, -176)
+
+[node name="RandRechts76" parent="Umgebung/ground" instance=ExtResource("v_ground")]
+position = Vector3(8, 0, -76)
+
+[node name="RandRechts164" parent="Umgebung/ground" instance=ExtResource("v_ground")]
+position = Vector3(20, 0, -164)
+
 [node name="water" type="Node" parent="Umgebung" unique_id=1324303639]
+script = ExtResource("water_banks")
 
 [node name="water1" parent="Umgebung/water" unique_id=645903056 instance=ExtResource("3_water")]
 transform = Transform3D(1.21, 0, 0, 0, 1, 0, 0, 0, 1.21, -4, -1, -24)
@@ -1720,6 +1752,36 @@ transform = Transform3D(1, 0, 0, 0, 2.5, 0, 0, 0, 1, 0, -1.2, -160)
 
 [node name="junglebox191" parent="Umgebung/Jungle" unique_id=1821731931 instance=ExtResource("v_junglebox")]
 transform = Transform3D(1, 0, 0, 0, 2, 0, 0, 0, 1, 3.7, -1.2, -160)
+
+[node name="DickichtLinks77" parent="Umgebung/Jungle" instance=ExtResource("v_junglebox")]
+transform = Transform3D(1.15, 0, 0, 0, 2.4, 0, 0, 0, 1.15, -8.6, -1.6, -77)
+
+[node name="DickichtLinks163" parent="Umgebung/Jungle" instance=ExtResource("v_junglebox")]
+transform = Transform3D(1.15, 0, 0, 0, 2.4, 0, 0, 0, 1.15, -20.3, -1.6, -163.5)
+
+[node name="DickichtLinks168" parent="Umgebung/Jungle" instance=ExtResource("v_junglebox")]
+transform = Transform3D(1.15, 0, 0, 0, 2.4, 0, 0, 0, 1.15, -18, -1.6, -168)
+
+[node name="DickichtLinks171" parent="Umgebung/Jungle" instance=ExtResource("v_junglebox")]
+transform = Transform3D(1.15, 0, 0, 0, 2.4, 0, 0, 0, 1.15, -15, -1.6, -171)
+
+[node name="DickichtLinks174" parent="Umgebung/Jungle" instance=ExtResource("v_junglebox")]
+transform = Transform3D(1.15, 0, 0, 0, 2.4, 0, 0, 0, 1.15, -12, -1.6, -174)
+
+[node name="DickichtRechts77" parent="Umgebung/Jungle" instance=ExtResource("v_junglebox")]
+transform = Transform3D(1.15, 0, 0, 0, 2.4, 0, 0, 0, 1.15, 8.6, -1.6, -77)
+
+[node name="DickichtRechts163" parent="Umgebung/Jungle" instance=ExtResource("v_junglebox")]
+transform = Transform3D(1.15, 0, 0, 0, 2.4, 0, 0, 0, 1.15, 20.3, -1.6, -163.5)
+
+[node name="DickichtRechts168" parent="Umgebung/Jungle" instance=ExtResource("v_junglebox")]
+transform = Transform3D(1.15, 0, 0, 0, 2.4, 0, 0, 0, 1.15, 18, -1.6, -168)
+
+[node name="DickichtRechts171" parent="Umgebung/Jungle" instance=ExtResource("v_junglebox")]
+transform = Transform3D(1.15, 0, 0, 0, 2.4, 0, 0, 0, 1.15, 15, -1.6, -171)
+
+[node name="DickichtRechts174" parent="Umgebung/Jungle" instance=ExtResource("v_junglebox")]
+transform = Transform3D(1.15, 0, 0, 0, 2.4, 0, 0, 0, 1.15, 12, -1.6, -174)
 
 [node name="deco" type="Node" parent="Umgebung" unique_id=1883592614]
 
@@ -2954,7 +3016,7 @@ transform = Transform3D(-0.22775, 0, -0.97372, 0, 1, 0, 0.97372, 0, -0.22775, 16
 
 [node name="WacheEinstieg" parent="Umgebung/Dorf/wachen" unique_id=1162428106 instance=ExtResource("v_guard")]
 transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, -186)
-view_distance = 5.0
+view_distance = 7.0
 hear_radius = 6.5
 
 [node name="WachePatrouilleVorn" parent="Umgebung/Dorf/wachen" unique_id=617913704 instance=ExtResource("v_guard")]
@@ -2972,7 +3034,7 @@ patrol_offset = Vector3(10, 0, 0)
 
 [node name="WacheRechts" parent="Umgebung/Dorf/wachen" unique_id=1740424793 instance=ExtResource("v_guard")]
 transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 14, 0, -219)
-view_distance = 9.0
+view_distance = 11.5
 look_sweep = 30.0
 
 [node name="deko" type="Node" parent="Umgebung/Dorf" unique_id=2099307139]
