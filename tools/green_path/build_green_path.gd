@@ -559,6 +559,10 @@ func _lake() -> void:
 	mat.set_shader_parameter("roughness", 0.08)
 	mat.set_shader_parameter("self_light", 0.12)
 	mat.set_shader_parameter("ripple_strength", 0.55)
+	mat.set_shader_parameter("shallow_color", Color(0.3, 0.65, 0.6))
+	mat.set_shader_parameter("clarity", 2.2)
+	mat.set_shader_parameter("shore_foam", 0.6)
+	mat.set_shader_parameter("shore_foam_width", 0.25)
 	water.material_override = mat
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Seegrund, damit unter der Oberfläche nicht der Himmel durchscheint
