@@ -198,8 +198,8 @@ const NOTES := {
 		"text": "Die Prinzessin wünscht sich fünf blaue Falter. Sie sitzen auf den Blüten am Pfad und fliegen auf, sobald jemand rennt oder springt. Geduckt anschleichen und mit BENUTZEN fangen.",
 	},
 	"shield": {
-		"title": "Das Schild",
-		"text": "Ein Geschenk der Prinzessin, der Tochter des Häuptlings. Gedrückt halten (X, Controller: L1) hebt es vor den Körper: Steine, Stiche und Hiebe von vorn prallen ab. Mit erhobenem Schild gehe ich nur langsam und kann nicht springen. Schleichen ist am Controller jetzt L1 + R1.",
+		"title": "Der Schild",
+		"text": "Ein Geschenk der Prinzessin, der Tochter des Häuptlings. Gedrückt halten (X, Controller: L1) hebt ihn vor den Körper: Steine, Stiche und Hiebe von vorn prallen ab. Mit erhobenem Schild gehe ich nur langsam und kann nicht springen. Schleichen ist am Controller jetzt L1 + R1.",
 	},
 	"ice_axe": {
 		"title": "Der Eispickel",

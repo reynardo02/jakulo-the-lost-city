@@ -310,8 +310,9 @@ func _bounds() -> void:
 			from = gap.y - PATH_W * 0.5
 		_wall_shape(g, "Seite%d" % n, Vector3(side * (HALF + 1.0), 15, (from + END_Z) * 0.5), Vector3(2, 40, from - END_Z))
 		n += 1
-	_wall_shape(g, "Hinten", Vector3(0, 15, top), Vector3(2 * HALF + 4.0, 40, 2))
-	_wall_shape(g, "Vorn", Vector3(0, 15, END_Z), Vector3(2 * HALF + 4.0, 40, 2))
+	# Hinten und vorn genau an der Kachelkante, sonst fällt man in die Lücke zur Hecke und steckt fest
+	_wall_shape(g, "Hinten", Vector3(0, 15, START_Z + 4.5), Vector3(2 * HALF + 4.0, 40, 1))
+	_wall_shape(g, "Vorn", Vector3(0, 15, END_Z + 1.5), Vector3(2 * HALF + 4.0, 40, 1))
 
 	var hedges := _node("Node3D", "Hecken", level)
 	var packed := load(HEDGE) as PackedScene
@@ -770,6 +771,11 @@ func _side_paths() -> void:
 			hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
 		lo -= Vector2(6, 6)
 		hi += Vector2(6, 6)
+		# Der Waldboden bleibt außerhalb des Hauptwegs, sonst läge er als Brücke über den Gruben
+		if (pts[0] as Vector2).x < 0.0:
+			hi.x = minf(hi.x, -HALF - 0.5)
+		else:
+			lo.x = maxf(lo.x, HALF + 0.5)
 		var floor_center := Vector3((lo.x + hi.x) * 0.5, -0.06, (lo.y + hi.y) * 0.5)
 		var floor_mesh := _node("MeshInstance3D", "Waldboden", node, floor_center) as MeshInstance3D
 		var plane := PlaneMesh.new()
@@ -821,6 +827,8 @@ func _side_paths() -> void:
 					var steps := maxi(2, int(ceilf((c - a).length() / 2.3)) + 1)
 					for s in steps + 1:
 						var q := a.lerp(c, (s + rng.randf_range(-0.2, 0.2)) / steps)
+						if absf(q.x) < HALF + 4.0:   # nicht in den Hauptweg hineinragen
+							continue
 						_hedge_at(node, packed, "Hecke%d" % _i, q + Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4)), rng)
 						_i += 1
 		var end_a: Vector2 = pts[pts.size() - 2]
@@ -890,49 +898,35 @@ func _offset_line(pts: Array, dist: float) -> Array:
 ## verliert ein Leben.
 func _pits() -> void:
 	var pits := _node("Node3D", "Gruben", level)
-	var meadow := level.get_node("Wiese")
 	# Echte Felstextur (dieselben PBR-Bilder wie die Höhlen in Level 4), weltbezogen projiziert
-	var ground := _pbr_mat("rocky_terrain", 0.5, Color(0.5, 0.45, 0.38))
+	var ground := _pbr_mat("rocky_terrain", 0.5, Color(0.22, 0.19, 0.15))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4711
 	var n := 0
 	for zc in PITS:
 		var z: float = zc
 		var pit := _node("Node3D", "Grube%d" % n, pits, Vector3(0, 0, z)) as Node3D
-		# Böschungen an beiden Kanten (über die Kachelkante hinaus in die Grube)
+		# Kante: Felsband 0,5 m breit vor der Kachelkante (begehbar), darunter die Wand.
+		# Lücke dazwischen 3 m. Keine Grasinseln mehr (deren Halme hingen sichtbar in der Grube).
+		var rock_mat := (load("res://assets/cave/cave_rock.tres") as ShaderMaterial).duplicate() as ShaderMaterial
+		rock_mat.set_shader_parameter("wet_strength", 0.0)       # trockener Fels, kein Glanz
+		rock_mat.set_shader_parameter("moss_strength", 1.0)
+		rock_mat.set_shader_parameter("tile_size", 1.6)
+		rock_mat.set_shader_parameter("macro_contrast", 0.45)
+		rock_mat.set_shader_parameter("normal_strength", 1.0)
+		rock_mat.set_shader_parameter("tint", Color(0.78, 0.7, 0.6))
 		for k in 2:
 			var s := 1.0 if k == 0 else -1.0
-			var edge := _node("Node3D", "Grube%dRand%d" % [n, k], meadow, Vector3(0, -0.01, z + s * 1.85)) as Node3D
-			edge.set_script(load("res://scripts/swamp_island.gd"))
-			edge.set("half_size", Vector2(14.0, 0.35))
-			edge.set("max_bulge", Vector4(0.0, 0.0, 0.3 if k == 0 else 0.0, 0.0 if k == 0 else 0.3))
-			edge.set("island_seed", 900 + n * 2 + k)
-			edge.set("dry", true)
-			edge.set("steep", true)
-		# Felswände (unter der Grasnarbe) und Grund
-		for k in 2:
-			var s := 1.0 if k == 0 else -1.0
-			var wall := _box_body("Wand%d" % k, pit, Vector3(0, -3.45, s * 1.75), Vector3(30, 6.6, 0.5))
-			# Felswand aus dem Meshy-Schluchtfels (geschichteter Sandstein mit Moos), Stück an
-			# Stück, Vorderseite zur Grube. Die Box oben ist nur die Kollision.
-			var x := -14.5
-			while x < 14.5:
-				var w := rng.randf_range(2.9, 3.6)
-				var cliff := _model(CLIFF, pit, "Fels%d_%d" % [k, int(x * 10 + 200)],
-					Vector3(x, -6.9 + rng.randf_range(-0.15, 0.05), s * rng.randf_range(2.05, 2.25)),
-					Vector3(w, 6.8, 1.6), (0.0 if s > 0 else PI) + rng.randf_range(-0.25, 0.25))
-				cliff.rotation.x = rng.randf_range(-0.06, 0.06)
-				cliff.rotation.z = rng.randf_range(-0.3, 0.3)   # Schichten schräg, nicht wie Mauerwerk
-				x += w * rng.randf_range(0.55, 0.75)
-			# bemooste Brocken stecken in der Wand und brechen die Fläche auf
-			var bx := -13.0
-			while bx < 13.0:
-				var sz := rng.randf_range(0.9, 1.6)
-				var stone := _model(BOULDER, pit, "WandFels%d_%d" % [k, int(bx * 10 + 200)],
-					Vector3(bx, rng.randf_range(-3.2, -0.9) - sz * 0.5, s * rng.randf_range(1.65, 1.85)),
-					Vector3(sz * rng.randf_range(1.0, 1.4), sz, sz * 0.7), rng.randf() * TAU)
-				stone.rotation.x = rng.randf_range(-0.4, 0.4)
-				bx += rng.randf_range(2.2, 4.0)
+			var wall := _box_body("Wand%d" % k, pit, Vector3(0, -3.3, s * 1.75), Vector3(30, 6.6, 0.5))
+			wall.set_meta("footstep_surface", "stone")
+			# Sichtbare Wand: zerklüftete Felsfläche (Rauschen) mit der Höhlenfels-Textur aus Level 4
+			var wm := MeshInstance3D.new()
+			wm.name = "Fels"
+			wm.mesh = _rock_face_mesh(30.0, 6.4, 900 + n * 2 + k)
+			wm.material_override = rock_mat
+			wm.position = Vector3(0, 3.3, -s * 0.25)   # Oberkante auf Bodenhöhe, Fläche an der Grubenseite
+			wm.rotation.y = 0.0 if s > 0 else PI
+			_own(wm, wall)
 		var bottom := _node("MeshInstance3D", "Grund", pit, Vector3(0, -6.0, 0)) as MeshInstance3D
 		var bottom_mesh := BoxMesh.new()
 		bottom_mesh.size = Vector3(30, 0.4, 3.6)
@@ -956,6 +950,53 @@ func _pits() -> void:
 		n += 1
 	_hint("HinweisGrube", pits, Vector3(0, 0, -100.0), "Eine Grube! Mit Anlauf (%s) hinüberspringen.", "jump")
 	_coin(pits, Vector3(0, 1.8, -130.0))
+
+
+## Felswand als Gitter (x quer, y nach unten), nach -z (in die Grube) unregelmäßig ausgebeult.
+## Oben knickt sie zur begehbaren Felskante um (0,5 m, Oberseite y = 0).
+func _rock_face_mesh(width: float, depth: float, seed_value: int) -> ArrayMesh:
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_value
+	noise.frequency = 0.7
+	noise.fractal_octaves = 4
+	var cell := 0.25
+	var nx := int(width / cell) + 1
+	var rows: Array[float] = [0.5, 0.25, 0.02]   # Kante oben (z rückwärts, y = 0)
+	var ny := int(depth / cell) + 1
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var grid: Array = []
+	for j in ny + rows.size():
+		var row := PackedVector3Array()
+		for i in nx:
+			var x := -width * 0.5 + i * cell
+			var p: Vector3
+			if j < rows.size():
+				var e := noise.get_noise_2d(x * 1.3, 40.0 + j) * 0.06
+				p = Vector3(x, e, rows[j])
+			else:
+				var y := -(j - rows.size() + 1) * cell
+				var amp := clampf(-y / 0.6, 0.0, 1.0) * 0.5
+				var bump := (noise.get_noise_2d(x, y * 1.6) * 0.5 + 0.5) * amp
+				var ledge := maxf(0.0, noise.get_noise_2d(x * 0.35, y * 4.0)) * amp * 0.8   # waagrechte Schichten
+				p = Vector3(x + noise.get_noise_2d(y, x) * 0.08, y + noise.get_noise_2d(x * 2.0, y) * 0.06, -(bump + ledge))
+			row.append(p)
+		grid.append(row)
+	for j in grid.size() - 1:
+		for i in nx - 1:
+			var a: Vector3 = grid[j][i]
+			var b: Vector3 = grid[j][i + 1]
+			var c: Vector3 = grid[j + 1][i]
+			var d: Vector3 = grid[j + 1][i + 1]
+			st.add_vertex(a)
+			st.add_vertex(c)
+			st.add_vertex(b)
+			st.add_vertex(b)
+			st.add_vertex(c)
+			st.add_vertex(d)
+	st.generate_normals()
+	st.generate_tangents()
+	return st.commit()
 
 
 ## PBR-Material aus assets/cave/textures/<name>_*_1k.jpg, Triplanar in Weltkoordinaten.
@@ -1122,19 +1163,21 @@ func _cutscenes() -> void:
 		[".", 11.5, "clear_text", []]])
 
 	var pr := PRINCESS_POS + Vector3(0, 1.45, 0)
-	_cutscene(c, "PrinzessinAuftrag", 17.0,
-		[[0.0, PRINCESS_POS + Vector3(2.4, 1.7, 3.6), pr], [17.0, PRINCESS_POS + Vector3(1.6, 1.55, 2.6), pr]],
+	_cutscene(c, "PrinzessinAuftrag", 26.0,
+		[[0.0, PRINCESS_POS + Vector3(2.4, 1.7, 3.6), pr], [26.0, PRINCESS_POS + Vector3(1.6, 1.55, 2.6), pr]],
 		[[".", 0.2, "say", ["Prinzessin", "Halt, Fremder! Du stehst mitten in meinem Blütengarten."]],
 		[".", 4.0, "say", ["Prinzessin", "Ich bin die Tochter des Häuptlings. Unser Dorf liegt hinter dem großen Baum."]],
-		[".", 8.0, "say", ["Prinzessin", "Früher tanzten hier hunderte blaue Falter. Die letzten verstecken sich in den Seitenwegen links und rechts."]],
-		[".", 12.0, "say", ["Prinzessin", "Fang mir fünf, dann schenke ich dir etwas, das dich beschützt. Aber nicht rennen: anschleichen!"]]])
+		[".", 8.0, "say", ["Prinzessin", "Kannst du ein Geheimnis bewahren? Ich bin auf einer geheimen Mission. Mein Vater darf nichts davon wissen."]],
+		[".", 13.0, "say", ["Prinzessin", "Fremde haben Leute aus unserem Dorf gefangen. Ich will sie heimlich befreien, und die blauen Falter leuchten mir den Weg."]],
+		[".", 18.0, "say", ["Prinzessin", "Früher tanzten hier hunderte. Die letzten verstecken sich in den Seitenwegen links und rechts."]],
+		[".", 22.0, "say", ["Prinzessin", "Wenn du mir bei meiner Mission hilfst und fünf fängst, schenke ich dir den Schild. Aber nicht rennen: anschleichen!"]]])
 
 	_cutscene(c, "PrinzessinSchild", 15.0,
 		[[0.0, PRINCESS_POS + Vector3(2.2, 1.7, 3.4), pr], [6.0, PRINCESS_POS + Vector3(2.0, 2.4, 4.8), pr + Vector3(0, 2.0, 0)],
 		[15.0, PRINCESS_POS + Vector3(1.6, 1.55, 2.6), pr]],
 		[[".", 0.2, "say", ["Prinzessin", "Fünf! Sieh nur, wie sie leuchten."]],
 		["../..", 2.5, "release_butterflies", []],
-		[".", 6.0, "say", ["Prinzessin", "Dieses Schild hat meiner Mutter gehört. Es hält Steine, Stiche und Hiebe ab, wenn sie von vorn kommen."]],
+		[".", 6.0, "say", ["Prinzessin", "Dieser Schild hat meiner Mutter gehört. Es hält Steine, Stiche und Hiebe ab, wenn sie von vorn kommen."]],
 		[".", 10.5, "say", ["Prinzessin", "Das Portal hinter mir führt zum großen Baum. Und grüß Baro, wenn du ihn siehst."]]])
 
 

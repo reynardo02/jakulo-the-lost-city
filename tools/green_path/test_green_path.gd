@@ -79,6 +79,20 @@ func _run() -> void:
 	_check(scene.get_node("Gruben").find_children("KillZone", "Area3D", true, false).size() == 3, "drei Gruben mit Todeszone")
 	_check(not portal.call("is_active"), "Portal am Anfang verschlossen")
 
+	# Am Start nach hinten laufen: man bleibt auf dem Boden und kann wieder nach vorn
+	player.global_position = Vector3(0, 0.3, 7.0)
+	await _frames(5)
+	Input.action_press("move_backward")
+	await create_timer(1.5).timeout
+	Input.action_release("move_backward")
+	var back_pos := player.global_position
+	Input.action_press("move_forward")
+	await create_timer(0.8).timeout
+	Input.action_release("move_forward")
+	print("hinten: ", back_pos, " danach ", player.global_position)
+	_check(back_pos.y > -0.2 and player.is_on_floor() and player.global_position.z < back_pos.z - 1.5,
+		"nach hinten gelaufen: auf dem Boden, kann wieder nach vorn")
+
 	# Baro-Treffen am Ufer
 	var meet := scene.get_node("Cutscenes/BaroTreffen")
 	player.global_position = Vector3(0, 0.3, -5.0)
@@ -134,9 +148,10 @@ func _run() -> void:
 	# Gruben: in der Mitte kein Boden, mit Anlauf kommt man hinüber
 	var space := scene.get_world_3d().direct_space_state
 	for pz in [-106.0, -130.0, -158.0]:
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(2.0, 5.0, pz), Vector3(2.0, -1.4, pz)))
-		if not hit.is_empty(): print("Treffer ", hit.position, " ", (hit.collider as Node).get_path())
-		_check(hit.is_empty(), "Grube bei z %.0f: kein Boden über der Todeszone" % pz)
+		for px in [-11.8, 2.0, 11.8]:   # auch ganz am Rand: keine Brücke über die Grube
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(px, 5.0, pz), Vector3(px, -1.4, pz)))
+			if not hit.is_empty(): print("Treffer ", hit.position, " ", (hit.collider as Node).get_path())
+			_check(hit.is_empty(), "Grube bei z %.0f, x %.1f: kein Boden über der Todeszone" % [pz, px])
 	var lives_pit: int = _state.lives
 	player.velocity = Vector3.ZERO
 	player.global_position = Vector3(0.5, 0.3, -100.0)

@@ -6,7 +6,7 @@ extends Node3D
 ## plumpst ins Wasser (Cutscene "BaroSturz"). Am anderen Ufer verabschiedet er sich
 ## (Cutscene "BaroAbschied") und läuft zum Dorf voraus.
 ## Teil 2, der Blütenpfad: Die Prinzessin wünscht sich fünf blaue Falter (Cutscene
-## "PrinzessinAuftrag"), für die fünf schenkt sie das Schild (Cutscene "PrinzessinSchild").
+## "PrinzessinAuftrag"), für die fünf schenkt sie den Schild (Cutscene "PrinzessinSchild").
 ## Das Flag "gp_shield" öffnet das Portal zu Level 3.
 ##
 ## Jeder Schritt hat ein Flag, damit nach einem Tod alles am richtigen Platz steht und
@@ -139,7 +139,7 @@ func _on_princess() -> void:
 		GameState.unlock_note("butterflies")
 		_talk_scene("PrinzessinAuftrag", Callable())
 	elif GameState.has_flag(SHIELD):
-		_say("„Das Schild hat meiner Mutter gehört. Pass gut auf dich auf, Fremder.“")
+		_say("„Der Schild hat meiner Mutter gehört. Pass gut auf dich auf, Fremder.“")
 	elif GameState.get_item_count(BUTTERFLY) >= GOAL:
 		_talk_scene("PrinzessinSchild", _give_shield)
 	else:
@@ -180,7 +180,7 @@ func _give_shield() -> void:
 	GameState.add_item(GameState.SHIELD_ITEM)
 	GameState.set_flag(SHIELD)
 	GameState.unlock_note("shield")
-	GameState.flash_message("Das Schild! %s halten hebt es vor den Körper.\nDas Portal ist offen." % GameState.action_label("block"), 5.0)
+	GameState.flash_message("Der Schild! %s halten hebt ihn vor den Körper.\nDas Portal ist offen." % GameState.action_label("block"), 5.0)
 
 
 ## Methoden-Spur der Schild-Szene: fünf Falter fliegen aus den Händen der Prinzessin auf.
