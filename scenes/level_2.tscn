@@ -1055,27 +1055,24 @@ seed_value = 21
 
 [node name="VineLinks1" parent="Umgebung/obstacle" unique_id=702213298 instance=ExtResource("12_vine")]
 process_physics_priority = -10
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1, -135)
+transform = Transform3D(1, 0, 0, 0, 2.65, 0, 0, 0, 1, -12, 1, -135)
 script = ExtResource("13_vinescript")
-length = 2.0
 
 [node name="AstLinks1" parent="Umgebung/obstacle" unique_id=1077233449 instance=ExtResource("14_branch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 5, -135)
 
 [node name="VineLinks2" parent="Umgebung/obstacle" unique_id=1623963427 instance=ExtResource("12_vine")]
 process_physics_priority = -10
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1, -142)
+transform = Transform3D(1, 0, 0, 0, 2.65, 0, 0, 0, 1, -12, 1, -142)
 script = ExtResource("13_vinescript")
-length = 2.0
 
 [node name="AstLinks2" parent="Umgebung/obstacle" unique_id=1374911999 instance=ExtResource("14_branch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 5, -142)
 
 [node name="VineLinks3" parent="Umgebung/obstacle" unique_id=1991425367 instance=ExtResource("12_vine")]
 process_physics_priority = -10
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1, -149)
+transform = Transform3D(1, 0, 0, 0, 2.65, 0, 0, 0, 1, -12, 1, -149)
 script = ExtResource("13_vinescript")
-length = 2.0
 
 [node name="AstLinks3" parent="Umgebung/obstacle" unique_id=1263800932 instance=ExtResource("14_branch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 5, -149)
@@ -1100,27 +1097,24 @@ seed_value = 22
 
 [node name="VineRechts1" parent="Umgebung/obstacle" unique_id=180026743 instance=ExtResource("12_vine")]
 process_physics_priority = -10
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1, -135)
+transform = Transform3D(1, 0, 0, 0, 2.65, 0, 0, 0, 1, 12, 1, -135)
 script = ExtResource("13_vinescript")
-length = 2.0
 
 [node name="AstRechts1" parent="Umgebung/obstacle" unique_id=1402668868 instance=ExtResource("14_branch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5, -135)
 
 [node name="VineRechts2" parent="Umgebung/obstacle" unique_id=322237530 instance=ExtResource("12_vine")]
 process_physics_priority = -10
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1, -142)
+transform = Transform3D(1, 0, 0, 0, 2.65, 0, 0, 0, 1, 12, 1, -142)
 script = ExtResource("13_vinescript")
-length = 2.0
 
 [node name="AstRechts2" parent="Umgebung/obstacle" unique_id=876115906 instance=ExtResource("14_branch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5, -142)
 
 [node name="VineRechts3" parent="Umgebung/obstacle" unique_id=394493261 instance=ExtResource("12_vine")]
 process_physics_priority = -10
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1, -149)
+transform = Transform3D(1, 0, 0, 0, 2.65, 0, 0, 0, 1, 12, 1, -149)
 script = ExtResource("13_vinescript")
-length = 2.0
 
 [node name="AstRechts3" parent="Umgebung/obstacle" unique_id=369214702 instance=ExtResource("14_branch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5, -149)
