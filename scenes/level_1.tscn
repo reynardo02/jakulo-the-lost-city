@@ -1675,7 +1675,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, -121)
 [node name="heliconia2" parent="Umgebung/deco" unique_id=1436432615 instance=ExtResource("16_jscgt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, -115)
 
-[node name="water" type="Node" parent="Umgebung" unique_id=1226647722]
+[node name="water" type="Node3D" parent="Umgebung" unique_id=1226647722]
+position = Vector3(0, -0.5, 0)
 script = ExtResource("water_banks")
 
 [node name="Meshy_AI_Sapphire_Water_Block_1025143846_texture" parent="Umgebung/water" unique_id=1641988947 instance=ExtResource("17_1s4pk")]
@@ -1749,15 +1750,15 @@ transform = Transform3D(1, 0, 6.3573026e-08, 0, 1, 0, -6.3573026e-08, 0, 1, -2.5
 [node name="animals" type="Node" parent="Umgebung" unique_id=144307362]
 
 [node name="Crocodile1" parent="Umgebung/animals" unique_id=1023720346 instance=ExtResource("60_croc")]
-transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -85.2)
+transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -1.1, -85.2)
 warning_time = 1.0
 
 [node name="Crocodile2" parent="Umgebung/animals" unique_id=258160304 instance=ExtResource("60_croc")]
-transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -89.8)
+transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -1.1, -89.8)
 warning_time = 1.0
 
 [node name="Crocodile3" parent="Umgebung/animals" unique_id=1587340211 instance=ExtResource("60_croc")]
-transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -0.6, -94.4)
+transform = Transform3D(-6.5567065e-08, 0, -1.5, 0, 1.5, 0, 1.5, 0, -6.5567065e-08, 0.5, -1.1, -94.4)
 warning_time = 1.0
 
 [node name="checkpoints" type="Node" parent="Umgebung" unique_id=1650075465]
@@ -2025,7 +2026,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.0, 0, -116)
 transform = Transform3D(-3, 0, 4.4845754e-07, 0, 1, 0, -4.5298742e-07, 0, -2.97, -9.059748e-06, -6, 60)
 
 [node name="KillZone2" parent="." unique_id=616528353 instance=ExtResource("25_x2fux")]
-transform = Transform3D(-2.9, 0, 5.9794337e-07, 0, 2, 0, -4.3788785e-07, 0, -3.96, 0, -0.49, 90)
+transform = Transform3D(-2.9, 0, 5.9794337e-07, 0, 2, 0, -4.3788785e-07, 0, -3.96, 0, -0.99, 90)
 
 [node name="Spielgrenze" type="StaticBody3D" parent="." unique_id=936627166]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.6609538e-06, 0, 11)

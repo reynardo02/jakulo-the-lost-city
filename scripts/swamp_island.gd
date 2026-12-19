@@ -16,7 +16,7 @@ const GRASS_MATERIAL := preload("res://assets/terrain/materials/grass_ground.tre
 const BANK_SHADER := preload("res://assets/terrain/swamp_bank.gdshader")
 const ROUND := 0.3       # Grundrundung der Ecken (m)
 const SPACING := 0.45    # Abstand der Randpunkte (m)
-const RIM := 0.35        # so weit vor dem Rand beginnt die Rundung der Oberkante
+var rim_width := 0.35    # so weit vor dem Rand beginnt die Rundung der Oberkante
 
 @export var half_size := Vector2(2.0, 2.0):
 	set(value):
@@ -128,9 +128,9 @@ func _rebuild() -> void:
 
 	# Ringe von innen nach außen: (horizontaler Abstand zum Rand, Höhe)
 	var rings: Array[PackedVector3Array] = []
-	var ring_defs := [[-RIM, 0.0], [0.0, -0.06], [0.24, -0.24], [0.55, -0.62], [1.0, -2.0]]
+	var ring_defs := [[-rim_width, 0.0], [0.0, -0.06], [0.24, -0.24], [0.55, -0.62], [1.0, -2.0]]
 	if steep:
-		ring_defs = [[-RIM, 0.0], [0.0, -0.06], [0.05, -0.12], [0.06, -0.2], [0.03, -0.3]]
+		ring_defs = [[-rim_width, 0.0], [0.0, -0.06], [0.05, -0.12], [0.06, -0.2], [0.03, -0.3]]
 	for r in ring_defs.size():
 		var ring := PackedVector3Array()
 		for i in count:

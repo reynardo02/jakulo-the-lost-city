@@ -420,6 +420,7 @@ func _water() -> void:
 	mat.set_shader_parameter("clarity", 0.6)
 	mat.set_shader_parameter("shore_foam", 0.35)
 	mat.set_shader_parameter("shore_foam_width", 0.2)
+	mat.set_shader_parameter("mud_pool", Vector4(0, -45, 9.5, 6))
 	var surface := MeshInstance3D.new()
 	surface.name = "Surface"
 	surface.mesh = plane
@@ -463,7 +464,6 @@ func _swamp(floating: Node3D) -> void:
 	_coin(s, Vector3(0, 1.2, -38))
 
 	# Schlammloch mit Liane
-	_box_mesh("Schlamm", s, Vector3(0, -0.28, -45), Vector3(16, 0.1, 8), _material(Color(0.24, 0.18, 0.1)))
 	var vine := _node("Node3D", "Liane", s, Vector3(0, 8.0, -45)) as Node3D
 	vine.set_script(load("res://scripts/vine.gd"))
 	vine.set("length", 6.5)
@@ -471,7 +471,8 @@ func _swamp(floating: Node3D) -> void:
 	ranke.name = "Ranke"
 	ranke.scale.y = 3.25
 	ranke.position = Vector3(0.00172, -6.5, -0.002062)
-	vine.add_child(ranke)
+	_own(ranke, vine)
+	_scene(BRANCH, "LianenAst", s, Vector3(-3.3, 6.7, -45)).scale.x = 1.1
 	_model(MANGROVE, s, "LianenBaum", Vector3(-7.5, -1.0, -45), 11.0, "height", 0.8)
 	_coin(s, Vector3(0, 3.0, -45))
 
@@ -580,6 +581,8 @@ func _sleeper(parent: Node, node_name: String, pos: Vector3, yaw: float, hear: f
 	monkey.rotation.y = yaw
 	monkey.set_script(load("res://scripts/sleeping_monkey.gd"))
 	monkey.set("hear_radius", hear)
+	monkey.set("tempo", 2.0)
+	monkey.set("threat_speed", 1.8)
 	_rigged_monkey(monkey, "Model", Vector3.ZERO, 0.0, &"sleep")
 
 

@@ -1,7 +1,9 @@
-extends Node
-const GRASS := preload("res://assets/terrain/materials/grass_ground.tres")
-## Nur Außenkanten der 4-m-Wasserblöcke als Ufer markieren.
-## Die Kollision bleibt auch bei überlappenden Blöcken erhalten.
+@tool
+extends Node3D
+## Gemeinsame Ufer fuer die 4-m-Wasserbloecke in Level 1 und 2.
+const ISLAND := preload("res://scripts/swamp_island.gd")
+const DIRECTIONS := [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+
 
 func _ready() -> void:
 	var tiles := {}
@@ -9,54 +11,49 @@ func _ready() -> void:
 		var surface := block.find_child("WaterSurface", true, false) as MeshInstance3D
 		if surface == null:
 			continue
-		var pos := surface.global_position
+		var pos := to_local(surface.global_position)
 		var cell := Vector2i((Vector2(pos.x, pos.z) / 4.0).round())
 		if tiles.has(cell):
 			surface.hide()
 			continue
 		tiles[cell] = surface
 
-	var shore := SurfaceTool.new()
-	shore.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.94
 	for cell: Vector2i in tiles:
-		var edges := Vector4(
-			float(not tiles.has(cell + Vector2i.LEFT)),
-			float(not tiles.has(cell + Vector2i.RIGHT)),
-			float(not tiles.has(cell + Vector2i.UP)),
-			float(not tiles.has(cell + Vector2i.DOWN))
-		)
-		tiles[cell].set_instance_shader_parameter("bank_edges", edges)
+		var edges := Vector4.ZERO
 		for i in 4:
-			if edges[i] > 0.0:
-				var outward: Vector3 = [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK][i]
-				_add_bank(shore, tiles[cell].global_position, outward, noise)
-	if not tiles.is_empty():
-		shore.generate_normals()
-		var bank := MeshInstance3D.new()
-		bank.name = "Ufer"
-		bank.mesh = shore.commit()
-		bank.material_override = GRASS
-		add_child(bank)
+			var outward: Vector2i = DIRECTIONS[i]
+			if tiles.has(cell + outward):
+				continue
+			edges[i] = 1.0
+			# Ein durchgehender Uferstreifen je Seite, ohne Naehte an Kachelgrenzen.
+			var along := Vector2i(outward.y, -outward.x)
+			if _is_edge(tiles, cell - along, outward):
+				continue
+			var last := cell
+			while _is_edge(tiles, last + along, outward):
+				last += along
+			_add_bank(cell, last, i)
+		tiles[cell].set_instance_shader_parameter("bank_edges", edges)
 
 
-## Ein flacher Grasrand verdeckt den offenen Spalt unter der angehobenen Wasserfläche.
-## Gleiche Weltkoordinaten ergeben an den Kachelgrenzen dieselben Höhen und Breiten.
-func _add_bank(st: SurfaceTool, center: Vector3, outward: Vector3, noise: FastNoiseLite) -> void:
-	var along := outward.cross(Vector3.UP)
-	var last: Array[Vector3] = []
-	for i in 25:
-		var edge := center + outward * 2.0 + along * (i / 6.0 - 2.0)
-		var n := noise.get_noise_2d(edge.x, edge.z)
-		var row: Array[Vector3] = [
-			edge + outward * 0.55 + Vector3.DOWN * 0.17,
-			edge + Vector3.UP * (0.09 + n * 0.04),
-			edge - outward * (0.18 + n * 0.12) + Vector3.UP * (0.065 + n * 0.04),
-			edge - outward * (0.40 + n * 0.22) + Vector3.DOWN * 0.13,
-		]
-		if i > 0:
-			for j in 3:
-				for v in [last[j], row[j], last[j+1], last[j+1], row[j], row[j+1]]:
-					st.add_vertex(v)
-		last = row
+func _is_edge(tiles: Dictionary, cell: Vector2i, outward: Vector2i) -> bool:
+	return tiles.has(cell) and not tiles.has(cell + outward)
+
+
+func _add_bank(first: Vector2i, last: Vector2i, side: int) -> void:
+	# Wie am Gruenen Pfad endet die Grasnarbe knapp unter der Bodenoberkante.
+	# Seitlich an den Hecken schmal bleiben, damit kein Weg am Hindernis vorbeifuehrt.
+	var lateral := side < 2
+	var center := Vector2(first + last) * 2.0 + Vector2(DIRECTIONS[side]) * (2.65 if lateral else 2.42)
+	var half_length := 2.0 * (first.distance_to(last) + 1.0)
+	var bulge := Vector4.ZERO
+	bulge[side ^ 1] = 0.2 if lateral else 0.68
+	var bank := ISLAND.new()
+	# Ohne Ausbuchtung muss der innere Ring innerhalb des Eckradius bleiben.
+	bank.rim_width = 0.22
+	bank.name = "Ufer_%d_%d_%d" % [first.x, first.y, side]
+	bank.position = Vector3(center.x, -position.y - 0.02, center.y)
+	bank.half_size = Vector2(0.5, half_length) if lateral else Vector2(half_length, 0.5)
+	bank.max_bulge = bulge
+	bank.island_seed = 300 + abs(first.y) * 20 + first.x * 4 + side
+	add_child(bank)

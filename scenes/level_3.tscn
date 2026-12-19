@@ -143,6 +143,7 @@ shader_parameter/shallow_color = Color(0.36, 0.38, 0.22, 1)
 shader_parameter/clarity = 0.6
 shader_parameter/shore_foam = 0.35
 shader_parameter/shore_foam_width = 0.2
+shader_parameter/mud_pool = Vector4(0, -45, 9.5, 6)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_pwyku"]
 size = Vector2(110, 210)
@@ -160,13 +161,6 @@ size = Vector3(8.4, 0.5, 0.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tmddp"]
 size = Vector3(16, 3, 2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ghumw"]
-albedo_color = Color(0.24, 0.18, 0.1, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_10ala"]
-material = SubResource("StandardMaterial3D_ghumw")
-size = Vector3(16, 0.1, 8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xeeps"]
 size = Vector3(16, 3, 2)
@@ -1348,6 +1342,8 @@ transform = Transform3D(1.161806, 0, 0, 0, 1.161806, 0, 0, 0, 1.161806, -0.04941
 [node name="Affe1" type="Node3D" parent="Teil1_Sumpf" unique_id=1302041027]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8, 0, -5)
 script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
 hear_radius = 8.5
 
 [node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe1" unique_id=1014413855]
@@ -1756,6 +1752,8 @@ transform = Transform3D(0.7203579, 0, 0, 0, 0.7203579, 0, 0, 0, 0.7203579, -0.00
 [node name="Affe2" type="Node3D" parent="Teil1_Sumpf" unique_id=973267469]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 0, -33)
 script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
 
 [node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe2" unique_id=706536226]
 script = ExtResource("16_jxghd")
@@ -1767,6 +1765,8 @@ transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 
 [node name="Affe3" type="Node3D" parent="Teil1_Sumpf" unique_id=1172780183]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, -33)
 script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
 
 [node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe3" unique_id=1662703306]
 script = ExtResource("16_jxghd")
@@ -1807,10 +1807,6 @@ shape = SubResource("BoxShape3D_tmddp")
 [node name="Coin2" parent="Teil1_Sumpf" unique_id=252577087 instance=ExtResource("20_ig14o")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1.2, -38)
 
-[node name="Schlamm" type="MeshInstance3D" parent="Teil1_Sumpf" unique_id=553212406]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, -45)
-mesh = SubResource("BoxMesh_10ala")
-
 [node name="Liane" type="Node3D" parent="Teil1_Sumpf" unique_id=918031178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -45)
 script = ExtResource("23_pv2b8")
@@ -1818,6 +1814,9 @@ length = 6.5
 
 [node name="Ranke" parent="Teil1_Sumpf/Liane" instance=ExtResource("vine_model")]
 transform = Transform3D(1, 0, 0, 0, 3.25, 0, 0, 0, 1, 0.00172, -6.5, -0.002062)
+
+[node name="LianenAst" parent="Teil1_Sumpf" instance=ExtResource("22_10iyu")]
+transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 6.7, -45)
 
 [node name="LianenBaum" type="Node3D" parent="Teil1_Sumpf" unique_id=118453572]
 transform = Transform3D(0.6967067, 0, 0.7173561, 0, 1, 0, -0.7173561, 0, 0.6967067, -7.5, -1, -45)
@@ -3183,6 +3182,8 @@ shape = SubResource("BoxShape3D_xeeps")
 [node name="Affe4" type="Node3D" parent="Teil1_Sumpf" unique_id=1687431621]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.5, 0, -80)
 script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
 hear_radius = 6.0
 
 [node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe4" unique_id=1059282557]
@@ -3195,6 +3196,8 @@ transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 
 [node name="Affe5" type="Node3D" parent="Teil1_Sumpf" unique_id=1504158338]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.5, 0, -83.5)
 script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
 hear_radius = 6.0
 
 [node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe5" unique_id=2021244360]
@@ -3207,6 +3210,8 @@ transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 
 [node name="Affe6" type="Node3D" parent="Teil1_Sumpf" unique_id=588256083]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.5, 0, -94)
 script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
 hear_radius = 6.0
 
 [node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe6" unique_id=1870078374]
@@ -3219,6 +3224,8 @@ transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 
 [node name="Affe7" type="Node3D" parent="Teil1_Sumpf" unique_id=572089415]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.5, 0, -97)
 script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
 hear_radius = 6.0
 
 [node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe7" unique_id=581960738]
