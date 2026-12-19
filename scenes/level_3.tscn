@@ -1775,6 +1775,34 @@ start_animation = &"sleep"
 [node name="Monkey" parent="Teil1_Sumpf/Affe3/Model" unique_id=356876289 instance=ExtResource("17_6v2jr")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
+[node name="Affe8" type="Node3D" parent="Teil1_Sumpf"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4, 0, -27.5)
+script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
+hear_radius = 6.5
+
+[node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe8"]
+script = ExtResource("16_jxghd")
+start_animation = &"sleep"
+
+[node name="Monkey" parent="Teil1_Sumpf/Affe8/Model" instance=ExtResource("17_6v2jr")]
+transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
+
+[node name="Affe9" type="Node3D" parent="Teil1_Sumpf"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 0, -38.8)
+script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
+hear_radius = 6.5
+
+[node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe9"]
+script = ExtResource("16_jxghd")
+start_animation = &"sleep"
+
+[node name="Monkey" parent="Teil1_Sumpf/Affe9/Model" instance=ExtResource("17_6v2jr")]
+transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
+
 [node name="TrockenerAst1" type="Area3D" parent="Teil1_Sumpf" unique_id=356879512]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -33)
 collision_layer = 0
@@ -2060,6 +2088,20 @@ script = ExtResource("6_uvdt0")
 
 [node name="Model" parent="Teil1_Sumpf/InselC_Ufer/Wurzel79" unique_id=668356622 instance=ExtResource("13_pxuqq")]
 transform = Transform3D(0.43968955, 0, 0, 0, 0.43968955, 0, 0, 0, 0.43968955, -0.021602089, 0.06645496, 0.02057837)
+
+[node name="Affe10" type="Node3D" parent="Teil1_Sumpf"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3, 0, -59)
+script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
+hear_radius = 5.7
+
+[node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe10"]
+script = ExtResource("16_jxghd")
+start_animation = &"sleep"
+
+[node name="Monkey" parent="Teil1_Sumpf/Affe10/Model" instance=ExtResource("17_6v2jr")]
+transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
 [node name="Checkpoint_l3_sumpf" parent="Teil1_Sumpf" unique_id=178701492 instance=ExtResource("25_lbfqu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -53)
@@ -3233,6 +3275,20 @@ script = ExtResource("16_jxghd")
 start_animation = &"sleep"
 
 [node name="Monkey" parent="Teil1_Sumpf/Affe7/Model" unique_id=1480684315 instance=ExtResource("17_6v2jr")]
+transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
+
+[node name="Affe11" type="Node3D" parent="Teil1_Sumpf"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.5, 0, -86)
+script = ExtResource("15_006ye")
+tempo = 2.0
+threat_speed = 1.8
+hear_radius = 6.0
+
+[node name="Model" type="Node3D" parent="Teil1_Sumpf/Affe11"]
+script = ExtResource("16_jxghd")
+start_animation = &"sleep"
+
+[node name="Monkey" parent="Teil1_Sumpf/Affe11/Model" instance=ExtResource("17_6v2jr")]
 transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 0, 0, 0)
 
 [node name="TrockenerAst2" type="Area3D" parent="Teil1_Sumpf" unique_id=951399981]

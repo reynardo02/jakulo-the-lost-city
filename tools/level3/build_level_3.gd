@@ -459,6 +459,8 @@ func _swamp(floating: Node3D) -> void:
 	_island(s, "InselB", Vector3(0, 0, -33), Vector2(8, 8), Vector4(0.5, 0.5, 0.3, 0.4), 13)
 	_sleeper(s, "Affe2", Vector3(-6, 0, -33), PI / 2.0, 8.0)
 	_sleeper(s, "Affe3", Vector3(6, 0, -33), -PI / 2.0, 8.0)
+	_sleeper(s, "Affe8", Vector3(4, 0, -27.5), -PI / 2.0, 6.5)
+	_sleeper(s, "Affe9", Vector3(-4, 0, -38.8), PI / 2.0, 6.5)
 	_dry_branch(s, "TrockenerAst1", Vector3(0, 0, -33), 8.4)
 	_hint("HinweisAst", s, Vector3(0, 0, -26), "Zwei Affen – und dazwischen ein trockener Ast.\nGeduckt schleichen (%s) und über den Ast springen.", "crouch")
 	_coin(s, Vector3(0, 1.2, -38))
@@ -478,6 +480,7 @@ func _swamp(floating: Node3D) -> void:
 
 	# Insel C mit Checkpoint
 	_island(s, "InselC", Vector3(0, 0, -55), Vector2(4, 6), Vector4(0.7, 0.7, 0.3, 0.3), 14)
+	_sleeper(s, "Affe10", Vector3(-3, 0, -59), PI / 2.0, 5.7)
 	_checkpoint("l3_sumpf", s, Vector3(0, 0, -53))
 
 	# Krokodil, Treibholz, Seerose
@@ -505,6 +508,7 @@ func _swamp(floating: Node3D) -> void:
 	_sleeper(s, "Affe5", Vector3(3.5, 0, -83.5), -PI / 2.0, 6.0)
 	_sleeper(s, "Affe6", Vector3(-3.5, 0, -94), PI / 2.0, 6.0)
 	_sleeper(s, "Affe7", Vector3(3.5, 0, -97), -PI / 2.0, 6.0)
+	_sleeper(s, "Affe11", Vector3(-3.5, 0, -86), PI / 2.0, 6.0)
 	_dry_branch(s, "TrockenerAst2", Vector3(0.3, 0, -81.8), 5.0)
 	_dry_branch(s, "TrockenerAst3", Vector3(-0.3, 0, -95.5), 5.0)
 	# flaches Wasser quer über den Weg: man steht darin, aber es platscht

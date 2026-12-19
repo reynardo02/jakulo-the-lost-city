@@ -110,6 +110,14 @@ func _run() -> void:
 	await _frames(4)
 	var flop := scene.get_node("Cutscenes/BaroSturz")
 	_check(flop.get("is_playing"), "Cutscene BaroSturz läuft auf Insel B")
+	await create_timer(3.9).timeout
+	var stone := scene.get_node("BaroWege/ZumUfer/P0") as Node3D
+	var splash_gap := baro.global_position - stone.global_position
+	_check(baro.global_position.y < -1.0 and Vector2(splash_gap.x, splash_gap.z).length() > 3.0,
+		"Baro taucht deutlich neben dem Stein unter")
+	await create_timer(2.6).timeout
+	_check(baro.global_position.distance_to(scene.get_node("BaroPlaetze/InselB").global_position) < 0.1,
+		"Baro ist auf Insel B zurück")
 	await _skip(flop)
 	# Abschied
 	player.global_position = Vector3(0, 0.3, -93.0)

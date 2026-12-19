@@ -11,18 +11,18 @@ signal gave_up
 enum State { ROAM, STALK, CROUCH, LEAP, RECOVER, LEAVE }
 
 ## Ab dieser Entfernung (m) bemerkt er den Spieler.
-@export var notice_radius: float = 16.0
+@export var notice_radius: float = 32.0
 ## Aus dieser Entfernung springt er.
-@export var pounce_range: float = 8.5
+@export var pounce_range: float = 10.5
 @export var min_pounce_range: float = 3.0
 @export var roam_speed: float = 2.5
-@export var stalk_speed: float = 4.8
+@export var stalk_speed: float = 10.0
 ## Warnzeit vor dem Sprung (s): so lange duckt er sich und knurrt.
 @export var crouch_time: float = 0.65
 ## Flugzeit des Sprungs (s).
 @export var leap_time: float = 0.42
-## Er springt etwas über die Stelle hinaus, an der der Spieler stand.
-@export var overshoot: float = 1.5
+## Kleine Zugabe hinter dem vorhergesagten Treffpunkt.
+@export var overshoot: float = 0.3
 @export var recover_time: float = 0.9
 @export var hit_radius: float = 1.5
 @export var knockback_force: float = 5.0
@@ -163,11 +163,13 @@ func _stalk(_delta: float, player: Node3D) -> void:
 	_walk(dir, stalk_speed)
 
 
-func _crouch_phase(_delta: float, player: Node3D) -> void:
+func _crouch_phase(_delta: float, player: CharacterBody3D) -> void:
 	_halt()
 	# Bis kurz vor dem Sprung folgt der Blick dem Spieler, danach steht das Ziel fest.
 	if player != null and _t < crouch_time * 0.55:
-		_target = player.global_position
+		# Bis zur Landung vorauszielen, ohne Sprunghöhe oder Rückstöße zu übernehmen.
+		var motion := Vector3(player.velocity.x, 0.0, player.velocity.z)
+		_target = player.global_position + motion.limit_length(8.0) * (crouch_time - _t + leap_time)
 	var dir := _target - global_position
 	dir.y = 0.0
 	if dir.length() > 0.05:
