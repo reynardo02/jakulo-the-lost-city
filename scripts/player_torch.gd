@@ -91,8 +91,17 @@ func _follow() -> void:
 	global_position = _player.global_position
 	if is_instance_valid(_hand_model) and _hand_model.visible:
 		_light.global_position = _hand_model.to_global(Vector3(0, MODEL_FLAME_Y, 0))
+	elif _sling_in_hands():
+		# Fackel beim Schleudern weggelegt (scripts/sling_hand.gd): Licht über dem Kopf, nicht
+		# im Körper, sonst leuchtet es die Figur von innen an und sie wird schwarz.
+		_light.position = Vector3(0, height + 0.9, 0)
 	else:
 		_light.position = Vector3(0, height, 0)
+
+
+func _sling_in_hands() -> bool:
+	var sling := get_node_or_null("/root/Sling")
+	return sling != null and sling.get("hands_busy") == true
 
 
 ## Fackel in der Hand: sichtbar, solange sie ausgerüstet (eingeschaltet) ist.

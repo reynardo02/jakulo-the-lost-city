@@ -62,7 +62,8 @@ func _process(delta: float) -> void:
 	# Die Fackel kann bereits vor Player._ready() aus dem Spielstand aktiv sein.
 	var available: bool = (_wanted and _player.is_node_ready()
 			and not (_player.arm_ik and _player.arm_ik.active)
-			and not _player.current_vine and _player.action_anim.is_empty())
+			and not _player.current_vine and _player.action_anim.is_empty()
+			and not _sling_in_hands())
 	if prop.visible != available:
 		prop.visible = available
 		_ik.active = available
@@ -86,6 +87,12 @@ func _process(delta: float) -> void:
 		_fist.set_hand_basis(0, Basis(Vector3.UP, frame.basis.z, Vector3.UP.cross(frame.basis.z)))
 	else:
 		_update_torch_pose(frame, delta)
+
+
+## Beim Schleudern braucht der Spieler beide Hände (scripts/sling_hand.gd): Fackel weglegen.
+func _sling_in_hands() -> bool:
+	var sling := get_node_or_null("/root/Sling")
+	return sling != null and sling.get("hands_busy") == true
 
 
 func _update_torch_pose(frame: Transform3D, delta: float) -> void:

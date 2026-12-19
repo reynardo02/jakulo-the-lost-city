@@ -8,7 +8,9 @@ extends SceneTree
 ## Mit [wurzel] = "strip" bleibt die Hüfte waagrecht an ihrem Platz (nur die Höhe bewegt sich),
 ## und das Skript gibt die waagrechte Hüftbewegung als Tabelle aus (Spieler-Meter, Blick +z):
 ## Die Bewegung wendet dann das Spielskript selbst auf den Spieler an (Rundhauskick).
-## Aufruf: godot --headless --path . -s res://tools/ice_climb_anim/retarget.gd -- <quelle.glb> <ziel.res> <Name> [schleife 0|1] [strip]
+## Mit [spiegeln] = "mirror" wird die Animation seitenverkehrt übertragen: Der linke Arm macht,
+## was im Original der rechte macht, und umgekehrt (Schleuder in der Rechten statt Bogen in der Linken).
+## Aufruf: godot --headless --path . -s res://tools/ice_climb_anim/retarget.gd -- <quelle.glb> <ziel.res> <Name> [schleife 0|1] [strip|-] [mirror]
 
 const REF := "res://assets/character/Meshy_AI_Adventure_Scout_All_Animations(1).glb"
 const FPS := 30.0
@@ -51,6 +53,7 @@ func _run() -> void:
 		return
 	var loop := args.size() > 3 and args[3] == "1"
 	var strip := args.size() > 4 and args[4] == "strip"
+	var mirror := args.size() > 5 and args[5] == "mirror"
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	if doc.append_from_file(args[0], state) != OK:
@@ -116,12 +119,22 @@ func _run() -> void:
 		var world_rot := {}
 		var hip_pos := Vector3.ZERO
 		for src_name in order:
-			var si := src.find_bone(src_name)
+			# Beim Spiegeln liest der linke Zielknochen den rechten Quellknochen und umgekehrt
+			var read_name: String = _mirrored_name(src_name) if mirror else src_name
+			var si := src.find_bone(read_name)
 			var g := src_world * src.get_bone_global_pose(si)
-			var delta := g.basis.orthonormalized().get_rotation_quaternion() * (src_rest[src_name] as Transform3D).basis.orthonormalized().get_rotation_quaternion().inverse()
+			var delta := g.basis.orthonormalized().get_rotation_quaternion() * (src_rest[read_name] as Transform3D).basis.orthonormalized().get_rotation_quaternion().inverse()
+			if mirror:
+				# Spiegelung an der Körpermitte (Ebene x = 0 im Raum der Figur)
+				var local_delta := src_world.basis.get_rotation_quaternion().inverse() * delta * src_world.basis.get_rotation_quaternion()
+				local_delta = Quaternion(local_delta.x, -local_delta.y, -local_delta.z, local_delta.w)
+				delta = src_world.basis.get_rotation_quaternion() * local_delta * src_world.basis.get_rotation_quaternion().inverse()
 			world_rot[src_name] = delta * (tgt_rest[src_name] as Transform3D).basis.orthonormalized().get_rotation_quaternion()
 			if src_name == "Hips":
 				hip_pos = g.origin - (src_rest["Hips"] as Transform3D).origin
+				if mirror:
+					var hip_local := src_world.basis.inverse() * hip_pos
+					hip_pos = src_world.basis * Vector3(-hip_local.x, hip_local.y, hip_local.z)
 		if f == 0:
 			hip_start = hip_pos
 		hip_end = hip_pos
@@ -164,3 +177,11 @@ func _run() -> void:
 	print("%s: %d Tracks, %.2fs, Drift %s -> %s" % [args[2], out.get_track_count(), out.length, (hip_end - hip_start).snapped(Vector3.ONE * 0.01), args[1]])
 	print(ResourceSaver.save(out, args[1]))
 	quit()
+
+
+func _mirrored_name(bone: String) -> String:
+	if bone.begins_with("Left"):
+		return "Right" + bone.substr(4)
+	if bone.begins_with("Right"):
+		return "Left" + bone.substr(5)
+	return bone

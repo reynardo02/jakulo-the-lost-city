@@ -20,9 +20,9 @@ extends Node
 ## Beispiele: scripts/sling_rope_log.gd, sling_trigger.gd, scared_animal.gd, wasp_nest.gd und
 ## die Krokodile (betäubt).
 
-const CARRIED := preload("res://scripts/carried_prop.gd")
-const SLING_MODEL := preload("res://assets/props/scout_sling.glb")
-var _hand: CARRIED
+## Schleuder in der rechten Hand, Band ziehen und loslassen: scripts/sling_hand.gd
+const SLING_HAND := preload("res://scripts/sling_hand.gd")
+var _hand: SLING_HAND
 
 const ITEM := "sling"
 const GROUP := "sling_target"
@@ -35,6 +35,9 @@ const HIT_SOUND := "res://assets/music/sounds/tap.wav"
 const CAMERA_ONLY_LAYER := 1 << 9  ## Kamera-Fels (cave_dressing.gd): hält keine Steine auf
 
 var is_aiming := false
+## Die Hände sind gerade bei der Schleuder (Zielen und kurz nach dem Schuss). Solange legt der
+## Spieler alles andere weg (Fackel: scripts/carried_prop.gd, Schild: scripts/shield_block.gd).
+var hands_busy := false
 
 var _cooldown := 0.0
 var _sound: AudioStreamPlayer
@@ -64,7 +67,12 @@ func _process(delta: float) -> void:
 	_pulse += delta
 	var player := _player()
 	var usable := player != null and GameState.has_item(ITEM) and player.is_physics_processing()
+	if usable:
+		var shield := player.get_node_or_null("Schild")
+		if shield and shield.get("blocking"):
+			usable = false
 	_update_markers(player if usable else null)
+	_update_hand(player, delta)
 	if not usable:
 		_stop_aiming()
 		return
@@ -86,11 +94,12 @@ func _start_aiming() -> void:
 	var player := _player()
 	if player and not is_instance_valid(_hand):
 		var sk := player.find_child("Skeleton3D", true, false) as Skeleton3D
-		if sk and sk.find_bone("mixamorig_LeftHand") >= 0:
-			_hand = CARRIED.new()
-			_hand.equip(player, sk, true, SLING_MODEL.instantiate(), 0.065, 1.0)
+		if sk and sk.find_bone("mixamorig_RightHand") >= 0 and sk.find_bone("mixamorig_LeftHand") >= 0:
+			_hand = SLING_HAND.new()
+			sk.add_child(_hand)
+			_hand.setup(player, sk)
 	if is_instance_valid(_hand):
-		_hand.show_item(true)
+		_hand.start_draw()
 	is_aiming = true
 	GameState.show_message("")   # Hinweise in der Bildmitte würden das Fadenkreuz verdecken
 	_camera = get_viewport().get_camera_3d()
@@ -105,7 +114,7 @@ func _stop_aiming() -> void:
 		return
 	is_aiming = false
 	if is_instance_valid(_hand):
-		_hand.show_item(false)
+		_hand.cancel()
 	_ui.visible = false
 	if is_instance_valid(_camera):
 		_tween_fov(_camera_fov)
@@ -151,6 +160,9 @@ func _shoot(player: Node3D) -> void:
 	if _cooldown > 0.0 or get_viewport().get_camera_3d() == null:
 		return
 	_cooldown = COOLDOWN
+	var from := player.global_position + Vector3.UP * 1.6
+	if is_instance_valid(_hand) and _hand.active:
+		from = _hand.release()
 	var target := _target_under_crosshair(player)
 	var to: Vector3
 	if target:
@@ -166,10 +178,24 @@ func _shoot(player: Node3D) -> void:
 		var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty():
 			to = hit.position
-	_launch_stone(player, to, target)
+	_launch_stone(from, to, target)
 
 
-func _launch_stone(player: Node3D, to: Vector3, target: Node3D) -> void:
+## Die Hände: Schleuder halten, Band ziehen, nach dem Schuss absenken.
+func _update_hand(player: Node3D, delta: float) -> void:
+	if not is_instance_valid(_hand):
+		hands_busy = false
+		return
+	var aim := Vector3.FORWARD
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		aim = _aim_ray()[1]
+	if player:
+		_hand.update(delta, aim)
+	hands_busy = _hand.active
+
+
+func _launch_stone(from: Vector3, to: Vector3, target: Node3D) -> void:
 	var stone := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.08
@@ -180,7 +206,6 @@ func _launch_stone(player: Node3D, to: Vector3, target: Node3D) -> void:
 	stone.mesh = mesh
 	get_tree().current_scene.add_child(stone)
 
-	var from := player.global_position + Vector3.UP * 1.6
 	var distance := from.distance_to(to)
 	var duration := maxf(distance / STONE_SPEED, 0.1)
 	var arc := distance * 0.04
