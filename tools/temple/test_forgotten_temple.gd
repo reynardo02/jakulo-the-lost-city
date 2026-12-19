@@ -82,6 +82,9 @@ func _run() -> void:
 
 	var baby := scene.get_node("Gorillas/Kind") as CharacterBody3D
 	_check(baby.get("state") == 0, "Gorillababy sitzt am Anfang im Nest")
+	var bap := baby.find_children("*", "AnimationPlayer", true, false)
+	var banims: PackedStringArray = (bap[0] as AnimationPlayer).get_animation_list() if bap.size() > 0 else PackedStringArray()
+	_check(banims.has("Run") and banims.has("Leap") and banims.has("Cling"), "Gorillababy ist geriggt (Run, Leap, Cling …)")
 
 	# Stehen bleiben: das Kind springt, klammert sich fest, die Mutter stürmt los und stößt um
 	var lives: int = _state.lives
@@ -89,6 +92,7 @@ func _run() -> void:
 	player.velocity = Vector3.ZERO
 	var crouched := false
 	var clung := false
+	var mother_warned := false
 	var hit := false
 	for k in 600:
 		await physics_frame
@@ -96,11 +100,18 @@ func _run() -> void:
 			crouched = true
 		if baby.get("state") == 5:
 			clung = true
+			var back: Vector3 = player.call("get_visual_forward")
+			var rel := baby.global_position - player.global_position
+			if rel.dot(back) > -0.1 or rel.y < 0.5 or rel.y > 1.2:
+				clung = false
+		if mother.get("state") == 1:
+			mother_warned = true
 		if player.call("is_knocked_down"):
 			hit = true
 			break
 	_check(crouched, "Gorillababy duckt sich vor dem Sprung (Warnung mit Ring)")
-	_check(clung, "Gorillababy springt den stehenden Spieler an und klammert sich fest")
+	_check(clung, "Gorillababy springt den stehenden Spieler an und klammert sich an seinen Rücken")
+	_check(not mother_warned, "Mutter warnt nicht fälschlich, solange das Kind fern vom Nest ist")
 	_check(hit and _state.lives == lives - 1, "Mutter stürmt heran und stößt ihn um, ein Leben weg")
 	await _frames(30)
 	_check(baby.get("state") == 6 or baby.get("state") == 0, "Kind lässt los und hüpft zurück zum Nest")

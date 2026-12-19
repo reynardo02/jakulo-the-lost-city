@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://k5rq0ltvs01s"
-path="res://.godot/imported/gorilla_baby_Image_0.jpg-264c63be99cf7fb9796b2c3699bb0a48.ctex"
+uid="uid://dahapfojard0"
+path="res://.godot/imported/gorilla_baby_Image_2.png-6a34c7dab023e591ecf6f0730a2bb824.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "4ae89341fefb196d10e3a24b3e592479"
+"md5": "0f91db551174a1ad4c4b818b1808362b"
 }
 
 [deps]
 
-source_file="res://assets/temple/gorilla_baby_Image_0.jpg"
-dest_files=["res://.godot/imported/gorilla_baby_Image_0.jpg-264c63be99cf7fb9796b2c3699bb0a48.ctex"]
+source_file="res://assets/temple/gorilla_baby_Image_2.png"
+dest_files=["res://.godot/imported/gorilla_baby_Image_2.png-6a34c7dab023e591ecf6f0730a2bb824.ctex"]
 
 [params]
 

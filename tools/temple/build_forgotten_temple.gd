@@ -339,7 +339,9 @@ func _gorillas() -> void:
 	baby.set("mother_path", NodePath("../Gorillamutter"))
 	baby.set("territory", BABY_TERRITORY)
 	if ResourceLoader.exists(GORILLA_BABY):
-		_model(GORILLA_BABY, baby, "Modell", Vector3.ZERO, Vector3(0, 0.85, 0), 0.0)
+		# Meshy-Rig: Füße auf y = 0, 0,89 m groß; Skinning-AABB unbrauchbar, darum feste Werte
+		var bm := _scene(GORILLA_BABY, "Modell", baby)
+		bm.scale = Vector3.ONE * 0.85
 	else:
 		var holder := _node("Node3D", "Modell", baby) as Node3D
 		_placeholder(holder, Color(0.12, 0.1, 0.09), Vector3(0.5, 0.7, 0.5))

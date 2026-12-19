@@ -42,6 +42,7 @@ var _sound: AudioStreamPlayer3D
 var _hit := false
 var _baby: Node3D
 var _rescue := false
+var _nest := Vector3.ZERO
 
 @onready var _model: Node3D = $Model
 
@@ -51,6 +52,8 @@ func _ready() -> void:
 	_home = global_position
 	_home_yaw = global_rotation.y
 	_baby = get_node_or_null(baby_path) as Node3D
+	# Das Nest bleibt, wo das Kind am Anfang sitzt, auch wenn es herumhüpft.
+	_nest = _baby.global_position if _baby else _home
 	var players := _model.find_children("*", "AnimationPlayer", true, false)
 	if not players.is_empty():
 		_anim = players[0] as AnimationPlayer
@@ -79,7 +82,7 @@ func attack(player: Node3D) -> void:
 
 ## Mittelpunkt des Schutzkreises.
 func nest() -> Vector3:
-	return _baby.global_position if _baby else _home
+	return _nest
 
 
 ## Ist der Spieler gerade dort, wo sie ihn nicht duldet?

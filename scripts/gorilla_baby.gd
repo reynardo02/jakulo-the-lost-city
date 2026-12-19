@@ -5,8 +5,8 @@ extends CharacterBody3D
 ## Erwischt es den Spieler, klammert es sich fest, bis die Mutter herangestürmt ist und ihn
 ## umstößt (scripts/gorilla_mother.gd). Verlässt der Spieler den Hof, hüpft es zurück ins Nest.
 ##
-## Das Meshy-Modell sitzt und hat kein Skelett: Hüpfen, Ducken und Atmen sind nur Bewegung
-## des Modells (Kind "Modell").
+## Modell: assets/temple/gorilla_baby.glb (Meshy-Rig, 0,9 m), Animationen Idle, Walk, Run,
+## Hop, Leap, Cling (Klettern, hält sich damit am Rücken des Spielers fest).
 
 signal pounced(player: Node3D)
 
@@ -28,6 +28,8 @@ enum State { SIT, CHASE, CROUCH, LEAP, RECOVER, CLING, HOME }
 ## Nach dem Umstoßen gönnt es dem Spieler so viel Vorsprung (s), wenn er wieder steht.
 @export var grace_time: float = 1.5
 
+## So hoch über den Füßen des Spielers hängt es (Füße etwa an seiner Hüfte).
+const CLING_HEIGHT := 0.75
 const GROWL := preload("res://assets/music/sounds/jaguar_growl.wav")
 
 var state: State = State.SIT
@@ -40,11 +42,12 @@ var _target := Vector3.ZERO
 var _rolled := false
 var _hit_this_leap := false
 var _grace := 0.0
-var _hop := 0.0
 var _clinging_to: Node3D
 var _ring: MeshInstance3D
 var _sound: AudioStreamPlayer3D
 var _mother: Node
+var _anim: AnimationPlayer
+var _anim_name := ""
 
 @onready var _model: Node3D = get_node_or_null("Modell") as Node3D
 
@@ -53,11 +56,20 @@ func _ready() -> void:
 	add_to_group("gorilla_baby")
 	_home = global_position
 	_home_yaw = global_rotation.y
+	if _model:
+		_base_scale = _model.scale.x
 	_mother = get_node_or_null(mother_path)
 	_sound = AudioStreamPlayer3D.new()
 	_sound.unit_size = 6.0
 	add_child(_sound)
 	_ring = _make_ring()
+	if _model:
+		var players := _model.find_children("*", "AnimationPlayer", true, false)
+		if not players.is_empty():
+			_anim = players[0] as AnimationPlayer
+			for loop_name in ["Idle", "Walk", "Run", "Hop", "Cling"]:
+				if _anim.has_animation(loop_name):
+					_anim.get_animation(loop_name).loop_mode = Animation.LOOP_LINEAR
 
 
 func _physics_process(delta: float) -> void:
@@ -201,8 +213,10 @@ func _cling(player: CharacterBody3D) -> void:
 	if player == null:
 		_release()
 		return
-	# Auf dem Rücken des Spielers, er kommt nicht weg, bis die Mutter da ist.
-	global_position = player.global_position + Vector3(0, 1.1, 0)
+	# Auf dem Rücken des Spielers, Bauch an seinem Rücken, er kommt nicht weg, bis die Mutter da ist.
+	var fwd: Vector3 = player.call("get_visual_forward") if player.has_method("get_visual_forward") else Vector3.FORWARD
+	global_position = player.global_position - fwd * 0.3 + Vector3(0, CLING_HEIGHT, 0)
+	global_rotation.y = atan2(fwd.x, fwd.z)
 	if player.has_method("stagger") and not (player.has_method("is_knocked_down") and player.is_knocked_down()):
 		player.stagger(Vector3.ZERO, 0.15)
 	if (player.has_method("is_knocked_down") and player.is_knocked_down()) or _t > 4.0:
@@ -272,28 +286,41 @@ func _face_slowly(player: Node3D, delta: float) -> void:
 	global_rotation.y = lerp_angle(global_rotation.y, target, minf(1.0, delta * 1.5))
 
 
-## Hüpfen, Ducken und Atmen nur über das Modell.
+## Animation nach Zustand. Ducken vor dem Sprung: das Modell staucht sich zusätzlich.
 func _animate(delta: float) -> void:
 	if _model == null:
 		return
-	var moving := Vector2(velocity.x, velocity.z).length() > 0.3 and is_on_floor()
+	var moving := Vector2(velocity.x, velocity.z).length() > 0.3
+	var next := "Idle"
 	match state:
+		State.CHASE:
+			next = "Run" if moving else "Idle"
 		State.CROUCH:
-			_model.position.y = 0.0
-			_model.scale = _model.scale.lerp(Vector3(1.15, 0.75, 1.15), minf(1.0, delta * 12.0))
+			next = "Hop"
 		State.LEAP:
-			_model.scale = _model.scale.lerp(Vector3(0.9, 1.15, 0.9), minf(1.0, delta * 12.0))
-			_model.rotation.x = -0.4
-		_:
-			_model.rotation.x = lerpf(_model.rotation.x, 0.0, minf(1.0, delta * 8.0))
-			if moving:
-				_hop += delta * 9.0
-				_model.position.y = absf(sin(_hop)) * 0.35
-				_model.scale = Vector3.ONE
-			else:
-				_model.position.y = lerpf(_model.position.y, 0.0, minf(1.0, delta * 10.0))
-				var breathe := 1.0 + sin(_t * 2.6) * 0.02
-				_model.scale = Vector3(1.0, breathe, 1.0)
+			next = "Leap"
+		State.CLING:
+			next = "Cling"
+		State.HOME:
+			next = "Walk" if moving else "Idle"
+	_play_anim(next)
+	var squash := Vector3(1.12, 0.8, 1.12) if state == State.CROUCH else Vector3.ONE
+	_model.scale = _model.scale.lerp(squash * _base_scale, minf(1.0, delta * 12.0))
+
+
+var _base_scale := 1.0
+
+
+func _play_anim(anim_name: String) -> void:
+	if _anim == null or _anim_name == anim_name or not _anim.has_animation(anim_name):
+		return
+	_anim_name = anim_name
+	_anim.play(anim_name, 0.15)
+	if anim_name == "Leap":
+		# Der Meshy-Sprung dauert länger als der Flug: an die Flugzeit anpassen
+		_anim.speed_scale = _anim.get_animation(anim_name).length / maxf(leap_time * 1.4, 0.1)
+	else:
+		_anim.speed_scale = 1.0
 
 
 func _make_ring() -> MeshInstance3D:
