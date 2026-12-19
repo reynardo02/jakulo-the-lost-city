@@ -13,11 +13,22 @@ extends Node
 ## bei "l3_ende" ist die Flut gestoppt. Alte Abstiegs-Checkpoints werden migriert.
 ## Hat der Spieler den Dorfbewohner in Level 2 befreit (Flag "villager_freed"), ist er am Ende
 ## freundlicher. Optional kann er beim Aufstieg mit einer Liane helfen (helper_vine, helper_area).
+##
+## Erster Besuch (Pauls Plan vom 19.12.): Der Höhleneingang ist noch nicht zu sehen. Nach dem
+## Kronenhebel ruft Baro aus seinem Käfig in der Krone; er zeigt nach der Befreiung den geheimen
+## Pfad zum Dorf (scripts/level_3_rescue.gd, Knoten "Ausbau"). Erst ab dem zweiten Besuch
+## (GameState.visit_count) liegen Höhleneingang, Portal zu Level 4 und Dorfbewohner da, und der
+## Hebel startet wie bisher die Abschluss-Cutscene mit dem Dorfbewohner.
 
 const FLOOD_CHECKPOINT := "l3_flut"
 const FLOODED_CHECKPOINTS := ["l3_flut", "l3_wurzeln", "l3_stamm", "l3_krone"]
 const END_CHECKPOINT := "l3_ende"
 const LEGACY_DESCENT_CHECKPOINT := "l3_abstieg"
+const CAGE_CHECKPOINT := "l3_kaefig"     # oben in der Krone nach dem Hebel (erster Besuch)
+const PATH_CHECKPOINT := "l3_pfad"       # im geheimen Pfad
+const DONE_CHECKPOINTS := [END_CHECKPOINT, LEGACY_DESCENT_CHECKPOINT, CAGE_CHECKPOINT, PATH_CHECKPOINT]
+const LEVEL_ID := "level_3"
+const CAVE_FROM_VISIT := 2               # ab diesem Besuch ist der Weg zur Höhle zu sehen
 const DONE_FLAG := "l3_flood_stopped"
 const FREED_FLAG := "villager_freed"
 
@@ -36,17 +47,34 @@ const FREED_FLAG := "villager_freed"
 @export var helper_area: NodePath       ## hier ruft der Dorfbewohner beim Aufstieg
 @export var flood_spawn: NodePath       ## Marker3D: Startpunkt nach der Flut-Cutscene
 @export var end_spawn: NodePath         ## Marker3D: Startpunkt nach dem Abschluss
+@export var rescue: NodePath            ## scripts/level_3_rescue.gd (Baro, geheimer Pfad, Gaspfad)
+@export var cave_nodes: Array[NodePath] = []   ## Höhleneingang samt Portal: beim ersten Besuch entfernt
+@export var crown_spawn: NodePath       ## Marker3D: Startpunkt in der Krone nach dem Hebel
+## Zum Ausprobieren im Editor: so tun, als wäre das der n-te Besuch (0 = echt zählen).
+@export var debug_visit: int = 0
 
 var _sluice_open := false
 var _ended := false
 var _gate_closed_y := 0.0
 var _gate_tween: Tween
+var _visit := 1
+
+
+## Ist der Weg zur Höhle schon zu sehen? Erst ab dem zweiten Besuch des Levels.
+func cave_visible() -> bool:
+	return _visit >= CAVE_FROM_VISIT
 
 
 func _ready() -> void:
+	_visit = debug_visit if debug_visit > 0 else GameState.visit_count(LEVEL_ID)
 	_gate_closed_y = (get_node(sluice_gate) as Node3D).position.y
+	if not cave_visible():
+		for path in cave_nodes:
+			var node := get_node_or_null(path)
+			if node:
+				node.queue_free()
 	var checkpoint := GameState.checkpoint_id
-	var done := checkpoint in [END_CHECKPOINT, LEGACY_DESCENT_CHECKPOINT]
+	var done := checkpoint in DONE_CHECKPOINTS
 	if not done:
 		GameState.set_flag(DONE_FLAG, false)   # z. B. beim erneuten Spielen des Levels
 	if checkpoint in FLOODED_CHECKPOINTS or done:
@@ -155,6 +183,12 @@ func _on_crown_lever_pulled() -> void:
 	_gate_tween.tween_property(gate, "position:y", _gate_closed_y, 1.4)
 	(get_node(sluice_water) as Node3D).hide()
 	(get_node(water) as Node).call("recede")
+	if not cave_visible():
+		# Erster Besuch: Baro ruft aus dem Käfig, der Spieler bleibt oben in der Krone.
+		get_node(rescue).call("call_from_cage", func() -> void:
+			GameState.set_checkpoint(CAGE_CHECKPOINT, (get_node(crown_spawn) as Node3D).global_position)
+			GameState.flash_message("Das Wasser sinkt.\nBaro sitzt im Käfig neben dir!", 3.0))
+		return
 	var cutscene := get_node(end_cutscene)
 	cutscene.finished.connect(_on_end_cutscene_finished, CONNECT_ONE_SHOT)
 	cutscene.play()
@@ -212,7 +246,8 @@ func _show_ending_state() -> void:
 		_gate_tween.kill()
 	(get_node(sluice_gate) as Node3D).position.y = _gate_closed_y
 	(get_node(sluice_water) as Node3D).hide()
-	(get_node(villager) as Node3D).show()
+	# Der Dorfbewohner zeigt den Höhleneingang erst, wenn man zurückkehrt.
+	(get_node(villager) as Node3D).visible = cave_visible()
 	var block := get_node_or_null(cave_block) as Node3D
 	if block:
 		block.queue_free()

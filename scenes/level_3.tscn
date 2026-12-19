@@ -65,6 +65,7 @@
 [ext_resource type="PackedScene" path="res://scenes/dressing/level_3.tscn" id="60_67dfq"]
 [ext_resource type="Script" path="res://scripts/jungle_ambience.gd" id="61_3mr4m"]
 [ext_resource type="Script" path="res://scripts/flood_details.gd" id="62_h2na3"]
+[ext_resource type="PackedScene" path="res://scenes/level3/rescue_paths.tscn" id="rescue_paths"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ntqtb"]
 sky_top_color = Color(0.3, 0.34, 0.38, 1)
@@ -104,11 +105,17 @@ size = Vector3(1, 60, 111.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_ne5mb"]
 size = Vector3(22, 60, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_tq221"]
-size = Vector3(1, 60, 57.5)
+[sub_resource type="BoxShape3D" id="BoxShape3D_l3links_vorn"]
+size = Vector3(1, 60, 27.8)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_e7dpf"]
-size = Vector3(1, 60, 57.5)
+[sub_resource type="BoxShape3D" id="BoxShape3D_l3links_hinten"]
+size = Vector3(1, 60, 24.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l3rechts_vorn"]
+size = Vector3(1, 60, 41.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l3rechts_hinten"]
+size = Vector3(1, 60, 10.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_v25ms"]
 size = Vector3(13, 60, 1)
@@ -857,12 +864,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15, 9)
 shape = SubResource("BoxShape3D_ne5mb")
 
 [node name="LichtungLinks" type="CollisionShape3D" parent="Spielgrenze" unique_id=1128704286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 15, -130.75)
-shape = SubResource("BoxShape3D_tq221")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 15, -115.9)
+shape = SubResource("BoxShape3D_l3links_vorn")
+
+[node name="LichtungLinksHinten" type="CollisionShape3D" parent="Spielgrenze"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 15, -147.25)
+shape = SubResource("BoxShape3D_l3links_hinten")
 
 [node name="LichtungRechts" type="CollisionShape3D" parent="Spielgrenze" unique_id=1650008798]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 15, -130.75)
-shape = SubResource("BoxShape3D_e7dpf")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 15, -122.7)
+shape = SubResource("BoxShape3D_l3rechts_vorn")
+
+[node name="LichtungRechtsHinten" type="CollisionShape3D" parent="Spielgrenze"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 15, -154.25)
+shape = SubResource("BoxShape3D_l3rechts_hinten")
 
 [node name="LichtungEckeLinks" type="CollisionShape3D" parent="Spielgrenze" unique_id=1445035131]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 15, -102.5)
@@ -4046,9 +4061,6 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.
 [node name="FelsRechts6" parent="Lichtung" unique_id=118502705 instance=ExtResource("32_gdnjj")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.6, 0, -132.4)
 
-[node name="FelsLinks6" parent="Lichtung" unique_id=1377503387 instance=ExtResource("32_gdnjj")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.6, 0, -132.4)
-
 [node name="FelsRechts7" parent="Lichtung" unique_id=185402262 instance=ExtResource("32_gdnjj")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.6, 0, -137)
 
@@ -4060,9 +4072,6 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.6
 
 [node name="FelsLinks8" parent="Lichtung" unique_id=1960377484 instance=ExtResource("32_gdnjj")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.6, 0, -141.6)
-
-[node name="FelsRechts9" parent="Lichtung" unique_id=486382414 instance=ExtResource("32_gdnjj")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 22.6, 0, -146.2)
 
 [node name="FelsLinks9" parent="Lichtung" unique_id=2110226516 instance=ExtResource("32_gdnjj")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.6, 0, -146.2)
@@ -4236,7 +4245,7 @@ transform = Transform3D(0.7755658, 0, -0.6312667, 0, 1, 0, 0.6312667, 0, 0.77556
 transform = Transform3D(2.0916238, 0, 0, 0, 2.0916238, 0, 0, 0, 2.0916238, -0.40626675, 0, -0.111111835)
 
 [node name="BaumRechts8" type="Node3D" parent="Lichtung" unique_id=2105221999]
-transform = Transform3D(-0.81109315, 0, 0.584917, 0, 1, 0, -0.584917, 0, -0.81109315, 19.5, 0, -144.7)
+transform = Transform3D(-0.81109315, 0, 0.584917, 0, 1, 0, -0.584917, 0, -0.81109315, 19.5, 0, -142.2)
 
 [node name="Model" parent="Lichtung/BaumRechts8" unique_id=1551739401 instance=ExtResource("28_5qxao")]
 transform = Transform3D(0.8932857, 0, 0, 0, 0.8932857, 0, 0, 0, 0.8932857, 0.05550195, 0, -0.32120878)
@@ -5244,6 +5253,11 @@ villager = NodePath("../Abschluss/Dorfbewohner")
 cave_block = NodePath("../Abschluss/HoehleVerschuettet")
 flood_spawn = NodePath("../Lichtung/FlutStart")
 end_spawn = NodePath("../Abschluss/EndeStart")
+rescue = NodePath("../Ausbau")
+cave_nodes = Array[NodePath]([NodePath("../Abschluss/MagicPortal"), NodePath("../Abschluss/HoehleLinks"), NodePath("../Abschluss/HoehleRechts"), NodePath("../Abschluss/HoehleOben"), NodePath("../Abschluss/HoehleVerschuettet")])
+crown_spawn = NodePath("../Ausbau/KronenStart")
+
+[node name="Ausbau" parent="." instance=ExtResource("rescue_paths")]
 
 [node name="Regen" type="GPUParticles3D" parent="." unique_id=1464690897]
 amount = 3000

@@ -93,6 +93,7 @@ func _run() -> void:
 	await frames(3)
 	state.clear_checkpoint()
 	var level = load("res://scenes/level_3.tscn").instantiate()
+	level.get_node("Ablauf").debug_visit = 2   # alte Abschluss-Cutscene gibt es erst beim zweiten Besuch
 	root.add_child(level)
 	current_scene = level
 	await frames(4)
@@ -121,6 +122,7 @@ func _run() -> void:
 	level.queue_free()
 	await frames(3)
 	level = load("res://scenes/level_3.tscn").instantiate()
+	level.get_node("Ablauf").debug_visit = 2   # alte Abschluss-Cutscene gibt es erst beim zweiten Besuch
 	root.add_child(level)
 	current_scene = level
 	await frames(4)
@@ -129,6 +131,7 @@ func _run() -> void:
 	await frames(3)
 	state.clear_checkpoint()
 	level = load("res://scenes/level_3.tscn").instantiate()
+	level.get_node("Ablauf").debug_visit = 2   # alte Abschluss-Cutscene gibt es erst beim zweiten Besuch
 	root.add_child(level)
 	current_scene = level
 	await frames(2)
@@ -147,6 +150,7 @@ func _run() -> void:
 	await frames(3)
 	state.set_checkpoint("l3_abstieg", Vector3(0,18.1,-125.4))
 	level = load("res://scenes/level_3.tscn").instantiate()
+	level.get_node("Ablauf").debug_visit = 2   # alte Abschluss-Cutscene gibt es erst beim zweiten Besuch
 	root.add_child(level)
 	current_scene = level
 	await frames(4)

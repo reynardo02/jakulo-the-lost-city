@@ -153,6 +153,14 @@ const NOTES := {
 		"title": "Der große Baum",
 		"text": "Der älteste Baum des Dschungels steht mitten auf einer Lichtung, die sich mit Schleusen fluten lässt. Jemand hat Plattformen und Stege in seinen Stamm gebaut – und ganz oben in der Krone einen Hebel, der die Schleusen wieder schließt.",
 	},
+	"baro_cage": {
+		"title": "Baro im Käfig",
+		"text": "Die feindlichen Dorfleute hatten Baro oben in der Krone in einen Käfig gesperrt. Zum Dank zeigte er mir einen geheimen Pfad durch die Felswand, den nur die Dorfleute kennen. Sie schützen ihn mit Pfeilfallen: Schild hoch und den Pfeilen entgegengehen.",
+	},
+	"gas_path": {
+		"title": "Der Gaspfad",
+		"text": "Hinter der rechten Felswand am großen Baum hängt grünes Gas zwischen den Felsen. Schon ein Atemzug brennt in der Lunge. Ohne Gasmaske komme ich da nicht hinein.",
+	},
 	"driftwood": {
 		"title": "Treibholz",
 		"text": "Treibt auf dem Wasser hin und her und trägt einen Menschen. Am besten aufspringen, wenn es gerade am nächsten ist, und mitfahren.",
@@ -264,6 +272,10 @@ var notes: Array[String] = []        # freigeschaltete Notiz-IDs, in Fundreihenf
 var unread_notes: Array[String] = [] # davon noch nicht im Buch gelesen
 var unlocked_levels: Array[String] = ["level_1"]
 var flags: Dictionary = {}           # einmalige Ereignisse, z. B. "book_read"
+## Wie oft jedes Level betreten wurde (Level-ID -> Anzahl). Zählt beim Betreten über ein
+## Portal oder beim ersten Laden, nicht beim Neustart nach Tod oder Game Over. Level 3 zeigt
+## den Weg zur Höhle erst ab dem zweiten Besuch.
+var level_visits: Dictionary = {}
 
 # Letzter Checkpoint im aktuellen Level ("" = keiner, Start am Levelanfang)
 var checkpoint_id: String = ""
@@ -532,6 +544,7 @@ func reset() -> void:
 	unread_notes.clear()
 	unlocked_levels = ["level_1"]
 	flags.clear()
+	level_visits.clear()
 	_level_start_coins = 0
 	_level_start_score = 0
 	_level_start_id = ""
@@ -549,6 +562,8 @@ func reset() -> void:
 const SPIN_ITEM := "spin_attack"
 ## Schild der Prinzessin (Grüner Pfad). Blockt Treffer aus diesem Kegel vor dem Spieler.
 const SHIELD_ITEM := "shield"
+## Gasmaske vom Häuptling im Dorf: wirkt passiv, öffnet Gaszonen (scripts/gas_zone.gd).
+const GAS_MASK_ITEM := "gas_mask"
 const BLOCK_COS := 0.35   # etwa 70° zu jeder Seite
 
 ## Bezahlt `price` Münzen. Gekauft ist gekauft: Auch nach einem Tod oder Game Over (beide
@@ -690,6 +705,15 @@ func current_level_index() -> int:
 	return -1
 
 
+## Wie oft das Level `id` bisher betreten wurde, der laufende Besuch zählt mit. Gezählt wird
+## erst kurz nach dem Laden (_consider_debug_bottle, verzögert); in _ready() eines Levels
+## steht der neue Besuch also noch nicht in level_visits. Darum hier mitzählen, solange
+## das Level noch nicht als Levelanfang gemerkt ist.
+func visit_count(id: String) -> int:
+	var count := int(level_visits.get(id, 0))
+	return count if _level_start_id == id else count + 1
+
+
 func set_flag(id: String, value: bool = true) -> void:
 	if flags.get(id, false) == value:
 		return
@@ -732,6 +756,7 @@ func get_respawn_position() -> Vector3:
 ## Läuft einmal pro Level, sobald es geladen ist (nach einem Tod oder Game Over nicht erneut).
 func _capture_level_start(level_id: String) -> void:
 	_level_start_id = level_id
+	level_visits[level_id] = int(level_visits.get(level_id, 0)) + 1
 	_level_start_coins = coins
 	_level_start_score = score
 	_level_start_state = {
