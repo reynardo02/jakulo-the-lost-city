@@ -944,43 +944,43 @@ zur Seite laufen oder mit %s wegrollen."
 action = "dodge"
 
 [node name="Muenze0" type="Area3D" parent="Spiel" unique_id=804164784 instance=ExtResource("22_gemmw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 1.2, -101)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 52, 1.2, -101)
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("23_1lvwu")
 
 [node name="Muenze1" type="Area3D" parent="Spiel" unique_id=693372090 instance=ExtResource("22_gemmw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.2, -98)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 80, 1.2, -98)
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("23_1lvwu")
 
 [node name="Muenze2" type="Area3D" parent="Spiel" unique_id=1296510172 instance=ExtResource("22_gemmw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 1.2, -137)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 60, 1.2, -137)
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("23_1lvwu")
 
 [node name="Muenze3" type="Area3D" parent="Spiel" unique_id=78246113 instance=ExtResource("22_gemmw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 1.2, -136)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 77.5, 1.2, -135)
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("23_1lvwu")
 
 [node name="Muenze4" type="Area3D" parent="Spiel" unique_id=1758001509 instance=ExtResource("22_gemmw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 1.2, -117)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 66, 1.2, -117)
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("23_1lvwu")
 
 [node name="Muenze5" type="Area3D" parent="Spiel" unique_id=1080932490 instance=ExtResource("22_gemmw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76, 1.2, -121)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 76, 1.2, -121)
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("23_1lvwu")
 
 [node name="Muenze6" type="Area3D" parent="Spiel" unique_id=2000211194 instance=ExtResource("22_gemmw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 1.2, -110)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 58, 1.2, -110)
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("23_1lvwu")
@@ -994,10 +994,3 @@ territory_center = Vector3(66, 0, -117)
 territory_radius = 20.0
 leave_point = Vector3(66, 0.1, -150)
 
-[connection signal="body_entered" from="Spiel/Muenze0" to="Spiel/Muenze0" method="_on_body_entered"]
-[connection signal="body_entered" from="Spiel/Muenze1" to="Spiel/Muenze1" method="_on_body_entered"]
-[connection signal="body_entered" from="Spiel/Muenze2" to="Spiel/Muenze2" method="_on_body_entered"]
-[connection signal="body_entered" from="Spiel/Muenze3" to="Spiel/Muenze3" method="_on_body_entered"]
-[connection signal="body_entered" from="Spiel/Muenze4" to="Spiel/Muenze4" method="_on_body_entered"]
-[connection signal="body_entered" from="Spiel/Muenze5" to="Spiel/Muenze5" method="_on_body_entered"]
-[connection signal="body_entered" from="Spiel/Muenze6" to="Spiel/Muenze6" method="_on_body_entered"]

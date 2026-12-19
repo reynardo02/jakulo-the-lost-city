@@ -84,7 +84,8 @@ func _group(name: String) -> Node3D:
 
 
 func _put(parent: Node, scene: PackedScene, name: String, pos: Vector3, yaw_deg := 0.0, scale := Vector3.ONE) -> Node3D:
-	var n := scene.instantiate() as Node3D
+	# Edit-State: Verbindungen aus der Szene (z. B. body_entered der Münze) nicht doppelt speichern.
+	var n := scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
 	n.name = name
 	n.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(yaw_deg)).scaled(scale), pos)
 	parent.add_child(n)
@@ -232,10 +233,11 @@ func _gameplay() -> void:
 	var hint := _put(g, HINT, "HinweisJaguar", Vector3(47.5, 0, AXIS_Z), 90)
 	hint.set("hint", "Ein Jaguar! Duckt er sich, zeigt der rote Ring, wo er landet:\nzur Seite laufen oder mit %s wegrollen.")
 	hint.set("action", "dodge")
-	var coins := [Vector3(52, 1.2, -101), Vector3(80, 1.2, -98), Vector3(60, 1.2, -137), Vector3(84, 1.2, -136),
+	var coins := [Vector3(52, 1.2, -101), Vector3(80, 1.2, -98), Vector3(60, 1.2, -137), Vector3(77.5, 1.2, -135),
 		Vector3(66, 1.2, -117), Vector3(76, 1.2, -121), Vector3(58, 1.2, -110)]
 	for i in coins.size():
-		_put(g, COIN, "Muenze%d" % i, coins[i])
+		# Größe wie die übrigen Münzen in Level 1
+		_put(g, COIN, "Muenze%d" % i, coins[i], 0, Vector3.ONE * 2.0)
 	var jaguar := _put(g, JAGUAR, "Jaguar", Vector3(72, 0.1, -100))
 	jaguar.set("territory_center", Vector3(66, 0, AXIS_Z))
 	jaguar.set("territory_radius", 20.0)
