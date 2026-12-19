@@ -467,16 +467,24 @@ func _platform(parent: Node, node_name: String, top: Vector3, width: float, trav
 	body.set("phase", phase)
 	body.set("bob_height", 0.18)
 	body.set_meta("footstep_surface", "stone")
+	# Kollision = sichtbare Oberseite plus 15 cm Kulanz je Seite. Vorher war sie quadratisch
+	# 0,9 × Breite, die Steinplatte aber 1,0 × Breite lang: wer auf dem Rand landete, fiel durch.
+	# Die Kapsel des Spielers (Radius 0,25) rutscht sonst an der Kante ab.
+	var top_size := Vector2(width, width)
+	var pb := AABB()
+	var k := 1.0
+	if ResourceLoader.exists(PLATFORM):
+		pb = _box(PLATFORM)
+		k = width / maxf(pb.size.x, pb.size.z)
+		top_size = Vector2(pb.size.x * k, pb.size.z * k)
 	var shape := CollisionShape3D.new()
 	shape.name = "Shape"
 	var box := BoxShape3D.new()
-	box.size = Vector3(width * 0.9, 0.6, width * 0.9)
+	box.size = Vector3(top_size.x + 0.3, 0.6, top_size.y + 0.3)
 	shape.shape = box
 	shape.position = Vector3(0, -0.3, 0)
 	_own(shape, body)
 	if ResourceLoader.exists(PLATFORM):
-		var pb := _box(PLATFORM)
-		var k := width / maxf(pb.size.x, pb.size.z)
 		var model := _scene(PLATFORM, "Modell", body)
 		model.scale = Vector3.ONE * k
 		# Oberkante des Modells auf y = 0

@@ -208,6 +208,42 @@ func _run() -> void:
 	_check(max_moved > 1.0 and player.global_position.y > 0.0 and max_diff < 0.3,
 		"gleitende Plattform trägt den Spieler")
 
+	# Landung auf dem Rand: Spieler fällt knapp innerhalb der sichtbaren Steinkante auf die
+	# Plattform (alle vier Seiten) und muss oben bleiben.
+	var edge_fails := []
+	for pname in ["P1", "P4", "P5", "P8"]:
+		var plat := scene.get_node("Abgrund/Plattformen/" + pname) as Node3D
+		var model := plat.get_node("Modell") as Node3D
+		var vis := AABB()
+		var first := true
+		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			var bb: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			vis = bb if first else vis.merge(bb)
+			first = false
+		for dir: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			for off: float in [0.05, 0.12]:
+				var half := absf(dir.x) * vis.size.x * 0.5 + absf(dir.z) * vis.size.z * 0.5
+				var c := vis.get_center()
+				# Mitte der Füße genau über dem Rand bzw. 12 cm darüber hinaus (Fuß steht noch auf dem Stein)
+				player.global_position = Vector3(c.x, plat.global_position.y + 1.2, c.z) + dir * (half + off - 0.05)
+				player.velocity = Vector3(0, -2.0, 0)
+				await _frames(45)
+				if player.global_position.y < plat.global_position.y - 0.4:
+					edge_fails.append("%s %s %.2f" % [pname, dir, off])
+	# Sprung auf den Rand: knapp unter Kantenhöhe ankommen (früher fiel man hier durch)
+	var p4 := scene.get_node("Abgrund/Plattformen/P4") as Node3D
+	p4.set("bob_height", 0.0)
+	await _frames(2)
+	for dir: Vector3 in [Vector3.BACK, Vector3.RIGHT]:
+		for d: float in [2.95, 3.05, 3.1]:
+			player.global_position = p4.global_position + dir * (d + 1.0) + Vector3(0, 0.85, 0)
+			player.velocity = Vector3.ZERO
+			player.set("air_momentum", -dir * 5.0)
+			await _frames(60)
+			if not player.is_on_floor() or player.global_position.y < p4.global_position.y - 0.3:
+				edge_fails.append("Sprung P4 %s %.2f" % [dir, d])
+	_check(edge_fails.is_empty(), "Landung am Plattformrand hält (sichtbare Kante, 4 Seiten, 4 Plattformen) %s" % [edge_fails])
+
 	# Jaguare: eigene Flags, der Jaguar aus Level 1 lässt sie nicht verschwinden
 	var flags := {}
 	for j in jaguars:
