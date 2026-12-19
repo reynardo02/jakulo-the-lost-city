@@ -45,6 +45,28 @@ func _press(action: String) -> void:
 	await process_frame
 
 
+func _end_closed(path: Node3D, bend: Node3D) -> bool:
+	var walls := path.get_node("Waende")
+	var cap := walls.get_node("Ende") as CollisionShape3D
+	var space := path.get_world_3d().direct_space_state
+	var start := bend.global_position + Vector3.UP
+	var excluded: Array[RID] = []
+	# Auch schräg durch beide Ecken darf kein Weg hinter die Hecke führen.
+	for angle in range(-90, 91):
+		var direction := cap.global_basis.z.rotated(Vector3.UP, deg_to_rad(angle))
+		var ray := PhysicsRayQueryParameters3D.create(start, start + direction * 4.5)
+		# Dekoration mit eigener Kollision kann die Wand verdecken.
+		ray.exclude = excluded
+		var hit := space.intersect_ray(ray)
+		while hit.get("collider") != walls:
+			if hit.is_empty():
+				return false
+			excluded.append(hit.rid)
+			ray.exclude = excluded
+			hit = space.intersect_ray(ray)
+	return true
+
+
 func _run() -> void:
 	_state = root.get_node("GameState")
 	_state.reset()
@@ -59,6 +81,8 @@ func _run() -> void:
 	root.add_child(scene)
 	current_scene = scene
 	await _frames(5)
+	for path in scene.get_node("Nebenwege").get_children():
+		_check(_end_closed(path, scene.get_node("Wiese/%sBiegung5" % path.name)), "%s ist bis in beide Ecken geschlossen" % path.name)
 	var player := scene.get_node("Player") as CharacterBody3D
 	var baro := scene.get_node("Baro") as Node3D
 	var portal := scene.get_node("MagicPortal")

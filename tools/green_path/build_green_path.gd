@@ -848,8 +848,14 @@ func _side_paths() -> void:
 		# Unsichtbare Wände entlang beider Ränder, am Ende eine Querwand
 		var walls := _node("StaticBody3D", "Waende", node)
 		var half_w := PATH_W * 0.5 + 1.0
+		var end_a: Vector2 = pts[pts.size() - 2]
+		var end_b: Vector2 = pts[pts.size() - 1]
+		var dir := (end_b - end_a).normalized()
+		var extension := dir * (PATH_W * 0.5 + 0.3)
 		for side in [-1.0, 1.0]:
 			var line := _offset_line(pts, side * half_w)
+			# Seitenwände bis zur Mitte der Querwand führen, damit die Ecken überlappen.
+			line[-1] += extension
 			for i in line.size() - 1:
 				var a: Vector2 = line[i]
 				var c: Vector2 = line[i + 1]
@@ -869,10 +875,7 @@ func _side_paths() -> void:
 							continue
 						_hedge_at(node, packed, "Hecke%d" % _i, q + Vector2(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.4, 0.4)), rng)
 						_i += 1
-		var end_a: Vector2 = pts[pts.size() - 2]
-		var end_b: Vector2 = pts[pts.size() - 1]
-		var dir := (end_b - end_a).normalized()
-		var cap := end_b + dir * (PATH_W * 0.62 + 1.0)
+		var cap := end_b + extension
 		_wall_shape(walls, "Ende", Vector3(cap.x, 15, cap.y), Vector3(2 * half_w + 2.0, 40, 1.0), atan2(dir.x, dir.y))
 		var cap_hedge := cap + dir * 2.6
 		_hedge_at(node, packed, "HeckeEnde", cap_hedge, rng)
