@@ -624,3 +624,8 @@ Vier weitere GLBs, Geometrie und Textur meshy-7, Refine, Auflösung standard. Cr
 
 ## Sprint des Spielers
 - 2026-12-18, Meshy Animate, Aktion 14 „Run 2“ auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`, Task `01a28aea-fe9f-746a-ad33-f751d24fb48a`. 3 Credits, Restguthaben 633. Mit `tools/ice_climb_anim/retarget.gd ... Run2 1 strip` auf das Spielerskelett übertragen. `assets/character/anims/run_2.res` enthält 23 Spuren und läuft als Schleife von 0,73 s am Platz.
+
+## Schleuder ziehen (Spieler)
+
+- 2026-12-19 (Paul: Schleuder realistisch in der rechten Hand, nach hinten ziehen, mit Meshy-Animationen). Meshy CLI 0.4.0, animate auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`, je 3 Credits (9 Credits): `01a28e0d-e338-727f-bd3c-bc160a3fdebf` action 224 "Archery Shot", `01a28e0d-e724-76d0-9e86-78f4b1371cc3` action 225 "Archery Shot 1" (verwendet), `01a28e0d-ea84-7043-ab06-7926920fc300` action 226 "Archery Shot 2". Guthaben danach 624.
+- Mit `tools/ice_climb_anim/retarget.gd ... SlingDraw 0 strip mirror` seitenverkehrt aufs Spielerskelett übertragen (Bogenhand links → Schleuderhand rechts) → `assets/character/anims/sling_draw.res`. Genutzt von `scripts/sling_pose.gd` / `scripts/sling_hand.gd` (Ausschnitt 0,43–1,03 s: linke Hand greift das Leder an der Gabel und zieht bis zur Brust).

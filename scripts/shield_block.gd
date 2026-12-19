@@ -188,6 +188,9 @@ func _wants_block() -> bool:
 		return false
 	if _player.get("current_vine") != null or _player.get("is_sneaking"):
 		return false
+	var sling := get_node_or_null("/root/Sling")
+	if sling and sling.get("hands_busy"):
+		return false   # beide Hände an der Schleuder
 	if _player.has_method("is_knocked_down") and _player.call("is_knocked_down"):
 		return false
 	return _player.is_on_floor()
