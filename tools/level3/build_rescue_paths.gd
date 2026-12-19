@@ -29,7 +29,7 @@ const CHEST := "res://assets/props/field_chest.glb"
 const BOULDER := "res://assets/nature/jungle_boulder.glb"
 const MUSHROOMS := "res://assets/deco/mushrooms.glb"
 const PORTAL := "res://scenes/ruins/magic_portal.tscn"
-const NEXT := "res://scenes/level_4.tscn"   # bis es den Vergessenen Tempel gibt
+const NEXT := "res://scenes/forgotten_temple.tscn"   # Weg ins Dorf führt durch den Vergessenen Tempel
 
 const SECRET_Z := -132.4
 const A_END := -44.0
