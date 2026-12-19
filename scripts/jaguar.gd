@@ -247,7 +247,9 @@ func _chase_direction(player: CharacterBody3D, flat: Vector3, delta: float) -> V
 
 
 func _on_roll() -> void:
-	if state == State.CROUCH:
+	# Im Nahkampf kann die Rolle im ersten Physikschritt nach dem Absprung
+	# starten. Bis zum ersten Kontakt zählt sie für denselben Angriff.
+	if state == State.CROUCH or (state == State.LEAP and not _hit_this_leap and _t < leap_time):
 		_rolled = true
 
 

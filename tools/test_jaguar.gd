@@ -85,6 +85,8 @@ func _run() -> void:
 		await physics_frame
 	_check(_jaguar.state == JS.State.STALK and not _jaguar._ring.visible and _jaguar.dodges == 0,
 		"Bei zu großem Abstand vor dem Absprung bricht er ab und läuft weiter")
+	_jaguar.global_position = _player.global_position + Vector3.RIGHT
+	_jaguar.velocity = Vector3.ZERO
 	var lives: int = _state.lives
 	var saw_crouch := false
 	var saw_ring := false
@@ -98,9 +100,10 @@ func _run() -> void:
 	_check(saw_crouch, "duckt sich vor dem Sprung")
 	_check(saw_ring, "zeigt den roten Ring")
 	_check(not space.intersect_ray(entrance_ray).is_empty(), "Rückweg während der Jagd gesperrt")
-	_check(_state.lives < lives, "trifft den stillstehenden Spieler")
+	_check(_state.lives == lives - 1, "Nahkampf ohne Rolle kostet genau ein Leben")
 	_check(_player.is_knocked_down(), "Spieler fällt um")
 	await create_timer(1.0).timeout
+	_check(_state.lives == lives - 1, "Kein zweiter Treffer beim Landen")
 	_check(_jaguar.state != JS.State.CROUCH and _jaguar.state != JS.State.LEAP, "springt nicht auf den liegenden Spieler")
 	for i in 300:
 		await physics_frame
@@ -122,6 +125,8 @@ func _run() -> void:
 	_check(_jaguar.state == JS.State.RECOVER and _jaguar.dodges == 0, "Fehlsprung ohne Rolle zählt nicht")
 	_player.global_position = Vector3(64, 0.1, -117)
 	_player.velocity = Vector3.ZERO
+	_jaguar.global_position = _player.global_position - Vector3.RIGHT
+	_jaguar.velocity = Vector3.ZERO
 	for attempt in 3:
 		lives = _state.lives
 		var rolled := false
@@ -132,8 +137,12 @@ func _run() -> void:
 			if _jaguar.state == JS.State.LEAP and takeoff == Vector3.ZERO:
 				takeoff = previous
 				_check(takeoff.distance_to(_player.global_position) <= _jaguar.pounce_range + 0.15, "Absprung in Reichweite")
+				if attempt == 0:
+					_check(takeoff.distance_to(_player.global_position) < _jaguar.hit_radius, "Jaguar springt im Nahkampf")
+					rolled = _player.get_node("Rolle").start_roll(Vector3.RIGHT)
+					_check(rolled, "Rolle direkt beim Absprung gestartet")
 			previous = _jaguar.global_position
-			if _jaguar.state == JS.State.CROUCH and _jaguar._t > 0.4 and not rolled:
+			if attempt > 0 and _jaguar.state == JS.State.CROUCH and _jaguar._t > 0.4 and not rolled:
 				var direction := Vector3.RIGHT if attempt != 1 else Vector3.LEFT
 				rolled = _player.get_node("Rolle").start_roll(direction)
 			if rolled and _jaguar.state == JS.State.RECOVER:

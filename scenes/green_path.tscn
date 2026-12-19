@@ -256,7 +256,7 @@ size = Vector3(1, 40, 10.084386)
 size = Vector3(1, 40, 10.590652)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_p2icf"]
-size = Vector3(1, 40, 10.509054)
+size = Vector3(1, 40, 13.109054)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_64ga0"]
 size = Vector3(1, 40, 6.4464283)
@@ -271,7 +271,7 @@ size = Vector3(1, 40, 3.3173685)
 size = Vector3(1, 40, 5.969568)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mbr6d"]
-size = Vector3(1, 40, 8.043892)
+size = Vector3(1, 40, 10.643892)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_inyf2"]
 size = Vector3(8.6, 40, 1)
@@ -296,7 +296,7 @@ size = Vector3(1, 40, 6.60574)
 size = Vector3(1, 40, 2.0517945)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qfqo0"]
-size = Vector3(1, 40, 7.7787876)
+size = Vector3(1, 40, 10.378788)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pxpms"]
 size = Vector3(1, 40, 6.6000004)
@@ -311,7 +311,7 @@ size = Vector3(1, 40, 6.7079687)
 size = Vector3(1, 40, 11.349959)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xn1lp"]
-size = Vector3(1, 40, 11.250599)
+size = Vector3(1, 40, 13.850599)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogcf2"]
 size = Vector3(8.6, 40, 1)
@@ -4995,7 +4995,7 @@ transform = Transform3D(-0.96152395, 0, -0.27472118, 0, 1, 0, 0.27472118, 0, -0.
 shape = SubResource("BoxShape3D_ue16h")
 
 [node name="Wand-1_4" type="CollisionShape3D" parent="Nebenwege/NebenwegLinks/Waende" unique_id=1039348772]
-transform = Transform3D(-0.90618306, 0, 0.4228856, 0, 1, 0, -0.4228856, 0, -0.90618306, -29.001026, 15, -128.58705)
+transform = Transform3D(-0.90618306, 0, 0.4228856, 0, 1, 0, -0.4228856, 0, -0.90618306, -28.451275, 15, -129.765088)
 shape = SubResource("BoxShape3D_p2icf")
 
 [node name="Wand1_0" type="CollisionShape3D" parent="Nebenwege/NebenwegLinks/Waende" unique_id=482494110]
@@ -5015,11 +5015,11 @@ transform = Transform3D(-0.96152395, 0, -0.27472118, 0, 1, 0, 0.27472118, 0, -0.
 shape = SubResource("BoxShape3D_j2ynr")
 
 [node name="Wand1_4" type="CollisionShape3D" parent="Nebenwege/NebenwegLinks/Waende" unique_id=1934598912]
-transform = Transform3D(-0.9061833, 0, 0.42288515, 0, 1, 0, -0.42288515, 0, -0.9061833, -22.498974, 15, -126.91295)
+transform = Transform3D(-0.9061833, 0, 0.42288515, 0, 1, 0, -0.42288515, 0, -0.9061833, -21.949223, 15, -128.090988)
 shape = SubResource("BoxShape3D_mbr6d")
 
 [node name="Ende" type="CollisionShape3D" parent="Nebenwege/NebenwegLinks/Waende" unique_id=912380923]
-transform = Transform3D(-0.9061832, 0, 0.4228854, 0, 1, 0, -0.4228854, 0, -0.9061832, -22.371046, 15, -134.99062)
+transform = Transform3D(-0.9061832, 0, 0.4228854, 0, 1, 0, -0.4228854, 0, -0.9061832, -22.900499, 15, -133.856079)
 shape = SubResource("BoxShape3D_inyf2")
 
 [node name="Hecke274" type="Node3D" parent="Nebenwege/NebenwegLinks" unique_id=342446148 instance=ExtResource("3_1741a")]
@@ -5293,13 +5293,13 @@ transform = Transform3D(0.48269475, -0.1426413, 0.84335965, 0, 2.0506077, 0.0727
 transform = Transform3D(-0.78733146, -0.16986999, 0.79122967, 0, 1.9540583, 0.11997637, -0.9126241, 0.14654881, -0.68260306, -16.276854, -1.7710898, -123.05973)
 
 [node name="HeckeEnde" type="Node3D" parent="Nebenwege/NebenwegLinks" unique_id=2074190697 instance=ExtResource("3_1741a")]
-transform = Transform3D(0.9266977, -0.021016803, -0.24711564, 0, 2.542455, -0.05028604, 0.19068934, 0.10213587, 1.200914, -21.271544, -1.9407853, -137.3467)
+transform = Transform3D(0.9266977, -0.021016803, -0.24711564, 0, 2.542455, -0.05028604, 0.19068934, 0.10213587, 1.200914, -21.800997, -1.9407853, -136.212159)
 
 [node name="HeckeEnde2" type="Node3D" parent="Nebenwege/NebenwegLinks" unique_id=644594224 instance=ExtResource("3_1741a")]
-transform = Transform3D(-0.9772426, 0.043285344, 0.16049911, 0, 2.440476, -0.10571497, -0.16256651, -0.2602029, -0.9648147, -24.443184, -1.5674093, -138.8268)
+transform = Transform3D(-0.9772426, 0.043285344, 0.16049911, 0, 2.440476, -0.10571497, -0.16256651, -0.2602029, -0.9648147, -24.972637, -1.5674093, -137.692259)
 
 [node name="HeckeEnde3" type="Node3D" parent="Nebenwege/NebenwegLinks" unique_id=1597790787 instance=ExtResource("3_1741a")]
-transform = Transform3D(0.71739906, 0.08364896, -0.9287242, 0, 2.3501883, 0.05463154, 0.88796926, -0.067580804, 0.75032544, -18.099903, -1.982924, -135.8666)
+transform = Transform3D(0.71739906, 0.08364896, -0.9287242, 0, 2.3501883, 0.05463154, 0.88796926, -0.067580804, 0.75032544, -18.629356, -1.982924, -134.732059)
 
 [node name="Palm365" type="Node3D" parent="Nebenwege/NebenwegLinks" unique_id=1349554299]
 transform = Transform3D(0.97299314, 0, -0.23083404, 0, 1, 0, 0.23083404, 0, 0.97299314, -17, 0, -111.9)
@@ -5510,7 +5510,7 @@ transform = Transform3D(-0.6139381, 0, 0.78935415, 0, 1, 0, -0.78935415, 0, -0.6
 shape = SubResource("BoxShape3D_qxve4")
 
 [node name="Wand-1_4" type="CollisionShape3D" parent="Nebenwege/NebenwegRechts/Waende" unique_id=1285280323]
-transform = Transform3D(-0.9982744, 0, -0.058722224, 0, 1, 0, 0.058722224, 0, -0.9982744, 25.904728, 15, -148.42267)
+transform = Transform3D(-0.9982744, 0, -0.058722224, 0, 1, 0, 0.058722224, 0, -0.9982744, 25.828389, 15, -149.720427)
 shape = SubResource("BoxShape3D_qfqo0")
 
 [node name="Wand1_0" type="CollisionShape3D" parent="Nebenwege/NebenwegRechts/Waende" unique_id=282006235]
@@ -5530,11 +5530,11 @@ transform = Transform3D(-0.61394095, 0, 0.789352, 0, 1, 0, -0.789352, 0, -0.6139
 shape = SubResource("BoxShape3D_61p7s")
 
 [node name="Wand1_4" type="CollisionShape3D" parent="Nebenwege/NebenwegRechts/Waende" unique_id=1645981622]
-transform = Transform3D(-0.9982744, 0, -0.058721986, 0, 1, 0, 0.058721986, 0, -0.9982744, 32.595272, 15, -147.07733)
+transform = Transform3D(-0.9982744, 0, -0.058721986, 0, 1, 0, 0.058721986, 0, -0.9982744, 32.518933, 15, -148.375087)
 shape = SubResource("BoxShape3D_xn1lp")
 
 [node name="Ende" type="CollisionShape3D" parent="Nebenwege/NebenwegRechts/Waende" unique_id=1486297499]
-transform = Transform3D(-0.9982744, 0, -0.058721986, 0, 1, 0, 0.058721986, 0, -0.9982744, 28.773804, 15, -155.84535)
+transform = Transform3D(-0.9982744, 0, -0.058721986, 0, 1, 0, 0.058721986, 0, -0.9982744, 28.847324, 15, -154.59551)
 shape = SubResource("BoxShape3D_ogcf2")
 
 [node name="Hecke389" type="Node3D" parent="Nebenwege/NebenwegRechts" unique_id=70785885 instance=ExtResource("3_1741a")]
@@ -5835,13 +5835,13 @@ transform = Transform3D(-1.1339757, 0.021807577, -0.20039247, 0, 1.7908936, 0.05
 transform = Transform3D(-0.6347176, -0.034969013, 0.8435559, 0, 1.8981185, 0.023906745, -0.86508846, 0.025656851, -0.61891913, 39.711014, -1.6101542, -152.67868)
 
 [node name="HeckeEnde" type="Node3D" parent="Nebenwege/NebenwegRechts" unique_id=1111451220 instance=ExtResource("3_1741a")]
-transform = Transform3D(0.14767429, 0.09679504, -1.1316261, 0, 2.896808, 0.03884088, 0.89549583, -0.015962262, 0.18661402, 28.621126, -1.3893757, -158.44087)
+transform = Transform3D(0.14767429, 0.09679504, -1.1316261, 0, 2.896808, 0.03884088, 0.89549583, -0.015962262, 0.18661402, 28.694646, -1.3893757, -157.19103)
 
 [node name="HeckeEnde2" type="Node3D" parent="Nebenwege/NebenwegRechts" unique_id=1203034544 instance=ExtResource("3_1741a")]
-transform = Transform3D(1.2294859, -0.0032475817, -0.08553131, 0, 2.402269, -0.016020484, 0.10483118, 0.038088437, 1.0031323, 25.127167, -2.096556, -158.23535)
+transform = Transform3D(1.2294859, -0.0032475817, -0.08553131, 0, 2.402269, -0.016020484, 0.10483118, 0.038088437, 1.0031323, 25.200687, -2.096556, -156.98551)
 
 [node name="HeckeEnde3" type="Node3D" parent="Nebenwege/NebenwegRechts" unique_id=1454658285 instance=ExtResource("3_1741a")]
-transform = Transform3D(1.0771487, -0.008845572, -0.28478187, 0, 2.5837305, -0.008694871, 0.38279414, 0.024890654, 0.8013509, 32.115086, -1.9214052, -158.6464)
+transform = Transform3D(1.0771487, -0.008845572, -0.28478187, 0, 2.5837305, -0.008694871, 0.38279414, 0.024890654, 0.8013509, 32.188606, -1.9214052, -157.39656)
 
 [node name="Palm489" type="Node3D" parent="Nebenwege/NebenwegRechts" unique_id=701119312]
 transform = Transform3D(0.6532002, 0, 0.7571852, 0, 1, 0, -0.7571852, 0, 0.6532002, 17, 0, -145.1)
