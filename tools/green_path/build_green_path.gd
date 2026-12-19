@@ -1187,13 +1187,13 @@ func _cutscenes() -> void:
 		[baro, 13.0, "face", [Vector3(1.0, 0, -17.5)]]])
 
 	var ib := ISLAND_B + Vector3(1.5, 0, -1.5)
-	var stone: Vector2 = LAST_STRETCH[0][1]
+	var splash := Vector3(4, WY, -77)
 	_cutscene(c, "BaroSturz", 12.0,
 		[[0.0, ISLAND_B + Vector3(-3.0, 2.2, 4.5), ib + Vector3(0, 0.8, 0)],
 		[3.0, ISLAND_B + Vector3(-4.0, 2.6, 2.0), ib + Vector3(-1.0, 0.0, -4.0)],
 		[12.0, ISLAND_B + Vector3(-3.5, 2.0, 3.5), ib + Vector3(0, 0.8, 0)]],
 		[[".", 0.2, "say", ["Baro", "Schau genau hin. So springt ein echter Puma!"]],
-		[baro, 2.4, "flop", [Vector3(stone.x, 0, stone.y), ib, WY]],
+		[baro, 2.4, "flop", [splash, ib]],
 		[".", 3.5, "say", ["", "PLATSCH!"]],
 		[".", 5.0, "say", ["Baro", "Blubb … alles in Ordnung … ich wollte nur die Wassertemperatur prüfen!"]],
 		[".", 8.6, "say", ["Baro", "Pumas hassen Wasser. Menschen übrigens auch, wenn sie im Pelz stecken."]]])

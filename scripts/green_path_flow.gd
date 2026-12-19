@@ -29,6 +29,7 @@ const GOAL := 5
 @onready var spots: Node = $BaroPlaetze
 
 var _player: Node3D
+var _route_id := 0
 
 
 func _ready() -> void:
@@ -106,6 +107,8 @@ func _island() -> void:
 
 
 func _flop() -> void:
+	_route_id += 1
+	baro.call("place", _spot("InselB"), _spot("Ufer"))
 	GameState.unlock_note("lake")
 	_play("BaroSturz", func() -> void:
 		baro.call("place", _spot("InselB"), _spot("Ufer"))
@@ -119,6 +122,8 @@ func _bye() -> void:
 
 ## Baro springt die Wegpunkte einer Route ab und schaut am Ende zu `look`.
 func _hop(route_name: String, end: Vector3, look: Vector3) -> void:
+	_route_id += 1
+	var route_id := _route_id
 	var points := _route(route_name)
 	points.append(end)
 	for p in points:
@@ -127,6 +132,8 @@ func _hop(route_name: String, end: Vector3, look: Vector3) -> void:
 		var dist := baro.global_position.distance_to(p)
 		baro.call("leap", p, clampf(dist * 0.16, 0.5, 1.2), clampf(dist * 0.3, 0.8, 2.2))
 		await get_tree().create_timer(clampf(dist * 0.16, 0.5, 1.2) + 0.65).timeout
+		if route_id != _route_id:
+			return
 	if is_instance_valid(baro):
 		baro.call("face", look)
 

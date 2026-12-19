@@ -74,30 +74,29 @@ func leap(to: Vector3, time := 0.8, height := 1.6) -> void:
 	_tween.tween_callback(anim.bind("Idle", 1.0))
 
 
-## Der Tollpatsch: springt zu kurz, plumpst neben `stone` ins Wasser (Oberfläche bei
-## `water_y`), taucht wieder auf, rappelt sich zurück auf `back` und schüttelt sich.
-func flop(stone: Vector3, back: Vector3, water_y: float) -> void:
+## Der Auftreffpunkt liegt im freien Wasser neben dem ersten Trittstein.
+func flop(splash: Vector3, back: Vector3) -> void:
 	_stop()
-	face(stone)
+	face(splash)
 	var from := global_position
-	var short := from.lerp(stone, 0.72)
-	short.y = water_y - 0.55
 	anim("Crouch", 2.0)
 	_tween = create_tween()
 	_tween.tween_interval(0.3)
 	_tween.tween_callback(anim.bind("Leap", 1.0))
 	_tween.tween_method(func(k: float) -> void:
-		global_position = from.lerp(short, k) + Vector3.UP * sin(k * PI * 0.85) * 1.3, 0.0, 1.0, 0.75)
-	_tween.tween_callback(_splash.bind(Vector3(short.x, water_y, short.z)))
-	_tween.tween_interval(0.9)
+		global_position = from.lerp(splash, k) + Vector3.UP * 5.2 * k * (1.0 - k), 0.0, 1.0, 0.8)
+	_tween.tween_callback(_splash.bind(splash))
+	_tween.tween_callback(anim.bind("Idle"))
+	_tween.tween_property(self, "global_position:y", splash.y - 1.6, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_interval(0.55)
 	# auftauchen, Kopf über Wasser
-	_tween.tween_property(self, "global_position:y", water_y - 0.3, 0.4)
-	_tween.tween_interval(0.5)
-	_tween.tween_callback(face.bind(back))
+	var surface := splash + Vector3.DOWN * 0.65
+	_tween.tween_property(self, "global_position", surface, 0.4).set_trans(Tween.TRANS_SINE)
+	var turn := atan2(back.x - splash.x, back.z - splash.z)
+	_tween.tween_property(self, "rotation:y", lerp_angle(rotation.y, turn, 1.0), 0.5).set_trans(Tween.TRANS_SINE)
 	_tween.tween_callback(anim.bind("Leap", 1.0))
 	_tween.tween_method(func(k: float) -> void:
-		var start := Vector3(short.x, water_y - 0.3, short.z)
-		global_position = start.lerp(back, k) + Vector3.UP * sin(k * PI) * 1.2, 0.0, 1.0, 0.7)
+		global_position = surface.lerp(back, k) + Vector3.UP * sin(k * PI) * 1.2, 0.0, 1.0, 0.7)
 	_tween.tween_callback(anim.bind("Recover", 1.0))
 	_tween.tween_interval(0.4)
 	_tween.tween_method(func(k: float) -> void:

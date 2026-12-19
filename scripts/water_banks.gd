@@ -57,3 +57,14 @@ func _add_bank(first: Vector2i, last: Vector2i, side: int) -> void:
 	bank.max_bulge = bulge
 	bank.island_seed = 300 + abs(first.y) * 20 + first.x * 4 + side
 	add_child(bank)
+	if lateral:
+		# Beide Enden überlappen das Land, die Außenseite reicht in die Hecke.
+		var wall := StaticBody3D.new()
+		wall.name = "Ufersperre_%d_%d" % [first.x, first.y]
+		wall.position = Vector3(center.x, 3.0, center.y)
+		var hitbox := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(3.6, 9.0, 2.0 * half_length + 3.0)
+		hitbox.shape = box
+		wall.add_child(hitbox)
+		add_child(wall)
