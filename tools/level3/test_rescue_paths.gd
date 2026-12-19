@@ -129,6 +129,8 @@ func _run() -> void:
 	rescue.call("_on_cage_talked")
 	check(not state.has_flag("l3_baro_freed"), "Käfig bleibt vor dem Kronenhebel zu")
 
+	check(level.get_node("Regen").call("is_raining"), "Vor dem Kronenhebel regnet es")
+
 	# Kronenhebel: Baro ruft
 	player.global_position = Vector3(-0.8, 18.3, -126.6)
 	await frames(5)
@@ -140,6 +142,7 @@ func _run() -> void:
 	await _skip(ruf)
 	await frames(3)
 	check(state.checkpoint_id == "l3_kaefig", "Checkpoint in der Krone (%s)" % state.checkpoint_id)
+	check(not level.get_node("Regen").call("is_raining"), "Nach dem Kronenhebel hört der Regen auf")
 
 	# Befreiung, ganz angesehen
 	rescue.call("_on_cage_talked")
@@ -223,6 +226,22 @@ func _run() -> void:
 	walked_gas = await _walk([Vector3(34, 0, -146.2), Vector3(48, 0, -146.2)], 1500)
 	check(walked_gas, "Mit Gasmaske durch den Gaspfad bis in die Grotte")
 	state.use_item(state.GAS_MASK_ITEM)
+
+	# Pfeile leuchten (Spitze, Spur, Licht)
+	var trap := rescue.get_node("GeheimerPfad").find_children("*", "Node3D", true, false).filter(
+		func(n: Node) -> bool: return n.has_method("_make_dart"))[0] as Node
+	var dart := trap.call("_make_dart") as Node3D
+	check(dart.get_node_or_null("Leuchtspitze") != null and dart.get_node_or_null("Leuchtspur") != null
+		and dart.get_node_or_null("Pfeillicht") != null, "Pfeile haben Leuchtspitze, Leuchtspur und Licht")
+	dart.free()
+
+	# Neustart an einem späteren Checkpoint: es bleibt trocken
+	var cp: String = state.checkpoint_id
+	level.queue_free()
+	await frames(2)
+	level = await _load_level()
+	check(cp != "" and not level.get_node("Regen").call("is_raining") and not (level.get_node("Regen") as GPUParticles3D).emitting,
+		"Nach Neustart am Checkpoint %s regnet es nicht" % cp)
 
 	# ---------- zweiter Besuch ----------
 	state.clear_checkpoint()

@@ -50,6 +50,7 @@ const FREED_FLAG := "villager_freed"
 @export var rescue: NodePath            ## scripts/level_3_rescue.gd (Baro, geheimer Pfad, Gaspfad)
 @export var cave_nodes: Array[NodePath] = []   ## Höhleneingang samt Portal: beim ersten Besuch entfernt
 @export var crown_spawn: NodePath       ## Marker3D: Startpunkt in der Krone nach dem Hebel
+@export var rain: NodePath              ## scripts/rain.gd: hört auf, sobald der Kronenhebel umgelegt ist
 ## Zum Ausprobieren im Editor: so tun, als wäre das der n-te Besuch (0 = echt zählen).
 @export var debug_visit: int = 0
 
@@ -82,6 +83,7 @@ func _ready() -> void:
 	else:
 		(get_node(clearing_trigger) as Area3D).body_entered.connect(_on_clearing_entered)
 	if done:
+		_stop_rain(0.0)
 		_show_ending_state()
 		(get_node(crown_lever) as Node).call("pull", false)
 		(get_node(water) as Node).call("drain_now")
@@ -183,6 +185,7 @@ func _on_crown_lever_pulled() -> void:
 	_gate_tween.tween_property(gate, "position:y", _gate_closed_y, 1.4)
 	(get_node(sluice_water) as Node3D).hide()
 	(get_node(water) as Node).call("recede")
+	_stop_rain(4.0)
 	if not cave_visible():
 		# Erster Besuch: Baro ruft aus dem Käfig, der Spieler bleibt oben in der Krone.
 		get_node(rescue).call("call_from_cage", func() -> void:
@@ -192,6 +195,14 @@ func _on_crown_lever_pulled() -> void:
 	var cutscene := get_node(end_cutscene)
 	cutscene.finished.connect(_on_end_cutscene_finished, CONNECT_ONE_SHOT)
 	cutscene.play()
+
+
+## Der Regen hört auf (nach dem Kronenhebel bleibt es trocken, auch nach einem Neustart
+## an einem späteren Checkpoint). `fade` = Sekunden zum Ausblenden, 0 = sofort.
+func _stop_rain(fade: float) -> void:
+	var node := get_node_or_null(rain)
+	if node and node.has_method("stop"):
+		node.call("stop", fade)
 
 
 ## Methoden-Spur der Abschluss-Cutscene: Schnitt nach unten. Wasser weg, Dorfbewohner da,

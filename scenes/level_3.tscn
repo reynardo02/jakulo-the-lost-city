@@ -5241,6 +5241,7 @@ libraries/ = SubResource("AnimationLibrary_l0yxh")
 [node name="Ablauf" type="Node" parent="." unique_id=1265690904]
 script = ExtResource("58_1418j")
 water = NodePath("../Wasser")
+rain = NodePath("../Regen")
 clearing_trigger = NodePath("../Lichtung/ClearingTrigger")
 flood_cutscene = NodePath("../FlutCutscene")
 end_cutscene = NodePath("../EndeCutscene")
