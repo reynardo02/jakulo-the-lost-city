@@ -168,7 +168,11 @@ func _run() -> void:
 	check(state.has_flag("l3_secret_open"), "Pfad offen")
 	block = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(-18, 1, -132.4), Vector3(-26, 1, -132.4)))
 	check(block.is_empty(), "Ranken sind weg")
-	check(baro.global_position.distance_to(Vector3(-62.7, 0, -149.0)) < 0.5, "Baro wartet am Ende")
+	check(baro.global_position.distance_to(Vector3(-62.5, 0, -148.0)) < 0.5, "Baro wartet am Ende")
+	# Baro steht frei: vom Kopf (1,4 m vor der Mitte) bis zum Schwanz trifft kein Strahl eine Wand
+	var fwd := Vector3(sin(baro.rotation.y), 0, cos(baro.rotation.y))
+	var body := space.intersect_ray(PhysicsRayQueryParameters3D.create(baro.global_position + Vector3.UP * 0.7 - fwd * 1.4, baro.global_position + Vector3.UP * 0.7 + fwd * 1.5))
+	check(body.is_empty(), "Baro steckt am Ende nicht in der Wand")
 
 	# Ohne Schild trifft der Pfeil
 	var lives_before: int = state.lives
@@ -181,6 +185,17 @@ func _run() -> void:
 	player.global_position = Vector3(-12, 0.2, -136)   # raus aus der Schusslinie
 	state.lives = 3
 	await frames(100)   # Schonfrist nach dem Treffer abwarten
+	# Auch dicht an der Wand treffen die Pfeile: sie zielen auf die Seite des Spielers
+	lives_before = state.lives
+	player.global_position = Vector3(-34, 0.2, -132.4 + 1.7)
+	for i in 200:
+		await physics_frame
+		if state.lives < lives_before:
+			break
+	check(state.lives == lives_before - 1, "Am Gassenrand trifft der Pfeil trotzdem (Leben %d -> %d)" % [lives_before, state.lives])
+	player.global_position = Vector3(-12, 0.2, -136)
+	state.lives = 3
+	await frames(100)
 
 	# Mit erhobenem Schild durch alle drei Gänge
 	player.global_position = Vector3(-22.5, 0.2, -132.4)

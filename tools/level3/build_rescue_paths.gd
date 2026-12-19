@@ -35,7 +35,7 @@ const SECRET_Z := -132.4
 const A_END := -44.0
 const B_END := -152.4
 const C_END := -64.0
-const NICHE_Z := -146.4   # Ende der Nische (sie geht von Gang C nach +z)
+const NICHE_Z := -144.4   # Ende der Nische (sie geht von Gang C nach +z, 6 m tief)
 const GAS_Z := -146.2
 const GAS_END := 46.0
 const HALF := 2.2          # halbe Gangbreite
@@ -269,8 +269,9 @@ func _baro() -> void:
 			["Vorhang", Vector3(-19.4, 0.0, SECRET_Z + 1.2)],
 			["VorhangBlick", Vector3(-12.0, 0.0, -138.0)],
 			["PfadInnen", Vector3(-30.0, 0.0, SECRET_Z)],
-			["Ende", Vector3(C_END + 1.3, 0.0, NICHE_Z - 2.6)],
-			["EndeBlick", Vector3(-50.0, 0.0, B_END)]]:
+			# an der Ostseite der Nische, Blick hinaus in Gang C (Kopf frei, nicht vor dem Portal)
+			["Ende", Vector3(C_END + 1.5, 0.0, NICHE_Z - 3.6)],
+			["EndeBlick", Vector3(C_END + 1.5, 0.0, B_END - 8.0)]]:
 		_node("Marker3D", entry[0], spots, entry[1])
 	var start := _node("Marker3D", "SpielerBaumfuss", spots, Vector3(0, 0.3, -142)) as Node3D
 	start.rotation.y = 0.0
@@ -339,7 +340,7 @@ func _secret_path() -> void:
 	_floor(p, "BodenA", Vector2(-24.0, SECRET_Z), Vector2(A_END, SECRET_Z))
 	_floor(p, "BodenB", Vector2(A_END, SECRET_Z - 4.0), Vector2(A_END, B_END))
 	_floor(p, "BodenC", Vector2(A_END - 4.0, B_END), Vector2(C_END, B_END))
-	_floor(p, "BodenNische", Vector2(C_END, B_END + 4.0), Vector2(C_END, B_END + 4.0))
+	_floor(p, "BodenNische", Vector2(C_END, B_END + 4.0), Vector2(C_END, B_END + 8.0))
 
 	# Wände (Bodenpunkte der Innenkanten plus halbe Wanddicke)
 	var w := HALF + 0.6

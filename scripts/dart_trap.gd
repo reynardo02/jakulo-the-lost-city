@@ -4,6 +4,10 @@ extends Node3D
 ## erhobenem Schild entgegengeht: GameState.try_block() lässt ihn abprallen, sonst kostet er ein
 ## Leben (GameState.hurt) und schubst den Spieler ein Stück zurück.
 ##
+## Die Pfeile fliegen nicht stur geradeaus: Jeder zielt auf die Seite der Gasse, auf der der
+## Spieler gerade ist (mit etwas Streuung), und schwankt im Flug leicht hin und her. Am Rand
+## der Gasse vorbeilaufen hilft also nicht, nur der Schild.
+##
 ## Die Falle schießt nur, solange der Spieler im Bereich `range` vor ihr ist, damit sie nicht
 ## das ganze Level lang klickt. `active = false` schaltet sie ab (z. B. vor der Befreiung).
 
@@ -17,6 +21,12 @@ const HIT_RADIUS := 0.55                  # Abstand zur Spielerachse, ab dem ein
 const GRACE := 1.4                        # nach einem Treffer so lange kein zweiter
 const PUSH := 5.0                         # m/s Rückstoß bei einem Treffer
 const MUZZLE := Vector3(0, 1.35, -0.55)   # Mündung im Maul des Steinkopfs (lokal)
+const AIM_SPREAD := 0.35                  # Streuung beim Zielen (m, seitlich)
+const SWAY := 0.16                        # Schwanken im Flug (m)
+const SWAY_FREQ := 1.6                    # Schwankungen pro Meter Flug (Bogenmaß)
+const MAX_SIDE := 2.0                     # weiter seitlich fliegt kein Pfeil (halbe Gasse)
+## Pfeil-Modell (Meshy), Spitze zeigt nach lokal -z. Fehlt es, gibt es einen einfachen Stab.
+const DART_MODEL := "res://assets/traps/dart.glb"
 const SHOT_SOUND := preload("res://assets/music/sounds/tap.wav")
 const BLOCK_SOUND := preload("res://assets/music/sounds/stone_hit.wav")
 
@@ -72,21 +82,42 @@ func _player_in_lane() -> bool:
 	return local.z < 0.5 and local.z > -range and absf(local.x) < 2.6 and absf(local.y) < 4.0
 
 
+func _make_dart() -> Node3D:
+	var holder := Node3D.new()
+	if ResourceLoader.exists(DART_MODEL):
+		var model := (load(DART_MODEL) as PackedScene).instantiate() as Node3D
+		holder.add_child(model)
+	else:
+		var shaft := MeshInstance3D.new()
+		shaft.mesh = _dart_mesh
+		shaft.material_override = _dart_mat
+		shaft.rotation = Vector3(-PI / 2.0, 0, 0)   # Zylinder liegt entlang der Flugrichtung
+		holder.add_child(shaft)
+	return holder
+
+
 func _shoot() -> void:
-	var dart := MeshInstance3D.new()
-	dart.mesh = _dart_mesh
-	dart.material_override = _dart_mat
+	var dart := _make_dart()
 	add_child(dart)
 	dart.position = MUZZLE
-	dart.rotation = Vector3(-PI / 2.0, 0, 0)   # Zylinder liegt entlang der Flugrichtung
-	_darts.append({"node": dart, "dist": 0.0, "fall": false, "vel": Vector3.ZERO})
+	# Ziel: die Seite der Gasse, auf der der Spieler gerade steht, plus etwas Streuung
+	var aim := 0.0
+	var reach := range
+	var height := MUZZLE.y
+	if _player:
+		var local := to_local(_player.global_position)
+		aim = clampf(local.x + randf_range(-AIM_SPREAD, AIM_SPREAD), -MAX_SIDE, MAX_SIDE)
+		reach = maxf(-local.z, 2.0)
+		height = local.y + randf_range(0.9, 1.4)   # Brust bis Kopf
+	_darts.append({"node": dart, "dist": 0.0, "fall": false, "vel": Vector3.ZERO,
+		"aim": aim, "reach": reach, "height": height, "phase": randf() * TAU})
 	_sound.pitch_scale = randf_range(1.6, 1.9)
 	_sound.play()
 
 
 func _move_darts(delta: float) -> void:
 	for d in _darts.duplicate():
-		var node := d.node as MeshInstance3D
+		var node := d.node as Node3D
 		if d.fall:
 			# abgeprallt: fällt trudelnd zu Boden
 			d.vel += Vector3.DOWN * 9.8 * delta
@@ -97,14 +128,25 @@ func _move_darts(delta: float) -> void:
 				_darts.erase(d)
 			continue
 		var step := speed * delta
-		node.position += Vector3(0, 0, -step)
 		d.dist += step
+		node.position = _dart_point(d, d.dist)
+		var ahead := _dart_point(d, d.dist + 0.3)
+		node.look_at(to_global(ahead), Vector3.UP)
 		if _player != null and _hits_player(node.global_position):
 			_on_hit(d)
 			continue
 		if d.dist > range:
 			node.queue_free()
 			_darts.erase(d)
+
+
+## Ort eines Pfeils nach `dist` Metern Flug (lokal): gerade Linie von der Mündung zum Ziel
+## (seitlich und in der Höhe), danach weiter in derselben Richtung, dazu ein leichtes Schwanken.
+func _dart_point(d: Dictionary, dist: float) -> Vector3:
+	var k := dist / maxf(d.reach, 0.1)
+	var side: float = d.aim * k + sin(dist * SWAY_FREQ + d.phase) * SWAY * minf(dist / 3.0, 1.0)
+	var up: float = lerpf(MUZZLE.y, d.height, k)
+	return Vector3(clampf(side, -MAX_SIDE - 0.3, MAX_SIDE + 0.3), up, MUZZLE.z - dist)
 
 
 func _hits_player(point: Vector3) -> bool:
@@ -114,7 +156,7 @@ func _hits_player(point: Vector3) -> bool:
 
 
 func _on_hit(d: Dictionary) -> void:
-	var node := d.node as MeshInstance3D
+	var node := d.node as Node3D
 	var back := global_transform.basis.z.normalized()   # vom Spieler zurück zur Falle
 	if GameState.try_block(_player, node.global_position + back * 0.6):
 		d.fall = true
