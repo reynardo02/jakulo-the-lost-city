@@ -231,13 +231,28 @@ func _gameplay() -> void:
 	var cp := _put(g, CHECKPOINT, "CheckpointVorJaguar", Vector3(39, 0, AXIS_Z), 90)
 	cp.scale = Vector3.ONE
 	var hint := _put(g, HINT, "HinweisJaguar", Vector3(47.5, 0, AXIS_Z), 90)
-	hint.set("hint", "Ein Jaguar! Duckt er sich, zeigt der rote Ring, wo er landet:\nzur Seite laufen oder mit %s wegrollen.")
+	hint.set("hint", "Der Jaguar bewacht den Tempel.\nRolle dreimal mit %s, sobald der rote Ring erscheint.")
 	hint.set("action", "dodge")
 	var coins := [Vector3(52, 1.2, -101), Vector3(80, 1.2, -98), Vector3(60, 1.2, -137), Vector3(77.5, 1.2, -135),
 		Vector3(66, 1.2, -117), Vector3(76, 1.2, -121), Vector3(58, 1.2, -110)]
 	for i in coins.size():
 		# Größe wie die übrigen Münzen in Level 1
 		_put(g, COIN, "Muenze%d" % i, coins[i], 0, Vector3.ONE * 2.0)
+	var gate := StaticBody3D.new()
+	gate.name = "Tempelsperre"
+	gate.position = Vector3(86, 0, -117.75)
+	g.add_child(gate)
+	gate.owner = _root
+	var shape := CollisionShape3D.new()
+	shape.name = "Shape"
+	shape.position.y = 4.0
+	var box := BoxShape3D.new()
+	box.size = Vector3(3.8, 12, 16)
+	shape.shape = box
+	gate.add_child(shape)
+	shape.owner = _root
+	_hedge(gate, "Hecke0", 0, -1.95)
+	_hedge(gate, "Hecke1", 0, 1.95)
 	var jaguar := _put(g, JAGUAR, "Jaguar", Vector3(72, 0.1, -100))
 	jaguar.set("territory_center", Vector3(66, 0, AXIS_Z))
 	jaguar.set("territory_radius", 20.0)

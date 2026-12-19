@@ -323,4 +323,4 @@ func _run() -> void:
 		print("TEST FEHLGESCHLAGEN")
 	else:
 		print("ALLE TESTS OK")
-	quit(1 if _failed else 0)
+	root.get_node("Menu").quit_game(1 if _failed else 0)

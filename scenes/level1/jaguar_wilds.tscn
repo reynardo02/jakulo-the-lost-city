@@ -26,6 +26,9 @@
 [ext_resource type="PackedScene" path="res://scenes/animals/jaguar.tscn" id="24_72w3k"]
 [ext_resource type="Script" path="res://scripts/jaguar.gd" id="25_k8x2g"]
 
+[sub_resource type="BoxShape3D" id="Box_Tempelsperre"]
+size = Vector3(3.8, 12, 16)
+
 [node name="JaguarRevier" type="Node3D" unique_id=657487423]
 
 [node name="Boden" type="Node3D" parent="." unique_id=348161876]
@@ -939,8 +942,8 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 47.5
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("21_p0vqh")
-hint = "Ein Jaguar! Duckt er sich, zeigt der rote Ring, wo er landet:
-zur Seite laufen oder mit %s wegrollen."
+hint = "Der Jaguar bewacht den Tempel.
+Rolle dreimal mit %s, sobald der rote Ring erscheint."
 action = "dodge"
 
 [node name="Muenze0" type="Area3D" parent="Spiel" unique_id=804164784 instance=ExtResource("22_gemmw")]
@@ -984,6 +987,19 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 58, 1.2, -110)
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("23_1lvwu")
+
+[node name="Tempelsperre" type="StaticBody3D" parent="Spiel"]
+position = Vector3(86, 0, -117.75)
+
+[node name="Shape" type="CollisionShape3D" parent="Spiel/Tempelsperre"]
+position = Vector3(0, 4, 0)
+shape = SubResource("Box_Tempelsperre")
+
+[node name="Hecke0" parent="Spiel/Tempelsperre" instance=ExtResource("3_t654e")]
+transform = Transform3D(-1, 0, 0, 0, 2, 0, 0, 0, -1, 0, -1.2, -1.95)
+
+[node name="Hecke1" parent="Spiel/Tempelsperre" instance=ExtResource("3_t654e")]
+transform = Transform3D(-1, 0, 0, 0, 2, 0, 0, 0, -1, 0, -1.2, 1.95)
 
 [node name="Jaguar" type="CharacterBody3D" parent="Spiel" unique_id=713762068 instance=ExtResource("24_72w3k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 0.1, -100)
