@@ -76,4 +76,4 @@ func _run() -> void:
 	scene.queue_free()
 	await _wait(0.1)
 	print("SLING HAND FAILURES: %d" % _fails)
-	quit(1 if _fails > 0 else 0)
+	root.get_node("Menu").quit_game(1 if _fails > 0 else 0)

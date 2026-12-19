@@ -131,7 +131,7 @@ const NOTES := {
 	},
 	"jaguar": {
 		"title": "Der Jaguar",
-		"text": "Er schleicht durchs Unterholz und lässt mich nicht aus den Augen. Bevor er springt, duckt er sich und knurrt, und ein roter Ring zeigt, wo er landen will. Dann schnell zur Seite oder wegrollen (V, Controller: Kreis)! Wer getroffen wird, landet unsanft. Verfehlt er mich ein paarmal, gibt er auf und verschwindet im Dickicht.",
+		"text": "Der Jaguar bewacht den Tempel. Er folgt mir sogar, wenn ich im Lauf die Richtung wechsle. Sobald er knurrt und der rote Ring erscheint, muss ich vor seinem Sprung wegrollen (V oder Kreis am Controller). Nach drei gelungenen Rollen zieht er sich ins Dickicht zurück und der Weg ist frei.",
 	},
 	"natives": {
 		"title": "Die Wachen im Dorf",

@@ -19,6 +19,7 @@ const GOLD := Color(0.85, 0.62, 0.15)
 enum Mode { NONE, MAIN, PAUSE }
 
 var mode := Mode.NONE
+var _quitting := false
 
 var _root: Control
 var _dim: ColorRect
@@ -38,6 +39,7 @@ var _theme: Theme
 
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
@@ -143,8 +145,23 @@ func _to_main_menu() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_quit()
+
+
 func _quit() -> void:
-	get_tree().quit()
+	quit_game()
+
+
+func quit_game(exit_code := 0) -> void:
+	if _quitting:
+		return
+	_quitting = true
+	get_viewport().set_disable_input(true)
+	get_tree().paused = true
+	await Music.stop_all_audio()
+	get_tree().quit(exit_code)
 
 
 # ---------- Aufbau ----------

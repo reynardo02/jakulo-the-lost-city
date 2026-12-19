@@ -1,10 +1,7 @@
 extends CharacterBody3D
 ## Jaguar (Level 1). Streift in seinem Revier umher. Kommt der Spieler näher, schleicht er
-## auf ihn zu, duckt sich mit einem Knurren (der rote Ring zeigt, wo er landen will) und springt
-## dann in gerader Linie auf diese Stelle. Ausweichen: zur Seite laufen oder wegrollen
-## (Rolle = unverwundbar, player.is_dodging()). Wer getroffen wird, verliert ein Leben und wird
-## weggestoßen. Nach max_misses verfehlten Sprüngen gibt er auf und verschwindet im Dickicht.
-## Verlässt der Spieler das Revier, kehrt er um.
+## auf ihn zu und warnt vor jedem Sprung mit Knurren und einem roten Ring.
+## Nur eine während der Warnung begonnene Rolle legt das Sprungziel frühzeitig fest.
 
 signal gave_up
 
@@ -12,13 +9,12 @@ enum State { ROAM, STALK, CROUCH, LEAP, RECOVER, LEAVE }
 
 ## Ab dieser Entfernung (m) bemerkt er den Spieler.
 @export var notice_radius: float = 32.0
-## Aus dieser Entfernung springt er.
-@export var pounce_range: float = 10.5
-@export var min_pounce_range: float = 3.0
+## Maximaler Abstand beim Absprung und maximale horizontale Sprungweite.
+@export_range(3.0, 10.0) var pounce_range: float = 6.0
 @export var roam_speed: float = 2.5
 @export var stalk_speed: float = 10.0
 ## Warnzeit vor dem Sprung (s): so lange duckt er sich und knurrt.
-@export var crouch_time: float = 0.65
+@export var crouch_time: float = 0.85
 ## Flugzeit des Sprungs (s).
 @export var leap_time: float = 0.42
 ## Kleine Zugabe hinter dem vorhergesagten Treffpunkt.
@@ -26,8 +22,6 @@ enum State { ROAM, STALK, CROUCH, LEAP, RECOVER, LEAVE }
 @export var recover_time: float = 0.9
 @export var hit_radius: float = 1.5
 @export var knockback_force: float = 5.0
-## Nach so vielen verfehlten Sprüngen gibt er auf (0 = nie).
-@export var max_misses: int = 3
 ## Revier: Mittelpunkt (global, y egal) und Radius. Außerhalb jagt er nicht.
 @export var territory_center: Vector3 = Vector3.ZERO
 @export var territory_radius: float = 18.0
@@ -37,11 +31,20 @@ enum State { ROAM, STALK, CROUCH, LEAP, RECOVER, LEAVE }
 @export var note_id: String = "jaguar"
 
 const GRACE_TIME := 1.2
+const REQUIRED_DODGES := 3
+const CLEARED := "jaguar_evaded"
 const GROWL := preload("res://assets/music/sounds/jaguar_growl.wav")
 const ROAR := preload("res://assets/music/sounds/jaguar_roar.wav")
 
 var state: State = State.ROAM
-var misses := 0
+var dodges := 0
+var _rolled := false
+var _entrance: StaticBody3D
+const CELL_SIZE := 0.75
+var _grid: AStarGrid2D
+var _path := PackedVector2Array()
+var _waypoint := 0
+var _replan_in := 0.0
 
 var _t := 0.0
 var _anim: AnimationPlayer
@@ -58,9 +61,14 @@ var _ring: MeshInstance3D
 var _rng := RandomNumberGenerator.new()
 
 @onready var _model: Node3D = $Model
+@onready var _gate := get_node_or_null("../Tempelsperre") as StaticBody3D
 
 
 func _ready() -> void:
+	if GameState.has_flag(CLEARED):
+		_open_path()
+		queue_free()
+		return
 	add_to_group("jaguar")
 	_rng.seed = hash(name)
 	if territory_center == Vector3.ZERO:
@@ -82,7 +90,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if global_position.y < -20.0:
-		queue_free()
+		# Ein Sturz darf den Weg zum Tempel nicht dauerhaft blockieren.
+		global_position = territory_center + Vector3.UP
+		velocity = Vector3.ZERO
+		_set_state(State.STALK)
 		return
 	_t += delta
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
@@ -112,6 +123,12 @@ func _physics_process(delta: float) -> void:
 
 func _roam(delta: float, player: Node3D) -> void:
 	if player != null and _can_hunt(player):
+		if _gate and not _entrance:
+			# Erst hinter dem Spieler schließen. Der Checkpoint bleibt außerhalb.
+			_entrance = _gate.duplicate() as StaticBody3D
+			_entrance.name = "Eingangssperre"
+			_entrance.position.x = territory_center.x - territory_radius - 3.0
+			get_parent().add_child(_entrance)
 		_maybe_note()
 		_set_state(State.STALK)
 		return
@@ -129,7 +146,7 @@ func _roam(delta: float, player: Node3D) -> void:
 	_walk(flat.normalized(), roam_speed)
 
 
-func _stalk(_delta: float, player: Node3D) -> void:
+func _stalk(delta: float, player: CharacterBody3D) -> void:
 	if player == null or not _can_hunt(player):
 		_set_state(State.ROAM)
 		return
@@ -148,34 +165,119 @@ func _stalk(_delta: float, player: Node3D) -> void:
 		_halt()
 		_face(dir)
 		return
-	if distance <= pounce_range and distance >= min_pounce_range and _sees(player):
+	# Erst nah genug heranlaufen. Etwas Spielraum verhindert, dass die
+	# Warnung an der Reichweitengrenze ständig neu startet.
+	if distance <= pounce_range * 0.65 and _sees(player) and is_on_floor():
 		_face(dir)
 		_halt()
+		_rolled = false
+		var roll := player.get_node("Rolle")
+		if not roll.is_connected("rolled", _on_roll):
+			roll.connect("rolled", _on_roll)
 		_target = player.global_position
 		_set_state(State.CROUCH)
+		_show_ring(_target)
+		GameState.flash_message("Jetzt rollen!  %s   ·   %d/%d" % [GameState.action_label("dodge"), dodges, REQUIRED_DODGES], crouch_time)
 		_play(GROWL, 1.0)
 		return
-	if distance < min_pounce_range:
-		# Zu nah für einen Sprung: ein paar Schritte zurück.
-		_walk(-dir, stalk_speed)
-		_face(dir)
+	_walk(_chase_direction(player, flat, delta), stalk_speed)
+
+
+## Auf der ebenen Lichtung sind alle Hindernisse statisch. Ihre echte
+## Kollisionsform einmal mit etwas Platz für den Körper des Jaguars abtasten.
+func _build_grid(player: CharacterBody3D) -> void:
+	_grid = AStarGrid2D.new()
+	var half := Vector2i(ceil(territory_radius / CELL_SIZE), ceil((territory_radius + 4.0) / CELL_SIZE))
+	_grid.region = Rect2i(Vector2i.ZERO, half * 2 + Vector2i.ONE)
+	_grid.cell_size = Vector2.ONE * CELL_SIZE
+	_grid.offset = Vector2(territory_center.x, territory_center.z) - Vector2(half) * CELL_SIZE
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grid.update()
+	var query := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	box.size = ($Shape.shape as BoxShape3D).size + Vector3(0.55, 0.0, 0.55)
+	query.shape = box
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid(), player.get_rid()]
+	var space := get_world_3d().direct_space_state
+	for y in _grid.region.size.y:
+		for x in _grid.region.size.x:
+			var cell := Vector2i(x, y)
+			var p := _grid.get_point_position(cell)
+			query.transform = Transform3D(Basis.IDENTITY, Vector3(p.x, territory_center.y + $Shape.position.y, p.y))
+			if not space.intersect_shape(query, 1).is_empty():
+				_grid.set_point_solid(cell)
+
+
+## Direkt an Wurzeln kann die gerundete Position in einem gesperrten Feld liegen.
+func _nearest_cell(pos: Vector3) -> Vector2i:
+	var point := Vector2(pos.x, pos.z)
+	var cell := Vector2i(((point - _grid.offset) / CELL_SIZE).round())
+	var best := cell
+	var distance := INF
+	for y in range(cell.y - 3, cell.y + 4):
+		for x in range(cell.x - 3, cell.x + 4):
+			var id := Vector2i(x, y)
+			if not _grid.region.has_point(id) or _grid.is_point_solid(id):
+				continue
+			var d := point.distance_squared_to(_grid.get_point_position(id))
+			if d < distance:
+				best = id
+				distance = d
+	return best
+
+
+func _chase_direction(player: CharacterBody3D, flat: Vector3, delta: float) -> Vector3:
+	if not _grid:
+		_build_grid(player)
+	_replan_in -= delta
+	if _replan_in <= 0.0:
+		_path = _grid.get_point_path(_nearest_cell(global_position), _nearest_cell(player.global_position))
+		_waypoint = 1
+		_replan_in = 0.25
+	# Die gepolsterten Zellen halten die Laufbahn von Wurzeln und Stämmen frei.
+	var here := Vector2(global_position.x, global_position.z)
+	while _waypoint < _path.size():
+		var step := _path[_waypoint] - here
+		if step.length() < 0.22:
+			_waypoint += 1
+			continue
+		return Vector3(step.x, 0, step.y).normalized()
+	return flat.normalized()
+
+
+func _on_roll() -> void:
+	if state == State.CROUCH:
+		_rolled = true
+
+
+func _crouch_phase(delta: float, player: CharacterBody3D) -> void:
+	if player == null or not _can_hunt(player):
+		_set_state(State.ROAM)
 		return
-	_walk(dir, stalk_speed)
-
-
-func _crouch_phase(_delta: float, player: CharacterBody3D) -> void:
-	_halt()
-	# Bis kurz vor dem Sprung folgt der Blick dem Spieler, danach steht das Ziel fest.
-	if player != null and _t < crouch_time * 0.55:
-		# Bis zur Landung vorauszielen, ohne Sprunghöhe oder Rückstöße zu übernehmen.
+	var flat := _flat_to(player)
+	if flat.length() > pounce_range or not _sees(player):
+		_set_state(State.STALK)
+		return
+	# Während der Warnung aufschließen, damit auch ein Sprint nur zu
+	# einem kurzen Sprung führt. Eine Rolle fixiert den anvisierten Punkt.
+	var gap := flat.length() - pounce_range * (0.90 if _rolled else 0.35)
+	if gap > 0.0:
+		_walk(flat.normalized(), minf(stalk_speed, gap / delta))
+	else:
+		_halt()
+	if not _rolled:
 		var motion := Vector3(player.velocity.x, 0.0, player.velocity.z)
-		_target = player.global_position + motion.limit_length(8.0) * (crouch_time - _t + leap_time)
+		_target = global_position + (flat + motion.limit_length(8.0) * leap_time).limit_length(pounce_range)
 	var dir := _target - global_position
 	dir.y = 0.0
 	if dir.length() > 0.05:
 		_face(dir.normalized())
-	_show_ring(_target)
+	_show_ring(_landing_point())
 	if _t >= crouch_time:
+		if not is_on_floor():
+			_set_state(State.STALK)
+			return
 		_start_leap()
 
 
@@ -192,20 +294,31 @@ func _start_leap() -> void:
 	_set_state(State.LEAP)
 
 
-func _leap(delta: float, player: Node3D) -> void:
+func _leap(delta: float, player: CharacterBody3D) -> void:
 	velocity.y += get_gravity().y * delta
-	if player != null and not _hit_this_leap:
+	if player != null and not _rolled and not _hit_this_leap:
 		var to := player.global_position - global_position
+		# Bei einer Wende noch begrenzt nachsteuern. Eine rechtzeitige Rolle
+		# entzieht dem Jaguar das Ziel für den gesamten Sprung.
+		var remaining := leap_time - _t
+		if remaining > 0.08:
+			var intercept := Vector2(to.x, to.z) / remaining + Vector2(player.velocity.x, player.velocity.z)
+			var speed := Vector2(velocity.x, velocity.z).move_toward(intercept.limit_length(pounce_range / leap_time), 75.0 * delta)
+			velocity.x = speed.x
+			velocity.z = speed.y
 		if Vector2(to.x, to.z).length() <= hit_radius and absf(to.y) < 1.6:
 			_hit_this_leap = true
 			if not (player.has_method("is_dodging") and player.is_dodging()):
 				_strike(player)
-	if _t > 0.15 and is_on_floor():
+	# Auch beim Landen auf tieferem Boden endet der Vortrieb nach der Flugzeit.
+	var last_step := clampf((leap_time - _t) / delta, 0.0, 1.0)
+	velocity.x *= last_step
+	velocity.z *= last_step
+	if (_t > 0.15 and is_on_floor()) or _t > leap_time * 2.5:
 		_halt()
-		if not _hit_this_leap:
-			misses += 1
-		_set_state(State.RECOVER)
-	elif _t > leap_time * 2.5:
+		if _rolled:
+			dodges += 1
+			GameState.flash_message("Ausgewichen!  %d/%d" % [dodges, REQUIRED_DODGES], recover_time)
 		_set_state(State.RECOVER)
 
 
@@ -213,7 +326,7 @@ func _recover(_delta: float, _player: Node3D) -> void:
 	_halt()
 	if _t < recover_time:
 		return
-	if max_misses > 0 and misses >= max_misses:
+	if dodges >= REQUIRED_DODGES:
 		_give_up()
 	else:
 		_set_state(State.STALK)
@@ -236,14 +349,27 @@ func _leave(_delta: float) -> void:
 
 func _give_up() -> void:
 	_set_state(State.LEAVE)
-	GameState.flash_message("Der Jaguar gibt auf und verschwindet im Dickicht.", 2.0)
+	GameState.set_flag(CLEARED)
+	_open_path()
+	GameState.flash_message("Der Jaguar flieht! Der Weg zum Tempel ist frei.", 2.0)
 	gave_up.emit()
+
+
+func _open_path() -> void:
+	if _gate:
+		_gate.queue_free()
+	if _entrance:
+		_entrance.queue_free()
+	var hint := get_node_or_null("../HinweisJaguar")
+	if hint:
+		hint.queue_free()
 
 
 # ---------- Hilfen ----------
 
 func _set_state(next: State) -> void:
 	state = next
+	_replan_in = 0.0
 	_t = 0.0
 	if next != State.CROUCH:
 		_hide_ring()
@@ -253,10 +379,13 @@ func _can_hunt(player: Node3D) -> bool:
 	var to := player.global_position - global_position
 	if absf(to.y) > max_height_diff:
 		return false
+	if _entrance:
+		return true
 	if Vector2(to.x, to.z).length() > notice_radius:
 		return false
 	var home := player.global_position - territory_center
-	return Vector2(home.x, home.z).length() <= territory_radius
+	# Die rechteckige Lichtung umfasst auch die Ecken und den Tempelausgang.
+	return absf(home.x) <= territory_radius and absf(home.z) <= territory_radius + 4.0
 
 
 func _landing_point() -> Vector3:
@@ -264,9 +393,7 @@ func _landing_point() -> Vector3:
 	flat.y = 0.0
 	var dist := flat.length()
 	var dir := flat / maxf(dist, 0.01) if dist > 0.01 else _forward()
-	var land := global_position + dir * (dist + overshoot)
-	land.y = _target.y
-	return land
+	return global_position + dir * minf(dist + overshoot, pounce_range)
 
 
 func _flat_to(node: Node3D) -> Vector3:
@@ -339,14 +466,14 @@ func _animate(_delta: float) -> void:
 	var next := "Idle"
 	var blend := 0.25
 	match state:
-		State.ROAM, State.STALK, State.LEAVE:
+		State.ROAM, State.STALK, State.LEAVE, State.CROUCH:
 			if speed > 0.1:
 				next = "Walk"
 				# Walk ist für 1,6 m/s gemacht: schneller laufen = schneller abspielen.
 				_anim.speed_scale = clampf(speed / 1.6, 0.6, 3.0)
-		State.CROUCH:
-			next = "Crouch"
-			blend = 0.15
+			elif state == State.CROUCH:
+				next = "Crouch"
+				blend = 0.15
 		State.LEAP:
 			next = "Leap"
 			blend = 0.08

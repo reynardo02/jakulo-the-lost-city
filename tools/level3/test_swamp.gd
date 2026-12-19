@@ -133,4 +133,4 @@ func _run() -> void:
 	level.queue_free()
 	await frames(3)
 	print("SWAMP TEST FAILURES: %d" % failures)
-	quit(failures)
+	root.get_node("Menu").quit_game(failures)
