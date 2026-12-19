@@ -51,6 +51,12 @@ const LEVELS: Array[Dictionary] = [
 		"description": "Schlafende Affen im Sumpf, dann eine Flut – und ein Baum, der höher ist als alles Wasser.",
 	},
 	{
+		"id": "forgotten_temple",
+		"name": "Der vergessene Tempel",
+		"scene": "res://scenes/forgotten_temple.tscn",
+		"description": "Ein Tempelhof mit einer wachsamen Gorillamutter, schwebende Steine um eine riesige Statue und eine Ebene voller Jaguare.",
+	},
+	{
 		"id": "level_4",
 		"name": "Die Höhlen",
 		"scene": "res://scenes/level_4.tscn",

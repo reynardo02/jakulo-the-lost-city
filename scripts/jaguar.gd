@@ -29,10 +29,14 @@ enum State { ROAM, STALK, CROUCH, LEAP, RECOVER, LEAVE }
 @export var leave_point: Vector3 = Vector3.ZERO
 @export var max_height_diff: float = 2.5
 @export var note_id: String = "jaguar"
+## Flag, das gesetzt wird, wenn er aufgibt. Ist es schon gesetzt, taucht er nicht mehr auf.
+## Mehrere Jaguare in einem Level brauchen je ein eigenes.
+@export var cleared_flag: String = "jaguar_evaded"
+## Meldung, wenn er flieht.
+@export var flee_message: String = "Der Jaguar flieht! Der Weg zum Tempel ist frei."
 
 const GRACE_TIME := 1.2
 const REQUIRED_DODGES := 3
-const CLEARED := "jaguar_evaded"
 const GROWL := preload("res://assets/music/sounds/jaguar_growl.wav")
 const ROAR := preload("res://assets/music/sounds/jaguar_roar.wav")
 
@@ -65,7 +69,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	if GameState.has_flag(CLEARED):
+	if GameState.has_flag(cleared_flag):
 		_open_path()
 		queue_free()
 		return
@@ -351,9 +355,9 @@ func _leave(_delta: float) -> void:
 
 func _give_up() -> void:
 	_set_state(State.LEAVE)
-	GameState.set_flag(CLEARED)
+	GameState.set_flag(cleared_flag)
 	_open_path()
-	GameState.flash_message("Der Jaguar flieht! Der Weg zum Tempel ist frei.", 2.0)
+	GameState.flash_message(flee_message, 2.0)
 	gave_up.emit()
 
 
