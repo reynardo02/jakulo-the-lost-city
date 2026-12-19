@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/level3/cliff_wall.glb" id="1_cliff"]
+
+[node name="CliffWall" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_cliff")]
+transform = Transform3D(5.9, 0, 0, 0, 4.2, 0, 0, 0, 3.5, -0.002, 3.998, -0.2)
