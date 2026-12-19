@@ -17,14 +17,14 @@ const GRIP := preload("res://scripts/hand_grip.gd")
 const DRAW_ANIM := "res://assets/character/anims/sling_draw.res"
 
 ## Ausschnitt der Animation: ab DRAW_FROM greift die linke Hand an die Gabel, bei DRAW_TO ist
-## das Band ganz gezogen. DRAW_SPEED-fach schneller abgespielt (0,6 s -> 0,38 s).
+## das Band ganz gezogen. Zum Ende hin bremst die Zughand ab.
 const DRAW_FROM := 0.43
 const DRAW_TO := 1.03
-const DRAW_SPEED := 1.6
-const RAISE_TIME := 0.12     ## s, bis die Haltung ganz überblendet ist
+const DRAW_TIME := 0.54
+const RAISE_TIME := 0.19
 const LOWER_TIME := 0.32     ## s, bis die Arme nach dem Schuss wieder unten sind
 const LOWER_DELAY := 0.08    ## s, so lange bleibt der Arm nach dem Schuss noch oben
-const SIZE := 1.0
+const SIZE := 1.12
 const GRIP_HEIGHT := 0.105   ## m, Griffstelle über dem unteren Ende der Schleuder
 ## Am Modell (m): innere Enden der Gabel, an denen das Band hängt, und die Ruhelage des Leders.
 const TIP_L := Vector3(-0.083, 0.274, 0.0)
@@ -102,13 +102,13 @@ func setup(player: CharacterBody3D, sk: Skeleton3D) -> void:
 	_model.position = Vector3(0, 0.098, 0.033) - _model.basis.y * GRIP_HEIGHT
 
 	var band_mat := StandardMaterial3D.new()
-	band_mat.albedo_color = Color(0.29, 0.2, 0.14)
+	band_mat.albedo_color = Color(0.62, 0.37, 0.15)
 	band_mat.roughness = 0.7
 	for i in 2:
 		var band := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.0055
-		cyl.bottom_radius = 0.0055
+		cyl.top_radius = 0.007
+		cyl.bottom_radius = 0.005
 		cyl.height = 1.0
 		cyl.radial_segments = 6
 		cyl.rings = 1
@@ -132,8 +132,8 @@ func setup(player: CharacterBody3D, sk: Skeleton3D) -> void:
 	add_child(_pouch)
 	_stone = MeshInstance3D.new()
 	var pebble := SphereMesh.new()
-	pebble.radius = 0.022
-	pebble.height = 0.04
+	pebble.radius = 0.027
+	pebble.height = 0.054
 	var stone_mat := StandardMaterial3D.new()
 	stone_mat.albedo_color = Color(0.35, 0.33, 0.3)
 	pebble.material = stone_mat
@@ -215,8 +215,8 @@ func update(delta: float, aim: Vector3) -> void:
 	match _phase:
 		"draw":
 			_weight = minf(1.0, _weight + delta / RAISE_TIME)
-			_pose.time = minf(DRAW_FROM + _t * DRAW_SPEED, DRAW_TO)
-			drawn = clampf(_t * DRAW_SPEED / (DRAW_TO - DRAW_FROM), 0.0, 1.0)
+			drawn = smoothstep(0.0, DRAW_TIME, _t)
+			_pose.time = lerpf(DRAW_FROM, DRAW_TO, drawn)
 		"release":
 			if _t > LOWER_DELAY:
 				_weight = maxf(0.0, _weight - delta / LOWER_TIME)
@@ -245,7 +245,11 @@ func update(delta: float, aim: Vector3) -> void:
 		var yaw := atan2(flat.x, flat.z) - offset
 		visuals.global_rotation.y = lerp_angle(visuals.global_rotation.y, yaw, minf(1.0, 0.35 + w))
 		_pose.lateral = flat.cross(Vector3.UP).normalized()
-		_pose.pitch = clampf(asin(clampf(aim.y, -1.0, 1.0)), -0.7, 0.7)
+		# Die Bogenanimation hält die Faust unter Schulterhöhe. Die Gabel auf Zielhöhe heben.
+		var follow_through := 0.0
+		if _phase == "release":
+			follow_through = 0.055 * sin(_t * 29.0) * exp(-10.0 * _t)
+		_pose.pitch = clampf(asin(clampf(aim.y, -1.0, 1.0)) + 0.14 + follow_through, -0.7, 0.8)
 		# Die rechte Faust hält die Schleuder aufrecht, die Gabel quer zum Ziel
 		var up := (Vector3.UP - aim * aim.dot(Vector3.UP)).normalized()
 		var side := aim.cross(up).normalized()
@@ -285,12 +289,13 @@ func _update_band(delta: float) -> void:
 		var grab := smoothstep(0.2, 0.55, drawn)
 		_pouch_pos = rest.lerp(pinch, grab)
 	else:
-		# Gedämpfte Feder zurück zur Ruhelage (schwingt einmal durch die Gabel nach vorn)
-		_pouch_vel += (rest - _pouch_pos) * 900.0 * delta
-		_pouch_vel *= exp(-16.0 * delta)
-		_pouch_pos += _pouch_vel * delta
-		if _pouch_pos.distance_to(rest) > 0.6:
-			_pouch_pos = rest
+		# Analytisch gedämpfte Feder: auch bei niedriger Bildrate kein Überschlagen.
+		var displacement := _pouch_pos - rest
+		var sine := sin(35.0 * delta) / 35.0
+		var cosine := cos(35.0 * delta)
+		var decay := exp(-24.0 * delta)
+		_pouch_pos = rest + decay * (displacement * cosine + (_pouch_vel + 24.0 * displacement) * sine)
+		_pouch_vel = decay * (_pouch_vel * cosine - (1849.0 * displacement + 24.0 * _pouch_vel) * sine)
 	var forward := xf.basis.z.normalized()
 	var up := xf.basis.y.normalized()
 	var across := xf.basis.x.normalized()

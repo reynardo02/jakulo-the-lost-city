@@ -40,6 +40,7 @@ uniform vec3 shallow_color : source_color = vec3(0.32, 0.62, 0.58);
 uniform float clarity = 1.6;            // Meter, bis das Wasser die Wasserfarbe annimmt
 uniform float refraction : hint_range(0.0, 0.2) = 0.05;
 uniform float shore_foam : hint_range(0.0, 1.0) = 0.7;
+uniform vec4 mud_pool = vec4(0.0); // Mittelpunkt XZ und Radien in Metern, standardmäßig aus
 uniform float shore_foam_width = 0.25;  // Meter Wassertiefe, bis zu der Uferschaum entsteht
 // Zusätzliche gedachte Tiefe in Metern für Becken, deren sichtbarer Boden direkt unter der
 // Wasserfläche liegt (Wasserblöcke in Level 1/2: Boden nur 12 cm tiefer). Färbt sie wie tiefes Wasser.
@@ -157,6 +158,13 @@ void fragment() {
 	// Wind verzerrt die Wellenzüge. Feine Wellen in der Ferne ausblenden gegen Flimmern.
 	vec2 drift = vec2(t * 0.13, -t * 0.08);
 	float wind = value_noise(p * 0.56 + drift);
+	// Aufgewirbelter Schlamm wird bei Hochwasser verdünnt.
+	float mud = 0.0;
+	if (mud_pool.z > 0.0 && mud_pool.w > 0.0) {
+		float d = length((p - mud_pool.xy) / mud_pool.zw);
+		mud = (1.0 - smoothstep(0.62, 1.12, d + (wind - 0.5) * 0.24))
+			* (1.0 - smoothstep(0.0, 1.5, NODE_POSITION_WORLD.y));
+	}
 	vec2 q = p * ripple_scale + vec2(wind, -wind) * 1.6;
 	float detail = 1.0 - smoothstep(0.06, 0.35, length(fwidth(q)));
 	vec2 ripples = ripple_slope(q, t * ripple_speed);
@@ -238,7 +246,8 @@ void fragment() {
 			float sf = max(edge * smoothstep(0.18, 0.72, n), streak * 0.45);
 			foam = max(foam, sf * shore_foam);
 		}
-		see *= 1.0 - foam;
+		see *= (1.0 - foam) * (1.0 - 0.85 * mud);
+		water = mix(water, mix(vec3(0.07, 0.024, 0.006), vec3(0.22, 0.091, 0.025), wind), mud);
 
 		ALBEDO = mix(water * (1.0 - see), foam_color, foam);
 		EMISSION = through * see + ALBEDO * self_light;

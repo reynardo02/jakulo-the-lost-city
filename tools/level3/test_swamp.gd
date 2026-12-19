@@ -29,6 +29,9 @@ func _run() -> void:
 	current_scene = level
 	await frames(6)
 	var space = level.get_world_3d().direct_space_state
+	for i in range(1, 8):
+		var ape = level.get_node("Teil1_Sumpf/Affe%d" % i)
+		check(is_equal_approx(ape.tempo, 2.0) and is_equal_approx(ape.threat_speed, 1.8), "Affe%d hat das Tempo aus Level 2" % i)
 
 	# Unter jeder früheren Kachelfläche liegt weiterhin fester Boden auf Höhe 0
 	var rects := {
@@ -127,5 +130,7 @@ func _run() -> void:
 	check(threw, "Zweiter Affe wirft ebenfalls")
 	check(state.lives == lives_before, "Wer sich bewegt, kann den Steinen ausweichen")
 
+	level.queue_free()
+	await frames(3)
 	print("SWAMP TEST FAILURES: %d" % failures)
 	quit(failures)

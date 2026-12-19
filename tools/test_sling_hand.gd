@@ -39,6 +39,11 @@ func _run() -> void:
 	var torch := player.find_child("FackelHand", true, false) as Node3D
 	_check(torch != null and torch.prop.visible, "vorher: Fackel in der Hand")
 
+	var camera := root.get_camera_3d()
+	var arm := camera.get_parent() as SpringArm3D
+	var origin := arm.position
+	var distance := arm.spring_length
+	var fov := camera.fov
 	Input.action_press("sling")
 	await _wait(0.7)
 	var hand := player.find_child("Schleuder", true, false)
@@ -50,6 +55,9 @@ func _run() -> void:
 	_check(sling.hands_busy, "Hände bei der Schleuder")
 	_check(hand != null and hand.drawn > 0.99, "Band ganz gezogen (%.2f)" % (hand.drawn if hand else 0.0))
 	if holder:
+		var fork: Vector3 = holder.get_child(0).to_global(Vector3(0, 0.274, 0))
+		var screen_x := camera.unproject_position(fork).x / root.get_visible_rect().size.x
+		_check(camera.is_position_in_frustum(fork) and screen_x < 0.45, "Gabel links vom Fadenkreuz im Bild")
 		var aim := -root.get_camera_3d().global_basis.z
 		var d := holder.global_position - (player.global_position + Vector3.UP * 1.4)
 		var angle := rad_to_deg(absf(Vector2(d.x, d.z).angle_to(Vector2(aim.x, aim.z))))
@@ -61,8 +69,11 @@ func _run() -> void:
 	await _wait(0.05)
 	_check(hand != null and hand.drawn == 0.0, "Loslassen: Band frei")
 	await _wait(0.8)
+	_check(arm.position.is_equal_approx(origin) and is_equal_approx(arm.spring_length, distance) and is_equal_approx(camera.fov, fov), "Kamera wieder in Ausgangsposition")
 	_check(not sling.hands_busy, "danach: Hände frei")
 	_check(holder == null or not holder.get_child(0).visible, "danach: Schleuder weg")
 	_check(torch == null or torch.prop.visible, "danach: Fackel wieder in der Hand")
+	scene.queue_free()
+	await _wait(0.1)
 	print("SLING HAND FAILURES: %d" % _fails)
 	quit(1 if _fails > 0 else 0)

@@ -30,7 +30,9 @@ const RANGE := 28.0          ## m, maximale Entfernung vom Spieler zum Ziel
 const DEFAULT_RADIUS := 1.0  ## m, so weit darf der Zielstrahl am Zielpunkt vorbeigehen
 const COOLDOWN := 0.35       ## s zwischen zwei Schüssen
 const STONE_SPEED := 32.0    ## m/s
-const AIM_FOV_FACTOR := 0.75 ## Zoom im Zielmodus
+const AIM_FOV_FACTOR := 0.68
+const SHOULDER_OFFSET := 0.72
+const AIM_DISTANCE := 1.65
 const HIT_SOUND := "res://assets/music/sounds/tap.wav"
 const CAMERA_ONLY_LAYER := 1 << 9  ## Kamera-Fels (cave_dressing.gd): hält keine Steine auf
 
@@ -46,6 +48,9 @@ var _markers := {}           # Ziel -> Sprite3D (Ring)
 var _aim_target: Node3D      # Ziel unter dem Fadenkreuz (oder null)
 var _camera: Camera3D
 var _camera_fov := 0.0
+var _arm: SpringArm3D
+var _arm_origin: Vector3
+var _arm_length: float
 var _fov_tween: Tween
 var _ui: CanvasLayer
 var _crosshair: Control
@@ -102,11 +107,18 @@ func _start_aiming() -> void:
 		_hand.start_draw()
 	is_aiming = true
 	GameState.show_message("")   # Hinweise in der Bildmitte würden das Fadenkreuz verdecken
-	_camera = get_viewport().get_camera_3d()
+	var cam := get_viewport().get_camera_3d()
 	_ui.visible = true
-	if _camera:
-		_camera_fov = _camera.fov
-		_tween_fov(_camera_fov * AIM_FOV_FACTOR)
+	if cam:
+		# Bei erneutem Spannen während der Rückfahrt die Ausgangslage behalten.
+		if cam != _camera or not _fov_tween or not _fov_tween.is_running():
+			_camera = cam
+			_camera_fov = cam.fov
+			_arm = cam.get_parent() as SpringArm3D
+			if _arm:
+				_arm_origin = _arm.position
+				_arm_length = _arm.spring_length
+		_frame_shot(true)
 
 
 func _stop_aiming() -> void:
@@ -117,14 +129,20 @@ func _stop_aiming() -> void:
 		_hand.cancel()
 	_ui.visible = false
 	if is_instance_valid(_camera):
-		_tween_fov(_camera_fov)
+		_frame_shot(false)
 
 
-func _tween_fov(fov: float) -> void:
+func _frame_shot(aiming: bool) -> void:
 	if _fov_tween:
 		_fov_tween.kill()
-	_fov_tween = create_tween()
-	_fov_tween.tween_property(_camera, "fov", fov, 0.15)
+	var duration := 0.28 if aiming else 0.35
+	_fov_tween = _camera.create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	_fov_tween.tween_property(_camera, "fov", _camera_fov * (AIM_FOV_FACTOR if aiming else 1.0), duration)
+	if is_instance_valid(_arm):
+		# Den Arm samt Kollisionsprüfung versetzen, das Fadenkreuz bleibt mittig.
+		var shoulder := _arm_origin + _arm.basis.x * SHOULDER_OFFSET
+		_fov_tween.tween_property(_arm, "position", shoulder if aiming else _arm_origin, duration)
+		_fov_tween.tween_property(_arm, "spring_length", minf(AIM_DISTANCE, _arm_length) if aiming else _arm_length, duration)
 
 
 ## Zielstrahl: von der Kamera durch die Bildmitte.
@@ -198,8 +216,8 @@ func _update_hand(player: Node3D, delta: float) -> void:
 func _launch_stone(from: Vector3, to: Vector3, target: Node3D) -> void:
 	var stone := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
-	mesh.radius = 0.08
-	mesh.height = 0.16
+	mesh.radius = 0.027
+	mesh.height = 0.054
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.35, 0.33, 0.3)
 	mesh.material = mat
