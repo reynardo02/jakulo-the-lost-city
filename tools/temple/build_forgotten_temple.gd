@@ -6,7 +6,8 @@ extends SceneTree
 ##
 ## Der Weg führt wie in den anderen Leveln nach -Z (Pauls Skizze vom 19.12., nicht 1:1):
 ##   Abschnitt 1, Tempelhof (z +6 .. -78): Ruinen im Maya-Stil, in der Mitte die Gorillamutter mit
-##   ihrem Kind. Wer dem Kind zu nahe kommt, wird angegriffen; an den Engstellen nur geduckt vorbei.
+##   ihrem Kind. Das Kind hüpft dem Spieler durch den ganzen Hof nach und springt ihn an; erwischt
+##   es ihn, stürmt die Mutter los und stößt ihn um (Pauls Wunsch vom 19.12. abends).
 ##   Abschnitt 2, Abgrund (z -78 .. -148): schwebende Steinplattformen und zwei Lianen um eine
 ##   riesige Menschenstatue, die aus der Tiefe ragt.
 ##   Abschnitt 3, Grasebene (z -148 .. -262): offene Dschungelwiese mit einigen Tempelruinen und
@@ -57,8 +58,10 @@ const SHRINE := "res://assets/temple/temple_shrine.glb"
 ## Gorillas: Kind in der Hofmitte, Mutter daneben (blickt zum Eingang).
 const BABY_POS := Vector3(0, 0, -42)
 const MOTHER_POS := Vector3(2.4, 0, -40.2)
-const PROTECT_RADIUS := 9.0
-const SNEAK_RADIUS := 5.0
+## Die Mutter verteidigt das Nest selbst nur aus nächster Nähe.
+const PROTECT_RADIUS := 4.0
+## Hof, in dem das Kind jagt (x, z, Breite, Tiefe): vom Tor bis kurz vor den Abgrund.
+const BABY_TERRITORY := Rect2(-16.5, -68.0, 33.0, 55.0)
 
 ## Statue im Abgrund: Fuß tief unten, Scheitel bei y = STATUE_TOP.
 const STATUE_POS := Vector3(0.5, -30.0, -115.0)
@@ -257,18 +260,15 @@ func _courtyard() -> void:
 		for side: float in [-1.0, 1.0]:
 			_column(court, "Saeule%d_%d" % [int(-zp), int(side)], Vector3(side * 5.0, 0, zp), rng.randf_range(2.8, 4.2))
 
-	# Engstellen neben dem Nest: Mauerreste sperren die Außenbahn, frei bleibt nur ein Streifen
-	# zwischen SNEAK_RADIUS und PROTECT_RADIUS: dort kommt man nur geduckt durch.
+	# Hindernisse im Hof: man muss beim Ausweichen aufpassen, wohin man rollt
 	for side: float in [-1.0, 1.0]:
-		var block_x := side * (PROTECT_RADIUS + 0.4 + (HALF_COURT - PROTECT_RADIUS - 0.4) * 0.5)
-		var block_w := HALF_COURT - PROTECT_RADIUS - 0.4 + 0.6
-		_box_body("Engstelle%d" % int(side), court, Vector3(block_x, 1.6, BABY_POS.z), Vector3(block_w, 3.2, 10.0))
-		_model(WALL_CORNER, court, "EngstelleMauer%d" % int(side), Vector3(block_x, 0, BABY_POS.z + 2.4), Vector3(block_w + 0.4, 3.4, 0), side * PI / 2.0)
-		_model(WALL, court, "EngstelleMauerB%d" % int(side), Vector3(block_x, 0, BABY_POS.z - 2.6), Vector3(0, 3.0, 0), side * PI / 2.0 + 0.05)
-		_model(RUBBLE, court, "EngstelleSchutt%d" % int(side), Vector3(side * (PROTECT_RADIUS + 0.2), 0, BABY_POS.z + 5.6), Vector3(0, 0.6, 0), rng.randf() * TAU)
-		_model(COLUMN_FALLEN, court, "UmgestuerzteSaeule%d" % int(side), Vector3(side * 12.0, 0, BABY_POS.z + 9.5), Vector3(0, 1.0, 0), PI / 2.0 + side * 0.3)
+		_model(RUBBLE, court, "Schutt%d" % int(side), Vector3(side * 9.5, 0, BABY_POS.z + 5.6), Vector3(0, 0.6, 0), rng.randf() * TAU)
+		_model(COLUMN_FALLEN, court, "UmgestuerzteSaeule%d" % int(side), Vector3(side * 11.0, 0, BABY_POS.z + 9.5), Vector3(0, 1.0, 0), PI / 2.0 + side * 0.3)
+		_box_body("UmgestuerzteSaeuleFest%d" % int(side), court, Vector3(side * 11.0, 0.5, BABY_POS.z + 9.5), Vector3(1.0, 1.0, 4.0)).rotation.y = PI / 2.0 + side * 0.3
+		_model(WALL_CORNER, court, "Mauerrest%d" % int(side), Vector3(side * 10.0, 0, BABY_POS.z - 8.0), Vector3(0, 2.4, 0), side * 0.7)
+		_box_body("MauerrestFest%d" % int(side), court, Vector3(side * 10.0, 1.2, BABY_POS.z - 8.0), Vector3(2.4, 2.4, 2.4)).rotation.y = side * 0.7
 
-	# Münzen in den Ecken und in der Engstelle
+	# Münzen in den Ecken und neben dem Nest
 	_coin(court, Vector3(-14.0, 1.0, -14.0))
 	_coin(court, Vector3(14.0, 1.0, -26.0))
 	_coin(court, Vector3(-7.6, 0.8, BABY_POS.z))
@@ -328,12 +328,28 @@ func _gorillas() -> void:
 	for i in 7:
 		var a := i * TAU / 7.0
 		_deco(FERN, nest, Vector3(cos(a) * 1.7, 0, sin(a) * 1.7), 0.55, a)
-	var baby := _node("Node3D", "Kind", g, BABY_POS + Vector3(0, 0.1, 0)) as Node3D
+	var baby := CharacterBody3D.new()
+	baby.name = "Kind"
+	baby.position = BABY_POS + Vector3(0, 0.1, 0)
+	baby.collision_layer = 0
+	baby.collision_mask = 1
+	baby.floor_snap_length = 0.2
 	baby.set_script(load("res://scripts/gorilla_baby.gd"))
+	_own(baby, g)
+	baby.set("mother_path", NodePath("../Gorillamutter"))
+	baby.set("territory", BABY_TERRITORY)
 	if ResourceLoader.exists(GORILLA_BABY):
 		_model(GORILLA_BABY, baby, "Modell", Vector3.ZERO, Vector3(0, 0.85, 0), 0.0)
 	else:
-		_placeholder(baby, Color(0.12, 0.1, 0.09), Vector3(0.5, 0.7, 0.5))
+		var holder := _node("Node3D", "Modell", baby) as Node3D
+		_placeholder(holder, Color(0.12, 0.1, 0.09), Vector3(0.5, 0.7, 0.5))
+	var baby_shape := CollisionShape3D.new()
+	baby_shape.name = "Shape"
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.35
+	baby_shape.shape = sphere
+	baby_shape.position = Vector3(0, 0.35, 0)
+	_own(baby_shape, baby)
 
 	var mother := CharacterBody3D.new()
 	mother.name = "Gorillamutter"
@@ -345,7 +361,7 @@ func _gorillas() -> void:
 	_own(mother, g)
 	mother.set("baby_path", NodePath("../Kind"))
 	mother.set("protect_radius", PROTECT_RADIUS)
-	mother.set("sneak_radius", SNEAK_RADIUS)
+	mother.set("sneak_radius", PROTECT_RADIUS)
 	if ResourceLoader.exists(GORILLA):
 		# Das Skinning-Mesh meldet eine winzige AABB (Skelett 0,01): darum feste Werte.
 		# Meshy-Rig: Füße auf y = 0, aufrecht 1,83 m; im Level aufgerichtet 2 m groß.
@@ -573,7 +589,7 @@ func _jaguars() -> void:
 func _hints() -> void:
 	var h := _node("Node3D", "Hinweise", level)
 	_hint("HinweisGorilla", h, Vector3(0, 0, -22.0),
-		"Eine Gorillamutter mit ihrem Kind!\nKommst du dem Kind zu nahe, greift sie an. Geduckt (%s) kommst du näher heran.", "crouch",
+		"Eine Gorillamutter mit ihrem Kind!\nDas Kleine springt dich an. Rolle zur Seite (%s), sonst kommt die Mutter.", "dodge",
 		Vector3(32, 3, 3))
 	_hint("HinweisAbgrund", h, Vector3(0, 0, COURT_END + 3.0),
 		"Die Steine schweben über dem Abgrund. Spring von Stein zu Stein, an den Lianen schwingst du weiter.", "",

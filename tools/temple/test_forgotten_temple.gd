@@ -1,6 +1,6 @@
 extends SceneTree
-## Vergessener Tempel: Platz in der Levelkette, Gorillamutter (aufrecht greift sie an, geduckt
-## kommt man durch die Engstelle), schwebende Plattformen (erreichbar, tragen den Spieler),
+## Vergessener Tempel: Platz in der Levelkette, Gorillababy (springt an, Rolle weicht aus) und
+## Gorillamutter (stößt um, wenn das Kind trifft), schwebende Plattformen (erreichbar, tragen den Spieler),
 ## Lianen, Jaguare mit eigenen Flags, Portal.
 ##   godot --headless --path . -s res://tools/temple/test_forgotten_temple.gd
 
@@ -80,77 +80,98 @@ func _run() -> void:
 	var portal := scene.get_node("MagicPortal")
 	_check(portal.get("next_scene") == "res://scenes/level_4.tscn", "Portal führt weiter zu Level 4")
 
-	# Gorillamutter: geduckt im Streifen neben dem Nest ist man kein Eindringling, aufrecht schon
-	player.global_position = Vector3(7.0, 0.2, BUILDER.BABY_POS.z)
-	await _frames(2)
-	player.set("is_sneaking", true)
-	_check(not mother.call("is_intruder", player), "geduckt 7 m neben dem Kind: geduldet")
-	player.set("is_sneaking", false)
-	_check(mother.call("is_intruder", player), "aufrecht 7 m neben dem Kind: Eindringling")
-	player.global_position = Vector3(12.0, 0.2, BUILDER.BABY_POS.z + 9.0)
-	await _frames(2)
-	_check(not mother.call("is_intruder", player), "am Hofrand vor der Engstelle: geduldet")
+	var baby := scene.get_node("Gorillas/Kind") as CharacterBody3D
+	_check(baby.get("state") == 0, "Gorillababy sitzt am Anfang im Nest")
 
-	# Engstelle: außen gesperrt, innen frei
-	var space := scene.get_world_3d().direct_space_state
-	for side in [-1.0, 1.0]:
-		var ray := PhysicsRayQueryParameters3D.create(Vector3(side * 12.5, 1.0, _baby_z() + 9.0), Vector3(side * 12.5, 1.0, _baby_z() - 9.0))
-		ray.exclude = [player.get_rid()]
-		_check(not space.intersect_ray(ray).is_empty(), "Außenbahn %s an der Engstelle versperrt" % ("links" if side < 0 else "rechts"))
-		var inner := PhysicsRayQueryParameters3D.create(Vector3(side * 7.0, 1.0, _baby_z() + 9.0), Vector3(side * 7.0, 1.0, _baby_z() - 9.0))
-		inner.exclude = [player.get_rid()]
-		_check(space.intersect_ray(inner).is_empty(), "Streifen %s neben dem Nest frei" % ("links" if side < 0 else "rechts"))
-
-	# Aufrecht zu nahe: sie warnt, stürmt los und wirft den Spieler um
+	# Stehen bleiben: das Kind springt, klammert sich fest, die Mutter stürmt los und stößt um
 	var lives: int = _state.lives
-	player.global_position = Vector3(6.5, 0.2, BUILDER.BABY_POS.z + 1.0)
+	player.global_position = Vector3(-4.0, 0.2, -30.0)
 	player.velocity = Vector3.ZERO
-	var warned := false
+	var crouched := false
+	var clung := false
 	var hit := false
-	for k in 360:
+	for k in 600:
 		await physics_frame
-		if mother.get("state") == 1:
-			warned = true
-		if _state.lives < lives or player.call("is_knocked_down"):
+		if baby.get("state") == 2:
+			crouched = true
+		if baby.get("state") == 5:
+			clung = true
+		if player.call("is_knocked_down"):
 			hit = true
 			break
-	_check(warned, "Gorillamutter warnt zuerst (Brusttrommeln)")
-	_check(hit and _state.lives == lives - 1, "dann stürmt sie los: umgeworfen, ein Leben weg")
-	await _frames(240)
+	_check(crouched, "Gorillababy duckt sich vor dem Sprung (Warnung mit Ring)")
+	_check(clung, "Gorillababy springt den stehenden Spieler an und klammert sich fest")
+	_check(hit and _state.lives == lives - 1, "Mutter stürmt heran und stößt ihn um, ein Leben weg")
+	await _frames(30)
+	_check(baby.get("state") == 6 or baby.get("state") == 0, "Kind lässt los und hüpft zurück zum Nest")
+	for k in 600:
+		if mother.get("state") == 0 and not player.call("is_knocked_down"):
+			break
+		await physics_frame
 	var home: Vector3 = BUILDER.MOTHER_POS
 	for k in 400:
 		if mother.get("state") == 0:
 			break
 		await physics_frame
 	_check(mother.get("state") == 0 and Vector2(mother.global_position.x - home.x, mother.global_position.z - home.z).length() < 1.0,
-		"danach geht sie zurück zu ihrem Kind")
+		"danach geht die Mutter zurück ans Nest")
 
-	# Geduckt durch die Engstelle laufen: kein Angriff
+	# Ausweichen: Rolle während der Warnung, das Kind springt ins Leere
 	_state.lives = lives
-	player.global_position = Vector3(-7.0, 0.2, BUILDER.BABY_POS.z + 9.0)
+	player.global_position = Vector3(-6.0, 0.2, -24.0)
 	player.velocity = Vector3.ZERO
-	await _frames(20)
-	Input.action_press("crouch")
-	await _frames(2)
-	Input.action_release("crouch")
-	await _frames(5)
-	_check(player.get("is_sneaking") == true, "Spieler ist geduckt")
-	Input.action_press("move_forward")
-	var start_z := player.global_position.z
-	var attacked := false
-	for k in 480:
+	await _frames(10)
+	var dodged_before: int = baby.get("dodges")
+	var hits_before: int = baby.get("hits")
+	for attempt in 3:
+		for k in 400:
+			await physics_frame
+			if baby.get("state") == 2 and baby.get("_t") > 0.15:
+				break
+		Input.action_press("move_left")
+		Input.action_press("dodge")
+		await _frames(2)
+		Input.action_release("dodge")
+		await _frames(30)
+		Input.action_release("move_left")
+		print("Versuch %d: Zustand %d, Fehlsprünge %d, Treffer %d, Spieler %s, Kind %s" % [attempt, baby.get("state"), baby.get("dodges"), baby.get("hits"), player.global_position, baby.global_position])
+	await _frames(40)
+	_check(int(baby.get("dodges")) - dodged_before >= 3 and int(baby.get("hits")) == hits_before,
+		"Rolle im richtigen Moment: das Kind springt ins Leere (%d Fehlsprünge)" % (int(baby.get("dodges")) - dodged_before))
+
+	# Nicht zu einfach: einfach durchsprinten ohne Rolle reicht nicht
+	await _frames(60)
+	for k in 200:
+		if not player.call("is_knocked_down"):
+			break
 		await physics_frame
-		if mother.get("state") != 0:
-			attacked = true
-		if player.global_position.z < BUILDER.BABY_POS.z - 9.0:
+	hits_before = baby.get("hits")
+	player.global_position = Vector3(5.0, 0.2, -14.0)
+	player.velocity = Vector3.ZERO
+	await _frames(5)
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	await _frames(2)
+	Input.action_release("sprint")
+	for k in 700:
+		await physics_frame
+		if int(baby.get("hits")) > hits_before or player.global_position.z < -70.0:
 			break
 	Input.action_release("move_forward")
-	print("geduckt von z %.1f bis %.1f" % [start_z, player.global_position.z])
-	_check(player.global_position.z < BUILDER.BABY_POS.z - 6.0, "geduckt durch die Engstelle gekommen")
-	_check(not attacked, "geduckt bleibt die Gorillamutter ruhig")
-	Input.action_press("crouch")
-	await _frames(2)
-	Input.action_release("crouch")
+	_check(int(baby.get("hits")) > hits_before, "wer nur durchsprintet, wird erwischt")
+
+	# Außerhalb des Hofs gibt es auf und hüpft heim
+	for k in 400:
+		if not player.call("is_knocked_down") and mother.get("state") == 0:
+			break
+		await physics_frame
+	player.global_position = Vector3(0.0, 0.2, -74.0)
+	player.velocity = Vector3.ZERO
+	for k in 900:
+		await physics_frame
+		if baby.get("state") == 0:
+			break
+	_check(baby.get("state") == 0, "Spieler hat den Hof verlassen: Kind sitzt wieder im Nest")
 
 	# Gleitende Plattform trägt den Spieler mit
 	var p3 := scene.get_node("Abgrund/Plattformen/P3") as Node3D
@@ -160,11 +181,16 @@ func _run() -> void:
 	await _frames(30)
 	var on_start := player.global_position
 	var plat_start := p3.global_position
-	await _frames(120)
-	var moved := p3.global_position - plat_start
-	var carried := player.global_position - on_start
-	print("P3 bewegt ", moved, " Spieler ", carried)
-	_check(moved.length() > 0.5 and player.global_position.y > 0.0 and (carried - moved).length() < 0.6,
+	var max_moved := 0.0
+	var max_diff := 0.0
+	for k in 240:
+		await physics_frame
+		var moved := p3.global_position - plat_start
+		var carried := player.global_position - on_start
+		max_moved = maxf(max_moved, Vector2(moved.x, moved.z).length())
+		max_diff = maxf(max_diff, Vector2(carried.x - moved.x, carried.z - moved.z).length())
+	print("P3 gleitet bis %.2f m, Spieler weicht höchstens %.2f m ab" % [max_moved, max_diff])
+	_check(max_moved > 1.0 and player.global_position.y > 0.0 and max_diff < 0.3,
 		"gleitende Plattform trägt den Spieler")
 
 	# Jaguare: eigene Flags, der Jaguar aus Level 1 lässt sie nicht verschwinden
@@ -186,6 +212,3 @@ func _run() -> void:
 	print("FERTIG: ", "FEHLER" if _failed else "alles ok")
 	quit(1 if _failed else 0)
 
-
-func _baby_z() -> float:
-	return BUILDER.BABY_POS.z

@@ -1,8 +1,8 @@
 extends CharacterBody3D
-## Gorillamutter (Vergessener Tempel). Sitzt bei ihrem Kind im Tempelhof. Kommt der Spieler
-## dem Kind zu nahe, steht sie auf, trommelt sich auf die Brust (Warnung) und stürmt los.
-## Wer dann noch im Schutzkreis ist, wird umgeworfen und verliert ein Leben. Danach geht sie
-## zurück zu ihrem Kind. Geduckt darf man näher heran (sneak_radius statt protect_radius).
+## Gorillamutter (Vergessener Tempel). Sitzt am Nest im Tempelhof. Springt ihr Kind
+## (scripts/gorilla_baby.gd) den Spieler an, ruft das attack(): sie brüllt kurz und stürmt quer
+## über den Hof, stößt ihn um (ein Leben weg) und geht zurück ans Nest.
+## Kommt der Spieler dem Nest selbst zu nahe, warnt sie (Brusttrommeln) und stürmt ebenfalls los.
 ##
 ## Modell: assets/animals/gorilla_mother.glb (Meshy-Rig), Animationen Idle, Walk, Run,
 ## ChestPound, Attack. Fehlt eine, bleibt die vorige stehen.
@@ -14,8 +14,8 @@ enum State { CALM, WARN, CHARGE, STRIKE, RETURN }
 ## Das Kind, um das sie sich sorgt (Mittelpunkt des Schutzkreises).
 @export var baby_path: NodePath
 ## Radius (m) um das Kind, aufrecht und geduckt.
-@export var protect_radius: float = 9.0
-@export var sneak_radius: float = 5.0
+@export var protect_radius: float = 4.0
+@export var sneak_radius: float = 4.0
 ## So lange warnt sie, bevor sie losstürmt (s).
 @export var warn_time: float = 1.3
 @export var charge_speed: float = 7.5
@@ -24,6 +24,9 @@ enum State { CALM, WARN, CHARGE, STRIKE, RETURN }
 @export var knockback_force: float = 7.0
 ## Länger als so viele Sekunden stürmt sie nicht hinterher.
 @export var max_charge_time: float = 3.0
+## Wenn ihr Kind sie ruft: so schnell (m/s) und so lange (s) stürmt sie höchstens.
+@export var rescue_speed: float = 10.0
+@export var rescue_time: float = 6.0
 @export var note_id: String = ""
 
 const ROAR := preload("res://assets/music/sounds/jaguar_roar.wav")
@@ -38,6 +41,7 @@ var _anim_name := ""
 var _sound: AudioStreamPlayer3D
 var _hit := false
 var _baby: Node3D
+var _rescue := false
 
 @onready var _model: Node3D = $Model
 
@@ -58,6 +62,19 @@ func _ready() -> void:
 	_sound.max_db = 4.0
 	add_child(_sound)
 	_play_anim("Idle")
+
+
+## Das Kind hat den Spieler angesprungen: sofort losstürmen.
+func attack(player: Node3D) -> void:
+	if state == State.CHARGE or state == State.STRIKE:
+		return
+	_rescue = true
+	_hit = false
+	_face(player.global_position - global_position)
+	_play(ROAR, 0.7)
+	_set_state(State.CHARGE)
+	charged.emit()
+	_play_anim("Run")
 
 
 ## Mittelpunkt des Schutzkreises.
@@ -111,10 +128,12 @@ func _physics_process(delta: float) -> void:
 				var flat := _flat(player.global_position - global_position)
 				if flat.length() <= hit_radius:
 					_strike(player)
-				elif _t > max_charge_time or _flat(player.global_position - nest()).length() > protect_radius + 5.0:
+				elif _rescue and _t > rescue_time:
+					_set_state(State.RETURN)
+				elif not _rescue and (_t > max_charge_time or _flat(player.global_position - nest()).length() > protect_radius + 5.0):
 					_set_state(State.RETURN)
 				else:
-					_walk(flat.normalized(), charge_speed)
+					_walk(flat.normalized(), rescue_speed if _rescue else charge_speed)
 		State.STRIKE:
 			_halt()
 			if _t > 0.9:
@@ -142,7 +161,7 @@ func _strike(player: Node3D) -> void:
 	_play_anim("Attack")
 	_play(GROWL, 0.7)
 	# Weg vom Kind schubsen, dann kommt man nicht gleich wieder in den Kreis.
-	var push := _flat(player.global_position - nest())
+	var push := _flat(player.global_position - (global_position if _rescue else nest()))
 	push = push.normalized() if push.length() > 0.1 else _flat(player.global_position - global_position).normalized()
 	push *= knockback_force
 	if GameState.try_block(player, global_position):
@@ -162,6 +181,8 @@ func _is_down(player: Node3D) -> bool:
 
 
 func _set_state(next: State) -> void:
+	if next == State.RETURN or next == State.CALM:
+		_rescue = false
 	state = next
 	_t = 0.0
 
