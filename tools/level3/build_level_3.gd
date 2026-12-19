@@ -649,7 +649,7 @@ func _clearing() -> void:
 	_node("Marker3D", "FlutStart", s, Vector3(0, 0.3, -106.5))
 
 	# Schleuse in der Felswand rechts, davor der Hebel mit der Wache
-	var wall := "res://assets/terrain/rock_wall_tall.glb"
+	var wall := "res://scenes/level3/cliff_wall.tscn"   # Meshy-Felswand
 	var slot_z := -112.5
 	for i in 13:
 		var z := -104.8 - i * 4.6

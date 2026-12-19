@@ -17,7 +17,7 @@ extends SceneTree
 const OUT := "res://scenes/level3/rescue_paths.tscn"
 
 const GROUND := "res://assets/terrain/ground_straight.glb"
-const WALL := "res://assets/terrain/rock_wall_tall.glb"
+const WALL := "res://scenes/level3/cliff_wall.tscn"   # Meshy-Felswand, 4,7 x 8 m, Felsseite +z
 const CAGE := "res://assets/village/cage.glb"
 const PUMA := "res://assets/animals/puma.glb"
 const HEAD := "res://assets/ruins/statue_head.glb"
@@ -47,6 +47,7 @@ var _i := 0
 var _coins := 0
 var _rock: StandardMaterial3D
 var _wood: StandardMaterial3D
+var _soil: StandardMaterial3D
 
 
 func _initialize() -> void:
@@ -60,6 +61,7 @@ func _build() -> void:
 	level.set_script(load("res://scripts/level_3_rescue.gd"))
 	_rock = _mat(Color(0.42, 0.4, 0.36))
 	_wood = _mat(Color(0.36, 0.25, 0.15))
+	_soil = _mat(Color(0.2, 0.17, 0.12))
 	_cage()
 	_baro()
 	_secret_path()
@@ -304,10 +306,22 @@ func _wall(parent: Node, node_name: String, a: Vector2, b: Vector2, inside: Vect
 	for k in n:
 		var t := (k + 0.5) / n
 		var p := a.lerp(b, t)
-		_scene(WALL, "%s%d" % [node_name, k], parent, Vector3(p.x, 0, p.y), face_yaw)
+		var wall := _scene(WALL, "%s%d" % [node_name, k], parent, Vector3(p.x, 0, p.y), face_yaw)
+		if k % 2 == 1:
+			wall.scale = Vector3(-1, 1, 1)   # gespiegelt, damit sich die Platten nicht sichtbar wiederholen
 	var mid := (a + b) / 2.0
 	var body := _box_body(node_name + "Kollision", parent, Vector3(mid.x, 4.0, mid.y), Vector3(length + 1.0, 8.0, 1.2))
 	body.rotation.y = yaw
+	# Erdstreifen am Wandfuß: deckt die Fuge zwischen Bodenkacheln und Fels ab (keine Kollision)
+	var strip := MeshInstance3D.new()
+	strip.name = node_name + "Fuss"
+	var strip_mesh := BoxMesh.new()
+	strip_mesh.size = Vector3(length + 0.6, 0.3, 2.0)
+	strip_mesh.material = _soil
+	strip.mesh = strip_mesh
+	_own(strip, parent)
+	strip.position = Vector3(mid.x, -0.13, mid.y)
+	strip.rotation.y = yaw
 
 
 func _trap(parent: Node, node_name: String, pos: Vector3, facing: Vector3, interval: float, delay: float) -> void:
@@ -343,7 +357,7 @@ func _secret_path() -> void:
 	_floor(p, "BodenNische", Vector2(C_END, B_END + 4.0), Vector2(C_END, B_END + 8.0))
 
 	# Wände (Bodenpunkte der Innenkanten plus halbe Wanddicke)
-	var w := HALF + 0.6
+	var w := HALF + 0.4   # Wandmitte: Fels und Kollision schließen an den Boden an
 	var walls := _node("Node3D", "Waende", p)
 	var in_a := Vector2(-33.0, SECRET_Z)
 	var in_b := Vector2(A_END, -142.4)
@@ -388,7 +402,7 @@ func _gas_path() -> void:
 	_floor(g, "Boden", Vector2(24.0, GAS_Z), Vector2(GAS_END - 4.0, GAS_Z))
 	# Grotte: 12 x 12 m
 	_floor(g, "Grotte", Vector2(GAS_END, GAS_Z + 4.0), Vector2(GAS_END + 8.0, GAS_Z - 4.0))
-	var w := HALF + 0.6
+	var w := HALF + 0.4   # Wandmitte: Fels und Kollision schließen an den Boden an
 	var walls := _node("Node3D", "Waende", g)
 	var gx0 := GAS_END - 2.0 - 0.6
 	var gx1 := GAS_END + 10.0 + 0.6

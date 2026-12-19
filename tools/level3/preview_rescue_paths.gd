@@ -58,6 +58,7 @@ func _run() -> void:
 	var level := await _load(["l3_flood_stopped"])
 	(level.get_node("Wasser") as Node).call("drain_now")
 	await _shot(level, "01_kaefig.png", Vector3(-2.6, 19.9, -121.4), Vector3(4.4, 18.9, -125.6), 55.0)
+	await _shot(level, "01b_lichtung_waende.png", Vector3(8.0, 3.0, -112.0), Vector3(-22.0, 3.0, -128.0), 60.0)
 	# 2. Ranken in der linken Felswand, Baro wartet davor
 	await _shot(level, "02_ranken.png", Vector3(-13.0, 2.0, -133.4), Vector3(-22.4, 1.8, -132.4), 60.0)
 	level.free()
@@ -74,13 +75,20 @@ func _run() -> void:
 	for t in level.get_node("Ausbau/GeheimerPfad/Fallen").get_children():
 		t.set("active", false)
 	var trap := level.get_node("Ausbau/GeheimerPfad/Fallen/FalleA")
+	var player := level.get_node("Player") as Node3D
+	player.global_position = Vector3(-30.0, 0.0, -132.4)   # Ziel der Pfeile
 	trap.call("_shoot")
 	for i in 40:
 		await physics_frame
 	trap.call("_shoot")
 	for i in 20:
 		await physics_frame
+	player.global_position = Vector3(0, -30, 0)
 	await _shot(level, "04_gang_a.png", Vector3(-24.0, 2.6, -131.2), Vector3(-44.0, 1.2, -132.4), 60.0, 1)
+	var d: Dictionary = trap.get("_darts")[0] if not (trap.get("_darts") as Array).is_empty() else {}
+	if not d.is_empty():
+		var dn := d.node as Node3D
+		await _shot(level, "04b_pfeil_nah.png", dn.global_position + Vector3(0.2, 0.25, 0.7), dn.global_position, 40.0, 1)
 	await _shot(level, "05_falle_nah.png", Vector3(-41.0, 1.8, -131.0), Vector3(-45.2, 1.4, -132.4), 55.0)
 	await _shot(level, "06_gang_b.png", Vector3(-44.0, 2.6, -136.0), Vector3(-44.0, 1.2, -153.6), 60.0)
 	await _shot(level, "07_portal_baro.png", Vector3(-60.0, 2.4, -154.4), Vector3(-64.0, 1.4, -147.4), 60.0)

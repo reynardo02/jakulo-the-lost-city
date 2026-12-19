@@ -24,9 +24,11 @@ const MUZZLE := Vector3(0, 1.35, -0.55)   # Mündung im Maul des Steinkopfs (lok
 const AIM_SPREAD := 0.35                  # Streuung beim Zielen (m, seitlich)
 const SWAY := 0.16                        # Schwanken im Flug (m)
 const SWAY_FREQ := 1.6                    # Schwankungen pro Meter Flug (Bogenmaß)
-const MAX_SIDE := 2.0                     # weiter seitlich fliegt kein Pfeil (halbe Gasse)
+const MAX_SIDE := 2.0
+const MIN_DIST := 3.2                     # näher als das schießt die Falle nicht                     # weiter seitlich fliegt kein Pfeil (halbe Gasse)
 ## Pfeil-Modell (Meshy), Spitze zeigt nach lokal -z. Fehlt es, gibt es einen einfachen Stab.
 const DART_MODEL := "res://assets/traps/dart.glb"
+const DART_SCALE := 0.24
 const SHOT_SOUND := preload("res://assets/music/sounds/tap.wav")
 const BLOCK_SOUND := preload("res://assets/music/sounds/stone_hit.wav")
 
@@ -79,13 +81,17 @@ func _physics_process(delta: float) -> void:
 ## Liegt der Spieler im Schussbereich vor der Falle (Gasse von etwa 5 m Breite)?
 func _player_in_lane() -> bool:
 	var local := to_local(_player.global_position)
-	return local.z < 0.5 and local.z > -range and absf(local.x) < 2.6 and absf(local.y) < 4.0
+	# Direkt vor der Falle (Ecke des Gangs) schießt sie nicht mehr: Dort biegt man schon ab.
+	return local.z < -MIN_DIST and local.z > -range and absf(local.x) < 2.6 and absf(local.y) < 4.0
 
 
 func _make_dart() -> Node3D:
 	var holder := Node3D.new()
 	if ResourceLoader.exists(DART_MODEL):
 		var model := (load(DART_MODEL) as PackedScene).instantiate() as Node3D
+		# Das GLB liegt entlang x (1,9 m, Spitze bei -x): auf 0,45 m bringen, Spitze nach -z
+		model.scale = Vector3.ONE * DART_SCALE
+		model.rotation.y = -PI / 2.0
 		holder.add_child(model)
 	else:
 		var shaft := MeshInstance3D.new()
