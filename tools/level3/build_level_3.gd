@@ -1163,6 +1163,7 @@ func _flow() -> void:
 		"cave_block": "../Abschluss/HoehleVerschuettet",
 		"flood_spawn": "../Lichtung/FlutStart",
 		"end_spawn": "../Abschluss/EndeStart",
+		"rain": "../Regen",
 	}
 	for key in paths:
 		flow.set(key, NodePath(paths[key]))
