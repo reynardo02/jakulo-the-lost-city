@@ -94,8 +94,11 @@ func _run() -> void:
 	var clung := false
 	var mother_warned := false
 	var hit := false
+	var lift := 0.0
 	for k in 600:
 		await physics_frame
+		if baby.get("state") == 5 and not player.call("is_knocked_down"):
+			lift = maxf(lift, player.global_position.y)
 		if baby.get("state") == 2:
 			crouched = true
 		if baby.get("state") == 5:
@@ -111,6 +114,7 @@ func _run() -> void:
 			break
 	_check(crouched, "Gorillababy duckt sich vor dem Sprung (Warnung mit Ring)")
 	_check(clung, "Gorillababy springt den stehenden Spieler an und klammert sich an seinen Rücken")
+	_check(lift < 0.3, "Spieler bleibt am Boden, solange das Kind an ihm hängt (max. Höhe %.2f m)" % lift)
 	_check(not mother_warned, "Mutter warnt nicht fälschlich, solange das Kind fern vom Nest ist")
 	_check(hit and _state.lives == lives - 1, "Mutter stürmt heran und stößt ihn um, ein Leben weg")
 	await _frames(30)

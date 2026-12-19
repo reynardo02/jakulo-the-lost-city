@@ -115,6 +115,7 @@ func _build() -> void:
 	_gorillas()
 	_chasm()
 	_plain()
+	_surroundings()
 	_jaguars()
 	_hints()
 	_portal()
@@ -616,12 +617,95 @@ func _placeholder(parent: Node, color: Color, size: Vector3) -> void:
 
 
 ## Ein Dschungelwürfel, beliebig gedreht, leicht gekippt und verschieden hoch.
-func _hedge_at(parent: Node, packed: PackedScene, node_name: String, p: Vector2, rng: RandomNumberGenerator) -> void:
+## Rundherum Dschungel statt Leere: Waldboden bis zum Horizont, eine geschlossene Heckenwand
+## um jeden Abschnitt, dahinter ein Ring aus großen Bäumen; unten im Abgrund dunkler Fels.
+func _surroundings() -> void:
+	var s := _node("Node3D", "Umgebung", level)
+	var floor_mat := _mat(Color(0.13, 0.2, 0.07))
+	floor_mat.roughness = 1.0
+	var far := 120.0
+	# Waldboden knapp unter den Graskacheln (Hof, Ebene) und neben dem Abgrund auf Felshöhe
+	_ground_plane(s, "WaldbodenHof", Vector3(0, -0.04, (START_Z + far + COURT_END) * 0.5), Vector2(2.0 * far, START_Z + far - COURT_END), floor_mat)
+	_ground_plane(s, "WaldbodenEbene", Vector3(0, -0.04, (LEDGE_Z + END_Z - far) * 0.5), Vector2(2.0 * far, LEDGE_Z - END_Z + far), floor_mat)
+	for side: float in [-1.0, 1.0]:
+		var inner := HALF_GAP + 6.0
+		_ground_plane(s, "WaldbodenAbgrund%d" % int(side), Vector3(side * (inner + far) * 0.5, 1.9, (COURT_END + LEDGE_Z) * 0.5),
+			Vector2(far - inner, COURT_END - LEDGE_Z), floor_mat)
+	# Unten im Abgrund: Dschungel in der Tiefe (Baumkronen weit unter der Todeszone), kein leerer Dunst
+	var deep := _mat(Color(0.08, 0.12, 0.05))
+	deep.roughness = 1.0
+	_ground_plane(s, "AbgrundGrund", Vector3(0, -26.0, (COURT_END + LEDGE_Z) * 0.5), Vector2(2.0 * (HALF_GAP + 10.0), COURT_END - LEDGE_Z + 6.0), deep)
+	var low := RandomNumberGenerator.new()
+	low.seed = 909
+	var dz := COURT_END - 3.0
+	while dz > LEDGE_Z + 2.0:
+		for k in 3:
+			var dx := low.randf_range(-HALF_GAP + 1.0, HALF_GAP - 1.0)
+			if absf(dx - STATUE_POS.x) < 5.0 and absf(dz - STATUE_POS.z) < 5.0:
+				continue
+			_deco(TREE_L, s, Vector3(dx, -26.0, dz + low.randf_range(-2.0, 2.0)), low.randf_range(9.0, 12.0), low.randf() * TAU)
+		dz -= low.randf_range(5.0, 7.0)
+
+	# Geschlossene Heckenwand: Hof hinter den Mauern, Rückseite hinter dem Start, Abgrund auf den Felsen
+	var packed := load(HEDGE) as PackedScene
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4711
+	var hedges := _node("Node3D", "Heckenwand", s)
+	var n := 0
+	for side: float in [-1.0, 1.0]:
+		var hz := START_Z + 9.0
+		while hz > COURT_END - 1.0:
+			_hedge_at(hedges, packed, "Hof%d" % n, Vector2(side * rng.randf_range(HALF_COURT + 4.5, HALF_COURT + 5.5), hz), rng)
+			n += 1
+			hz -= rng.randf_range(2.3, 2.9)
+		hz = COURT_END - 2.0
+		while hz > LEDGE_Z + 1.0:
+			_hedge_at(hedges, packed, "Abgrund%d" % n, Vector2(side * rng.randf_range(HALF_GAP + 6.5, HALF_GAP + 7.5), hz), rng, 1.9)
+			n += 1
+			hz -= rng.randf_range(2.3, 2.9)
+	var x := -HALF_COURT - 5.0
+	while x < HALF_COURT + 5.0:
+		_hedge_at(hedges, packed, "Start%d" % n, Vector2(x, START_Z + 11.0 + rng.randf_range(-0.5, 0.5)), rng)
+		n += 1
+		x += rng.randf_range(2.4, 3.0)
+
+	# Ring aus großen Bäumen dahinter, er füllt den Horizont
+	var trees := _node("Node3D", "Waldring", s)
+	var ring: Array[Vector3] = []
+	for side: float in [-1.0, 1.0]:
+		var tz := START_Z + 20.0
+		while tz > END_Z - 20.0:
+			var in_gap := tz < COURT_END and tz > LEDGE_Z
+			var half := HALF_GAP + 10.0 if in_gap else (HALF_COURT + 9.0 if tz > COURT_END else HALF_PLAIN + 12.0)
+			for row in 2:
+				ring.append(Vector3(side * (half + row * 9.0 + rng.randf_range(0, 4.0)), 1.9 if in_gap else 0.0, tz + rng.randf_range(-2.0, 2.0)))
+			tz -= rng.randf_range(6.0, 8.0)
+	x = -HALF_COURT - 8.0
+	while x < HALF_COURT + 8.0:
+		ring.append(Vector3(x, 0, START_Z + 16.0 + rng.randf_range(0, 6.0)))
+		x += rng.randf_range(6.0, 8.0)
+	for i in ring.size():
+		_deco(TREE_L, trees, ring[i], rng.randf_range(13.0, 19.0), rng.randf() * TAU)
+
+
+func _ground_plane(parent: Node, node_name: String, pos: Vector3, size: Vector2, mat: Material) -> void:
+	var m := MeshInstance3D.new()
+	m.name = node_name
+	var plane := PlaneMesh.new()
+	plane.size = size
+	m.mesh = plane
+	m.material_override = mat
+	m.position = pos
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_own(m, parent)
+
+
+func _hedge_at(parent: Node, packed: PackedScene, node_name: String, p: Vector2, rng: RandomNumberGenerator, base_y := 0.0) -> void:
 	var h := packed.instantiate() as Node3D
 	h.name = node_name
 	var basis := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.12, 0.12)) \
 		* Basis.from_scale(Vector3(rng.randf_range(0.85, 1.25), rng.randf_range(1.7, 3.0), rng.randf_range(0.85, 1.25)))
-	h.transform = Transform3D(basis, Vector3(p.x, rng.randf_range(-2.2, -1.2), p.y))
+	h.transform = Transform3D(basis, Vector3(p.x, base_y + rng.randf_range(-2.2, -1.2), p.y))
 	_own(h, parent)
 
 

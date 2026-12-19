@@ -217,8 +217,13 @@ func _cling(player: CharacterBody3D) -> void:
 	var fwd: Vector3 = player.call("get_visual_forward") if player.has_method("get_visual_forward") else Vector3.FORWARD
 	global_position = player.global_position - fwd * 0.3 + Vector3(0, CLING_HEIGHT, 0)
 	global_rotation.y = atan2(fwd.x, fwd.z)
-	if player.has_method("stagger") and not (player.has_method("is_knocked_down") and player.is_knocked_down()):
-		player.stagger(Vector3.ZERO, 0.15)
+	# Festhalten ohne stagger(): das ruft knockback() und gäbe jedes Bild 3,5 m/s nach oben,
+	# der Spieler schwebte dann mit dem Baby in die Luft. Nur Steuerung sperren und anhalten.
+	if not (player.has_method("is_knocked_down") and player.is_knocked_down()):
+		player.set("stagger_left", maxf(float(player.get("stagger_left")), 0.15))
+		player.velocity.x = 0.0
+		player.velocity.z = 0.0
+		player.velocity.y = minf(player.velocity.y, 0.0)
 	if (player.has_method("is_knocked_down") and player.is_knocked_down()) or _t > 4.0:
 		_release()
 
