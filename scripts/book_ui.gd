@@ -35,7 +35,7 @@ Springen, Liane loslassen, aus dem Maul befreien: Leertaste
 Weiter Sprung: im Laufen zweimal Leertaste
 An der Liane klettern: Pfeil runter / W
 Schleichen an/aus: Strg          Schild (sobald man es hat): X halten
-Sprinten: Alt (bis man stehen bleibt)
+Sprinten: Alt (bis man stehen bleibt)          Gasmaske auf/ab: M
 Trinken: Q          Fackel an/aus: T
 Benutzen (Hebel, Käfig, Brunnen, Wandfackel): E          Buch: B          Menü: Esc
 Schlinge: F oder linke Maustaste halten = zielen, loslassen = schießen
@@ -44,12 +44,12 @@ Eispickel: vor der Eiswand R drücken, jeder Druck ein Zug nach oben, Leertaste 
 Tritt: C          Ausweichrolle: V (mit Bewegungstasten lenken)          Pickel-Wirbel: R halten und loslassen
 
 [font_size=22][b]PS5-Controller[/b][/font_size]
-Laufen: linker Stick oder Steuerkreuz
+Laufen: linker Stick oder Steuerkreuz links/rechts/unten
 Kamera: rechter Stick
 Springen, Liane loslassen, aus dem Maul befreien: Kreuz
 Weiter Sprung: im Laufen zweimal Kreuz
 An der Liane klettern: linker Stick runter / hoch
-Sprinten: L3 (linken Stick drücken, bis man stehen bleibt)
+Sprinten: L3 (linken Stick drücken, bis man stehen bleibt)          Gasmaske auf/ab: Steuerkreuz oben
 Schleichen an/aus: L1 + R1 zusammen          Schild (sobald man es hat): L1 halten
 Trinken: L2          Fackel an/aus: Dreieck lang halten
 Benutzen (Hebel, Käfig, Brunnen, Wandfackel, Schamane): Dreieck kurz          Buch: Touchpad          Menü: Options

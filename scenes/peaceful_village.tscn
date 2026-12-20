@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/village_life.gd" id="17"]
 [ext_resource type="Script" path="res://scripts/village_routine.gd" id="18"]
 [ext_resource type="PackedScene" path="res://assets/village/guard.glb" id="19"]
+[ext_resource type="Script" path="res://scripts/village_secret_path.gd" id="20"]
 
 [sub_resource type="BoxShape3D" id="House"]
 size = Vector3(6, 6, 4.5)
@@ -211,9 +212,12 @@ scale = Vector3(1.04, 0.94, 1.04)
 position = Vector3(-10, 0, -10)
 rotation_degrees = Vector3(0, 180, 0)
 scale = Vector3(1.2, 1.8, 1)
-next_scene = "res://scenes/level_4.tscn"
+next_scene = "res://scenes/sulfur_gorge.tscn"
 required_flag = "village_mask"
-locked_hint = "Der Geheimweg ist voller Gas. Frag den Häuptling nach einer Maske."
+locked_hint = "Ohne die Maske des Häuptlings kommst du hier nicht weiter."
+
+[node name="Geheimgang" type="Node3D" parent="."]
+script = ExtResource("20")
 
 [node name="Bodennebel" type="GPUParticles3D" parent="."]
 position = Vector3(-10, 0.45, -9)

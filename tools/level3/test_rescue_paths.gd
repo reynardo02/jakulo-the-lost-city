@@ -222,9 +222,11 @@ func _run() -> void:
 	check(not walked_gas and player.global_position.x < 27.0, "Ohne Gasmaske kommt man nicht ins Gas (x %.1f)" % player.global_position.x)
 	state.add_item(state.GAS_MASK_ITEM)
 	player.global_position = Vector3(24.5, 0.2, -146.2)
+	player.get_node("Gasmaske").call("toggle")   # aufsetzen (Taste M / Steuerkreuz oben)
 	await frames(30)
 	walked_gas = await _walk([Vector3(34, 0, -146.2), Vector3(48, 0, -146.2)], 1500)
 	check(walked_gas, "Mit Gasmaske durch den Gaspfad bis in die Grotte")
+	player.get_node("Gasmaske").call("toggle")
 	state.use_item(state.GAS_MASK_ITEM)
 
 	# Pfeile leuchten (Spitze, Spur, Licht)
