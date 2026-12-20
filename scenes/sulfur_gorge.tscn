@@ -3968,7 +3968,7 @@ transform = Transform3D(1.6000001, 0, 0, 0, 1.6000001, 0, 0, 0, 1.6000001, 0, 0,
 
 [node name="MagicPortal" parent="." unique_id=858643824 instance=ExtResource("20_xrjqa")]
 transform = Transform3D(-1.2, 0, -1.04907336e-07, 0, 1.8, 0, 8.742278e-08, 0, -1, 0, 0, -286)
-next_scene = "res://scenes/level_4.tscn"
+next_scene = "res://scenes/level_3_return.tscn"
 
 [node name="Giftnebel" type="Node3D" parent="." unique_id=598760992]
 

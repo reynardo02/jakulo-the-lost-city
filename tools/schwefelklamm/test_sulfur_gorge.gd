@@ -60,8 +60,8 @@ func _run() -> void:
 
 	# Levelkette
 	var gi: int = _state.level_index("sulfur_gorge")
-	_check(gi == _state.level_index("peaceful_village") + 1 and gi + 1 == _state.level_index("level_4"),
-		"Schwefelklamm liegt zwischen dem Dorf und Level 4")
+	_check(gi == _state.level_index("peaceful_village") + 1 and gi + 1 == _state.level_index("tree_return"),
+		"Schwefelklamm liegt zwischen dem Dorf und der Rückkehr zum großen Baum")
 	_check(FileAccess.get_file_as_string("res://scenes/peaceful_village.tscn").contains('next_scene = "res://scenes/sulfur_gorge.tscn"'),
 		"Geheimweg im Dorf führt in die Schwefelklamm")
 	_check(_state.NOTES.has("sulfur_gorge") and _state.NOTES.has("stone_jaguar"), "Notizen Klamm und Steinjaguar vorhanden")
@@ -211,7 +211,7 @@ func _run() -> void:
 	_check(mask.in_gas(), "Giftnebel schon am Startpunkt")
 	_check(BUILDER.NICHES.size() >= 9, "%d Nischen im Wellengang" % BUILDER.NICHES.size())
 	var portal := _scene.get_node("MagicPortal")
-	_check(portal.get("next_scene") == BUILDER.NEXT, "Portal führt nach Level 4")
+	_check(portal.get("next_scene") == BUILDER.NEXT, "Portal führt zur Rückkehr zum großen Baum")
 
 	print("FERTIG mit Fehlern" if _failed else "FERTIG: alles OK")
 	quit(1 if _failed else 0)

@@ -51,6 +51,11 @@ const FREED_FLAG := "villager_freed"
 @export var cave_nodes: Array[NodePath] = []   ## Höhleneingang samt Portal: beim ersten Besuch entfernt
 @export var crown_spawn: NodePath       ## Marker3D: Startpunkt in der Krone nach dem Hebel
 @export var rain: NodePath              ## scripts/rain.gd: hört auf, sobald der Kronenhebel umgelegt ist
+## Rückkehr zum großen Baum (scenes/level_3_return.tscn, eigenes Level nach der Schwefelklamm):
+## Höhleneingang und Dorfbewohner sind da, der Kronenhebel startet die alte Abschluss-Cutscene,
+## Baro ist nicht mehr im Käfig. Die Gegner (Bogenschützen statt Affen) setzt
+## scripts/tree_return.gd ein.
+@export var return_mode: bool = false
 ## Zum Ausprobieren im Editor: so tun, als wäre das der n-te Besuch (0 = echt zählen).
 @export var debug_visit: int = 0
 
@@ -63,7 +68,7 @@ var _visit := 1
 
 ## Ist der Weg zur Höhle schon zu sehen? Erst ab dem zweiten Besuch des Levels.
 func cave_visible() -> bool:
-	return _visit >= CAVE_FROM_VISIT
+	return return_mode or _visit >= CAVE_FROM_VISIT
 
 
 func _ready() -> void:

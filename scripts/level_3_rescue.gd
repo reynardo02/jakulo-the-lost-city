@@ -37,10 +37,13 @@ const CHECKPOINT_END := "l3_ende"
 @onready var cutscenes: Node = $Cutscenes
 
 var _cage_y := 0.0
+var _returning := false   # Rückkehr zum großen Baum: Baro ist längst frei, der Käfig leer
 
 
 func _ready() -> void:
 	_cage_y = cage.position.y
+	var flow := get_parent().get_node_or_null("Ablauf")
+	_returning = flow != null and bool(flow.get("return_mode"))
 	cage_talk.connect("talked", _on_cage_talked)
 	curtain_trigger.body_entered.connect(_on_curtain_trigger)
 	end_trigger.body_entered.connect(_on_end_trigger)
@@ -49,6 +52,16 @@ func _ready() -> void:
 
 ## Stellt alles so hin, wie es zu den Flags passt (Laden, Neustart, übersprungene Cutscene).
 func _apply_state() -> void:
+	if _returning:
+		# Bei der Rückkehr hängt der Käfig leer oben, Baro ist nicht da, der Pfad bleibt zu.
+		caged_baro.visible = false
+		cage.position.y = _cage_y + CAGE_LIFT
+		cage_talk.set("enabled", false)
+		_set_curtain(true)
+		for trap in traps.get_children():
+			trap.set("active", false)
+		baro.hide()
+		return
 	var freed := GameState.has_flag(FREED)
 	var open := GameState.has_flag(SECRET_OPEN)
 	caged_baro.visible = not freed
@@ -81,7 +94,7 @@ func _set_curtain(closed: bool) -> void:
 
 ## Nach dem Kronenhebel (level_3_flow.gd): Baro ruft aus dem Käfig. `done` läuft danach.
 func call_from_cage(done: Callable) -> void:
-	if GameState.has_flag(FREED):
+	if _returning or GameState.has_flag(FREED):
 		done.call()
 		return
 	var scene := cutscenes.get_node("BaroRuf")
@@ -92,7 +105,7 @@ func call_from_cage(done: Callable) -> void:
 
 
 func _on_cage_talked() -> void:
-	if GameState.has_flag(FREED):
+	if _returning or GameState.has_flag(FREED):
 		return
 	if not GameState.has_flag(FLOOD_STOPPED):
 		GameState.flash_message("„Erst der Hebel! Sonst ertrinken wir beide in diesem Käfig!“", 3.0)
@@ -170,7 +183,7 @@ func _move_player(spawn: Node3D) -> void:
 # ---------- Geheimer Pfad ----------
 
 func _on_curtain_trigger(body: Node3D) -> void:
-	if not body.is_in_group("player") or not GameState.has_flag(FREED) or GameState.has_flag(SECRET_OPEN):
+	if _returning or not body.is_in_group("player") or not GameState.has_flag(FREED) or GameState.has_flag(SECRET_OPEN):
 		return
 	var scene := cutscenes.get_node("GeheimerPfad")
 	if scene.get("is_playing"):
@@ -200,7 +213,7 @@ func _on_path_shown() -> void:
 
 
 func _on_end_trigger(body: Node3D) -> void:
-	if not body.is_in_group("player") or not GameState.has_flag(SECRET_OPEN) or GameState.has_flag(END_LINE):
+	if _returning or not body.is_in_group("player") or not GameState.has_flag(SECRET_OPEN) or GameState.has_flag(END_LINE):
 		return
 	GameState.set_flag(END_LINE)
 	GameState.flash_message("Baro: „Siehst du? Kein Kratzer. Na gut, ein paar.\nHinter dem Portal geht es zum Dorf der Prinzessin. Ich bin direkt hinter dir!“", 5.5)

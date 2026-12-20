@@ -69,6 +69,12 @@ const LEVELS: Array[Dictionary] = [
 		"description": "Eine Vulkanschlucht voller Schwefelgas: Geysire, kochende Säure, Steinschlag und heiße Rauchwellen. Die Gasmaske des Häuptlings hilft nur gegen das Gas.",
 	},
 	{
+		"id": "tree_return",
+		"name": "Rückkehr zum großen Baum",
+		"scene": "res://scenes/level_3_return.tscn",
+		"description": "Die Affen sind fort, dafür lauern feindliche Dorfleute mit Pfeil und Bogen, unten im Sumpf und oben im Baum. Schild hoch, und ein Tritt zur rechten Zeit.",
+	},
+	{
 		"id": "level_4",
 		"name": "Die Höhlen",
 		"scene": "res://scenes/level_4.tscn",
@@ -162,6 +168,10 @@ const NOTES := {
 	"sling": {
 		"title": "Die Schlinge",
 		"text": "Trifft, was man mit der Hand nicht erreicht. Ziele in Reichweite tragen einen goldenen Ring. Zum Zielen F, die linke Maustaste oder R2 gedrückt halten – das Fadenkreuz wird golden, wenn es auf einem Ziel liegt. Loslassen schießt. Sie durchtrennt Seile, verscheucht Tiere und lässt ein Krokodil für ein paar Sekunden das Maul geschlossen halten.",
+	},
+	"archers": {
+		"title": "Bogenschützen",
+		"text": "Die feindlichen Dorfleute haben den großen Baum besetzt. Bevor sie schießen, glüht die Pfeilspitze am Bogen auf. Schild hoch und dem Schützen zugewandt bleiben, dann prallen die Pfeile ab. Wer nah genug herankommt, schickt sie mit einem Tritt zu Boden.",
 	},
 	"monkey": {
 		"title": "Affen",
