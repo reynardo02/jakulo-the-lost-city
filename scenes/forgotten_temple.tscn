@@ -44,6 +44,9 @@
 [ext_resource type="Script" path="res://scripts/hint_zone.gd" id="42_ar2tt"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="43_6ibq6"]
 [ext_resource type="Script" path="res://scripts/jungle_ambience.gd" id="44_q1mgt"]
+[ext_resource type="PackedScene" path="res://scenes/props/edge_fog.tscn" id="edge_fog"]
+[ext_resource type="Texture2D" path="res://assets/environment/edge_fog_masks/forgotten_temple.png" id="edge_fog_mask"]
+[ext_resource type="Shader" path="res://assets/environment/edge_fog.gdshader" id="edge_fog_shader"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_gtj6h"]
 sky_top_color = Color(0.32, 0.52, 0.76, 1)
@@ -429,6 +432,14 @@ size = Vector3(32, 3, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xxl1f"]
 size = Vector3(44, 3, 3)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_edgefog"]
+render_priority = 127
+shader = ExtResource("edge_fog_shader")
+shader_parameter/mask = ExtResource("edge_fog_mask")
+shader_parameter/mask_rect = Vector4(-177.0, -432.2, 353.1, 587.8)
+shader_parameter/fog_color = Color(0.645, 0.636, 0.548, 1)
+shader_parameter/fog_height = 9.0
 
 [node name="VergessenerTempel" type="Node3D" unique_id=2115702346]
 
@@ -7069,6 +7080,12 @@ next_scene = "res://scenes/level_4.tscn"
 
 [node name="JungleAmbience" type="Node3D" parent="." unique_id=1509482646]
 script = ExtResource("44_q1mgt")
+
+
+
+
+[node name="EdgeFog" parent="." unique_id=536814504 instance=ExtResource("edge_fog")]
+material_override = SubResource("ShaderMaterial_edgefog")
 
 [editable path="Tempelhof/Checkpoint_tempel_abgrund"]
 [editable path="Grasebene/Checkpoint_tempel_ebene"]

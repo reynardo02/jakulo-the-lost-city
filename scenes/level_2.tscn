@@ -66,6 +66,9 @@
 [ext_resource type="PackedScene" path="res://assets/nature/tree_large.glb" id="v_tree_large"]
 [ext_resource type="PackedScene" path="res://assets/nature/tree_medium.glb" id="v_tree_medium"]
 [ext_resource type="Script" path="res://scripts/meshy_pit.gd" id="meshy_pit"]
+[ext_resource type="PackedScene" path="res://scenes/props/edge_fog.tscn" id="edge_fog"]
+[ext_resource type="Texture2D" path="res://assets/environment/edge_fog_masks/level_2.png" id="edge_fog_mask"]
+[ext_resource type="Shader" path="res://assets/environment/edge_fog.gdshader" id="edge_fog_shader"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bswci"]
 sky_top_color = Color(0.24, 0.32, 0.55, 1)
@@ -270,6 +273,13 @@ size = Vector3(4.5, 12, 1)
 
 [sub_resource type="BoxShape3D" id="Shape_Dorf_Z"]
 size = Vector3(1, 12, 4.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_edgefog"]
+render_priority = 127
+shader = ExtResource("edge_fog_shader")
+shader_parameter/mask = ExtResource("edge_fog_mask")
+shader_parameter/mask_rect = Vector4(-177.1, -367.7, 357.5, 609.0)
+shader_parameter/fog_color = Color(0.532, 0.402, 0.340, 1)
 
 [node name="level2" type="Node3D" unique_id=1448666488]
 
@@ -5181,6 +5191,12 @@ script = ExtResource("polish_ambience")
 [node name="Feldpost_village" parent="." unique_id=1727533519 instance=ExtResource("field_prop")]
 transform = Transform3D(0.7648422, 0, 0.64421767, 0, 1, 0, -0.64421767, 0, 0.7648422, -6, 0, -197)
 note_id = "letter_village"
+
+
+
+
+[node name="EdgeFog" parent="." unique_id=1803768044 instance=ExtResource("edge_fog")]
+material_override = SubResource("ShaderMaterial_edgefog")
 
 [editable path="Affenschlucht/TrockenerAst1/Model/Ast"]
 [editable path="Affenschlucht/TrockenerAst2/Model/Ast"]
