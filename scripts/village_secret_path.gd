@@ -6,11 +6,14 @@ extends Node3D
 ## (scripts/sulfur_gas.gd).
 ##
 ## Der Gang wird beim Start aus POINTS gebaut: Boden, Kollision als Wände entlang der
-## Mittellinie (Ecken auf Gehrung), Felswände aus assets/level3/cliff_wall.glb, Nebel und
+## Mittellinie (Ecken auf Gehrung), Felswände aus scenes/level3/cliff_wall.tscn, Nebel und
 ## Dschungel dahinter. Das Portal des Dorfs ("Geheimweg") wird ans Ende gesetzt.
 ## blocks(p) sagt dem Dorf, wo es keine Pflanzen setzen darf.
 
-const CLIFF := preload("res://assets/level3/cliff_wall.glb")
+const CLIFF := preload("res://scenes/level3/cliff_wall.tscn")
+const BUSH := preload("res://assets/nature/bush.glb")
+const ROOTS := preload("res://assets/nature/roots.glb")
+const BOULDER := preload("res://assets/nature/jungle_boulder.glb")
 const TREE := preload("res://assets/nature/tree_large.glb")
 const PALM := preload("res://assets/nature/palm.glb")
 const FERN := preload("res://assets/nature/fern_large.glb")
@@ -30,7 +33,6 @@ const WALL_HEIGHT := 9.0
 const GAS_FROM := 3.5
 
 var _rng := RandomNumberGenerator.new()
-var _rock_mat: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -74,9 +76,6 @@ func _build() -> void:
 		we.environment.volumetric_fog_density = 0.0
 		we.environment.volumetric_fog_albedo = Color(0.55, 0.85, 0.35)
 		we.environment.volumetric_fog_length = 40.0
-	_rock_mat = StandardMaterial3D.new()
-	_rock_mat.albedo_color = Color(0.33, 0.3, 0.24)
-	_rock_mat.roughness = 1.0
 	_floor(body)
 	_walls(body)
 	_gas()
@@ -119,9 +118,7 @@ func _corner(i: int, side: float, offset: float) -> Vector2:
 
 
 func _floor(body: StaticBody3D) -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.3, 0.26, 0.18)
-	mat.roughness = 1.0
+	var trail: Array[Vector4] = []
 	for i in POINTS.size() - 1:
 		var a := POINTS[i]
 		var b := POINTS[i + 1]
@@ -129,14 +126,19 @@ func _floor(body: StaticBody3D) -> void:
 		var mid := (a + b) * 0.5
 		var yaw := atan2(b.x - a.x, b.y - a.y)
 		_wall(body, Vector3(mid.x, -0.5, mid.y), Vector3(HALF_WIDTH * 2.0 + 2.0, 1.0, len), yaw)
-		var mi := MeshInstance3D.new()
-		var plane := PlaneMesh.new()
-		plane.size = Vector2(HALF_WIDTH * 2.0 + 2.0, len)
-		mi.mesh = plane
-		mi.material_override = mat
-		mi.position = Vector3(mid.x, 0.02, mid.y)
-		mi.rotation.y = yaw
-		add_child(mi)
+		trail.append(Vector4(a.x, a.y, b.x, b.y))
+	# Eine durchgehende Grasfläche mit demselben Material wie im Dorf.
+	var meadow := get_parent().get_node("Boden/Wiese") as MeshInstance3D
+	var mat := meadow.get_active_material(0).duplicate() as ShaderMaterial
+	mat.set_shader_parameter("trail", trail)
+	meadow.material_override = mat
+	var ground := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(56, 50)
+	ground.mesh = plane
+	ground.material_override = mat
+	ground.position = Vector3(-meadow.mesh.get_aabb().size.x * 0.5 - plane.size.x * 0.5, 0, -12)
+	add_child(ground)
 	# Abschluss hinter dem Portal
 	var end := POINTS[POINTS.size() - 1] + _dir(POINTS.size() - 2) * 2.5
 	var yaw_end := atan2(_dir(POINTS.size() - 2).x, _dir(POINTS.size() - 2).y)
@@ -155,16 +157,47 @@ func _walls(body: StaticBody3D) -> void:
 			_wall(body, Vector3(mid.x, WALL_HEIGHT * 0.5 - 1.0, mid.y), Vector3(1.0, WALL_HEIGHT + 2.0, a.distance_to(b) + 1.0), yaw)
 			# Felswände, Felsseite zur Gangmitte
 			var len := a.distance_to(b)
-			var steps := maxi(1, int(ceil(len / 3.4)))
+			var steps := maxi(1, int(ceil(len / 2.85)))
 			var inward := -_left(_dir(i)) * side
 			for k in steps + 1:
 				var p := a.lerp(b, float(k) / steps) - inward * _rng.randf_range(0.1, 0.5)
 				var rock := CLIFF.instantiate() as Node3D
 				var h := _rng.randf_range(6.5, 9.0)
-				rock.scale = Vector3.ONE * h / 8.0
+				rock.scale = Vector3(_rng.randf_range(1.05, 1.24), h / 8.0, 1.0)
 				rock.position = Vector3(p.x, -0.6, p.y)
 				rock.rotation.y = atan2(inward.x, inward.y) + _rng.randf_range(-0.2, 0.2)
 				add_child(rock)
+				if _rng.randf() < 0.65:
+					# Überhängendes Blattwerk in den Felsspalten.
+					var leaves := BUSH.instantiate() as Node3D
+					rock.add_child(leaves)
+					leaves.position = Vector3(_rng.randf_range(-1.3, 1.3), _rng.randf_range(3.2, 6.8), 0.38)
+					leaves.rotation.x = _rng.randf_range(1.7, 2.45)
+					leaves.scale = Vector3.ONE * _rng.randf_range(0.65, 1.2)
+				if k < steps:
+					_verge(a.lerp(b, (k + _rng.randf_range(0.25, 0.75)) / steps), inward, i + k)
+	# Die Rückseite des Portals verdeckt den Blick ins Leere.
+	var back := CLIFF.instantiate() as Node3D
+	var end := POINTS[-1] + _dir(POINTS.size() - 2) * 3.0
+	back.position = Vector3(end.x, -0.5, end.y)
+	back.rotation.y = PI / 2
+	back.scale.x = 2.0
+	add_child(back)
+
+
+func _verge(edge: Vector2, inward: Vector2, index: int) -> void:
+	var p := edge + inward * _rng.randf_range(0.25, 0.65)
+	var plant := BUSH.instantiate() as Node3D
+	plant.position = Vector3(p.x, 0, p.y)
+	plant.rotation.y = atan2(inward.x, inward.y) + _rng.randf_range(-0.4, 0.4)
+	plant.scale = Vector3.ONE * _rng.randf_range(0.55, 1.15)
+	add_child(plant)
+	var accent := (ROOTS if index % 3 == 0 else BOULDER).instantiate() as Node3D
+	var q := p + _left(inward) * 1.05 + inward * 0.28
+	accent.position = Vector3(q.x, -0.06, q.y)
+	accent.scale = Vector3.ONE * _rng.randf_range(0.28, 0.61)
+	accent.rotation.y = _rng.randf() * TAU
+	add_child(accent)
 
 
 func _segment_frame(i: int) -> Array:
@@ -197,7 +230,7 @@ func _gas() -> void:
 	entry.rotation.y = atan2(-d0.x, -d0.y)
 	add_child(entry)
 	var fog_mat := FogMaterial.new()
-	fog_mat.density = 0.09
+	fog_mat.density = 0.044
 	fog_mat.albedo = Color(0.45, 0.82, 0.28)
 	fog_mat.emission = Color(0.02, 0.07, 0.0)
 	fog_mat.height_falloff = 0.5
@@ -219,7 +252,7 @@ func _gas() -> void:
 		var fv := FogVolume.new()
 		fv.size = Vector3(HALF_WIDTH * 2.0 + 1.5, 3.4, len - from + HALF_WIDTH * 2.0)
 		fv.material = fog_mat
-		fv.position = Vector3(center.x, 0.9, center.y)
+		fv.position = Vector3(center.x, 0.52, center.y)
 		fv.rotation.y = yaw
 		add_child(fv)
 		var p := GPUParticles3D.new()
@@ -238,24 +271,24 @@ func _gas() -> void:
 		m.scale_max = 1.2
 		var grad := Gradient.new()
 		grad.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
-		grad.colors = PackedColorArray([Color(0.5, 0.85, 0.3, 0.0), Color(0.5, 0.85, 0.3, 0.28), Color(0.5, 0.85, 0.3, 0.0)])
+		grad.colors = PackedColorArray([Color(0.5, 0.85, 0.3, 0.0), Color(0.5, 0.85, 0.3, 0.16), Color(0.5, 0.85, 0.3, 0.0)])
 		var gt := GradientTexture1D.new()
 		gt.gradient = grad
 		m.color_ramp = gt
 		p.process_material = m
 		var quad := QuadMesh.new()
-		quad.size = Vector2(3.5, 3.5)
+		quad.size = Vector2(2.6, 1.65)
 		quad.material = PUFF.puff_material()
 		p.draw_pass_1 = quad
 		p.visibility_aabb = AABB(Vector3(-6, -2, -len), Vector3(12, 8, len * 2.0))
 		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		p.position = Vector3(center.x, 0.9, center.y)
+		p.position = Vector3(center.x, 0.52, center.y)
 		p.rotation.y = yaw
 		add_child(p)
 		var light := OmniLight3D.new()
 		light.light_color = Color(0.55, 0.9, 0.35)
 		light.omni_range = len * 0.6 + 3.0
-		light.light_energy = 0.5
+		light.light_energy = 0.28
 		light.position = Vector3(mid.x, 2.5, mid.y)
 		add_child(light)
 
@@ -270,17 +303,6 @@ func _box_shape(area: Area3D, size: Vector3) -> void:
 
 ## Dschungel oben auf und hinter den Felswänden, damit der Gang nicht im Leeren liegt.
 func _jungle() -> void:
-	var ground := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(80, 50)
-	ground.mesh = plane
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.13, 0.2, 0.07)
-	mat.roughness = 1.0
-	ground.material_override = mat
-	ground.position = Vector3(-56.0, -0.05, -12.0)
-	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(ground)
 	for i in POINTS.size() - 1:
 		var a := POINTS[i]
 		var b := POINTS[i + 1]
@@ -314,9 +336,16 @@ func _portal(village: Node) -> void:
 	# Vorderseite des Portals (+z, wie im Dorf und im Tempel mit 180° gedreht) zum Gang
 	var basis := Basis.looking_at(Vector3(d.x, 0, d.y))
 	portal.global_transform = Transform3D(basis.scaled(Vector3(1.2, 1.8, 1.0)), Vector3(end.x, 0, end.y))
-	var mist := village.get_node_or_null("Bodennebel") as Node3D
+	var mist := village.get_node_or_null("Bodennebel") as GPUParticles3D
 	if mist:
-		mist.position = Vector3(-18.5, 0.45, -10.0)
+		mist.amount = 7
+		var fog_quad := mist.draw_pass_1.duplicate() as QuadMesh
+		var fog_material := fog_quad.material.duplicate() as StandardMaterial3D
+		fog_material.proximity_fade_enabled = true
+		fog_material.proximity_fade_distance = 0.85
+		fog_quad.material = fog_material
+		mist.draw_pass_1 = fog_quad
+		mist.position = Vector3(-19.5, 0.22, -10.0)
 
 
 ## Länge des Gangs in Metern.

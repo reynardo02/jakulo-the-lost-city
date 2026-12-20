@@ -388,6 +388,7 @@ func _secret_path() -> void:
 	var portal := _scene(PORTAL, "MagicPortal", p)
 	portal.transform = Transform3D(Basis.IDENTITY.scaled(Vector3(1.2, 1.8, 1.0)), Vector3(C_END, 0, NICHE_Z - 0.6))
 	portal.set("next_scene", NEXT)
+	portal.set("rock_half_width", 3.2)
 	portal.set("required_flag", "l3_secret_open")
 	portal.set("locked_hint", "Hier geht es nicht weiter – noch nicht.")
 	_area("", "BaroAmEnde", p, Vector3(C_END, 0, B_END + 1.0), Vector3(4.4, 4.0, 3.0), Vector3(0, 2, 0))

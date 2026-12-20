@@ -1,7 +1,7 @@
 extends Node3D
 ## Käfig mit dem gefangenen Dorfbewohner (Begegnung in Level 2).
 ## Steht der Spieler davor, erscheint ein Hinweis; mit "interact" wird der Gefangene befreit.
-## Er tritt dann aus dem Käfig (Marker FreedSpot) und bleibt dort stehen. Das Flag
+## Er tritt dann aus dem Käfig (Marker FreedSpot) und läuft nach dem Gespräch in Deckung. Das Flag
 ## "villager_freed" im GameState merkt sich die Begegnung – daran hängt das Portal.
 ##
 ## Ist `cutscene` gesetzt, läuft die Befreiung als Cutscene: Deren Zeitleiste ruft step_out()
@@ -27,6 +27,7 @@ func _ready() -> void:
 	GameState.input_device_changed.connect(func(_gamepad: bool) -> void: _show_hint())
 	if GameState.has_flag(freed_flag):
 		_prisoner.transform = _freed_transform()
+		_prisoner.hide()
 	var player := _prisoner.find_children("*", "AnimationPlayer", true, false)
 	if not player.is_empty() and (player[0] as AnimationPlayer).has_animation(&"Idle"):
 		(player[0] as AnimationPlayer).get_animation(&"Idle").loop_mode = Animation.LOOP_LINEAR
@@ -71,6 +72,16 @@ func _on_cutscene_finished() -> void:
 		_step_tween.kill()
 	_prisoner.transform = _freed_transform()
 	complete()
+	# Nach dem Dialog läuft der Befreite hinter der letzten Hütte in Deckung.
+	var anim := _prisoner.find_children("*", "AnimationPlayer", true, false)
+	if not anim.is_empty() and anim[0].has_animation("Walk"):
+		anim[0].play("Walk",0.15,1.65)
+	var escape := create_tween()
+	for offset in [Vector3(0,0,-1.7),Vector3(-6,0,-2.5),Vector3(-12,0,-2.5)]:
+		var target: Vector3 = _prisoner.global_position + offset
+		escape.tween_callback(func(): _prisoner.look_at(target,Vector3.UP,true))
+		escape.tween_property(_prisoner,"global_position",target,0.55 if offset.x==0 else 1.65)
+	escape.tween_callback(_prisoner.hide)
 
 
 func _show_hint() -> void:

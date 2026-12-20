@@ -257,9 +257,25 @@ func _run() -> void:
 	root.add_child(again)
 	await _frames(3)
 	_check(again.get_node("Jaguare").get_child_count() == 2, "Jaguar aus Level 1 geschafft: Tempel-Jaguare bleiben")
+	# Ohne Sprung, Sprint oder Teleport vom Fuß der Treppe bis in den Auslöser.
+	var walker := again.get_node("Player") as CharacterBody3D
+	var gate := again.get_node("MagicPortal") as Node3D
+	var trigger := gate.get_node("PortalArea") as Area3D
+	trigger.body_entered.disconnect(gate._on_body_entered)
+	walker.global_position = Vector3(0, 0.12, BUILDER.STAIR_Z + 3.0)
+	walker.velocity = Vector3.ZERO
+	walker.get_node("CameraPivot").global_rotation.y = PI
+	Input.action_press("move_forward")
+	for i in 600:
+		await physics_frame
+		if trigger.overlaps_body(walker):
+			break
+	Input.action_release("move_forward")
+	_check(trigger.overlaps_body(walker) and walker.global_position.y > 16.5,
+		"Normales Laufen erreicht das Dorfportal auf der Pyramide")
 	again.queue_free()
 	await _frames(2)
 
 	print("FERTIG: ", "FEHLER" if _failed else "alles ok")
-	quit(1 if _failed else 0)
+	root.get_node("Menu").quit_game(1 if _failed else 0)
 

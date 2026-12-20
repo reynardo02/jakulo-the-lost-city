@@ -8,6 +8,9 @@ extends Node3D
 @export_file("*.tscn") var next_scene: String = ""
 ## GameState-Flag, das das Portal öffnet (z. B. "book_read"). Leer = immer offen.
 @export var required_flag: String = ""
+## Abstand von der Mitte zum Wegrand in lokalen Portaleinheiten.
+@export_range(3.2, 20.0) var rock_half_width := 5.6
+const ROCK_WING := preload("res://assets/ruins/portal_wing.glb")
 @export var locked_hint: String = "Das Portal ist verschlossen.\nVielleicht verrät das alte Buch mehr."
 
 @onready var _portal_area: Area3D = $PortalArea
@@ -24,6 +27,7 @@ var _fade: Tween
 
 
 func _ready() -> void:
+	_close_sides()
 	_portal_area.body_entered.connect(_on_body_entered)
 	GameState.flag_set.connect(_on_flag_set)
 	# Eigene Materialkopie, damit jedes Portal seinen Zustand für sich hat
@@ -32,6 +36,35 @@ func _ready() -> void:
 		_void_mat = mesh_inst.mesh.surface_get_material(0).duplicate()
 		mesh_inst.material_override = _void_mat
 	_update_active(false)
+
+
+func _gray_stone(part: Node3D) -> void:
+	for mesh: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = preload("res://assets/ruins/materials/portal_stone.tres")
+
+
+func _close_sides() -> void:
+	_gray_stone($Felsbogen if has_node("Felsbogen") else $Collision)
+	# Die Pfeiler reichen bis x = ±1,9. Die Flanken überlappen sie leicht.
+	var width := rock_half_width - 1.8
+	var box := BoxShape3D.new()
+	box.size = Vector3(width, 5.0, 1.55)
+	var extra := rock_half_width - 3.2
+	var count := ceili(extra / 3.0)
+	for side in [-1, 1]:
+		var shape := CollisionShape3D.new()
+		shape.name = "FelsLinks" if side < 0 else "FelsRechts"
+		shape.shape = box
+		shape.position = Vector3(side * (1.8 + width * 0.5), 2.0, 0)
+		$Collision.add_child(shape)
+		for i in count:
+			var wing := ROCK_WING.instantiate() as Node3D
+			var span := extra / count
+			wing.position = Vector3(side * (3.2 + (i + 0.5) * span), 0, 0)
+			wing.scale = Vector3((span + 0.5) / 3.0, 1.0 - 0.08 * i, 1.0)
+			wing.rotation.y = PI if (i + side + 1) % 2 == 0 else 0.0
+			add_child(wing)
+			_gray_stone(wing)
 
 
 func is_active() -> bool:

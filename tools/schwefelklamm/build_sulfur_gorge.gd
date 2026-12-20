@@ -75,7 +75,6 @@ const STONES := [
 ]
 const STONE_TOP := 0.3
 ## Nischen im Wellengang: z-Mitte und Seite (-1 links, +1 rechts).
-## Paul (20.12.): mehr Nischen, gut sichtbar (Leuchtstreifen, Kristallsäule, helles Licht).
 const NICHES := [[-204.0, -1.0], [-210.0, 1.0], [-216.0, -1.0], [-222.0, 1.0], [-228.0, -1.0],
 	[-234.0, 1.0], [-240.0, -1.0], [-246.0, 1.0], [-252.0, -1.0]]
 const TABLET_POS := Vector3(0, 0, -272.0)
@@ -115,6 +114,7 @@ func _build() -> void:
 	_gas()
 	_surroundings()
 	_coins_and_checkpoints()
+	_node("Node3D", "Landschaft", level).set_script(load("res://scripts/act1/gorge.gd"))
 	_save(level, OUT)
 	level.free()
 	print("Schwefelklamm gespeichert: ", OUT)
@@ -250,19 +250,6 @@ func _walls() -> void:
 		_cliff_row(c, side, ACID_START, ACID_END, HALF_ACID + 0.8)
 		_cliff_row(c, side, ACID_END, WAVE_START, HALF_FALL + 0.8)
 		_cliff_row(c, side, WAVE_END, END_Z - 4.0, HALF_END + 0.8)
-		# Gang: Wand bis zur Nische, Nische mit Rückwand
-		var z := WAVE_START
-		var cuts: Array = []
-		for n in NICHES:
-			if n[1] == side:
-				cuts.append(n[0])
-		cuts.sort()
-		cuts.reverse()
-		for cz: float in cuts:
-			_cliff_row(c, side, z, cz + NICHE_LENGTH * 0.5, HALF_WAVE + 0.8)
-			_cliff_row(c, side, cz + NICHE_LENGTH * 0.5 + 1.0, cz - NICHE_LENGTH * 0.5 - 1.0, HALF_WAVE + NICHE_DEPTH + 0.8)
-			z = cz - NICHE_LENGTH * 0.5
-		_cliff_row(c, side, z, WAVE_END, HALF_WAVE + 0.8)
 	# Quer: hinter dem Start und am Ende
 	for x in range(-12, 13, 4):
 		_cliff(c, Vector3(x, -1.0, START_Z + 5.5), PI, _rng.randf_range(10.0, 13.0))
@@ -454,7 +441,7 @@ func _stone_body(body: Node3D, width: float) -> void:
 func _rockfall() -> void:
 	var r := _node("Node3D", "Steinschlag", level)
 	_hint("HinweisSteinschlag", r, Vector3(0, 0, ACID_END - 5.0),
-		"Steinschlag! Der rote Ring zeigt, wo ein Brocken einschlägt. Lauf weiter oder roll zur Seite (%s).", "dodge",
+		"Steinschlag! Der rote Ring zeigt, wo ein Brocken einschlägt. Wechsle die Richtung oder roll zur Seite (%s).", "dodge",
 		Vector3(2 * HALF_FALL, 3, 3))
 	var zone := _node("Node3D", "Bereich", r, Vector3(0, 0, (ACID_END - 4.0 + FALL_END) * 0.5)) as Node3D
 	zone.set_script(load("res://scripts/rockfall.gd"))
@@ -481,35 +468,47 @@ func _wave_corridor() -> void:
 	wave.set("half_width", HALF_WAVE)
 	wave.set("interval", 12.0)
 	wave.set("speed", 6.5)
-	# Glühende Schwefelkristalle in den Nischen zeigen, wo man sicher ist
-	for n in NICHES:
-		var side: float = n[1]
-		var p := Vector3(side * (HALF_WAVE + NICHE_DEPTH - 0.4), 0.2, n[0])
-		var light := _node("OmniLight3D", "NischenLicht%d" % int(-n[0]), w, p + Vector3(0, 1.2, 0)) as OmniLight3D
-		light.light_color = Color(1.0, 0.82, 0.3)
-		light.omni_range = 5.5
-		light.light_energy = 2.6
-		_deco(BOULDER, w, p + Vector3(0, -0.1, NICHE_LENGTH * 0.3), 0.7, _rng.randf() * TAU)
-		# Leuchtender Streifen am Boden quer zum Gang zeigt den Eingang der Nische
-		var strip := _node("MeshInstance3D", "NischenStreifen%d" % int(-n[0]), w,
-			Vector3(side * (HALF_WAVE + NICHE_DEPTH * 0.5), 0.03, n[0])) as MeshInstance3D
-		var sm := BoxMesh.new()
-		sm.size = Vector3(NICHE_DEPTH + 1.6, 0.04, NICHE_LENGTH - 0.6)
-		sm.material = _glow_mat(Color(1.0, 0.8, 0.15), 1.6)
-		sm.material.albedo_color.a = 0.55
-		sm.material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		strip.mesh = sm
-		# Leuchtende Schwefelsäulen links und rechts der Öffnung, schon von weitem zu sehen
-		for e: float in [-1.0, 1.0]:
-			var post := _node("MeshInstance3D", "NischenSaeule%d_%d" % [int(-n[0]), int(e)], w,
-				Vector3(side * (HALF_WAVE + 0.25), 1.2, n[0] + e * (NICHE_LENGTH * 0.5 + 0.15))) as MeshInstance3D
-			var pm := CylinderMesh.new()
-			pm.top_radius = 0.12
-			pm.bottom_radius = 0.2
-			pm.height = 2.4
-			pm.radial_segments = 6
-			pm.material = _glow_mat(Color(1.0, 0.85, 0.2), 2.4)
-			post.mesh = pm
+	# Die Felsmodelle an den Kollisionskanten abschneiden. Zufällige
+	# Überlappungen der normalen Felsreihen würden die Eingänge verdecken.
+	var walls := _node("Node3D", "Nischen", w)
+	for side: float in [-1.0, 1.0]:
+		var start := WAVE_START + 1.0
+		for n in NICHES:
+			if n[1] != side:
+				continue
+			var z: float = n[0]
+			_passage_wall(walls, side, start, z + NICHE_LENGTH * 0.5)
+			_shelter(walls, side, z)
+			start = z - NICHE_LENGTH * 0.5
+		_passage_wall(walls, side, start, WAVE_END - 1.0)
+
+
+func _passage_wall(parent: Node, side: float, start: float, end: float) -> void:
+	var count := ceili((start - end) / 5.5)
+	var step := (start - end) / count
+	for i in count:
+		var z := start - step * (i + 0.5)
+		_model(CLIFF, parent, "Gangfels%d_%d" % [int(side), int(-z)],
+			Vector3(side * (HALF_WAVE + 1.0), -0.8, z),
+			Vector3(step + 0.55, 11.5 + sin(z), 2.2), -side * PI * 0.5)
+
+
+func _shelter(parent: Node, side: float, z: float) -> void:
+	var cave := _node("Node3D", "Bucht%d" % int(-z), parent, Vector3(side * HALF_WAVE, 0, z)) as Node3D
+	cave.rotation.y = -side * PI * 0.5
+	# Lokales +Z zeigt aus der Bucht in den Gang.
+	_model(CLIFF, cave, "Rueckwand", Vector3(0, -0.8, -NICHE_DEPTH - 0.85),
+		Vector3(NICHE_LENGTH + 3.0, 11.0, 1.9))
+	for edge: float in [-1.0, 1.0]:
+		_model(CLIFF, cave, "Flanke%d" % int(edge),
+			Vector3(edge * (NICHE_LENGTH * 0.5 + 0.7), -0.6, -NICHE_DEPTH * 0.5 - 0.65),
+			Vector3(NICHE_DEPTH + 0.8, 6.0, 1.5), -edge * PI * 0.5)
+	_model(CLIFF, cave, "Ueberhang", Vector3(0, 3.15, -1.15),
+		Vector3(NICHE_LENGTH + 2.1, 7.8 + cos(z), NICHE_DEPTH + 1.1))
+	var light := _node("OmniLight3D", "Licht", cave, Vector3(0, 1.65, -1.3)) as OmniLight3D
+	light.light_color = Color(0.35, 0.85, 1.0)
+	light.omni_range = 4.0
+	light.light_energy = 1.25
 
 
 func _end() -> void:
@@ -532,6 +531,7 @@ func _end() -> void:
 	var portal := _scene("res://scenes/ruins/magic_portal.tscn", "MagicPortal", level, Vector3(0, 0, PORTAL_Z))
 	portal.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(1.2, 1.8, 1.0)), Vector3(0, 0, PORTAL_Z))
 	portal.set("next_scene", NEXT)
+	portal.set("rock_half_width", 7.7)
 
 
 # ---------- Gas ----------
@@ -554,7 +554,7 @@ func _gas() -> void:
 	fog_mat.edge_fade = 0.3
 	var sections := [
 		[START_Z + 4.0, ACID_START, HALF_FIELD], [ACID_START, ACID_END, HALF_ACID],
-		[ACID_END, WAVE_START, HALF_FALL], [WAVE_START, WAVE_END, HALF_WAVE + NICHE_DEPTH],
+		[ACID_END, WAVE_START, HALF_FALL], [WAVE_START, WAVE_END, HALF_WAVE],
 		[WAVE_END, END_Z, HALF_END],
 	]
 	var n := 0
@@ -562,10 +562,12 @@ func _gas() -> void:
 		n += 1
 		var len: float = s[0] - s[1]
 		var fv := _node("FogVolume", "GasNebel%d" % n, g, Vector3(0, 0.6, (s[0] + s[1]) * 0.5)) as FogVolume
-		fv.size = Vector3(2.0 * s[2] + 1.0, 4.6, len + 2.0)
+		# Im Wellengang den Dunst bodennah halten, damit die seitlichen Buchten erkennbar bleiben.
+		var passage: bool = s[0] == WAVE_START
+		fv.size = Vector3(2.0 * s[2] + 1.0, 2.6 if passage else 4.6, len + 2.0)
 		fv.material = fog_mat
 		_drift_particles(g, "Schwaden%d" % n, Vector3(0, 0.9, (s[0] + s[1]) * 0.5),
-			Vector3(s[2], 0.7, len * 0.5), int(len * 2.2), 9.0, 4.5, Color(0.45, 0.85, 0.25, 0.32))
+			Vector3(s[2], 0.7, len * 0.5), int(len * (1.2 if passage else 2.2)), 9.0, 4.5, Color(0.45, 0.85, 0.25, 0.32))
 
 
 func _drift_particles(parent: Node, node_name: String, center: Vector3, extents: Vector3, amount: int,
@@ -622,7 +624,7 @@ func _coins_and_checkpoints() -> void:
 		Vector3(-4.0, 1.0, -24.0), Vector3(5.0, 1.0, -48.0), Vector3(-2.5, 1.0, -60.0),
 		Vector3(3.0, STONE_TOP + 1.0, -99.5), Vector3(-2.5, STONE_TOP + 1.0, -107.0),
 		Vector3(-4.5, 1.0, -150.0), Vector3(4.5, 1.0, -172.0),
-		Vector3(-(HALF_WAVE + 1.6), 1.0, -207.0), Vector3(HALF_WAVE + 1.6, 1.0, -240.0),
+		Vector3(-(HALF_WAVE + 1.6), 1.0, -204.0), Vector3(HALF_WAVE + 1.6, 1.0, -246.0),
 		Vector3(0.0, 1.0, -278.0),
 	]:
 		_coin(c, p)
@@ -808,15 +810,6 @@ func _coin(parent: Node, pos: Vector3) -> void:
 	_coins += 1
 	var coin := _scene("res://scenes/coin.tscn", "Muenze%d" % _coins, parent, pos)
 	coin.scale = Vector3.ONE * 2.0
-
-
-func _glow_mat(color: Color, energy: float) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.emission_enabled = true
-	m.emission = color
-	m.emission_energy_multiplier = energy
-	return m
 
 
 func _mat(color: Color) -> StandardMaterial3D:

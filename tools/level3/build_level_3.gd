@@ -49,7 +49,6 @@ const WASP_NEST := "res://assets/level3/wasp_nest_t2.glb"
 const TARGET := "res://assets/level3/target_t2.glb"
 const MANGROVE := "res://assets/level3/mangrove.glb"
 const REEDS := "res://assets/level3/reeds.glb"
-const CLIFF := "res://assets/level3/cliff.glb"
 const ISLAND := "res://scripts/swamp_island.gd"
 const RIVER_STONE := "res://assets/deco/river_stone.glb"
 const ROOTS := "res://assets/nature/roots.glb"
@@ -89,6 +88,7 @@ func _build() -> void:
 	_polish_nodes()
 
 	var packed := PackedScene.new()
+	_node("Node3D", "Landschaft", level).set_script(load("res://scripts/act1/swamp.gd"))
 	var err := packed.pack(level)
 	if err == OK:
 		err = ResourceSaver.save(packed, OUT)
@@ -1022,13 +1022,10 @@ func _ending() -> void:
 	var s := _node("Node3D", "Abschluss", level) as Node3D
 	var cave_z := TZ - TRUNK_RADIUS - 0.4
 	var portal := _scene("res://scenes/ruins/magic_portal.tscn", "MagicPortal", s, Vector3(0, 0, cave_z), PI)
-	portal.scale = Vector3(1.2, 1.8, 1.0)
+	portal.scale = Vector3(1.2, 0.94, 1.0)
 	portal.set("required_flag", "l3_flood_stopped")
+	portal.set("rock_half_width", 3.2)
 	portal.set("locked_hint", "Hier geht es nicht weiter – noch nicht.")
-	# Felsbogen um den Eingang
-	_model(CLIFF, s, "HoehleLinks", Vector3(-2.4, 0, cave_z - 0.3), 4.6, "height", 0.3)
-	_model(CLIFF, s, "HoehleRechts", Vector3(2.4, 0, cave_z - 0.3), 4.4, "height", 2.1)
-	_model(CLIFF, s, "HoehleOben", Vector3(0, 3.6, cave_z - 0.1), 2.6, "height", 1.2)
 	_box_body("HoehleVerschuettet", s, Vector3(0, 1.6, cave_z - 0.9), Vector3(4.2, 3.2, 1.2), _material(Color(0.26, 0.2, 0.12)))
 
 	var villager := _model("res://assets/village/villager.glb", s, "Dorfbewohner", Vector3(-2.8, 0, TZ - 6.5), 1.0, "height")

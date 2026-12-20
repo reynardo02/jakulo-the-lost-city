@@ -164,4 +164,4 @@ func _run() -> void:
 	_check(player.is_physics_processing(), "Danach wieder Steuerung")
 
 	print("FERTIG mit Fehlern" if _failed else "FERTIG: alles OK")
-	quit(1 if _failed else 0)
+	root.get_node("Menu").quit_game(1 if _failed else 0)

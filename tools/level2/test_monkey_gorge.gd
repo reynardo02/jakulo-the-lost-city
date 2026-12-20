@@ -101,6 +101,8 @@ func _place(pos: Vector3) -> void:
 
 
 func _reset_monkeys() -> void:
+	# Die Schonfrist aus dem vorherigen Durchlauf läuft in Echtzeit, auch bei --fixed-fps.
+	load("res://scripts/sleeping_monkey.gd")._grace_until = 0
 	for m in _monkeys("Affenschlucht"):
 		if m._state != m.State.ASLEEP:
 			m._state = m.State.ASLEEP
@@ -231,4 +233,4 @@ func _run() -> void:
 	state.lives = 3
 
 	print("GORGE TEST FAILURES: %d" % failures)
-	quit(failures)
+	root.get_node("Menu").quit_game(failures)

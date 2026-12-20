@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnl8k63jso7uc"
-path="res://.godot/imported/jaguar_tablet_Image_1.jpg-4efa9d0e1c6f76d96932d67d7097e789.ctex"
+path.s3tc="res://.godot/imported/jaguar_tablet_Image_1.jpg-4efa9d0e1c6f76d96932d67d7097e789.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "46aa8fa953dd11b55edc84f88c89f0b4"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/schwefelklamm/jaguar_tablet_Image_1.jpg"
-dest_files=["res://.godot/imported/jaguar_tablet_Image_1.jpg-4efa9d0e1c6f76d96932d67d7097e789.ctex"]
+dest_files=["res://.godot/imported/jaguar_tablet_Image_1.jpg-4efa9d0e1c6f76d96932d67d7097e789.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

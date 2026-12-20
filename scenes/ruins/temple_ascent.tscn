@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/temple/temple_pyramid.glb" id="1_base"]
+[ext_resource type="PackedScene" path="res://assets/temple/summit_stairs.glb" id="2_stairs"]
+
+[sub_resource type="ConvexPolygonShape3D" id="Ramp"]
+points = PackedVector3Array(-3.45, -1, 0, 3.45, -1, 0, -3.45, 0, 0, 3.45, 0, 0, -3.45, 16.8, -20, 3.45, 16.8, -20, -3.45, -1, -20, 3.45, -1, -20)
+
+[sub_resource type="BoxShape3D" id="Landing"]
+size = Vector3(11, 17.8, 7.5)
+
+[sub_resource type="BoxShape3D" id="Temple"]
+size = Vector3(33, 5, 24)
+
+[sub_resource type="BoxShape3D" id="Plinth"]
+size = Vector3(14, 3, 8)
+
+[sub_resource type="BoxShape3D" id="Rail"]
+size = Vector3(0.7, 1, 26.12)
+
+[node name="GrossePyramide" type="StaticBody3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_base")]
+position = Vector3(0, -0.48, -23.5)
+scale = Vector3(1.36, 0.72, 1.52)
+
+[node name="Steintreppe" parent="." instance=ExtResource("2_stairs")]
+
+[node name="Aufstieg" type="CollisionShape3D" parent="."]
+shape = SubResource("Ramp")
+
+[node name="Gipfel" type="CollisionShape3D" parent="."]
+position = Vector3(0, 7.9, -23.75)
+shape = SubResource("Landing")
+
+[node name="Sockel" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.5, -23.5)
+shape = SubResource("Temple")
+
+[node name="Vorbau" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, -7.5)
+shape = SubResource("Plinth")
+
+[node name="BruestungLinks" type="CollisionShape3D" parent="."]
+position = Vector3(-3.13, 8.4, -10)
+rotation = Vector3(0.6986598, 0, 0)
+shape = SubResource("Rail")
+
+[node name="BruestungRechts" type="CollisionShape3D" parent="."]
+position = Vector3(3.13, 8.4, -10)
+rotation = Vector3(0.6986598, 0, 0)
+shape = SubResource("Rail")

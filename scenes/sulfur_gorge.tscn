@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/act1/gorge.gd" id="act1_detail"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_6b54v"]
 [ext_resource type="Texture2D" path="res://assets/cave/textures/rock_face_diffuse_1k.jpg" id="2_tcdb6"]
 [ext_resource type="Texture2D" path="res://assets/cave/textures/rock_face_nor_gl_1k.jpg" id="3_defmn"]
@@ -440,339 +441,6 @@ size = Vector3(1.8, 1.2, 1.8)
 [sub_resource type="BoxShape3D" id="BoxShape3D_i0l7a"]
 size = Vector3(6.8, 3, 3)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mcbhj"]
-transparency = 1
-albedo_color = Color(1, 0.8, 0.15, 0.55)
-emission_enabled = true
-emission = Color(1, 0.8, 0.15, 1)
-emission_energy_multiplier = 1.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_1vv7u"]
-material = SubResource("StandardMaterial3D_mcbhj")
-size = Vector3(4.2, 0.04, 2.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hiyrd"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_bhat0"]
-material = SubResource("StandardMaterial3D_hiyrd")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n8ri6"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_ewm72"]
-material = SubResource("StandardMaterial3D_n8ri6")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gy2gv"]
-transparency = 1
-albedo_color = Color(1, 0.8, 0.15, 0.55)
-emission_enabled = true
-emission = Color(1, 0.8, 0.15, 1)
-emission_energy_multiplier = 1.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_8pu03"]
-material = SubResource("StandardMaterial3D_gy2gv")
-size = Vector3(4.2, 0.04, 2.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_obmu8"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_ywjod"]
-material = SubResource("StandardMaterial3D_obmu8")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o24ei"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_jf2hm"]
-material = SubResource("StandardMaterial3D_o24ei")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rvxhf"]
-transparency = 1
-albedo_color = Color(1, 0.8, 0.15, 0.55)
-emission_enabled = true
-emission = Color(1, 0.8, 0.15, 1)
-emission_energy_multiplier = 1.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_nwk21"]
-material = SubResource("StandardMaterial3D_rvxhf")
-size = Vector3(4.2, 0.04, 2.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7vo44"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_vp7tw"]
-material = SubResource("StandardMaterial3D_7vo44")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rwfrr"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_egotl"]
-material = SubResource("StandardMaterial3D_rwfrr")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ijya4"]
-transparency = 1
-albedo_color = Color(1, 0.8, 0.15, 0.55)
-emission_enabled = true
-emission = Color(1, 0.8, 0.15, 1)
-emission_energy_multiplier = 1.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_txkgs"]
-material = SubResource("StandardMaterial3D_ijya4")
-size = Vector3(4.2, 0.04, 2.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5qqyl"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_qcv2t"]
-material = SubResource("StandardMaterial3D_5qqyl")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t4ojk"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_r3pvk"]
-material = SubResource("StandardMaterial3D_t4ojk")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x6i1m"]
-transparency = 1
-albedo_color = Color(1, 0.8, 0.15, 0.55)
-emission_enabled = true
-emission = Color(1, 0.8, 0.15, 1)
-emission_energy_multiplier = 1.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_faps6"]
-material = SubResource("StandardMaterial3D_x6i1m")
-size = Vector3(4.2, 0.04, 2.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iwx4h"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_5eq5r"]
-material = SubResource("StandardMaterial3D_iwx4h")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5sh0g"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_lgkkn"]
-material = SubResource("StandardMaterial3D_5sh0g")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4nxo1"]
-transparency = 1
-albedo_color = Color(1, 0.8, 0.15, 0.55)
-emission_enabled = true
-emission = Color(1, 0.8, 0.15, 1)
-emission_energy_multiplier = 1.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_sujst"]
-material = SubResource("StandardMaterial3D_4nxo1")
-size = Vector3(4.2, 0.04, 2.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0pebc"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_4a60c"]
-material = SubResource("StandardMaterial3D_0pebc")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wr84s"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_fn6l4"]
-material = SubResource("StandardMaterial3D_wr84s")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8o1nh"]
-transparency = 1
-albedo_color = Color(1, 0.8, 0.15, 0.55)
-emission_enabled = true
-emission = Color(1, 0.8, 0.15, 1)
-emission_energy_multiplier = 1.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_2dnqx"]
-material = SubResource("StandardMaterial3D_8o1nh")
-size = Vector3(4.2, 0.04, 2.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ptdaw"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_w3qrk"]
-material = SubResource("StandardMaterial3D_ptdaw")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w78la"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_ca4rj"]
-material = SubResource("StandardMaterial3D_w78la")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1fk7f"]
-transparency = 1
-albedo_color = Color(1, 0.8, 0.15, 0.55)
-emission_enabled = true
-emission = Color(1, 0.8, 0.15, 1)
-emission_energy_multiplier = 1.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_uojia"]
-material = SubResource("StandardMaterial3D_1fk7f")
-size = Vector3(4.2, 0.04, 2.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3gf4p"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_xt8jy"]
-material = SubResource("StandardMaterial3D_3gf4p")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gs67i"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_pa4ea"]
-material = SubResource("StandardMaterial3D_gs67i")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gqqcn"]
-transparency = 1
-albedo_color = Color(1, 0.8, 0.15, 0.55)
-emission_enabled = true
-emission = Color(1, 0.8, 0.15, 1)
-emission_energy_multiplier = 1.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_wpcwg"]
-material = SubResource("StandardMaterial3D_gqqcn")
-size = Vector3(4.2, 0.04, 2.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7o00x"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_vyhbd"]
-material = SubResource("StandardMaterial3D_7o00x")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u4xer"]
-albedo_color = Color(1, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1, 0.85, 0.2, 1)
-emission_energy_multiplier = 2.4
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_dc763"]
-material = SubResource("StandardMaterial3D_u4xer")
-top_radius = 0.12
-bottom_radius = 0.2
-height = 2.4
-radial_segments = 6
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_u7iwj"]
 size = Vector3(1.9, 3.2, 0.6)
 
@@ -930,7 +598,7 @@ gradient = SubResource("Gradient_hhek2")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ct2gl"]
 emission_shape = 3
-emission_box_extents = Vector3(6, 0.7, 30)
+emission_box_extents = Vector3(3.4, 0.7, 30)
 direction = Vector3(0.3, 0.2, 0)
 spread = 180.0
 initial_velocity_min = 0.1
@@ -1723,188 +1391,6 @@ script = ExtResource("5_ij4yv")
 [node name="Model" parent="Felswaende/Fels62" unique_id=385759932 instance=ExtResource("6_x3un3")]
 transform = Transform3D(1.1624248, 0, 0, 0, 1.1624248, 0, 0, 0, 1.1624248, 0, 0, 0)
 
-[node name="Fels63" type="Node3D" parent="Felswaende" unique_id=1465521395]
-transform = Transform3D(-0.13730279, 0, 0.9915759, 0, 1, 0, -1.0511025, 0, -0.12952697, -4.266385, -1, -198)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels63" unique_id=486647114 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.3561759, 0, 0, 0, 1.3561759, 0, 0, 0, 1.3561759, 0, 0, 0)
-
-[node name="Fels64" type="Node3D" parent="Felswaende" unique_id=1990228228]
-transform = Transform3D(-0.099424936, 0, 0.9947932, 0, 1, 0, -0.970495, 0, -0.10191423, -4.7930336, -1, -202.11723)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels64" unique_id=973439612 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.1749407, 0, 0, 0, 1.1749407, 0, 0, 0, 1.1749407, 0, 0, 0)
-
-[node name="Fels65" type="Node3D" parent="Felswaende" unique_id=743502659]
-transform = Transform3D(-0.124248564, 0, 0.990975, 0, 1, 0, -0.9185404, 0, -0.1340466, -6.8884172, -1, -201.3)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels65" unique_id=47406983 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.4268633, 0, 0, 0, 1.4268633, 0, 0, 0, 1.4268633, 0, 0, 0)
-
-[node name="Fels66" type="Node3D" parent="Felswaende" unique_id=1618484998]
-transform = Transform3D(0.037200917, 0, 0.9992226, 0, 1, 0, -0.9428846, 0, 0.039423693, -7.052739, -1, -205.19304)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels66" unique_id=1187529159 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.3818291, 0, 0, 0, 1.3818291, 0, 0, 0, 1.3818291, 0, 0, 0)
-
-[node name="Fels67" type="Node3D" parent="Felswaende" unique_id=1819696164]
-transform = Transform3D(-0.0317086, 0, 0.9995044, 0, 1, 0, -1.0067879, 0, -0.03147921, -4.6486077, -1, -205.7)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels67" unique_id=367204318 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.4280262, 0, 0, 0, 1.4280262, 0, 0, 0, 1.4280262, 0, 0, 0)
-
-[node name="Fels68" type="Node3D" parent="Felswaende" unique_id=1650466807]
-transform = Transform3D(-0.03405144, 0, 0.999423, 0, 1, 0, -1.0019684, 0, -0.03396494, -4.5765467, -1, -209.58075)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels68" unique_id=1540411856 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.3718194, 0, 0, 0, 1.3718194, 0, 0, 0, 1.3718194, 0, 0, 0)
-
-[node name="Fels69" type="Node3D" parent="Felswaende" unique_id=1969364759]
-transform = Transform3D(0.10474767, 0, 0.99421287, 0, 1, 0, -0.9694085, 0, 0.10742786, -4.273377, -1, -213.98405)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels69" unique_id=1502330466 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.3195257, 0, 0, 0, 1.3195257, 0, 0, 0, 1.3195257, 0, 0, 0)
-
-[node name="Fels70" type="Node3D" parent="Felswaende" unique_id=1810134136]
-transform = Transform3D(-0.004143559, 0, 0.9999934, 0, 1, 0, -1.1412569, 0, -0.0036306737, -7.3624954, -1, -213.3)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels70" unique_id=27904707 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.224812, 0, 0, 0, 1.224812, 0, 0, 0, 1.224812, 0, 0, 0)
-
-[node name="Fels71" type="Node3D" parent="Felswaende" unique_id=1159712273]
-transform = Transform3D(0.05601522, 0, 0.998754, 0, 1, 0, -1.1210728, 0, 0.049903475, -7.12602, -1, -217.7077)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels71" unique_id=848513544 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.6648889, 0, 0, 0, 1.6648889, 0, 0, 0, 1.6648889, 0, 0, 0)
-
-[node name="Fels72" type="Node3D" parent="Felswaende" unique_id=748459921]
-transform = Transform3D(0.078155674, 0, 0.9975728, 0, 1, 0, -1.1196935, 0, 0.069631524, -4.437066, -1, -217.7)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels72" unique_id=790141005 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.5558244, 0, 0, 0, 1.5558244, 0, 0, 0, 1.5558244, 0, 0, 0)
-
-[node name="Fels73" type="Node3D" parent="Felswaende" unique_id=1805840419]
-transform = Transform3D(0.10855289, 0, 0.99487144, 0, 1, 0, -1.0677067, 0, 0.101147786, -4.7894206, -1, -222.05898)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels73" unique_id=1192246197 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.4324441, 0, 0, 0, 1.4324441, 0, 0, 0, 1.4324441, 0, 0, 0)
-
-[node name="Fels74" type="Node3D" parent="Felswaende" unique_id=1185820502]
-transform = Transform3D(-0.020764804, 0, 0.9998089, 0, 1, 0, -1.0620024, 0, -0.019548764, -4.4353557, -1, -225.86348)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels74" unique_id=1471585459 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.1953988, 0, 0, 0, 1.1953988, 0, 0, 0, 1.1953988, 0, 0, 0)
-
-[node name="Fels75" type="Node3D" parent="Felswaende" unique_id=1710233128]
-transform = Transform3D(0.13133277, 0, 0.99130625, 0, 1, 0, -0.9894822, 0, 0.13157487, -7.1952596, -1, -225.3)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels75" unique_id=639838218 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.6466877, 0, 0, 0, 1.6466877, 0, 0, 0, 1.6466877, 0, 0, 0)
-
-[node name="Fels76" type="Node3D" parent="Felswaende" unique_id=1449936202]
-transform = Transform3D(0.058452092, 0, 0.99862105, 0, 1, 0, -1.1118804, 0, 0.052497994, -6.813118, -1, -229.11111)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels76" unique_id=222974197 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.6863618, 0, 0, 0, 1.6863618, 0, 0, 0, 1.6863618, 0, 0, 0)
-
-[node name="Fels77" type="Node3D" parent="Felswaende" unique_id=1109080385]
-transform = Transform3D(0.042646196, 0, 0.9991645, 0, 1, 0, -1.0426222, 0, 0.040868655, -4.2123814, -1, -229.7)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels77" unique_id=1669088460 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.4593246, 0, 0, 0, 1.4593246, 0, 0, 0, 1.4593246, 0, 0, 0)
-
-[node name="Fels78" type="Node3D" parent="Felswaende" unique_id=538125272]
-transform = Transform3D(-0.049799483, 0, 0.99909055, 0, 1, 0, -1.1668737, 0, -0.042638887, -4.6240497, -1, -233.66232)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels78" unique_id=1007288274 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.1439431, 0, 0, 0, 1.1439431, 0, 0, 0, 1.1439431, 0, 0, 0)
-
-[node name="Fels79" type="Node3D" parent="Felswaende" unique_id=1784770236]
-transform = Transform3D(0.08703321, 0, 0.9969279, 0, 1, 0, -1.1077714, 0, 0.078324676, -4.537, -1, -237.51535)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels79" unique_id=1949046711 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.5184927, 0, 0, 0, 1.5184927, 0, 0, 0, 1.5184927, 0, 0, 0)
-
-[node name="Fels80" type="Node3D" parent="Felswaende" unique_id=1901332036]
-transform = Transform3D(-0.03221173, 0, 0.99948716, 0, 1, 0, -1.0053775, 0, -0.032023005, -7.1382184, -1, -237.3)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels80" unique_id=1834887331 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.1971163, 0, 0, 0, 1.1971163, 0, 0, 0, 1.1971163, 0, 0, 0)
-
-[node name="Fels81" type="Node3D" parent="Felswaende" unique_id=103654444]
-transform = Transform3D(-0.04826654, 0, 0.9991153, 0, 1, 0, -1.146674, 0, -0.042055402, -6.9480424, -1, -241.32364)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels81" unique_id=1681893938 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.1855196, 0, 0, 0, 1.1855196, 0, 0, 0, 1.1855196, 0, 0, 0)
-
-[node name="Fels82" type="Node3D" parent="Felswaende" unique_id=1389556471]
-transform = Transform3D(0.005733596, 0, 0.99998784, 0, 1, 0, -1.1629413, 0, 0.004930194, -4.713455, -1, -241.7)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels82" unique_id=1668202105 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.3696585, 0, 0, 0, 1.3696585, 0, 0, 0, 1.3696585, 0, 0, 0)
-
-[node name="Fels83" type="Node3D" parent="Felswaende" unique_id=932939343]
-transform = Transform3D(-0.17744717, 0, 0.988776, 0, 1, 0, -1.1743586, 0, -0.14940539, -4.4343143, -1, -246.27943)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels83" unique_id=1324421713 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.6730077, 0, 0, 0, 1.6730077, 0, 0, 0, 1.6730077, 0, 0, 0)
-
-[node name="Fels84" type="Node3D" parent="Felswaende" unique_id=456978386]
-transform = Transform3D(0.033528768, 0, 0.99939394, 0, 1, 0, -0.9626026, 0, 0.03481026, -4.229965, -1, -250.79384)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels84" unique_id=1671759387 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.6665561, 0, 0, 0, 1.6665561, 0, 0, 0, 1.6665561, 0, 0, 0)
-
-[node name="Fels85" type="Node3D" parent="Felswaende" unique_id=1276106336]
-transform = Transform3D(0.08683079, 0, 0.9973366, 0, 1, 0, -1.1873332, 0, 0.07293616, -6.855419, -1, -249.3)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels85" unique_id=1631834068 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.2697997, 0, 0, 0, 1.2697997, 0, 0, 0, 1.2697997, 0, 0, 0)
-
-[node name="Fels86" type="Node3D" parent="Felswaende" unique_id=1166207143]
-transform = Transform3D(0.004717756, 0, 0.99998975, 0, 1, 0, -1.0420094, 0, 0.0045275097, -7.0039063, -1, -253.45229)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels86" unique_id=314382022 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.4632506, 0, 0, 0, 1.4632506, 0, 0, 0, 1.4632506, 0, 0, 0)
-
-[node name="Fels87" type="Node3D" parent="Felswaende" unique_id=811969980]
-transform = Transform3D(-0.076052435, 0, 0.9966819, 0, 1, 0, -0.9312616, 0, -0.08139505, -4.69851, -1, -253.7)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels87" unique_id=156178927 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.6833029, 0, 0, 0, 1.6833029, 0, 0, 0, 1.6833029, 0, 0, 0)
-
-[node name="Fels88" type="Node3D" parent="Felswaende" unique_id=2032583515]
-transform = Transform3D(0.0027122025, 0, 0.99999624, 0, 1, 0, -0.9858273, 0, 0.002751184, -4.5350685, -1, -257.68713)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels88" unique_id=351977829 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.2175363, 0, 0, 0, 1.2175363, 0, 0, 0, 1.2175363, 0, 0, 0)
-
 [node name="Fels89" type="Node3D" parent="Felswaende" unique_id=1076028012]
 transform = Transform3D(0.15475158, 0, -0.9897615, 0, 1, 0, 1.0731148, 0, 0.14273138, 8.832306, -1, 14)
 script = ExtResource("5_ij4yv")
@@ -2345,167 +1831,6 @@ script = ExtResource("5_ij4yv")
 
 [node name="Model" parent="Felswaende/Fels151" unique_id=252972636 instance=ExtResource("6_x3un3")]
 transform = Transform3D(1.6447644, 0, 0, 0, 1.6447644, 0, 0, 0, 1.6447644, 0, 0, 0)
-
-[node name="Fels152" type="Node3D" parent="Felswaende" unique_id=1194598518]
-transform = Transform3D(0.023833305, 0, -0.99969727, 0, 1, 0, 0.9683523, 0, 0.024604773, 4.5602264, -1, -198)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels152" unique_id=1113310995 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.223017, 0, 0, 0, 1.223017, 0, 0, 0, 1.223017, 0, 0, 0)
-
-[node name="Fels153" type="Node3D" parent="Felswaende" unique_id=2029349653]
-transform = Transform3D(0.007841154, 0, -0.9999747, 0, 1, 0, 1.1023238, 0, 0.0071131145, 4.708087, -1, -202.40396)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels153" unique_id=1193365411 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.5281643, 0, 0, 0, 1.5281643, 0, 0, 0, 1.5281643, 0, 0, 0)
-
-[node name="Fels154" type="Node3D" parent="Felswaende" unique_id=168827754]
-transform = Transform3D(0.10076211, 0, -0.99628067, 0, 1, 0, 1.1650274, 0, 0.08616736, 4.623515, -1, -206.795)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels154" unique_id=625902080 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.1394914, 0, 0, 0, 1.1394914, 0, 0, 0, 1.1394914, 0, 0, 0)
-
-[node name="Fels155" type="Node3D" parent="Felswaende" unique_id=1450140263]
-transform = Transform3D(-0.050366312, 0, -0.99874866, 0, 1, 0, 1.0058382, 0, -0.05001131, 7.133454, -1, -207.3)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels155" unique_id=952951169 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.2789321, 0, 0, 0, 1.2789321, 0, 0, 0, 1.2789321, 0, 0, 0)
-
-[node name="Fels156" type="Node3D" parent="Felswaende" unique_id=1758582667]
-transform = Transform3D(0.13554384, 0, -0.9914165, 0, 1, 0, 1.027835, 0, 0.13074122, 7.370089, -1, -211.14172)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels156" unique_id=1650654943 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.3637205, 0, 0, 0, 1.3637205, 0, 0, 0, 1.3637205, 0, 0, 0)
-
-[node name="Fels157" type="Node3D" parent="Felswaende" unique_id=349331610]
-transform = Transform3D(0.14800361, 0, -0.99148905, 0, 1, 0, 1.1271503, 0, 0.13019022, 4.7468824, -1, -211.7)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels157" unique_id=1421366319 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.4056382, 0, 0, 0, 1.4056382, 0, 0, 0, 1.4056382, 0, 0, 0)
-
-[node name="Fels158" type="Node3D" parent="Felswaende" unique_id=993590720]
-transform = Transform3D(0.029108776, 0, -0.9996877, 0, 1, 0, 1.1644003, 0, 0.024991132, 4.722732, -1, -216.01184)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels158" unique_id=2134839095 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.644348, 0, 0, 0, 1.644348, 0, 0, 0, 1.644348, 0, 0, 0)
-
-[node name="Fels159" type="Node3D" parent="Felswaende" unique_id=36709842]
-transform = Transform3D(-0.14246547, 0, -0.99175775, 0, 1, 0, 1.1027422, 0, -0.12812717, 4.590258, -1, -220.50937)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels159" unique_id=420447352 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.3521203, 0, 0, 0, 1.3521203, 0, 0, 0, 1.3521203, 0, 0, 0)
-
-[node name="Fels160" type="Node3D" parent="Felswaende" unique_id=1972604110]
-transform = Transform3D(0.04814421, 0, -0.9990158, 0, 1, 0, 1.0843614, 0, 0.04435498, 6.982993, -1, -219.3)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels160" unique_id=590377742 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.5837517, 0, 0, 0, 1.5837517, 0, 0, 0, 1.5837517, 0, 0, 0)
-
-[node name="Fels161" type="Node3D" parent="Felswaende" unique_id=1431865067]
-transform = Transform3D(0.15520822, 0, -0.9903251, 0, 1, 0, 1.1076614, 0, 0.13876677, 7.3146687, -1, -223.37215)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels161" unique_id=355793862 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.2551181, 0, 0, 0, 1.2551181, 0, 0, 0, 1.2551181, 0, 0, 0)
-
-[node name="Fels162" type="Node3D" parent="Felswaende" unique_id=330755224]
-transform = Transform3D(0.054049864, 0, -0.99888605, 0, 1, 0, 1.1441598, 0, 0.04718716, 4.3204393, -1, -223.7)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels162" unique_id=1519001682 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.2196306, 0, 0, 0, 1.2196306, 0, 0, 0, 1.2196306, 0, 0, 0)
-
-[node name="Fels163" type="Node3D" parent="Felswaende" unique_id=177142033]
-transform = Transform3D(-0.111645915, 0, -0.9944432, 0, 1, 0, 1.0546247, 0, -0.10527491, 4.2609754, -1, -227.92851)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels163" unique_id=942419716 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.374639, 0, 0, 0, 1.374639, 0, 0, 0, 1.374639, 0, 0, 0)
-
-[node name="Fels164" type="Node3D" parent="Felswaende" unique_id=1717779149]
-transform = Transform3D(0.026275191, 0, -0.99965036, 0, 1, 0, 0.9933163, 0, 0.02644274, 4.3256493, -1, -232.01498)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels164" unique_id=1842840504 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.359399, 0, 0, 0, 1.359399, 0, 0, 0, 1.359399, 0, 0, 0)
-
-[node name="Fels165" type="Node3D" parent="Felswaende" unique_id=1557710442]
-transform = Transform3D(0.08614032, 0, -0.9955079, 0, 1, 0, 0.90573174, 0, 0.09467855, 7.048665, -1, -231.3)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels165" unique_id=1153254989 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.6734926, 0, 0, 0, 1.6734926, 0, 0, 0, 1.6734926, 0, 0, 0)
-
-[node name="Fels166" type="Node3D" parent="Felswaende" unique_id=767056564]
-transform = Transform3D(-0.060766533, 0, -0.9984735, 0, 1, 0, 1.098519, 0, -0.055232342, 7.3322635, -1, -235.21281)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels166" unique_id=631953781 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.6363626, 0, 0, 0, 1.6363626, 0, 0, 0, 1.6363626, 0, 0, 0)
-
-[node name="Fels167" type="Node3D" parent="Felswaende" unique_id=2130167898]
-transform = Transform3D(0.028846039, 0, -0.999694, 0, 1, 0, 1.165744, 0, 0.024737176, 4.6922507, -1, -235.7)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels167" unique_id=1145271006 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.2584609, 0, 0, 0, 1.2584609, 0, 0, 0, 1.2584609, 0, 0, 0)
-
-[node name="Fels168" type="Node3D" parent="Felswaende" unique_id=1551663536]
-transform = Transform3D(-0.058204662, 0, -0.998468, 0, 1, 0, 1.0502945, 0, -0.055332564, 4.423906, -1, -240.22513)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels168" unique_id=498793818 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.5636144, 0, 0, 0, 1.5636144, 0, 0, 0, 1.5636144, 0, 0, 0)
-
-[node name="Fels169" type="Node3D" parent="Felswaende" unique_id=1189592634]
-transform = Transform3D(0.06959466, 0, -0.9980465, 0, 1, 0, 1.1117738, 0, 0.062475573, 4.766958, -1, -244.69928)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels169" unique_id=1966474446 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.4817115, 0, 0, 0, 1.4817115, 0, 0, 0, 1.4817115, 0, 0, 0)
-
-[node name="Fels170" type="Node3D" parent="Felswaende" unique_id=1081175609]
-transform = Transform3D(-0.118236005, 0, -0.99449086, 0, 1, 0, 1.1217433, 0, -0.10482312, 6.83229, -1, -243.3)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels170" unique_id=23261662 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.4068902, 0, 0, 0, 1.4068902, 0, 0, 0, 1.4068902, 0, 0, 0)
-
-[node name="Fels171" type="Node3D" parent="Felswaende" unique_id=234458397]
-transform = Transform3D(0.11892147, 0, -0.9948166, 0, 1, 0, 1.1634381, 0, 0.10168573, 7.1685734, -1, -247.67807)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels171" unique_id=1258802713 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.6868876, 0, 0, 0, 1.6868876, 0, 0, 0, 1.6868876, 0, 0, 0)
-
-[node name="Fels172" type="Node3D" parent="Felswaende" unique_id=35350849]
-transform = Transform3D(-0.13418628, 0, -0.9916509, 0, 1, 0, 1.0319067, 0, -0.12895152, 4.2458596, -1, -247.7)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels172" unique_id=1648796155 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.4284523, 0, 0, 0, 1.4284523, 0, 0, 0, 1.4284523, 0, 0, 0)
-
-[node name="Fels173" type="Node3D" parent="Felswaende" unique_id=1357139695]
-transform = Transform3D(0.044208903, 0, -0.99895436, 0, 1, 0, 0.9659737, 0, 0.0457183, 4.658164, -1, -252.23611)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels173" unique_id=1089904337 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.2574106, 0, 0, 0, 1.2574106, 0, 0, 0, 1.2574106, 0, 0, 0)
-
-[node name="Fels174" type="Node3D" parent="Felswaende" unique_id=319276758]
-transform = Transform3D(0.05252253, 0, -0.9985204, 0, 1, 0, 0.96442425, 0, 0.054379404, 4.590433, -1, -256.20578)
-script = ExtResource("5_ij4yv")
-
-[node name="Model" parent="Felswaende/Fels174" unique_id=1929710151 instance=ExtResource("6_x3un3")]
-transform = Transform3D(1.3093921, 0, 0, 0, 1.3093921, 0, 0, 0, 1.3093921, 0, 0, 0)
 
 [node name="Fels175" type="Node3D" parent="Felswaende" unique_id=617975030]
 transform = Transform3D(-1.1746142, 0, -8.742278e-08, 0, 1, 0, 1.02688034e-07, 0, -1, -12, -1, 13.5)
@@ -3554,7 +2879,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -135)
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("7_kgoyu")
-hint = "Steinschlag! Der rote Ring zeigt, wo ein Brocken einschlägt. Lauf weiter oder roll zur Seite (%s)."
+hint = "Steinschlag! Der rote Ring zeigt, wo ein Brocken einschlägt. Wechsle die Richtung oder roll zur Seite (%s)."
 action = "dodge"
 
 [node name="Shape" type="CollisionShape3D" parent="Steinschlag/HinweisSteinschlag" unique_id=292682000]
@@ -3676,230 +3001,494 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -258)
 script = ExtResource("18_mid5o")
 interval = 12.0
 
-[node name="NischenLicht204" type="OmniLight3D" parent="Schwefelwellen" unique_id=1743484718]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 1.4000001, -204)
-light_color = Color(1, 0.82, 0.3, 1)
-light_energy = 2.6
-omni_range = 5.5
+[node name="Nischen" type="Node3D" parent="Schwefelwellen" unique_id=157133948]
 
-[node name="SulfurBoulder208" type="Node3D" parent="Schwefelwellen" unique_id=338172737]
-transform = Transform3D(0.97821176, 0, -0.2076095, 0, 1, 0, 0.2076095, 0, 0.97821176, -5.6, 0.1, -202.98)
+[node name="Gangfels-1_199" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=151142682]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, -0.8, -199.65)
 script = ExtResource("5_ij4yv")
 
-[node name="Model" parent="Schwefelwellen/SulfurBoulder208" unique_id=1577030443 instance=ExtResource("9_5f0mv")]
-transform = Transform3D(0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0)
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels-1_199" unique_id=1838075231 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.3441378, 0, 0, 0, 1.560926, 0, 0, 0, 1.2178133, 0, 0, 0)
 
-[node name="NischenStreifen204" type="MeshInstance3D" parent="Schwefelwellen" unique_id=1525198563]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.03, -204)
-mesh = SubResource("BoxMesh_1vv7u")
+[node name="Bucht204" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=905705647]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.4, 0, -204)
 
-[node name="NischenSaeule204_-1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=2030480328]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.2, -205.85)
-mesh = SubResource("CylinderMesh_bhat0")
-
-[node name="NischenSaeule204_1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=668583433]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.2, -202.15)
-mesh = SubResource("CylinderMesh_ewm72")
-
-[node name="NischenLicht210" type="OmniLight3D" parent="Schwefelwellen" unique_id=989597284]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 1.4000001, -210)
-light_color = Color(1, 0.82, 0.3, 1)
-light_energy = 2.6
-omni_range = 5.5
-
-[node name="SulfurBoulder209" type="Node3D" parent="Schwefelwellen" unique_id=2136836776]
-transform = Transform3D(-0.9311213, 0, -0.36470962, 0, 1, 0, 0.36470962, 0, -0.9311213, 5.6, 0.1, -208.98)
+[node name="Rueckwand" type="Node3D" parent="Schwefelwellen/Nischen/Bucht204" unique_id=1800017845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -3.45)
 script = ExtResource("5_ij4yv")
 
-[node name="Model" parent="Schwefelwellen/SulfurBoulder209" unique_id=631652112 instance=ExtResource("9_5f0mv")]
-transform = Transform3D(0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0)
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht204/Rueckwand" unique_id=11667585 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.4705098, 0, 0, 0, 1.375, 0, 0, 0, 1.0517478, 0, 0, 0)
 
-[node name="NischenStreifen210" type="MeshInstance3D" parent="Schwefelwellen" unique_id=1533332840]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0.03, -210)
-mesh = SubResource("BoxMesh_8pu03")
-
-[node name="NischenSaeule210_-1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=948110130]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 1.2, -211.85)
-mesh = SubResource("CylinderMesh_ywjod")
-
-[node name="NischenSaeule210_1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=1938975208]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 1.2, -208.15)
-mesh = SubResource("CylinderMesh_jf2hm")
-
-[node name="NischenLicht216" type="OmniLight3D" parent="Schwefelwellen" unique_id=376773971]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 1.4000001, -216)
-light_color = Color(1, 0.82, 0.3, 1)
-light_energy = 2.6
-omni_range = 5.5
-
-[node name="SulfurBoulder210" type="Node3D" parent="Schwefelwellen" unique_id=1714770950]
-transform = Transform3D(0.5027691, 0, -0.8644208, 0, 1, 0, 0.8644208, 0, 0.5027691, -5.6, 0.1, -214.98)
+[node name="Flanke-1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht204" unique_id=1435757248]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.4, -0.6, -1.95)
 script = ExtResource("5_ij4yv")
 
-[node name="Model" parent="Schwefelwellen/SulfurBoulder210" unique_id=727599735 instance=ExtResource("9_5f0mv")]
-transform = Transform3D(0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0)
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht204/Flanke-1" unique_id=1391005449 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
 
-[node name="NischenStreifen216" type="MeshInstance3D" parent="Schwefelwellen" unique_id=414699427]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.03, -216)
-mesh = SubResource("BoxMesh_nwk21")
-
-[node name="NischenSaeule216_-1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=23609908]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.2, -217.85)
-mesh = SubResource("CylinderMesh_vp7tw")
-
-[node name="NischenSaeule216_1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=1335722727]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.2, -214.15)
-mesh = SubResource("CylinderMesh_egotl")
-
-[node name="NischenLicht222" type="OmniLight3D" parent="Schwefelwellen" unique_id=1484443596]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 1.4000001, -222)
-light_color = Color(1, 0.82, 0.3, 1)
-light_energy = 2.6
-omni_range = 5.5
-
-[node name="SulfurBoulder211" type="Node3D" parent="Schwefelwellen" unique_id=2140843617]
-transform = Transform3D(0.73930067, 0, -0.6733754, 0, 1, 0, 0.6733754, 0, 0.73930067, 5.6, 0.1, -220.98)
+[node name="Flanke1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht204" unique_id=417495893]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4, -0.6, -1.95)
 script = ExtResource("5_ij4yv")
 
-[node name="Model" parent="Schwefelwellen/SulfurBoulder211" unique_id=877675904 instance=ExtResource("9_5f0mv")]
-transform = Transform3D(0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0)
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht204/Flanke1" unique_id=863708682 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
 
-[node name="NischenStreifen222" type="MeshInstance3D" parent="Schwefelwellen" unique_id=1579739552]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0.03, -222)
-mesh = SubResource("BoxMesh_txkgs")
-
-[node name="NischenSaeule222_-1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=2067199767]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 1.2, -223.85)
-mesh = SubResource("CylinderMesh_qcv2t")
-
-[node name="NischenSaeule222_1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=499741629]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 1.2, -220.15)
-mesh = SubResource("CylinderMesh_r3pvk")
-
-[node name="NischenLicht228" type="OmniLight3D" parent="Schwefelwellen" unique_id=755229818]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 1.4000001, -228)
-light_color = Color(1, 0.82, 0.3, 1)
-light_energy = 2.6
-omni_range = 5.5
-
-[node name="SulfurBoulder212" type="Node3D" parent="Schwefelwellen" unique_id=1365126440]
-transform = Transform3D(-0.5309178, 0, -0.8474233, 0, 1, 0, 0.8474233, 0, -0.5309178, -5.6, 0.1, -226.98)
+[node name="Ueberhang" type="Node3D" parent="Schwefelwellen/Nischen/Bucht204" unique_id=1085242269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -1.15)
 script = ExtResource("5_ij4yv")
 
-[node name="Model" parent="Schwefelwellen/SulfurBoulder212" unique_id=1730885965 instance=ExtResource("9_5f0mv")]
-transform = Transform3D(0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0)
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht204/Ueberhang" unique_id=82509679 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.2637193, 0, 0, 0, 0.8525799, 0, 0, 0, 2.0481405, 0, 0, 0)
 
-[node name="NischenStreifen228" type="MeshInstance3D" parent="Schwefelwellen" unique_id=1614565181]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.03, -228)
-mesh = SubResource("BoxMesh_faps6")
+[node name="Licht" type="OmniLight3D" parent="Schwefelwellen/Nischen/Bucht204" unique_id=1807053436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -1.3)
+light_color = Color(0.35, 0.85, 1, 1)
+light_energy = 1.25
+omni_range = 4.0
 
-[node name="NischenSaeule228_-1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=1273688254]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.2, -229.85)
-mesh = SubResource("CylinderMesh_5eq5r")
-
-[node name="NischenSaeule228_1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=861628440]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.2, -226.15)
-mesh = SubResource("CylinderMesh_lgkkn")
-
-[node name="NischenLicht234" type="OmniLight3D" parent="Schwefelwellen" unique_id=45944623]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 1.4000001, -234)
-light_color = Color(1, 0.82, 0.3, 1)
-light_energy = 2.6
-omni_range = 5.5
-
-[node name="SulfurBoulder213" type="Node3D" parent="Schwefelwellen" unique_id=1870445439]
-transform = Transform3D(0.82702833, 0, 0.56216025, 0, 1, 0, -0.56216025, 0, 0.82702833, 5.6, 0.1, -232.98)
+[node name="Gangfels-1_207" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1475370420]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, -0.8, -207.85)
 script = ExtResource("5_ij4yv")
 
-[node name="Model" parent="Schwefelwellen/SulfurBoulder213" unique_id=1126481426 instance=ExtResource("9_5f0mv")]
-transform = Transform3D(0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0)
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels-1_207" unique_id=1042060420 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.3770367, 0, 0, 0, 1.2178133, 0, 0, 0)
 
-[node name="NischenStreifen234" type="MeshInstance3D" parent="Schwefelwellen" unique_id=132428716]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0.03, -234)
-mesh = SubResource("BoxMesh_sujst")
-
-[node name="NischenSaeule234_-1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=22046276]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 1.2, -235.85)
-mesh = SubResource("CylinderMesh_4a60c")
-
-[node name="NischenSaeule234_1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=654500001]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 1.2, -232.15)
-mesh = SubResource("CylinderMesh_fn6l4")
-
-[node name="NischenLicht240" type="OmniLight3D" parent="Schwefelwellen" unique_id=437956826]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 1.4000001, -240)
-light_color = Color(1, 0.82, 0.3, 1)
-light_energy = 2.6
-omni_range = 5.5
-
-[node name="SulfurBoulder214" type="Node3D" parent="Schwefelwellen" unique_id=396105392]
-transform = Transform3D(0.30808458, 0, -0.951359, 0, 1, 0, 0.951359, 0, 0.30808458, -5.6, 0.1, -238.98)
+[node name="Gangfels-1_212" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=569394315]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, -0.8, -212.15)
 script = ExtResource("5_ij4yv")
 
-[node name="Model" parent="Schwefelwellen/SulfurBoulder214" unique_id=737020466 instance=ExtResource("9_5f0mv")]
-transform = Transform3D(0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0)
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels-1_212" unique_id=1696981599 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.5619657, 0, 0, 0, 1.2178133, 0, 0, 0)
 
-[node name="NischenStreifen240" type="MeshInstance3D" parent="Schwefelwellen" unique_id=577676767]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.03, -240)
-mesh = SubResource("BoxMesh_2dnqx")
+[node name="Bucht216" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1088170543]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.4, 0, -216)
 
-[node name="NischenSaeule240_-1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=213412457]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.2, -241.85)
-mesh = SubResource("CylinderMesh_w3qrk")
-
-[node name="NischenSaeule240_1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=339978955]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.2, -238.15)
-mesh = SubResource("CylinderMesh_ca4rj")
-
-[node name="NischenLicht246" type="OmniLight3D" parent="Schwefelwellen" unique_id=769901719]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 1.4000001, -246)
-light_color = Color(1, 0.82, 0.3, 1)
-light_energy = 2.6
-omni_range = 5.5
-
-[node name="SulfurBoulder215" type="Node3D" parent="Schwefelwellen" unique_id=813135011]
-transform = Transform3D(0.8209287, 0, 0.57103074, 0, 1, 0, -0.57103074, 0, 0.8209287, 5.6, 0.1, -244.98)
+[node name="Rueckwand" type="Node3D" parent="Schwefelwellen/Nischen/Bucht216" unique_id=465941083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -3.45)
 script = ExtResource("5_ij4yv")
 
-[node name="Model" parent="Schwefelwellen/SulfurBoulder215" unique_id=1976481081 instance=ExtResource("9_5f0mv")]
-transform = Transform3D(0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0)
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht216/Rueckwand" unique_id=1244843341 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.4705098, 0, 0, 0, 1.375, 0, 0, 0, 1.0517478, 0, 0, 0)
 
-[node name="NischenStreifen246" type="MeshInstance3D" parent="Schwefelwellen" unique_id=1260581456]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 0.03, -246)
-mesh = SubResource("BoxMesh_uojia")
-
-[node name="NischenSaeule246_-1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=1560076556]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 1.2, -247.85)
-mesh = SubResource("CylinderMesh_xt8jy")
-
-[node name="NischenSaeule246_1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=710764223]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 1.2, -244.15)
-mesh = SubResource("CylinderMesh_pa4ea")
-
-[node name="NischenLicht252" type="OmniLight3D" parent="Schwefelwellen" unique_id=709482247]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 1.4000001, -252)
-light_color = Color(1, 0.82, 0.3, 1)
-light_energy = 2.6
-omni_range = 5.5
-
-[node name="SulfurBoulder216" type="Node3D" parent="Schwefelwellen" unique_id=751885054]
-transform = Transform3D(0.5935017, 0, -0.80483276, 0, 1, 0, 0.80483276, 0, 0.5935017, -5.6, 0.1, -250.98)
+[node name="Flanke-1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht216" unique_id=1115579318]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.4, -0.6, -1.95)
 script = ExtResource("5_ij4yv")
 
-[node name="Model" parent="Schwefelwellen/SulfurBoulder216" unique_id=204483785 instance=ExtResource("9_5f0mv")]
-transform = Transform3D(0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0, 0.70000005, 0, 0, 0)
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht216/Flanke-1" unique_id=1645216684 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
 
-[node name="NischenStreifen252" type="MeshInstance3D" parent="Schwefelwellen" unique_id=1577761193]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.03, -252)
-mesh = SubResource("BoxMesh_wpcwg")
+[node name="Flanke1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht216" unique_id=491186188]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
 
-[node name="NischenSaeule252_-1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=438560631]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.2, -253.85)
-mesh = SubResource("CylinderMesh_vyhbd")
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht216/Flanke1" unique_id=322391043 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
 
-[node name="NischenSaeule252_1" type="MeshInstance3D" parent="Schwefelwellen" unique_id=533889342]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.65, 1.2, -250.15)
-mesh = SubResource("CylinderMesh_dc763")
+[node name="Ueberhang" type="Node3D" parent="Schwefelwellen/Nischen/Bucht216" unique_id=1451335947]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -1.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht216/Ueberhang" unique_id=394791547 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.2637193, 0, 0, 0, 0.8852519, 0, 0, 0, 2.0481405, 0, 0, 0)
+
+[node name="Licht" type="OmniLight3D" parent="Schwefelwellen/Nischen/Bucht216" unique_id=57776914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -1.3)
+light_color = Color(0.35, 0.85, 1, 1)
+light_energy = 1.25
+omni_range = 4.0
+
+[node name="Gangfels-1_219" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=693638345]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, -0.8, -219.85)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels-1_219" unique_id=118510738 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.4451809, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels-1_224" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1892217618]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, -0.8, -224.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels-1_224" unique_id=577493017 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.5487258, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Bucht228" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=285991003]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.4, 0, -228)
+
+[node name="Rueckwand" type="Node3D" parent="Schwefelwellen/Nischen/Bucht228" unique_id=1926543074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -3.45)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht228/Rueckwand" unique_id=1268908756 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.4705098, 0, 0, 0, 1.375, 0, 0, 0, 1.0517478, 0, 0, 0)
+
+[node name="Flanke-1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht228" unique_id=2094818207]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht228/Flanke-1" unique_id=2045093724 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Flanke1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht228" unique_id=121614467]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht228/Flanke1" unique_id=1116276632 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Ueberhang" type="Node3D" parent="Schwefelwellen/Nischen/Bucht228" unique_id=361176100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -1.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht228/Ueberhang" unique_id=2034617799 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.2637193, 0, 0, 0, 0.94595146, 0, 0, 0, 2.0481405, 0, 0, 0)
+
+[node name="Licht" type="OmniLight3D" parent="Schwefelwellen/Nischen/Bucht228" unique_id=1457144954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -1.3)
+light_color = Color(0.35, 0.85, 1, 1)
+light_energy = 1.25
+omni_range = 4.0
+
+[node name="Gangfels-1_231" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1371251012]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, -0.8, -231.85)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels-1_231" unique_id=556214517 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.5109264, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels-1_236" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=2132458213]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, -0.8, -236.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels-1_236" unique_id=1507022413 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.5007511, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Bucht240" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1656891979]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.4, 0, -240)
+
+[node name="Rueckwand" type="Node3D" parent="Schwefelwellen/Nischen/Bucht240" unique_id=231856687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -3.45)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht240/Rueckwand" unique_id=83747112 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.4705098, 0, 0, 0, 1.375, 0, 0, 0, 1.0517478, 0, 0, 0)
+
+[node name="Flanke-1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht240" unique_id=318760328]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht240/Flanke-1" unique_id=2122735212 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Flanke1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht240" unique_id=374534742]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht240/Flanke1" unique_id=1522658050 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Ueberhang" type="Node3D" parent="Schwefelwellen/Nischen/Bucht240" unique_id=760637491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -1.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht240/Ueberhang" unique_id=83913890 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.2637193, 0, 0, 0, 1.0157226, 0, 0, 0, 2.0481405, 0, 0, 0)
+
+[node name="Licht" type="OmniLight3D" parent="Schwefelwellen/Nischen/Bucht240" unique_id=281017800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -1.3)
+light_color = Color(0.35, 0.85, 1, 1)
+light_energy = 1.25
+omni_range = 4.0
+
+[node name="Gangfels-1_243" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1370420074]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, -0.8, -243.85)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels-1_243" unique_id=2135286819 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.5537415, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels-1_248" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1778975991]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, -0.8, -248.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels-1_248" unique_id=1159404549 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.4330235, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Bucht252" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1366335901]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.4, 0, -252)
+
+[node name="Rueckwand" type="Node3D" parent="Schwefelwellen/Nischen/Bucht252" unique_id=527214328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -3.45)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht252/Rueckwand" unique_id=2124330293 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.4705098, 0, 0, 0, 1.375, 0, 0, 0, 1.0517478, 0, 0, 0)
+
+[node name="Flanke-1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht252" unique_id=1332312219]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht252/Flanke-1" unique_id=867472723 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Flanke1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht252" unique_id=1322529601]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht252/Flanke1" unique_id=1234182564 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Ueberhang" type="Node3D" parent="Schwefelwellen/Nischen/Bucht252" unique_id=552587235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -1.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht252/Ueberhang" unique_id=374540832 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.2637193, 0, 0, 0, 1.0727766, 0, 0, 0, 2.0481405, 0, 0, 0)
+
+[node name="Licht" type="OmniLight3D" parent="Schwefelwellen/Nischen/Bucht252" unique_id=906831573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -1.3)
+light_color = Color(0.35, 0.85, 1, 1)
+light_energy = 1.25
+omni_range = 4.0
+
+[node name="Gangfels-1_256" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1944589605]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, -0.8, -256.35)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels-1_256" unique_id=1651508054 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.3441378, 0, 0, 0, 1.5565342, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels1_198" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1391585066]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -198.88333)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_198" unique_id=840696646 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.99182814, 0, 0, 0, 1.5401133, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels1_202" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1753534670]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -202.65)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_202" unique_id=1263983406 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.99182814, 0, 0, 0, 1.3125186, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels1_206" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=784464429]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -206.41667)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_206" unique_id=1580012273 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.99182814, 0, 0, 0, 1.5375865, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Bucht210" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=486466019]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.4, 0, -210)
+
+[node name="Rueckwand" type="Node3D" parent="Schwefelwellen/Nischen/Bucht210" unique_id=545199151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -3.45)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht210/Rueckwand" unique_id=585967819 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.4705098, 0, 0, 0, 1.375, 0, 0, 0, 1.0517478, 0, 0, 0)
+
+[node name="Flanke-1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht210" unique_id=1153594133]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht210/Flanke-1" unique_id=476477374 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Flanke1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht210" unique_id=1341511099]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht210/Flanke1" unique_id=383275755 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Ueberhang" type="Node3D" parent="Schwefelwellen/Nischen/Bucht210" unique_id=1193416681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -1.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht210/Ueberhang" unique_id=336276687 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.2637193, 0, 0, 0, 0.8645153, 0, 0, 0, 2.0481405, 0, 0, 0)
+
+[node name="Licht" type="OmniLight3D" parent="Schwefelwellen/Nischen/Bucht210" unique_id=1462513508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -1.3)
+light_color = Color(0.35, 0.85, 1, 1)
+light_energy = 1.25
+omni_range = 4.0
+
+[node name="Gangfels1_213" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=684188852]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -213.85)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_213" unique_id=1940719062 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.410014, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels1_218" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=59863297]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -218.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_218" unique_id=1848177835 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.5602342, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Bucht222" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=473772391]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.4, 0, -222)
+
+[node name="Rueckwand" type="Node3D" parent="Schwefelwellen/Nischen/Bucht222" unique_id=184026149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -3.45)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht222/Rueckwand" unique_id=225072572 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.4705098, 0, 0, 0, 1.375, 0, 0, 0, 1.0517478, 0, 0, 0)
+
+[node name="Flanke-1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht222" unique_id=842912045]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht222/Flanke-1" unique_id=1128029754 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Flanke1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht222" unique_id=1638502475]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht222/Flanke1" unique_id=967975529 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Ueberhang" type="Node3D" parent="Schwefelwellen/Nischen/Bucht222" unique_id=1438269476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -1.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht222/Ueberhang" unique_id=1009351347 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.2637193, 0, 0, 0, 0.9131377, 0, 0, 0, 2.0481405, 0, 0, 0)
+
+[node name="Licht" type="OmniLight3D" parent="Schwefelwellen/Nischen/Bucht222" unique_id=1831063344]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -1.3)
+light_color = Color(0.35, 0.85, 1, 1)
+light_energy = 1.25
+omni_range = 4.0
+
+[node name="Gangfels1_225" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1722582515]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -225.85)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_225" unique_id=2060710820 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.4797359, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels1_230" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=700628651]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -230.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_230" unique_id=902333948 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.5283573, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Bucht234" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=687902876]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.4, 0, -234)
+
+[node name="Rueckwand" type="Node3D" parent="Schwefelwellen/Nischen/Bucht234" unique_id=901982097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -3.45)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht234/Rueckwand" unique_id=933991178 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.4705098, 0, 0, 0, 1.375, 0, 0, 0, 1.0517478, 0, 0, 0)
+
+[node name="Flanke-1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht234" unique_id=166746407]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht234/Flanke-1" unique_id=324484340 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Flanke1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht234" unique_id=190551115]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht234/Flanke1" unique_id=1261774549 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Ueberhang" type="Node3D" parent="Schwefelwellen/Nischen/Bucht234" unique_id=1781177172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -1.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht234/Ueberhang" unique_id=1337465632 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.2637193, 0, 0, 0, 0.98107916, 0, 0, 0, 2.0481405, 0, 0, 0)
+
+[node name="Licht" type="OmniLight3D" parent="Schwefelwellen/Nischen/Bucht234" unique_id=870763348]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -1.3)
+light_color = Color(0.35, 0.85, 1, 1)
+light_energy = 1.25
+omni_range = 4.0
+
+[node name="Gangfels1_237" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1462630317]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -237.85)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_237" unique_id=873131560 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.5362679, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels1_242" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=652778033]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -242.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_242" unique_id=1456919081 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.1143706, 0, 0, 0, 1.4681064, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Bucht246" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=974339723]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.4, 0, -246)
+
+[node name="Rueckwand" type="Node3D" parent="Schwefelwellen/Nischen/Bucht246" unique_id=1894362829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8, -3.45)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht246/Rueckwand" unique_id=750175074 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.4705098, 0, 0, 0, 1.375, 0, 0, 0, 1.0517478, 0, 0, 0)
+
+[node name="Flanke-1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht246" unique_id=816907444]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht246/Flanke-1" unique_id=1648528098 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Flanke1" type="Node3D" parent="Schwefelwellen/Nischen/Bucht246" unique_id=976080087]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4, -0.6, -1.95)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht246/Flanke1" unique_id=1147639273 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.7812083, 0, 0, 0, 0.75, 0, 0, 0, 0.8303272, 0, 0, 0)
+
+[node name="Ueberhang" type="Node3D" parent="Schwefelwellen/Nischen/Bucht246" unique_id=1439972625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -1.15)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Bucht246/Ueberhang" unique_id=777277855 instance=ExtResource("6_x3un3")]
+transform = Transform3D(1.2637193, 0, 0, 0, 1.0471222, 0, 0, 0, 2.0481405, 0, 0, 0)
+
+[node name="Licht" type="OmniLight3D" parent="Schwefelwellen/Nischen/Bucht246" unique_id=693747812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, -1.3)
+light_color = Color(0.35, 0.85, 1, 1)
+light_energy = 1.25
+omni_range = 4.0
+
+[node name="Gangfels1_249" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=2002562176]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -249.58333)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_249" unique_id=160436264 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.99182814, 0, 0, 0, 1.560628, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels1_253" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=1754944784]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -253.35)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_253" unique_id=1202159719 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.99182814, 0, 0, 0, 1.3250417, 0, 0, 0, 1.2178133, 0, 0, 0)
+
+[node name="Gangfels1_257" type="Node3D" parent="Schwefelwellen/Nischen" unique_id=92531061]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4, -0.8, -257.11667)
+script = ExtResource("5_ij4yv")
+
+[node name="Model" parent="Schwefelwellen/Nischen/Gangfels1_257" unique_id=744482908 instance=ExtResource("6_x3un3")]
+transform = Transform3D(0.99182814, 0, 0, 0, 1.4967613, 0, 0, 0, 1.2178133, 0, 0, 0)
 
 [node name="Ende" type="Node3D" parent="." unique_id=595107113]
 
@@ -3968,6 +3557,7 @@ transform = Transform3D(1.6000001, 0, 0, 0, 1.6000001, 0, 0, 0, 1.6000001, 0, 0,
 
 [node name="MagicPortal" parent="." unique_id=858643824 instance=ExtResource("20_xrjqa")]
 transform = Transform3D(-1.2, 0, -1.04907336e-07, 0, 1.8, 0, 8.742278e-08, 0, -1, 0, 0, -286)
+rock_half_width = 7.7
 next_scene = "res://scenes/level_3_return.tscn"
 
 [node name="Giftnebel" type="Node3D" parent="." unique_id=598760992]
@@ -4029,16 +3619,16 @@ draw_pass_1 = SubResource("QuadMesh_fj2d6")
 
 [node name="GasNebel4" type="FogVolume" parent="Giftnebel" unique_id=1579694696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -228)
-size = Vector3(13, 4.6, 62)
+size = Vector3(7.8, 2.6, 62)
 material = SubResource("FogMaterial_5wycb")
 
 [node name="Schwaden4" type="GPUParticles3D" parent="Giftnebel" unique_id=365386664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -228)
 cast_shadow = 0
-amount = 132
+amount = 72
 lifetime = 9.0
 preprocess = 9.0
-visibility_aabb = AABB(-10, -2.7, -34, 20, 9.4, 68)
+visibility_aabb = AABB(-7.4, -2.7, -34, 14.8, 9.4, 68)
 process_material = SubResource("ParticleProcessMaterial_ct2gl")
 draw_pass_1 = SubResource("QuadMesh_l8ke2")
 
@@ -4649,10 +4239,10 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.5, 1, -150)
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4.5, 1, -172)
 
 [node name="Muenze8" parent="Muenzen" unique_id=1471328531 instance=ExtResource("22_e6xb0")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5, 1, -207)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5, 1, -204)
 
 [node name="Muenze9" parent="Muenzen" unique_id=1367749615 instance=ExtResource("22_e6xb0")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5, 1, -240)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5, 1, -246)
 
 [node name="Muenze10" parent="Muenzen" unique_id=971669032 instance=ExtResource("22_e6xb0")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1, -278)
@@ -4688,6 +4278,9 @@ transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 1.6, 0, 0)
 
 [node name="ActiveLight" parent="Checkpoints/Checkpoint_klamm_wellen" index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.6, 0)
+
+[node name="Landschaft" type="Node3D" parent="."]
+script = ExtResource("act1_detail")
 
 [editable path="Checkpoints/Checkpoint_klamm_see"]
 [editable path="Checkpoints/Checkpoint_klamm_steinschlag"]

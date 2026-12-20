@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/act1/village.gd" id="act1_detail"]
 [ext_resource type="Script" path="res://scripts/peaceful_village.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://assets/village/longhouse.glb" id="3"]
@@ -212,6 +213,7 @@ scale = Vector3(1.04, 0.94, 1.04)
 position = Vector3(-10, 0, -10)
 rotation_degrees = Vector3(0, 180, 0)
 scale = Vector3(1.2, 1.8, 1)
+rock_half_width = 3.2
 next_scene = "res://scenes/sulfur_gorge.tscn"
 required_flag = "village_mask"
 locked_hint = "Ohne die Maske des Häuptlings kommst du hier nicht weiter."
@@ -297,3 +299,6 @@ rotation_degrees = Vector3(0, 0, 0)
 [node name="Form" type="CollisionShape3D" parent="Zielwand"]
 position = Vector3(0, 2.5, 0)
 shape = SubResource("Range")
+
+[node name="Landschaft" type="Node3D" parent="."]
+script = ExtResource("act1_detail")

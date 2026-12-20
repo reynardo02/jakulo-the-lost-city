@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://sc13ykv5fhnb"]
 
+[ext_resource type="Script" path="res://scripts/act1/jungle.gd" id="act1_detail"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://assets/terrain/Meshy_AI_Sapphire_Water_Block_1025143846_texture.glb" id="3_water"]
 [ext_resource type="PackedScene" path="res://scenes/animals/crocodile_stepping_stone.tscn" id="4_croc"]
@@ -3207,9 +3208,9 @@ work_offset = Vector3(1, 0, 1)
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 
 [node name="BewohnerAlltag1" type="Node3D" parent="Umgebung/Dorf" unique_id=597855697]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -202)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0, -215)
 script = ExtResource("polish_routine")
-work_offset = Vector3(1, 0, 1)
+work_offset = Vector3(0.3, 0, -2)
 
 [node name="Model" parent="Umgebung/Dorf/BewohnerAlltag1" unique_id=1101478137 instance=ExtResource("polish_villager")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
@@ -5197,6 +5198,9 @@ note_id = "letter_village"
 
 [node name="EdgeFog" parent="." unique_id=1803768044 instance=ExtResource("edge_fog")]
 material_override = SubResource("ShaderMaterial_edgefog")
+
+[node name="Landschaft" type="Node3D" parent="."]
+script = ExtResource("act1_detail")
 
 [editable path="Affenschlucht/TrockenerAst1/Model/Ast"]
 [editable path="Affenschlucht/TrockenerAst2/Model/Ast"]

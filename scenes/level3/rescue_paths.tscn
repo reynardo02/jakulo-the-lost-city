@@ -1058,6 +1058,7 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -54, 1, -152.4)
 
 [node name="MagicPortal" parent="GeheimerPfad" unique_id=1643500232 instance=ExtResource("18_dm7ha")]
 transform = Transform3D(1.2, 0, 0, 0, 1.8, 0, 0, 0, 1, -64, 0, -145)
+rock_half_width = 3.2
 next_scene = "res://scenes/forgotten_temple.tscn"
 required_flag = "l3_secret_open"
 locked_hint = "Hier geht es nicht weiter – noch nicht."

@@ -69,6 +69,7 @@ var is_defeated := false
 
 var _player: Node3D
 var _timer := 0.0
+var _called := false
 var _drawing := false
 var _draw_left := 0.0
 var _arrows: Array[Dictionary] = []
@@ -230,6 +231,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var sees := _sees_player()
 	if sees:
+		if not _called:
+			_called = true
+			_warn_neighbours()
 		_face_player(delta)
 		if not _hint_shown:
 			_hint_shown = true
@@ -265,6 +269,28 @@ func _physics_process(delta: float) -> void:
 
 ## Spieler sehr nah: langsam rückwärts weg von ihm, solange hinter dem Schützen Boden ist und
 ## keine Wand im Weg. Währenddessen spannt er nicht. true, solange er zurückweicht.
+func _warn_neighbours() -> void:
+	for ally in get_parent().get_children():
+		if ally == self or ally.get_script()!=get_script() or ally.is_defeated:
+			continue
+		if global_position.distance_to(ally.global_position)>16:
+			continue
+		# Auf den Ruf drehen, schießen darf der Nachbar nur bei eigener Sicht.
+		ally._player = _player
+		ally._face_player(0.35)
+		var callout := Label3D.new()
+		callout.text = "Da ist er!"
+		callout.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		callout.position.y = 2.45
+		callout.font_size = 44
+		add_child(callout)
+		var fade := callout.create_tween()
+		fade.tween_interval(1.0)
+		fade.tween_property(callout,"modulate:a",0.0,0.35)
+		fade.tween_callback(callout.queue_free)
+		break
+
+
 func _retreat(delta: float) -> bool:
 	var flat := global_position - _player.global_position
 	flat.y = 0.0

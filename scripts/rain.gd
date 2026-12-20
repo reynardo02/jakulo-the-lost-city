@@ -28,6 +28,7 @@ var _player: AudioStreamPlayer
 
 func _ready() -> void:
 	emitting = true
+	amount_ratio = 0.58
 	preprocess = 1.0
 	_light = get_node_or_null(flash_light) as DirectionalLight3D
 	if _light:

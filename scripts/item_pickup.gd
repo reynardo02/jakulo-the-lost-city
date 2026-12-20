@@ -16,6 +16,8 @@ func _ready() -> void:
 	if (once and GameState.has_item(item_id)) or (pickup_flag != "" and GameState.has_flag(pickup_flag)):
 		queue_free()
 		return
+	if item_id == "jewel":
+		$Model.scale *= 0.8
 	body_entered.connect(_on_body_entered)
 	GameState.flag_set.connect(_on_flag_set)
 	_update_available()

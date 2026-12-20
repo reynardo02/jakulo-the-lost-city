@@ -4,6 +4,7 @@
 [ext_resource type="Shader" path="res://assets/ruins/materials/portal_void.gdshader" id="2_void"]
 
 [ext_resource type="Script" path="res://scripts/magic_portal.gd" id="3_script"]
+[ext_resource type="PackedScene" path="res://assets/ruins/portal_crag.glb" id="4_crag"]
 
 [sub_resource type="ShaderMaterial" id="Mat_Void"]
 shader = ExtResource("2_void")
@@ -21,9 +22,6 @@ size = Vector3(0.89, 3.47, 1.01)
 [sub_resource type="BoxShape3D" id="Shape_Lintel"]
 size = Vector3(4.04, 1.13, 1.26)
 
-[sub_resource type="BoxShape3D" id="Shape_Threshold"]
-size = Vector3(2.05, 0.31, 1.01)
-
 [sub_resource type="BoxShape3D" id="Shape_Barrier"]
 size = Vector3(2.05, 3.16, 0.1)
 
@@ -34,10 +32,13 @@ size = Vector3(2.05, 3.16, 0.4)
 script = ExtResource("3_script")
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
-transform = Transform3D(4.83, 0, 0, 0, 4.83, 0, 0, 0, 4.83, 0, 2.3, 0)
+transform = Transform3D(4.83, 0, 0, 0, 4.83, 0, 0, 0, 4.83, 0, 1.99, 0)
+
+[node name="Felsbogen" parent="." instance=ExtResource("4_crag")]
+position = Vector3(0, -0.31, 0)
 
 [node name="Void" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005, 1.89, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005, 1.58, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_Void")
 
@@ -48,6 +49,7 @@ light_energy = 0.8
 omni_range = 4.5
 
 [node name="Collision" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.31, 0)
 
 [node name="PillarLeft" type="CollisionShape3D" parent="Collision"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.471, 1.735, 0)
@@ -61,17 +63,15 @@ shape = SubResource("Shape_PillarRight")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.035, 0)
 shape = SubResource("Shape_Lintel")
 
-[node name="Threshold" type="CollisionShape3D" parent="Collision"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005, 0.155, 0)
-shape = SubResource("Shape_Threshold")
-
 [node name="Barrier" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.31, 0)
 
 [node name="Shape" type="CollisionShape3D" parent="Barrier"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.005, 1.89, 0)
 shape = SubResource("Shape_Barrier")
 
 [node name="PortalArea" type="Area3D" parent="."]
+position = Vector3(0, -0.31, 0)
 collision_layer = 0
 collision_mask = 2
 

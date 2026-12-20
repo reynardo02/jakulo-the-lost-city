@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/act1/playable_jaguar.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/animals/jaguar.glb" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+radius = 0.39
+height = 1.05
+
+[node name="Jaguar" type="CharacterBody3D"]
+script = ExtResource("1")
+floor_snap_length = 0.2
+
+[node name="Model" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0.735, 0)
+rotation = Vector3(0, 3.141593, 0)
+scale = Vector3(1.4, 1.4, 1.4)
+
+[node name="Body" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.525, 0)
+shape = SubResource("Body")
