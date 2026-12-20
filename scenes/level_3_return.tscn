@@ -14,6 +14,9 @@ shader_parameter/mask = ExtResource("edge_fog_mask")
 shader_parameter/mask_rect = Vector4(-187.6, -284.2, 365.2, 413.9)
 shader_parameter/fog_color = Color(0.66, 0.76, 0.8, 1)
 shader_parameter/fog_height = 14.0
+shader_parameter/far_start = 45.0
+shader_parameter/far_end = 0.0
+shader_parameter/near_clear = 12.0
 
 [node name="level3" instance=ExtResource("1_base")]
 

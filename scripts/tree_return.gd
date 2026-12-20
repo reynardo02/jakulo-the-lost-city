@@ -70,10 +70,8 @@ func _sunny(level: Node) -> void:
 			sky.sun_angle_max = 40.0
 			env.sky.sky_material = sky
 		env.ambient_light_energy = 1.0
-		env.fog_light_color = Color(0.72, 0.82, 0.86)
-		env.fog_density = 0.3
-		env.fog_depth_begin = 30.0
-		env.fog_depth_end = 160.0
+		# Kein Dunst im Level: Nebel gibt es nur noch am Rand (EdgeFog).
+		env.fog_enabled = false
 		env.adjustment_saturation = 1.0
 		env.adjustment_brightness = 1.05
 		world.environment = env
