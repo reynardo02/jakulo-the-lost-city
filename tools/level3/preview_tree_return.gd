@@ -133,6 +133,11 @@ func _run() -> void:
 		await physics_frame
 	await _shot("04_bewusstlos.png", a1.global_position + Vector3(0.5, 3.2, 2.5), a1.global_position + Vector3(0, 0.2, 0), 50.0)
 
+	# Randnebel: Blick von der Krone und vom Sumpf nach außen
+	player.global_position = Vector3(0, -30, 0)
+	await _shot("08_randnebel_krone.png", Vector3(1.0, 19.5, -125.0), Vector3(30.0, 8.0, -95.0), 70.0, 8)
+	await _shot("09_randnebel_sumpf.png", Vector3(0.0, 2.0, -60.0), Vector3(-40.0, 2.0, -40.0), 70.0, 8)
+
 	# 3) Schützen oben im Baum (vom Baumfuß aus)
 	player.global_position = Vector3(0, -30, 0)
 	player.set_physics_process(false)

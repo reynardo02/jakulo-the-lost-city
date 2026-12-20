@@ -3,6 +3,7 @@ extends Node
 ## in scenes/level_3_return.tscn, einer geerbten Szene von level_3.tscn: Die Karte ist dieselbe,
 ## nur sind die Affen weg. Stattdessen lauern feindliche Dorfbewohner mit Pfeil und Bogen
 ## (scripts/tree_archer.gd, Kinder von "Bogenschuetzen"), unten im Sumpf und oben im Baum.
+## Das Wespennest ist weg, die Schlinge hat der Spieler schon (vom ersten Besuch).
 ## Pfeile blockt man mit dem Schild, die Schützen schaltet ein Tritt aus.
 ##
 ## Anders als beim ersten Besuch scheint die Sonne (_sunny: hellerer Himmel, warmes Licht, kaum
@@ -17,10 +18,19 @@ const MONKEY_NODES := [
 	"Teil1_Sumpf/HinweisBande",
 	"Teil1_Sumpf/Notiz_monkey",
 	"Teil2_Baum/AffeAufAst",
+	# Pauls Wunsch: bei der Rückkehr kein Wespennest mehr im Baum
+	"Teil2_Baum/Wespennest",
+	"Teil2_Baum/NestAst",
+	# Die Schlinge hat der Spieler schon vom ersten Besuch: sie liegt nicht noch einmal da.
+	"Teil2_Baum/Schlinge",
+	"Teil2_Baum/Notiz_sling",
 ]
-## Das Wespennest vertreibt jetzt den Bogenschützen auf dem Ast statt der Affen.
-const NEST := "Teil2_Baum/Wespennest"
-const NEST_ARCHER := "AstSchuetze"
+const SLING := "sling"
+## Ohne Wespennest bleiben zwei Schlingen-Ziele: Seil und Zielscheibe.
+const HINTS := {
+	"Teil2_Baum/HinweisSeil": "Ziel 1 von 2: der rote Knoten am Seil.\n%s halten, zielen, loslassen.",
+	"Teil2_Baum/HinweisScheibe": "Ziel 2 von 2: die Zielscheibe am Stamm.\n%s halten, zielen, loslassen.",
+}
 const WATER := "Wasser"
 
 @onready var archers: Node3D = $Bogenschuetzen
@@ -34,11 +44,12 @@ func _ready() -> void:
 	for archer in archers.get_children():
 		if water and archer.get("water") != null:
 			archer.set("water", archer.get_path_to(water))
-	var nest := level.get_node_or_null(NEST)
-	var target := archers.get_node_or_null(NEST_ARCHER)
-	if nest and target:
-		nest.set("scares", nest.get_path_to(target))
-		nest.set("message", "Die Wespen jagen den Bogenschützen vom Ast!")
+	if not GameState.has_item(SLING):
+		GameState.add_item(SLING)
+	for path in HINTS:
+		var hint := level.get_node_or_null(path)
+		if hint:
+			hint.set("hint", HINTS[path])
 	if GameState.checkpoint_id == "":
 		GameState.flash_message.call_deferred(
 			"Zurück am großen Baum.\nDie feindlichen Dorfleute lauern jetzt mit Pfeil und Bogen!", 4.0)

@@ -3,6 +3,17 @@
 [ext_resource type="PackedScene" path="res://scenes/level_3.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/tree_return.gd" id="2_return"]
 [ext_resource type="Script" path="res://scripts/tree_archer.gd" id="3_archer"]
+[ext_resource type="PackedScene" path="res://scenes/props/edge_fog.tscn" id="edge_fog"]
+[ext_resource type="Texture2D" path="res://assets/environment/edge_fog_masks/level_3_return.png" id="edge_fog_mask"]
+[ext_resource type="Shader" path="res://assets/environment/edge_fog.gdshader" id="edge_fog_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_edgefog"]
+render_priority = 127
+shader = ExtResource("edge_fog_shader")
+shader_parameter/mask = ExtResource("edge_fog_mask")
+shader_parameter/mask_rect = Vector4(-187.6, -284.2, 365.2, 413.9)
+shader_parameter/fog_color = Color(0.66, 0.76, 0.8, 1)
+shader_parameter/fog_height = 14.0
 
 [node name="level3" instance=ExtResource("1_base")]
 
@@ -56,3 +67,6 @@ start_delay = 0.8
 transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 1.4, 18.0, -127.6)
 script = ExtResource("3_archer")
 start_delay = 0.2
+
+[node name="EdgeFog" parent="." instance=ExtResource("edge_fog")]
+material_override = SubResource("ShaderMaterial_edgefog")

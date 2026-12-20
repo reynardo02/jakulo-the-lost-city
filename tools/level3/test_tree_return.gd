@@ -97,6 +97,16 @@ func _run() -> void:
 		"Meshy-Animationen Schießen und Umfallen geladen")
 	check(archers[0].find_child("Bogen", true, false) != null, "Bogen hängt an der Hand")
 
+	# Schlinge schon im Gepäck, kein Wespennest, Randnebel
+	check(state.has_item("sling"), "Spieler hat die Schlinge schon")
+	check(level.get_node_or_null("Teil2_Baum/Schlinge") == null, "Schlinge liegt nicht noch einmal im Baum")
+	check(level.get_node_or_null("Teil2_Baum/Wespennest") == null and level.get_node_or_null("Teil2_Baum/NestAst") == null,
+		"Kein Wespennest im Baum")
+	check(String(level.get_node("Teil2_Baum/HinweisScheibe").get("hint")).begins_with("Ziel 2 von 2"), "Hinweise zählen 2 Ziele")
+	var fog := level.get_node_or_null("EdgeFog") as GeometryInstance3D
+	check(fog != null and fog.material_override != null and (fog.material_override as ShaderMaterial).get_shader_parameter("mask") != null,
+		"Randnebel mit Maske ist da")
+
 	# Sonne statt Regen, keine Flut
 	check(not level.get_node("Regen").call("is_raining"), "Bei der Rückkehr regnet es nicht")
 	check((level.get_node("DirectionalLight3D") as DirectionalLight3D).light_energy > 1.0, "Die Sonne scheint (Licht %.2f)" % (level.get_node("DirectionalLight3D") as DirectionalLight3D).light_energy)
@@ -175,8 +185,8 @@ func _run() -> void:
 	to_archer.y = 0.0
 	_place(a1.global_position - to_archer.normalized() * 1.6 + Vector3.UP * 0.2, a1.global_position)
 	await frames(40)   # landen
-	var kick := player.get_node("Tritt")
-	check(kick.call("start_kick"), "Tritt startet")
+	var kick0 := player.get_node("Tritt")
+	check(kick0.call("start_kick"), "Tritt startet")
 	await frames(90)
 	check(a1.get("is_defeated"), "Tritt besiegt den Bogenschützen")
 	check(state.has_flag(a1.call("defeated_flag")), "Besiegt-Flag gesetzt")
@@ -185,13 +195,16 @@ func _run() -> void:
 	await frames(200)
 	check(state.lives == lives_now, "Besiegter Schütze schießt nicht mehr")
 
-	# Wespennest vertreibt den Schützen auf dem Ast; er stürzt in die Tiefe
+	# Tritt auf dem Affenast: Der Schütze stürzt in die Tiefe
 	var ast := _archer(level, "AstSchuetze")
-	_only(level, ast)
-	_place(Vector3(0, 0.2, -110), ast.global_position)
-	level.get_node("Teil2_Baum/Wespennest").call("sling_hit")
+	_only(level, null)
+	var kick := player.get_node("Tritt")
+	_place(Vector3(-1.36, 7.6, -127.36), ast.global_position)   # auf dem Affenast, 1,6 m vor ihm
+	await frames(40)
+	ast.set_physics_process(true)
+	check(kick.call("start_kick"), "Tritt auf dem Ast startet")
 	await frames(150)
-	check(ast.get("is_defeated"), "Wespen vertreiben den Schützen vom Ast")
+	check(ast.get("is_defeated"), "Tritt schaltet den Schützen auf dem Ast aus")
 	check(ast.global_position.y < 6.9 or not ast.visible, "Er ist vom Ast gestürzt (y %.1f)" % ast.global_position.y)
 	var blocker_free := true
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(-2.5, 8.2, -126.5), Vector3(-2.5, 8.2, -130.5), 1))
