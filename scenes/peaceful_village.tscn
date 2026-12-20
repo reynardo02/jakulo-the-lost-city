@@ -211,7 +211,7 @@ scale = Vector3(1.04, 0.94, 1.04)
 position = Vector3(-10, 0, -10)
 rotation_degrees = Vector3(0, 180, 0)
 scale = Vector3(1.2, 1.8, 1)
-next_scene = "res://scenes/level_4.tscn"
+next_scene = "res://scenes/sulfur_gorge.tscn"
 required_flag = "village_mask"
 locked_hint = "Der Geheimweg ist voller Gas. Frag den Häuptling nach einer Maske."
 

@@ -63,6 +63,12 @@ const LEVELS: Array[Dictionary] = [
 		"description": "Im Schutz der Palmen wartet die Prinzessin. Ihr Vater kennt den Geheimweg. Am Schießstand kannst du Münzen gewinnen.",
 	},
 	{
+		"id": "sulfur_gorge",
+		"name": "Die Schwefelklamm",
+		"scene": "res://scenes/sulfur_gorge.tscn",
+		"description": "Eine Vulkanschlucht voller Schwefelgas: Geysire, kochende Säure, Steinschlag und heiße Rauchwellen. Die Gasmaske des Häuptlings hilft nur gegen das Gas.",
+	},
+	{
 		"id": "level_4",
 		"name": "Die Höhlen",
 		"scene": "res://scenes/level_4.tscn",
@@ -172,6 +178,14 @@ const NOTES := {
 	"gas_path": {
 		"title": "Der Gaspfad",
 		"text": "Hinter der rechten Felswand am großen Baum hängt grünes Gas zwischen den Felsen. Schon ein Atemzug brennt in der Lunge. Ohne Gasmaske komme ich da nicht hinein.",
+	},
+	"sulfur_gorge": {
+		"title": "Die Schwefelklamm",
+		"text": "Hinter dem Dorf öffnet sich eine Schlucht aus gelbem Fels. Das Gas brennt in den Augen, aber mit der Maske vor dem Gesicht atme ich ruhig. Gegen heißen Dampf, Säure und fallende Steine hilft sie nicht. Hier zählt der richtige Moment.",
+	},
+	"stone_jaguar": {
+		"title": "Der Steinjaguar",
+		"text": "Am Ende der Klamm steht eine Tafel mit einem Jaguar aus Stein, durchzogen von Adern aus Gold. Die Zeichen erzählen: Er schläft unter der großen Pyramide und erwacht, sobald ein Fremder das goldene Auge berührt. Kein Schlag dringt durch seinen Panzer, nur dort, wo das Gold durch den Stein scheint. Und er springt höher als jede Mauer der Stadt.",
 	},
 	"driftwood": {
 		"title": "Treibholz",
@@ -653,7 +667,7 @@ func use_item(id: String, amount: int = 1) -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "shaman_hint"]
+	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "shaman_hint", "stone_jaguar"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.

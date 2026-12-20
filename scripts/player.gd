@@ -130,6 +130,10 @@ func _ready() -> void:
 	_shield = preload("res://scripts/shield_block.gd").new()
 	_shield.name = "Schild"
 	add_child(_shield)
+	# Gasmaske des Häuptlings: im Giftgas mit der linken Hand vors Gesicht halten
+	var mask := preload("res://scripts/gas_mask_hand.gd").new()
+	mask.name = "Gasmaske"
+	add_child(mask)
 	
 func _unhandled_input(event: InputEvent) -> void:	
 	if event is InputEventMouseMotion:

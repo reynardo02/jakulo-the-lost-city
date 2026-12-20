@@ -156,7 +156,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	counter.text = ""
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if actor == $Chief:
-		dialog.ask("Der Häuptling", "Als die Lost City im Dschungel versank, blieb ein Wächter zurück. Man sagt, der Steinjaguar erwacht, wenn jemand die Stadt betritt. Nimm diese Maske. Sie filtert das Gas auf dem Geheimweg hinter dem Laden.", "Danke!", "Bis bald")
+		dialog.ask("Der Häuptling", "Als die Lost City im Dschungel versank, blieb ein Wächter zurück. Man sagt, der Steinjaguar erwacht, wenn jemand die Stadt betritt. Nimm diese Maske. Halte sie dir vors Gesicht, dann filtert sie das Gas in der Schwefelklamm hinter dem Laden.", "Danke!", "Bis bald")
 		if not GameState.has_item(GameState.GAS_MASK_ITEM):
 			GameState.grant_purchase(GameState.GAS_MASK_ITEM)
 		GameState.set_flag("village_mask")
