@@ -5180,7 +5180,7 @@ omni_range = 2.5
 
 [node name="MagicPortal" parent="Abschluss" unique_id=1274974655 instance=ExtResource("54_r6nv5")]
 transform = Transform3D(-1.2, 0, -8.742278e-08, 0, 1.8, 0, 1.04907336e-07, 0, -1, 0, 0, -134)
-next_scene = "res://scenes/level_4.tscn"
+next_scene = "res://scenes/forgotten_temple.tscn"
 required_flag = "l3_flood_stopped"
 locked_hint = "Hier geht es nicht weiter – noch nicht."
 

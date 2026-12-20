@@ -57,6 +57,12 @@ const LEVELS: Array[Dictionary] = [
 		"description": "Ein Tempelhof mit einer wachsamen Gorillamutter, schwebende Steine um eine riesige Statue und eine Ebene voller Jaguare.",
 	},
 	{
+		"id": "peaceful_village",
+		"name": "Das friedliche Dorf",
+		"scene": "res://scenes/peaceful_village.tscn",
+		"description": "Im Schutz der Palmen wartet die Prinzessin. Ihr Vater kennt den Geheimweg. Am Schießstand kannst du Münzen gewinnen.",
+	},
+	{
 		"id": "level_4",
 		"name": "Die Höhlen",
 		"scene": "res://scenes/level_4.tscn",

@@ -1,5 +1,39 @@
 # Meshy-Assets
 
+## 20.12.2026 · Friedliches Dorf · Meshy T2.5 Smart Topology · 75 Credits
+
+Zielbudget für den Häuptling 12.500 Dreiecke, für die Gebäude je 10.000. GLB mit Standardtextur, Ursprung am Boden. Spiellogik und Kollisionsformen liegen in Godot.
+
+### `assets/village/chief.glb`
+
+- Vorschau `01a290d2-0c4a-769b-bd26-54ed388920db` (5 Credits), Refine `01a290d3-3793-7553-8280-7412dd0221be` (10 Credits).
+- Modellprompt — Friendly elderly chief of a peaceful rainforest settlement, original stylized adventure game NPC. Full body standing relaxed, strong stocky proportions, warm smiling face, broad nose, swept back silver hair and short braided beard, distinctive fan crown of five broad tropical leaves, round carved sun medallion, layered woven shoulder mantle, belted tunic, sandals, thick wrist cuffs. Readable silhouette, hands relaxed at sides, no weapons, no base.
+- Texturprompt — Stylized hand painted adventure game, warm brown skin, silver hair and beard, deep teal woven cloth with ochre geometric embroidered borders, golden sun medallion and cuffs, green leaves tipped with scarlet, brown leather sandals.
+
+### `assets/village/longhouse.glb`
+
+- Vorschau `01a290d7-d81d-72ab-8144-4fef7eaf8ee8` (5 Credits), Refine `01a290d8-df80-7351-b811-9ead2f521426` (10 Credits).
+- Modellprompt — Large rectangular two storey tropical village longhouse. Tall steep pitched layered palm thatch roof, carved timber ridge ends, woven bamboo walls, shaded balcony with timber railing, central open front door at ground level, wide porch with two steps, shuttered windows. Width 7m height 6m depth 5m. Standalone stylized adventure game asset, handmade organic construction, front facing, no people, no landscape or base, no text.
+- Texturprompt — Stylized hand painted tropical adventure game. Golden palm thatch, honey bamboo panels, dark timber, teal balcony rails and red clay trim.
+
+### `assets/village/sun_house.glb`
+
+- Vorschau `01a290d7-e287-7512-ab9b-00ba0ad5768a` (5 Credits), Refine `01a290d8-f78e-77d4-b4b5-22365153db6c` (10 Credits).
+- Modellprompt — Grand circular rainforest village council house with massive high conical layered thatch roof, carved sun emblem over a tall open front doorway, broad sweeping eaves, thick carved columns, woven reed walls, low stone footing, two shallow front steps. Width 8m height 7m. Standalone stylized adventure game asset, handmade organic construction, front facing, no people, no landscape or base, no text.
+- Texturprompt — Stylized hand painted tropical adventure game. Layered golden thatched roofs with ochre woven trim, dark hardwood posts, bright gilded sun emblem and teal painted details.
+
+### `assets/village/herbal_shop.glb`
+
+- Vorschau `01a290d7-ed84-76e9-aa0c-d278c57bdc19` (5 Credits), Refine `01a290d9-0a56-7382-a2f1-a170fb5ea8d5` (10 Credits).
+- Modellprompt — Small inviting rainforest herbalist shop, open front tropical bamboo market stall, sloped palm leaf canopy, two carved wooden posts, long low sales counter with clay potion bottles and herb baskets, bunches of herbs hanging at sides, open center window, wooden back shelves. Width 4m height 3m depth 2m. Standalone stylized adventure game asset, handmade organic construction, front facing, no people, no landscape or base, no text.
+- Texturprompt — Stylized hand painted tropical adventure game. Bamboo, deep green palm leaves, turquoise and amber potion bottles, clay pots, lush herbs, teal awning trim.
+
+### `assets/village/sling_range.glb`
+
+- Vorschau `01a290d7-f7d6-702f-b236-b31e80bf8e9a` (5 Credits), Refine `01a290d9-1bec-72b8-a458-f5d5043d8741` (10 Credits).
+- Modellprompt — Tropical village slingshot shooting gallery target backstop, a very wide rustic timber wall of vertical bamboo poles lashed together, angled braces at rear, slim overhanging palm thatch roof along top edge, festive triangular pennants across top. Broad flat empty front surface for mounting game targets. Width 12m height 5m depth 1.5m. No targets. Standalone stylized adventure game asset, handmade organic construction, front facing, no people, no landscape or base, no text.
+- Texturprompt — Stylized hand painted tropical adventure game. Golden straw roof, aged brown bamboo poles, colorful scarlet and golden pennants, red rope lashings.
+
 ## 14.12.2026 · Meshy T2.5 · 40 Credits
 
 Aufbereitung in `tools/blender/scout_props.py`. Wasser und Kollision sind Teil der Brunnenszene.

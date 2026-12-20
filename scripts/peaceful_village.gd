@@ -1,0 +1,216 @@
+extends Node3D
+
+const TARGET := preload("res://scripts/village_target.gd")
+const CHOICE := preload("res://scripts/choice_dialog.gd")
+const TREE := preload("res://assets/nature/tree_large.glb")
+const PALM := preload("res://assets/nature/palm.glb")
+const BUSH := preload("res://assets/nature/jungle/jungle_bush_dense.glb")
+const FERN := preload("res://assets/nature/fern_large.glb")
+const FLOWER := preload("res://assets/nature/jungle/heliconia.glb")
+const ROCK := preload("res://assets/nature/rock_moss.glb")
+const ROUND_TIME := 30.0
+const TARGET_COUNT := 5
+
+var rng := RandomNumberGenerator.new()
+var dialog := CHOICE.new()
+var nearby: Node3D
+var targets: Array[Node3D] = []
+var round_number := 0
+var remaining := 0.0
+var hits := 0
+var counter := Label.new()
+var stand_label: Label3D
+var result_time := 0.0
+@onready var player: Node3D = $Player
+@onready var stand: Node3D = $Schiesstand
+
+
+func _ready() -> void:
+	add_child(dialog)
+	var hud := CanvasLayer.new()
+	add_child(hud)
+	hud.add_child(counter)
+	counter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	counter.offset_top = -95
+	counter.offset_bottom = -45
+	counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	counter.add_theme_font_size_override("font_size", 25)
+	counter.add_theme_constant_override("outline_size", 7)
+	rng.seed = 1812
+	_plant_jungle()
+	_label($Chief, "Häuptling", 3.65)
+	_label($Prinzessin, "Prinzessin")
+	_label($Schamane, "Tränke & Geschichten", 3.65)
+	stand_label = _label(stand, "Schleuder-Zielschießen")
+	_label($Geheimweg, "Geheimweg", 3.4)
+	if GameState.has_item(GameState.GAS_MASK_ITEM):
+		GameState.set_flag("village_mask")
+	for actor in [$Chief, $Prinzessin, $Schamane, $Schiesstand/Spielleiter]:
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = 0.35
+		capsule.height = 1.8
+		shape.shape = capsule
+		body.position = actor.global_position + Vector3.UP * 0.9
+		body.add_child(shape)
+		add_child(body)
+	for actor in [$Prinzessin, $Schiesstand/Spielleiter]:
+		for animator in actor.find_children("*", "AnimationPlayer", true, false):
+			for clip in animator.get_animation_list():
+				if "idle" in String(clip).to_lower():
+					animator.play(clip)
+					break
+	for i in TARGET_COUNT:
+		var target := TARGET.new()
+		target.hide()
+		stand.add_child(target)
+		target.struck.connect(_score_hit)
+		targets.append(target)
+
+
+func _label(actor: Node3D, title: String, height := 2.55) -> Label3D:
+	var label := Label3D.new()
+	label.text = title
+	label.position.y = height
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = 48
+	label.outline_size = 12
+	label.modulate = Color("ffe6a4")
+	label.visibility_range_end = 24
+	label.visibility_range_end_margin = 3
+	actor.add_child(label)
+	return label
+
+
+func _plant(asset: PackedScene, point: Vector3, size: float) -> void:
+	var plant := asset.instantiate() as Node3D
+	plant.position = point
+	plant.rotation.y = rng.randf_range(0, TAU)
+	plant.scale *= size
+	$Dschungel.add_child(plant)
+
+
+func _plant_jungle() -> void:
+	for side in 4:
+		var angle := side * PI / 2
+		for i in 16:
+			var x := -20.0 + i * 2.5
+			var edge := Vector3(x, 0, 20.5).rotated(Vector3.UP, angle)
+			var outward := Vector3.BACK.rotated(Vector3.UP, angle)
+			if i % 2 == 0:
+				_plant(ROCK, edge + outward * 6, rng.randf_range(4.0, 5.8))
+				_plant(BUSH, edge + outward * 4, 3.2)
+			_plant(BUSH, edge, rng.randf_range(1.3, 1.8))
+			_plant(FERN if i % 3 else FLOWER, edge - outward * 1.6, rng.randf_range(0.9, 1.5))
+			_plant(PALM if i % 2 else TREE, edge + outward * rng.randf_range(1, 4), rng.randf_range(1.4, 2.3))
+	for hut in $Huetten.get_children():
+		for sign_x in [-1, 1]:
+			var p: Vector3 = hut.position + hut.basis.x * sign_x * 3.8
+			_plant(FERN, p, 1.1)
+			_plant(FLOWER, p, 0.85)
+		_plant(PALM, hut.position - hut.basis.z * 3.5, 1.35)
+	for x in [-13, -7]:
+		_plant(ROCK, Vector3(x, 0, -10), 1.7)
+		_plant(FERN, Vector3(x, 0, -8.6), 1.3)
+	for x in [-5, 5]:
+		_plant(PALM, Vector3(x, 0, 11), 1.4)
+		_plant(ROCK, Vector3(x, -0.5, 11), 1.0)
+		_plant(FERN, Vector3(x, 0, 11.6), 1.1)
+		_plant(FLOWER, Vector3(x, 0, 10.5), 1.0)
+
+
+func _process(delta: float) -> void:
+	if round_number > 0:
+		remaining -= delta
+		if player.global_position.distance_to(stand.global_position) > 4:
+			_finish("Schießstand verlassen. Du kannst jederzeit neu starten.")
+		elif remaining <= 0:
+			_finish("Zeit um! %d von %d getroffen." % [hits, TARGET_COUNT])
+		else:
+			_place_targets()
+			counter.text = "Runde %d   •   %d / %d Treffer   •   %d s" % [round_number, hits, TARGET_COUNT, ceili(remaining)]
+		return
+	if result_time > 0:
+		result_time -= delta
+		if result_time <= 0:
+			counter.text = ""
+		return
+	var current: Node3D
+	for actor in [$Chief, $Prinzessin, stand]:
+		if player.global_position.distance_to(actor.global_position) < 3.1:
+			current = actor
+			break
+	if nearby != current:
+		nearby = current
+		var verb := "Zielschießen" if nearby == stand else "Sprechen"
+		counter.text = "%s  •  %s" % [GameState.action_label("interact"), verb] if nearby else ""
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not nearby or GameState.ui_just_closed() or not event.is_action_pressed("interact"):
+		return
+	get_viewport().set_input_as_handled()
+	var actor := nearby
+	nearby = null
+	counter.text = ""
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if actor == $Chief:
+		dialog.ask("Der Häuptling", "Als die Lost City im Dschungel versank, blieb ein Wächter zurück. Man sagt, der Steinjaguar erwacht, wenn jemand die Stadt betritt. Nimm diese Maske. Sie filtert das Gas auf dem Geheimweg hinter dem Laden.", "Danke!", "Bis bald")
+		if not GameState.has_item(GameState.GAS_MASK_ITEM):
+			GameState.grant_purchase(GameState.GAS_MASK_ITEM)
+		GameState.set_flag("village_mask")
+		GameState.unlock_note("lost_city_story")
+	elif actor == $Prinzessin:
+		dialog.ask("Die Prinzessin", "Du hast es geschafft! Erinnerst du dich an die blauen Falter? Einer ist hinter dem Wasserfall verschwunden. Dort liegt eine geflutete Höhle. Am Grund glitzert ein Schatz. Hüte dich vor den Aalen!", "Erzähl mehr", "Bis bald")
+	else:
+		dialog.ask("Schleuder-Zielschießen", "Triff fünf Scheiben in 30 Sekunden. Bleib am Stand. Halte %s zum Zielen und lass zum Schießen los. Für den ersten Sieg jeder Runde gibt es fünf Münzen." % GameState.action_label("sling"), "Los geht’s", "Später")
+	var yes: bool = await dialog.chosen
+	if actor == $Prinzessin and yes:
+		dialog.ask("Die Prinzessin", "Folge unter Wasser den Luftblasen. Wenn du durch sie schwimmst, kannst du wieder Atem holen.", "Danke!", "Bis bald")
+		await dialog.chosen
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if actor == stand and yes:
+		if not GameState.has_item("sling"):
+			GameState.grant_purchase("sling")
+		_start_round(1)
+
+
+func _start_round(number: int) -> void:
+	stand_label.hide()
+	round_number = number
+	hits = 0
+	remaining = ROUND_TIME
+	_place_targets()
+	for target in targets:
+		target.show()
+
+
+func _place_targets() -> void:
+	for i in targets.size():
+		var motion := sin(remaining * 1.8 + i) * 0.85 if round_number == 2 else 0.0
+		targets[i].position = Vector3((i - 2) * 2.2, 1.85 + (i % 2) * 1.75 + motion, -11)
+
+
+func _score_hit() -> void:
+	hits += 1
+	if hits < TARGET_COUNT:
+		return
+	var flag := "village_range_%d" % round_number
+	var prize := not GameState.has_flag(flag)
+	if prize:
+		GameState.set_flag(flag)
+		GameState.add_coin(5)
+	if round_number == 1:
+		_start_round(2)
+	else:
+		_finish("Beide Runden geschafft!" + ("  +5 Münzen" if prize else ""))
+
+
+func _finish(message: String) -> void:
+	stand_label.show()
+	round_number = 0
+	for target in targets:
+		target.hide()
+	result_time = 2.5
+	counter.text = message

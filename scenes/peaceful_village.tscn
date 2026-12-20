@@ -1,0 +1,295 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/peaceful_village.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://assets/village/longhouse.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/character/princess.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/village/chief.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/level6/schamane.glb" id="6"]
+[ext_resource type="Script" path="res://scripts/shaman.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/jungle_ambience.gd" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://assets/village/villager.glb" id="10"]
+[ext_resource type="Texture2D" path="res://assets/terrain/materials/grass_albedo.png" id="11"]
+[ext_resource type="Shader" path="res://scripts/village_ground.gdshader" id="12"]
+
+[ext_resource type="PackedScene" path="res://assets/village/sun_house.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/village/herbal_shop.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/village/sling_range.glb" id="15"]
+[ext_resource type="Script" path="res://scripts/village_meadow.gd" id="16"]
+[ext_resource type="Script" path="res://scripts/village_life.gd" id="17"]
+[ext_resource type="Script" path="res://scripts/village_routine.gd" id="18"]
+[ext_resource type="PackedScene" path="res://assets/village/guard.glb" id="19"]
+
+[sub_resource type="BoxShape3D" id="House"]
+size = Vector3(6, 6, 4.5)
+
+[sub_resource type="CylinderShape3D" id="Round"]
+radius = 3.65
+height = 6.5
+
+[sub_resource type="BoxShape3D" id="Shop"]
+size = Vector3(3.6, 3.2, 1.8)
+
+[sub_resource type="BoxShape3D" id="Range"]
+size = Vector3(10, 5, 3.8)
+
+[sub_resource type="ProceduralSkyMaterial" id="Blue"]
+sky_top_color = Color(0.13, 0.48, 0.72, 1)
+sky_horizon_color = Color(0.86, 0.89, 0.7, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Blue")
+
+[sub_resource type="Environment" id="Day"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_energy = 0.7
+tonemap_mode = 2
+fog_enabled = true
+fog_density = 0.006
+fog_light_color = Color(0.72, 0.86, 0.72, 1)
+
+[sub_resource type="ShaderMaterial" id="Grass"]
+shader = ExtResource("12")
+shader_parameter/grass = ExtResource("11")
+
+[sub_resource type="PlaneMesh" id="Ground"]
+material = SubResource("Grass")
+size = Vector2(62, 62)
+
+[sub_resource type="BoxShape3D" id="Floor"]
+size = Vector3(44, 1, 44)
+
+[sub_resource type="BoxShape3D" id="Edge"]
+size = Vector3(44, 18, 1)
+
+[sub_resource type="Curve" id="Curve_wxbsq"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(0.75, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_jp6rh"]
+curve = SubResource("Curve_wxbsq")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_w0ike"]
+emission_shape = 3
+emission_box_extents = Vector3(1.6, 0.4, 0.7)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.25
+gravity = Vector3(0, 0.02, 0)
+scale_min = 1.6
+scale_max = 3.0
+alpha_curve = SubResource("CurveTexture_jp6rh")
+
+[sub_resource type="Gradient" id="Gradient_jbro7"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_kq7oq"]
+gradient = SubResource("Gradient_jbro7")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x30rn"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.45, 0.85, 0.25, 0.28)
+albedo_texture = SubResource("GradientTexture2D_kq7oq")
+disable_receive_shadows = true
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_qei2s"]
+material = SubResource("StandardMaterial3D_x30rn")
+size = Vector2(1.6, 1.6)
+
+[node name="FriedlichesDorf" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Day")
+
+[node name="Sonne" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+light_color = Color(1, 0.9, 0.73, 1)
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_max_distance = 55.0
+
+[node name="Dschungel" type="Node3D" parent="."]
+script = ExtResource("8")
+
+[node name="Boden" type="StaticBody3D" parent="."]
+
+[node name="Wiese" type="MeshInstance3D" parent="Boden"]
+mesh = SubResource("Ground")
+
+[node name="Form" type="CollisionShape3D" parent="Boden"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("Floor")
+
+[node name="Rand0" type="CollisionShape3D" parent="Boden"]
+position = Vector3(0, 8, 20)
+rotation_degrees = Vector3(0, 0, 0)
+shape = SubResource("Edge")
+
+[node name="Rand1" type="CollisionShape3D" parent="Boden"]
+position = Vector3(20, 8, 0)
+rotation_degrees = Vector3(0, 90, 0)
+shape = SubResource("Edge")
+
+[node name="Rand2" type="CollisionShape3D" parent="Boden"]
+position = Vector3(0, 8, -20)
+rotation_degrees = Vector3(0, 180, 0)
+shape = SubResource("Edge")
+
+[node name="Rand3" type="CollisionShape3D" parent="Boden"]
+position = Vector3(-20, 8, 0)
+rotation_degrees = Vector3(0, 270, 0)
+shape = SubResource("Edge")
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0.3, 14)
+rotation_degrees = Vector3(0, 180, 0)
+collision_layer = 3
+
+[node name="Huetten" type="Node3D" parent="."]
+
+[node name="Chief" parent="." instance=ExtResource("5")]
+position = Vector3(0, 0, -8)
+
+[node name="Prinzessin" parent="." instance=ExtResource("4")]
+position = Vector3(-4, 0, 6)
+rotation_degrees = Vector3(0, 35, 0)
+
+[node name="Schamane" type="Node3D" parent="."]
+position = Vector3(-10, 0, -4)
+rotation_degrees = Vector3(0, 55, 0)
+script = ExtResource("7")
+offers = PackedStringArray("bottle_potion", "life_potion", "story")
+greeting = "Die Kräuter für meine Tränke wachsen unter den Palmen. Wenn dir Münzen fehlen, versuch dein Glück am Schießstand!"
+
+[node name="Model" parent="Schamane" instance=ExtResource("6")]
+
+[node name="Schiesstand" type="Node3D" parent="."]
+position = Vector3(10, 0, 2)
+
+[node name="Spielleiter" parent="Schiesstand" instance=ExtResource("10")]
+position = Vector3(2, 0, 0)
+rotation_degrees = Vector3(0, -55, 0)
+
+[node name="Wildblumenwiese" type="Node" parent="."]
+script = ExtResource("16")
+
+[node name="Dorfleben" type="Node3D" parent="."]
+script = ExtResource("17")
+
+[node name="Gaertner" type="Node3D" parent="Dorfleben"]
+position = Vector3(-9, 0, 9)
+rotation_degrees = Vector3(0, 50, 0)
+script = ExtResource("18")
+work_offset = Vector3(1, 0, -4)
+speed = 0.8
+
+[node name="Model" parent="Dorfleben/Gaertner" instance=ExtResource("10")]
+scale = Vector3(1.17, 1.12, 1.17)
+
+[node name="Kraeutersammler" type="Node3D" parent="Dorfleben"]
+position = Vector3(-7, 0, -4.5)
+rotation_degrees = Vector3(0, -45, 0)
+
+[node name="Model" parent="Dorfleben/Kraeutersammler" instance=ExtResource("19")]
+scale = Vector3(1.04, 0.94, 1.04)
+
+[node name="Geheimweg" parent="." instance=ExtResource("9")]
+position = Vector3(-10, 0, -10)
+rotation_degrees = Vector3(0, 180, 0)
+scale = Vector3(1.2, 1.8, 1)
+next_scene = "res://scenes/level_4.tscn"
+required_flag = "village_mask"
+locked_hint = "Der Geheimweg ist voller Gas. Frag den Häuptling nach einer Maske."
+
+[node name="Bodennebel" type="GPUParticles3D" parent="."]
+position = Vector3(-10, 0.45, -9)
+amount = 32
+lifetime = 6.0
+preprocess = 6.0
+visibility_aabb = AABB(-4, -2, -3, 8, 6, 6)
+process_material = SubResource("ParticleProcessMaterial_w0ike")
+draw_pass_1 = SubResource("QuadMesh_qei2s")
+
+[node name="West1" type="StaticBody3D" parent="Huetten"]
+position = Vector3(-15, 0, 12)
+rotation_degrees = Vector3(0, 100, 0)
+
+[node name="Model" parent="Huetten/West1" instance=ExtResource("3")]
+
+[node name="Form" type="CollisionShape3D" parent="Huetten/West1"]
+position = Vector3(0, 3, 0)
+shape = SubResource("House")
+
+[node name="West2" type="StaticBody3D" parent="Huetten"]
+position = Vector3(-15, 0, 3)
+rotation_degrees = Vector3(0, 80, 0)
+
+[node name="Model" parent="Huetten/West2" instance=ExtResource("3")]
+
+[node name="Form" type="CollisionShape3D" parent="Huetten/West2"]
+position = Vector3(0, 3, 0)
+shape = SubResource("House")
+
+[node name="Sonnenhaus" type="StaticBody3D" parent="Huetten"]
+position = Vector3(0, 0, -14)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Model" parent="Huetten/Sonnenhaus" instance=ExtResource("13")]
+
+[node name="Form" type="CollisionShape3D" parent="Huetten/Sonnenhaus"]
+position = Vector3(0, 3.25, 0)
+shape = SubResource("Round")
+
+[node name="Ost1" type="StaticBody3D" parent="Huetten"]
+position = Vector3(15, 0, 13)
+rotation_degrees = Vector3(0, -115, 0)
+
+[node name="Model" parent="Huetten/Ost1" instance=ExtResource("3")]
+
+[node name="Form" type="CollisionShape3D" parent="Huetten/Ost1"]
+position = Vector3(0, 3, 0)
+shape = SubResource("House")
+
+[node name="Ost2" type="StaticBody3D" parent="Huetten"]
+position = Vector3(16, 0, 4)
+rotation_degrees = Vector3(0, -83, 0)
+
+[node name="Model" parent="Huetten/Ost2" instance=ExtResource("3")]
+
+[node name="Form" type="CollisionShape3D" parent="Huetten/Ost2"]
+position = Vector3(0, 3, 0)
+shape = SubResource("House")
+
+[node name="Kraeuterladen" type="StaticBody3D" parent="."]
+position = Vector3(-12, 0, -5)
+rotation_degrees = Vector3(0, 55, 0)
+
+[node name="Model" parent="Kraeuterladen" instance=ExtResource("14")]
+
+[node name="Form" type="CollisionShape3D" parent="Kraeuterladen"]
+position = Vector3(0, 1.6, 0)
+shape = SubResource("Shop")
+
+[node name="Zielwand" type="StaticBody3D" parent="."]
+position = Vector3(10, 0, -13)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Model" parent="Zielwand" instance=ExtResource("15")]
+
+[node name="Form" type="CollisionShape3D" parent="Zielwand"]
+position = Vector3(0, 2.5, 0)
+shape = SubResource("Range")
