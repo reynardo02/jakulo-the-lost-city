@@ -158,7 +158,18 @@ func _run() -> void:
 	await _frames(60)
 	_check(_state.lives == lives - 1, "In die Säure fallen kostet ein Leben")
 
-	# Steinschlag: Ring unter dem Spieler, Einschlag trifft; wer wegläuft, bleibt heil
+	# Steinschlag trifft auch beim Sprint ohne Richtungswechsel.
+	await _load(true)
+	_put(Vector3(0, 0.1, -158.0))
+	lives = _state.lives
+	Input.action_press("move_forward")
+	_player.set("is_sprinting", true)
+	await _frames(110)
+	Input.action_release("move_forward")
+	_check(absf(_player.global_position.z + 158.0) > 10.0 and _state.lives < lives,
+		"Geradeaus sprinten reicht im Steinschlag nicht")
+
+	# Stehenbleiben und seitliches Ausweichen getrennt prüfen.
 	await _load(true)
 	var fall: Node3D = _scene.get_node("Steinschlag/Bereich")
 	_put(Vector3(0, 0.1, -160.0))
@@ -173,7 +184,7 @@ func _run() -> void:
 	for k in 300:
 		await physics_frame
 		for drop in fall.get("_drops"):
-			if drop.t > 0.4 and drop.t < 0.5 and not drop.hit:
+			if drop.t > 0.4 and drop.t <= 0.4 + 1.0 / Engine.physics_ticks_per_second and not drop.hit:
 				# 2,5 m zur Seite treten, sobald der Ring zu sehen ist
 				var at: Vector3 = drop.at
 				_player.global_position = at + Vector3(2.5 if at.x < 0 else -2.5, 0.1, 0)
@@ -182,14 +193,19 @@ func _run() -> void:
 
 	# Schwefelwelle: im Gang getroffen, in der Nische sicher
 	await _load(true)
-	var wave: Node3D = _scene.get_node("Schwefelwellen/Welle")
+	for entry in BUILDER.NICHES:
+		_put(Vector3(0, 0.1, entry[0]))
+		var inside := Vector3(entry[1] * (BUILDER.HALF_WAVE + 1.4), 0, 0)
+		var clear := _player.move_and_collide(inside) == null
+		var enclosed := _player.test_move(_player.global_transform, Vector3(entry[1] * 2.0, 0, 0))
+		var exit_clear := _player.move_and_collide(-inside) == null
+		_check(clear and enclosed and exit_clear, "Nische %d begehbar und hinten geschlossen" % -entry[0])
 	var niche: Array = BUILDER.NICHES[1]
 	var safe := Vector3(niche[1] * (BUILDER.HALF_WAVE + 1.4), 0.1, niche[0])
 	_put(safe)
 	lives = _state.lives
 	for k in 60 * 14:
 		await physics_frame
-		_player.global_position = safe
 	_check(_state.lives == lives, "In der Nische zieht die Welle vorbei")
 	var corridor := Vector3(0, 0.1, niche[0])
 	_put(corridor)
@@ -214,4 +230,4 @@ func _run() -> void:
 	_check(portal.get("next_scene") == BUILDER.NEXT, "Portal führt zur Rückkehr zum großen Baum")
 
 	print("FERTIG mit Fehlern" if _failed else "FERTIG: alles OK")
-	quit(1 if _failed else 0)
+	root.get_node("Menu").quit_game(1 if _failed else 0)

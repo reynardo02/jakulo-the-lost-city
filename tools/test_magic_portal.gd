@@ -41,6 +41,9 @@ func _run() -> void:
 	var player := scene.get_node("Player") as CharacterBody3D
 	player.set_physics_process(false)
 	var portal := scene.get_node("MagicPortal") as Node3D
+	var env := (scene.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment
+	_check(not env.fog_enabled and not env.volumetric_fog_enabled and not scene.has_node("EdgeFog"),
+		"Level 1 ohne Hintergrundnebel")
 	var area := portal.get_node("PortalArea") as Area3D
 	var mat := (portal.get_node("Void") as MeshInstance3D).material_override as ShaderMaterial
 	for i in 3:
@@ -83,6 +86,15 @@ func _run() -> void:
 	await physics_frame
 	_check(p4.is_active() and float(m4.get_shader_parameter("activation")) == 1.0, "Portal in Level 4 ohne Flag ist gleich offen und blau")
 	_check((p4.get_node("Barrier/Shape") as CollisionShape3D).disabled, "Level 4: keine Barriere")
+	for side in [-1, 1]:
+		var closed := true
+		for i in range(12, 60):
+			var point: Vector3 = p4.global_position + Vector3(side * i * 0.1, 1, 0)
+			var ray := PhysicsRayQueryParameters3D.create(point + Vector3.BACK * 2, point + Vector3.FORWARD * 2, 1)
+			if l4.get_world_3d().direct_space_state.intersect_ray(ray).get("collider") != p4.get_node("Collision"):
+				closed = false
+				break
+		_check(closed, "Fels reicht auf Seite %d vom Pfeiler bis zur Stollenwand" % side)
 
 	print("FERTIG: " + ("FEHLER" if _failed else "alles ok"))
-	quit(1 if _failed else 0)
+	root.get_node("Menu").quit_game(1 if _failed else 0)

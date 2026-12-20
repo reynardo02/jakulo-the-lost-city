@@ -11,7 +11,8 @@ func _ready() -> void:
 	worn_paths = [
 		Vector4(0, 16, 0, -10), Vector4(0, 0, -10, -4),
 		Vector4(-10, -4, -10, -10), Vector4(0, 0, 11, 2),
-		Vector4(-12, 10, 0, 5), Vector4(4, 6, 12, 11)
+		Vector4(-12, 10, 0, 5), Vector4(4, 6, 12, 11),
+		Vector4(-10, -10, -21, -10)
 	]
 	super()
 

@@ -242,6 +242,9 @@ func open_sluice() -> void:
 	if gate.has_meta("opened"):
 		return
 	gate.set_meta("opened", true)
+	var rain_node := get_node_or_null(rain)
+	if rain_node:
+		create_tween().tween_property(rain_node, "amount_ratio", 1.0, 2.4)
 	create_tween().tween_property(gate, "position:y", gate.position.y + 3.4, 1.2) \
 		.set_trans(Tween.TRANS_SINE)
 	var fall := get_node(sluice_water) as Node3D
@@ -273,6 +276,9 @@ func _open_sluice_now() -> void:
 	var gate := get_node(sluice_gate) as Node3D
 	if not gate.has_meta("opened"):
 		gate.set_meta("opened", true)
+	var rain_node := get_node_or_null(rain)
+	if rain_node:
+		create_tween().tween_property(rain_node, "amount_ratio", 1.0, 2.4)
 		gate.position.y += 3.4
 	var fall := get_node(sluice_water) as Node3D
 	fall.show()
@@ -356,6 +362,18 @@ func villager_say(index: int) -> void:
 		"Wir sehen uns wieder, Fremder. Darauf kannst du dich verlassen." if freed
 			else "Aber glaub nicht, dass du mich los bist. Wir sehen uns wieder.",
 	]
+	if return_mode:
+		lines[1] = "Hörst du das? Hinter den Wurzeln antwortet etwas aus der Tiefe."
+		lines[2] = "Die Stufen führen in die Dunkelheit. Warte unten auf mein Licht!"
+		if index == 1:
+			var echo := AudioStreamPlayer3D.new()
+			echo.stream = preload("res://assets/music/sounds/rumble.wav")
+			echo.bus = &"Sounds"
+			echo.pitch_scale = 0.68
+			echo.volume_db = -6
+			get_node("../Abschluss/MagicPortal").add_child(echo)
+			echo.finished.connect(echo.queue_free)
+			echo.play()
 	var cutscene := get_node(end_cutscene)
 	if index >= 0 and index < lines.size():
 		cutscene.call("say", "Dorfbewohner", lines[index])

@@ -15,6 +15,7 @@ const MONKEY_SCRIPT := "res://scripts/sleeping_monkey.gd"
 ## Was zu den Affen gehört und bei der Rückkehr verschwindet (Pfade relativ zur Levelwurzel).
 const MONKEY_NODES := [
 	"Teil1_Sumpf/HinweisAffe",
+	"Teil1_Sumpf/HinweisAst",
 	"Teil1_Sumpf/HinweisBande",
 	"Teil1_Sumpf/Notiz_monkey",
 	"Teil2_Baum/AffeAufAst",
@@ -28,6 +29,7 @@ const MONKEY_NODES := [
 const SLING := "sling"
 ## Ohne Wespennest bleiben zwei Schlingen-Ziele: Seil und Zielscheibe.
 const HINTS := {
+	"Teil2_Baum/HinweisHebel": "Oben ist der Hebel für den Weg zur Höhle!",
 	"Teil2_Baum/HinweisSeil": "Ziel 1 von 2: der rote Knoten am Seil.\n%s halten, zielen, loslassen.",
 	"Teil2_Baum/HinweisScheibe": "Ziel 2 von 2: die Zielscheibe am Stamm.\n%s halten, zielen, loslassen.",
 }

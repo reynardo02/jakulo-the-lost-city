@@ -18,7 +18,7 @@ void fragment() {
 	float aa = max(fwidth(edge), 0.008);
 	float line = 1.0 - smoothstep(0.035, 0.075 + aa, edge);
 	float glow = 1.0 - smoothstep(0.0, 0.42, edge);
-	float fill = mix(0.022, 0.09, alert) * (1.0 - 0.55 * distance_to_guard / radius);
+	float fill = mix(0.009, 0.075, alert) * (1.0 - 0.55 * distance_to_guard / radius);
 	ALBEDO = mix(vec3(1.0, 0.57, 0.11), vec3(1.0, 0.055, 0.014), alert);
-	ALPHA = (fill + 0.055 * glow + (0.18 + 0.19 * alert) * line) * smoothstep(0.2, 0.9, distance_to_guard);
+	ALPHA = (fill + 0.03 * glow + (0.11 + 0.24 * alert) * line) * smoothstep(0.2, 0.9, distance_to_guard);
 }

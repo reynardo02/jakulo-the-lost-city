@@ -37,7 +37,11 @@ func _ready() -> void:
 	_cloud.name = "Welle"
 	add_child(_cloud)
 	_smoke = _particles(110, 2.2, Vector2(half_width * 2.0, height), 3.4, Color(0.78, 0.8, 0.3, 0.55))
-	_core = _particles(60, 1.2, Vector2(half_width * 1.8, height * 0.6), 2.4, Color(0.95, 0.85, 0.4, 0.75))
+	_core = _particles(92, 0.72, Vector2(half_width * 1.75, height * 0.58), 2.1, Color(0.98, 0.71, 0.24, 0.82))
+	# Die dichte Front bleibt am Trefferbereich, die hellere Wolke zieht nach.
+	_core.local_coords = true
+	_core.position.z = thickness * 0.22
+	_core.process_material.emission_box_extents.z = 0.18
 	_glow = OmniLight3D.new()
 	_glow.light_color = Color(1.0, 0.8, 0.3)
 	_glow.omni_range = 9.0
@@ -46,7 +50,8 @@ func _ready() -> void:
 	_cloud.add_child(_glow)
 	_rumble = AudioStreamPlayer3D.new()
 	_rumble.stream = RUMBLE
-	_rumble.unit_size = 14.0
+	_rumble.unit_size = 28.0
+	_rumble.pitch_scale = 0.76
 	_rumble.max_distance = 80.0
 	add_child(_rumble)
 	_hiss = AudioStreamPlayer3D.new()

@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="Script" path="res://scripts/act1/temple.gd" id="act1_detail"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_s2ycb"]
 [ext_resource type="Script" path="res://scripts/grass_field.gd" id="2_3k7mp"]
 [ext_resource type="PackedScene" path="res://assets/terrain/ground_straight.glb" id="3_vg8ud"]
@@ -9,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://assets/ruins/gate_realistic.glb" id="7_b8a60"]
 [ext_resource type="PackedScene" path="res://assets/ruins/stone_wall_realistic.glb" id="8_ghns2"]
 [ext_resource type="PackedScene" path="res://assets/ruins/ruin_wall_corner_ruin.glb" id="9_8mau2"]
+[ext_resource type="PackedScene" path="res://scenes/ruins/temple_ascent.tscn" id="summit"]
 [ext_resource type="PackedScene" path="res://assets/temple/temple_pyramid.glb" id="10_jlpsr"]
 [ext_resource type="PackedScene" path="res://assets/nature/tree_large.glb" id="11_vech3"]
 [ext_resource type="PackedScene" path="res://assets/nature/fern_large.glb" id="12_47ba3"]
@@ -3037,7 +3039,7 @@ tile_scenes = PackedStringArray("res://assets/terrain/ground_straight.glb", "res
 blades_per_m2 = 26.0
 blade_height = Vector2(0.2, 0.55)
 random_seed = 1913
-worn_paths = Array[Vector4]([Vector4(0, -148, 0, -254)])
+worn_paths = Array[Vector4]([Vector4(0, -148, 0, -240)])
 path_half_width = 0.7
 path_opacity = 0.3
 path_grass_retention = 0.6
@@ -4792,12 +4794,8 @@ transform = Transform3D(-1.1173064, -0.040042084, 0.40047374, 0, 1.7491486, 0.06
 [node name="Hecke110" type="Node3D" parent="Grasebene/Hecken" unique_id=165258722 instance=ExtResource("39_tosen")]
 transform = Transform3D(0.83725387, -0.019020004, 0.2716943, 0, 2.593707, 0.030104311, -0.22289321, -0.07144485, 1.0205654, 23.24219, -1.9312502, -267)
 
-[node name="GrossePyramide" type="Node3D" parent="Grasebene" unique_id=1922574734]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -294)
-script = ExtResource("6_8j6fw")
-
-[node name="Model" parent="Grasebene/GrossePyramide" unique_id=4826719 instance=ExtResource("10_jlpsr")]
-transform = Transform3D(1.3333334, 0, 0, 0, 1.3333334, 0, 0, 0, 1.3333334, 0, 0, 0)
+[node name="GrossePyramide" parent="Grasebene" unique_id=1922574734 instance=ExtResource("summit")]
+position = Vector3(0, 0, -240)
 
 [node name="FernLarge101" type="Node3D" parent="Grasebene" unique_id=502905345]
 transform = Transform3D(0.8571434, 0, -0.5150778, 0, 1, 0, 0.5150778, 0, 0.8571434, -20.15382, 0, -166.17694)
@@ -7075,7 +7073,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = SubResource("BoxShape3D_xxl1f")
 
 [node name="MagicPortal" parent="." unique_id=787998223 instance=ExtResource("43_6ibq6")]
-transform = Transform3D(-1.2, 0, -1.04907336e-07, 0, 1.8, 0, 8.742278e-08, 0, -1, 0, 0, -254)
+transform = Transform3D(-1.2, 0, -1.04907336e-07, 0, 1.8, 0, 8.742278e-08, 0, -1, 0, 16.8, -262.5)
+rock_half_width = 4.65
+required_flag = "temple_sun"
+locked_hint = "Am Fuß der Treppe warten drei Siegel."
 next_scene = "res://scenes/peaceful_village.tscn"
 
 [node name="JungleAmbience" type="Node3D" parent="." unique_id=1509482646]
@@ -7086,6 +7087,9 @@ script = ExtResource("44_q1mgt")
 
 [node name="EdgeFog" parent="." unique_id=536814504 instance=ExtResource("edge_fog")]
 material_override = SubResource("ShaderMaterial_edgefog")
+
+[node name="Landschaft" type="Node3D" parent="."]
+script = ExtResource("act1_detail")
 
 [editable path="Tempelhof/Checkpoint_tempel_abgrund"]
 [editable path="Grasebene/Checkpoint_tempel_ebene"]

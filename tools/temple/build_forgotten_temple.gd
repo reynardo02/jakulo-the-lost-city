@@ -11,7 +11,7 @@ extends SceneTree
 ##   Abschnitt 2, Abgrund (z -78 .. -148): schwebende Steinplattformen und zwei Lianen um eine
 ##   riesige Menschenstatue, die aus der Tiefe ragt.
 ##   Abschnitt 3, Grasebene (z -148 .. -262): offene Dschungelwiese mit einigen Tempelruinen und
-##   zwei Jaguaren, die einen jagen. Am Ende das Portal (bis es das Dorf gibt: Level 4).
+##   zwei Jaguaren, die einen jagen. Die Tempeltreppe führt zum Dorfportal.
 ## Meshy-Modelle: assets/temple/ (siehe docs/meshy-assets.md). Fehlt eines, steht ein Platzhalter.
 
 const OUT := "res://scenes/forgotten_temple.tscn"
@@ -91,7 +91,8 @@ const JAGUARS := [
 	["JaguarA", Vector3(-12, 0.1, -178), Vector3(0, 0, -186), 15.0, Vector3(-40, 0.1, -190)],
 	["JaguarB", Vector3(13, 0.1, -222), Vector3(0, 0, -228), 15.0, Vector3(40, 0.1, -232)],
 ]
-const PORTAL_Z := -254.0
+const STAIR_Z := -240.0
+const SUMMIT := Vector3(0, 16.8, STAIR_Z - 22.5)
 
 var level: Node3D
 var _boxes := {}
@@ -121,6 +122,7 @@ func _build() -> void:
 	_portal()
 	var amb := _node("Node3D", "JungleAmbience", level) as Node3D
 	amb.set_script(load("res://scripts/jungle_ambience.gd"))
+	_node("Node3D", "Landschaft", level).set_script(load("res://scripts/act1/temple.gd"))
 	_save(level, OUT)
 	level.free()
 	print("Vergessener Tempel gespeichert: ", OUT)
@@ -509,7 +511,7 @@ func _plain() -> void:
 	g.set("color_variation", 1.0)
 	g.set("up_normal_blend", 0.65)
 	g.set("flowers_per_m2", 0.3)
-	var paths: Array[Vector4] = [Vector4(0, LEDGE_Z, 0, PORTAL_Z)]
+	var paths: Array[Vector4] = [Vector4(0, LEDGE_Z, 0, STAIR_Z)]
 	g.set("worn_paths", paths)
 	g.set("path_half_width", 0.7)
 	g.set("path_opacity", 0.3)
@@ -560,7 +562,7 @@ func _plain() -> void:
 		_hedge_at(hedges, packed, "Hecke%d" % n, Vector2(x, END_Z - 3.0), rng)
 		n += 1
 		x += rng.randf_range(2.4, 3.0)
-	_model(PYRAMID, p, "GrossePyramide", Vector3(0, -0.5, END_Z - 30.0), Vector3(0, 32.0, 0), 0.0, true)
+	_scene("res://scenes/ruins/temple_ascent.tscn", "GrossePyramide", p, Vector3(0, 0, STAIR_Z))
 	for i in 30:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var pz := rng.randf_range(END_Z + 4.0, LEDGE_Z - 4.0)
@@ -611,9 +613,12 @@ func _hints() -> void:
 
 
 func _portal() -> void:
-	var portal := _scene("res://scenes/ruins/magic_portal.tscn", "MagicPortal", level, Vector3(0, 0, PORTAL_Z))
-	portal.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(1.2, 1.8, 1.0)), Vector3(0, 0, PORTAL_Z))
+	var portal := _scene("res://scenes/ruins/magic_portal.tscn", "MagicPortal", level, SUMMIT)
+	portal.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(1.2, 1.8, 1.0)), SUMMIT)
 	portal.set("next_scene", NEXT)
+	portal.set("rock_half_width", 4.65)
+	portal.set("required_flag", "temple_sun")
+	portal.set("locked_hint", "Am Fuß der Treppe warten drei Siegel.")
 
 
 func _placeholder(parent: Node, color: Color, size: Vector3) -> void:

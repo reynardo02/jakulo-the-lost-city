@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://rp84juklmqvh"
-path="res://.godot/imported/herbal_shop_0.jpg-d78d0341ed611e880a88d95dea258b45.ctex"
+path.s3tc="res://.godot/imported/herbal_shop_0.jpg-d78d0341ed611e880a88d95dea258b45.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7681833f6aefb1c68b4a12ffe3df71d3"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/village/herbal_shop_0.jpg"
-dest_files=["res://.godot/imported/herbal_shop_0.jpg-d78d0341ed611e880a88d95dea258b45.ctex"]
+dest_files=["res://.godot/imported/herbal_shop_0.jpg-d78d0341ed611e880a88d95dea258b45.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

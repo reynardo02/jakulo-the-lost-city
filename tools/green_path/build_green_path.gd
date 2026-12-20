@@ -106,6 +106,7 @@ func _build() -> void:
 	_portal()
 	var amb := _node("Node3D", "JungleAmbience", level) as Node3D
 	amb.set_script(load("res://scripts/jungle_ambience.gd"))
+	_node("Node3D", "Landschaft", level).set_script(load("res://scripts/act1/meadow.gd"))
 	_save(level, OUT)
 	level.free()
 	print("Grüner Pfad gespeichert: ", OUT)
@@ -1206,7 +1207,7 @@ func _cutscenes() -> void:
 		[[0.0, Vector3(-1.5, 1.8, LAKE_END + 3.0), shore + Vector3(0, 0.9, 0)],
 		[10.5, Vector3(0.5, 1.6, LAKE_END + 1.0), shore + Vector3(0, 0.9, 0)],
 		[14.0, Vector3(0.5, 2.4, LAKE_END + 2.0), Vector3(-9, 0.5, LAKE_END - 18.0)]],
-		[[".", 0.2, "say", ["Baro", "Geschafft, und du bist kaum nass geworden! Ab hier wird es bunt: der Blütenpfad."]],
+		[[".", 0.2, "say", ["Baro", "Geschafft! Am Blütenpfad links rauscht ein Wasserfall. Schau mal dahinter!"]],
 		[baro, 0.2, "face", [Vector3(0, 0, LAKE_END + 2.0)]],
 		[".", 4.2, "say", ["Baro", "Da hinten wartet die Prinzessin, die Tochter des Häuptlings. Sei höflich zu ihr."]],
 		[".", 8.0, "say", ["Baro", "Ich laufe voraus und suche den Weg zu ihrem Dorf. Was soll schon schiefgehen?"]],
@@ -1236,5 +1237,6 @@ func _portal() -> void:
 	var portal := _scene("res://scenes/ruins/magic_portal.tscn", "MagicPortal", level, Vector3(0, 0, PORTAL_Z))
 	portal.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(1.2, 1.8, 1.0)), Vector3(0, 0, PORTAL_Z))
 	portal.set("next_scene", NEXT)
+	portal.set("rock_half_width", 10.2)
 	portal.set("required_flag", "gp_shield")
 	portal.set("locked_hint", "Das Portal ist verschlossen.\nDie Prinzessin wartet noch auf ihre Falter.")

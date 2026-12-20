@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/act1/swamp.gd" id="act1_detail"]
 [ext_resource type="PackedScene" path="res://assets/deco/swamp_log.glb" id="swamp_log"]
 [ext_resource type="PackedScene" path="res://assets/elements/Meshy_AI__1026211657_texture.glb" id="vine_model"]
 [ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_prop"]
@@ -57,7 +58,6 @@
 [ext_resource type="PackedScene" path="res://assets/level3/target_t2.glb" id="52_mluol"]
 [ext_resource type="PackedScene" path="res://assets/level3/jewel_t2.glb" id="53_tofww"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="54_r6nv5"]
-[ext_resource type="PackedScene" path="res://assets/level3/cliff.glb" id="55_acybx"]
 [ext_resource type="PackedScene" path="res://assets/village/villager.glb" id="56_uryq3"]
 [ext_resource type="Script" path="res://scripts/cutscene.gd" id="57_ifywi"]
 [ext_resource type="Script" path="res://scripts/level_3_flow.gd" id="58_1418j"]
@@ -5179,28 +5179,11 @@ omni_range = 2.5
 [node name="Abschluss" type="Node3D" parent="." unique_id=242287409]
 
 [node name="MagicPortal" parent="Abschluss" unique_id=1274974655 instance=ExtResource("54_r6nv5")]
-transform = Transform3D(-1.2, 0, -8.742278e-08, 0, 1.8, 0, 1.04907336e-07, 0, -1, 0, 0, -134)
+transform = Transform3D(-1.2, 0, -8.742278e-08, 0, 0.94, 0, 1.04907336e-07, 0, -1, 0, 0, -134)
+rock_half_width = 3.2
 next_scene = "res://scenes/forgotten_temple.tscn"
 required_flag = "l3_flood_stopped"
 locked_hint = "Hier geht es nicht weiter – noch nicht."
-
-[node name="HoehleLinks" type="Node3D" parent="Abschluss" unique_id=725604454]
-transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, -2.4, 0, -134.3)
-
-[node name="Model" parent="Abschluss/HoehleLinks" unique_id=1364350315 instance=ExtResource("55_acybx")]
-transform = Transform3D(2.4572556, 0, 0, 0, 2.4572556, 0, 0, 0, 2.4572556, 0.009421141, 2.3389316, -0.0006402667)
-
-[node name="HoehleRechts" type="Node3D" parent="Abschluss" unique_id=2130073972]
-transform = Transform3D(-0.50484604, 0, 0.8632094, 0, 1, 0, -0.8632094, 0, -0.50484604, 2.4, 0, -134.3)
-
-[node name="Model" parent="Abschluss/HoehleRechts" unique_id=8211002 instance=ExtResource("55_acybx")]
-transform = Transform3D(2.3504183, 0, 0, 0, 2.3504183, 0, 0, 0, 2.3504183, 0.009011526, 2.237239, -0.00061242905)
-
-[node name="HoehleOben" type="Node3D" parent="Abschluss" unique_id=485680492]
-transform = Transform3D(0.3623577, 0, 0.9320391, 0, 1, 0, -0.9320391, 0, 0.3623577, 0, 3.6, -134.1)
-
-[node name="Model" parent="Abschluss/HoehleOben" unique_id=61751216 instance=ExtResource("55_acybx")]
-transform = Transform3D(1.3888836, 0, 0, 0, 1.3888836, 0, 0, 0, 1.3888836, 0.0053249924, 1.3220048, -0.0003618899)
 
 [node name="HoehleVerschuettet" type="StaticBody3D" parent="Abschluss" unique_id=1321243781]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -134.9)
@@ -5255,7 +5238,7 @@ cave_block = NodePath("../Abschluss/HoehleVerschuettet")
 flood_spawn = NodePath("../Lichtung/FlutStart")
 end_spawn = NodePath("../Abschluss/EndeStart")
 rescue = NodePath("../Ausbau")
-cave_nodes = Array[NodePath]([NodePath("../Abschluss/MagicPortal"), NodePath("../Abschluss/HoehleLinks"), NodePath("../Abschluss/HoehleRechts"), NodePath("../Abschluss/HoehleOben"), NodePath("../Abschluss/HoehleVerschuettet")])
+cave_nodes = Array[NodePath]([NodePath("../Abschluss/MagicPortal"), NodePath("../Abschluss/HoehleVerschuettet")])
 crown_spawn = NodePath("../Ausbau/KronenStart")
 
 [node name="Ausbau" parent="." instance=ExtResource("rescue_paths")]
@@ -5282,3 +5265,6 @@ script = ExtResource("62_h2na3")
 position = Vector3(2, 0, -53)
 rotation = Vector3(0, -0.62, 0)
 note_id = "letter_swamp"
+
+[node name="Landschaft" type="Node3D" parent="."]
+script = ExtResource("act1_detail")

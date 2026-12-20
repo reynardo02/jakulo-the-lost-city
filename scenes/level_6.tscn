@@ -2288,6 +2288,7 @@ mesh = SubResource("PlaneMesh_nmjb0")
 
 [node name="MagicPortal" parent="." unique_id=1525297625 instance=ExtResource("29_sm3xw")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 25, -170)
+rock_half_width = 7.4
 next_scene = "res://scenes/act2_end.tscn"
 
 [node name="GeierGrat" type="Node3D" parent="." unique_id=734745566]

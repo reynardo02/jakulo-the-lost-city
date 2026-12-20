@@ -16,6 +16,11 @@ func _ready() -> void:
 	add_child(_call)
 
 func _process(delta: float) -> void:
+	var listener := get_tree().get_first_node_in_group("player") as Node3D
+	if listener and get_parent().has_node("Umgebung/JaguarRevier") and not GameState.has_flag("jaguar_evaded") and listener.global_position.x > 36:
+		if _call.playing:
+			_call.stop()
+		return
 	_wait -= delta
 	if _wait > 0.0:
 		return

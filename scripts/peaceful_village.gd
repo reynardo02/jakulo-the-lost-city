@@ -112,7 +112,6 @@ func _plant_jungle() -> void:
 			_plant(FLOWER, p, 0.85)
 		_plant(PALM, hut.position - hut.basis.z * 3.5, 1.35)
 	for x in [-13, -7]:
-		_plant(ROCK, Vector3(x, 0, -10), 1.7)
 		_plant(FERN, Vector3(x, 0, -8.6), 1.3)
 	for x in [-5, 5]:
 		_plant(PALM, Vector3(x, 0, 11), 1.4)
@@ -177,7 +176,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif actor == $Prinzessin:
 		await _talk(actor, [
 			["Die Prinzessin", "Du hast es geschafft! Erinnerst du dich an die blauen Falter?"],
-			["Die Prinzessin", "Einer ist hinter dem Wasserfall verschwunden. Dort liegt eine geflutete Höhle, und am Grund glitzert ein Schatz."],
+			["Die Prinzessin", "Links vom Sonnenhaus stürzt Wasser über den Fels. Dahinter liegt eine geflutete Kammer voller Gold."],
 			["Die Prinzessin", "Hüte dich vor den Aalen! Folge unter Wasser den Luftblasen. Wenn du durch sie schwimmst, kannst du wieder Atem holen."],
 		])
 	else:

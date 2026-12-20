@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="Script" path="res://scripts/act1/meadow.gd" id="act1_detail"]
 [ext_resource type="Script" path="res://scripts/green_path_flow.gd" id="1_oviqv"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_21vdj"]
 [ext_resource type="PackedScene" path="res://assets/terrain/Meshy_AI_Verdant_Jungle_Cube_1025140322_texture.glb" id="3_1741a"]
@@ -701,7 +702,7 @@ tracks/2/keys = {
 "times": PackedFloat32Array(0.2, 4.2, 8, 11.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "values": [{
-"args": ["Baro", "Geschafft, und du bist kaum nass geworden! Ab hier wird es bunt: der Blütenpfad."],
+"args": ["Baro", "Geschafft! Am Blütenpfad links rauscht ein Wasserfall. Schau mal dahinter!"],
 "method": &"say"
 }, {
 "args": ["Baro", "Da hinten wartet die Prinzessin, die Tochter des Häuptlings. Sei höflich zu ihr."],
@@ -6998,6 +6999,7 @@ libraries/ = SubResource("AnimationLibrary_qg54h")
 
 [node name="MagicPortal" parent="." unique_id=2047054432 instance=ExtResource("53_oanch")]
 transform = Transform3D(-1.2, 0, -1.04907336e-07, 0, 1.8, 0, 8.742278e-08, 0, -1, 0, 0, -166)
+rock_half_width = 10.2
 next_scene = "res://scenes/level_3.tscn"
 required_flag = "gp_shield"
 locked_hint = "Das Portal ist verschlossen.
@@ -7017,6 +7019,9 @@ position = Vector3(-9.45, -0.18, -10.1)
 
 [node name="EdgeFog" parent="." unique_id=1766998178 instance=ExtResource("edge_fog")]
 material_override = SubResource("ShaderMaterial_edgefog")
+
+[node name="Landschaft" type="Node3D" parent="."]
+script = ExtResource("act1_detail")
 
 [editable path="See/Parcours/Checkpoint_gp_insel_a"]
 [editable path="See/Parcours/Checkpoint_gp_insel_b"]

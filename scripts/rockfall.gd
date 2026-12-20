@@ -7,13 +7,11 @@ extends Node3D
 ## Das Felsmodell setzt der Builder über `rock_scene` (Meshy-Schwefelbrocken).
 
 @export var zone := Vector2(6.0, 25.0)
-@export var interval := 2.4
-@export var warn_time := 1.35
-@export var ring_radius := 1.5
-@export var rock_size := 1.3
+@export var interval := 1.55
+@export var warn_time := 1.05
+@export var ring_radius := 1.8
+@export var rock_size := 1.55
 @export var rock_scene: PackedScene
-## Vorhalten: der Ring liegt dort, wo der Spieler nach so vielen Sekunden wäre.
-@export var lead := 0.55
 
 const FALL_TIME := 0.55
 const LIE_TIME := 2.5
@@ -56,7 +54,8 @@ func _physics_process(delta: float) -> void:
 func _spawn(player: CharacterBody3D) -> void:
 	var v := player.velocity
 	v.y = 0.0
-	var target := player.global_position + v * lead
+	# Beim Warnsignal festlegen. Geradeaus sprinten führt direkt in den Einschlag.
+	var target := player.global_position + v * warn_time
 	var local := target - global_position
 	local.x = clampf(local.x, -zone.x + 0.8, zone.x - 0.8)
 	local.z = clampf(local.z, -zone.y, zone.y)
@@ -64,6 +63,7 @@ func _spawn(player: CharacterBody3D) -> void:
 	target.y = _ground_y(target, player.global_position.y)
 	var drop := {"t": 0.0, "at": target, "hit": false}
 	drop.ring = _make_ring(target)
+	_dust(target + Vector3.UP*2.6, true)
 	drop.rock = _make_rock()
 	(drop.rock as Node3D).visible = false
 	var rumble := AudioStreamPlayer3D.new()
@@ -138,7 +138,7 @@ func _impact(at: Vector3, player: CharacterBody3D) -> void:
 	GameState.hurt(player, "Steinschlag!")
 
 
-func _dust(at: Vector3) -> void:
+func _dust(at: Vector3, warning := false) -> void:
 	var p := GPUParticles3D.new()
 	p.amount = 24
 	p.lifetime = 1.4
@@ -163,6 +163,22 @@ func _dust(at: Vector3) -> void:
 	quad.size = Vector2(1.2, 1.2)
 	quad.material = preload("res://scripts/steam_vent.gd").puff_material()
 	p.draw_pass_1 = quad
+	if warning:
+		p.lifetime = 0.68
+		m.gravity = Vector3.DOWN*12
+		m.direction = Vector3.DOWN
+		m.spread = 22
+		quad.size = Vector2(0.52,0.52)
+		var pebble := SphereMesh.new()
+		pebble.radius = 0.055
+		pebble.height = 0.085
+		pebble.rings = 3
+		pebble.radial_segments = 6
+		var stone := StandardMaterial3D.new()
+		stone.albedo_color = Color("69513b")
+		pebble.material = stone
+		p.draw_passes = 2
+		p.draw_pass_2 = pebble
 	add_child(p)
 	p.global_position = at + Vector3.UP * 0.3
 	p.emitting = true
