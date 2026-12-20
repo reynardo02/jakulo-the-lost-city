@@ -206,6 +206,10 @@ func _run() -> void:
 	await _frames(40)
 	_check(_state.has_note("stone_jaguar"), "Notiz Steinjaguar an der Tafel")
 	_check(mask.in_gas(), "Giftnebel bis ans Ende")
+	_put(Vector3(0, 0.1, BUILDER.START_Z - 3.0))
+	await _frames(20)
+	_check(mask.in_gas(), "Giftnebel schon am Startpunkt")
+	_check(BUILDER.NICHES.size() >= 9, "%d Nischen im Wellengang" % BUILDER.NICHES.size())
 	var portal := _scene.get_node("MagicPortal")
 	_check(portal.get("next_scene") == BUILDER.NEXT, "Portal führt nach Level 4")
 

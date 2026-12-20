@@ -75,7 +75,9 @@ const STONES := [
 ]
 const STONE_TOP := 0.3
 ## Nischen im Wellengang: z-Mitte und Seite (-1 links, +1 rechts).
-const NICHES := [[-207.0, -1.0], [-218.0, 1.0], [-229.0, -1.0], [-240.0, 1.0], [-251.0, -1.0]]
+## Paul (20.12.): mehr Nischen, gut sichtbar (Leuchtstreifen, Kristallsäule, helles Licht).
+const NICHES := [[-204.0, -1.0], [-210.0, 1.0], [-216.0, -1.0], [-222.0, 1.0], [-228.0, -1.0],
+	[-234.0, 1.0], [-240.0, -1.0], [-246.0, 1.0], [-252.0, -1.0]]
 const TABLET_POS := Vector3(0, 0, -272.0)
 const PORTAL_Z := -286.0
 
@@ -146,7 +148,7 @@ func _environment() -> void:
 	env.glow_bloom = 0.08
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.62, 0.76, 0.45)
+	env.fog_light_color = Color(0.5, 0.74, 0.3)
 	env.fog_sun_scatter = 0.2
 	env.fog_density = 0.6
 	env.fog_sky_affect = 0.5
@@ -293,7 +295,7 @@ func _cliff(parent: Node, pos: Vector3, yaw: float, height: float) -> void:
 
 func _entrance() -> void:
 	var e := _node("Node3D", "Eingang", level)
-	_hint("HinweisMaske", e, Vector3(0, 0, -2.0),
+	_hint("HinweisMaske", e, Vector3(0, 0, START_Z - 3.0),
 		"Die Schwefelklamm ist voller Giftnebel! Setz die Gasmaske auf (%s).\nGegen Dampf, Steine und Säure hilft sie nicht.",
 		"gas_mask", Vector3(2 * HALF_FIELD, 3, 3))
 	var note := _scene("res://scenes/note_trigger.tscn", "NotizKlamm", e, Vector3(0, 1, -4.0))
@@ -484,10 +486,30 @@ func _wave_corridor() -> void:
 		var side: float = n[1]
 		var p := Vector3(side * (HALF_WAVE + NICHE_DEPTH - 0.4), 0.2, n[0])
 		var light := _node("OmniLight3D", "NischenLicht%d" % int(-n[0]), w, p + Vector3(0, 1.2, 0)) as OmniLight3D
-		light.light_color = Color(1.0, 0.85, 0.35)
-		light.omni_range = 3.5
-		light.light_energy = 0.9
+		light.light_color = Color(1.0, 0.82, 0.3)
+		light.omni_range = 5.5
+		light.light_energy = 2.6
 		_deco(BOULDER, w, p + Vector3(0, -0.1, NICHE_LENGTH * 0.3), 0.7, _rng.randf() * TAU)
+		# Leuchtender Streifen am Boden quer zum Gang zeigt den Eingang der Nische
+		var strip := _node("MeshInstance3D", "NischenStreifen%d" % int(-n[0]), w,
+			Vector3(side * (HALF_WAVE + NICHE_DEPTH * 0.5), 0.03, n[0])) as MeshInstance3D
+		var sm := BoxMesh.new()
+		sm.size = Vector3(NICHE_DEPTH + 1.6, 0.04, NICHE_LENGTH - 0.6)
+		sm.material = _glow_mat(Color(1.0, 0.8, 0.15), 1.6)
+		sm.material.albedo_color.a = 0.55
+		sm.material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		strip.mesh = sm
+		# Leuchtende Schwefelsäulen links und rechts der Öffnung, schon von weitem zu sehen
+		for e: float in [-1.0, 1.0]:
+			var post := _node("MeshInstance3D", "NischenSaeule%d_%d" % [int(-n[0]), int(e)], w,
+				Vector3(side * (HALF_WAVE + 0.25), 1.2, n[0] + e * (NICHE_LENGTH * 0.5 + 0.15))) as MeshInstance3D
+			var pm := CylinderMesh.new()
+			pm.top_radius = 0.12
+			pm.bottom_radius = 0.2
+			pm.height = 2.4
+			pm.radial_segments = 6
+			pm.material = _glow_mat(Color(1.0, 0.85, 0.2), 2.4)
+			post.mesh = pm
 
 
 func _end() -> void:
@@ -515,19 +537,19 @@ func _end() -> void:
 # ---------- Gas ----------
 
 ## Grüner Giftnebel über die ganze Klamm (scripts/sulfur_gas.gd), sichtbar als
-## volumetrischer Nebel und als treibende Schwaden. Nur die ersten Meter am Start sind frei,
-## damit man die Maske in Ruhe aufsetzen kann.
+## volumetrischer Nebel und als treibende Schwaden. Paul (20.12.): auch am Start, die Maske
+## muss im ganzen Level auf sein.
 func _gas() -> void:
 	var g := _node("Node3D", "Giftnebel", level)
-	var top := START_Z - 6.0
+	var top := START_Z + 4.5
 	var bottom := END_Z
 	var area := _area("res://scripts/sulfur_gas.gd", "GasBereich", g, Vector3(0, 0, (top + bottom) * 0.5),
 		Vector3(2 * HALF_ACID + 4.0, 9.0, top - bottom), Vector3(0, 2.5, 0))
 	area.name = "GasBereich"
 	var fog_mat := FogMaterial.new()
-	fog_mat.density = 0.06
-	fog_mat.albedo = Color(0.45, 0.82, 0.28)
-	fog_mat.emission = Color(0.02, 0.07, 0.0)
+	fog_mat.density = 0.12
+	fog_mat.albedo = Color(0.4, 0.85, 0.22)
+	fog_mat.emission = Color(0.04, 0.12, 0.0)
 	fog_mat.height_falloff = 0.6
 	fog_mat.edge_fade = 0.3
 	var sections := [
@@ -540,10 +562,10 @@ func _gas() -> void:
 		n += 1
 		var len: float = s[0] - s[1]
 		var fv := _node("FogVolume", "GasNebel%d" % n, g, Vector3(0, 0.6, (s[0] + s[1]) * 0.5)) as FogVolume
-		fv.size = Vector3(2.0 * s[2] + 1.0, 3.2, len + 2.0)
+		fv.size = Vector3(2.0 * s[2] + 1.0, 4.6, len + 2.0)
 		fv.material = fog_mat
 		_drift_particles(g, "Schwaden%d" % n, Vector3(0, 0.9, (s[0] + s[1]) * 0.5),
-			Vector3(s[2], 0.7, len * 0.5), int(len * 1.6), 9.0, 4.5, Color(0.5, 0.85, 0.32, 0.24))
+			Vector3(s[2], 0.7, len * 0.5), int(len * 2.2), 9.0, 4.5, Color(0.45, 0.85, 0.25, 0.32))
 
 
 func _drift_particles(parent: Node, node_name: String, center: Vector3, extents: Vector3, amount: int,
@@ -786,6 +808,15 @@ func _coin(parent: Node, pos: Vector3) -> void:
 	_coins += 1
 	var coin := _scene("res://scenes/coin.tscn", "Muenze%d" % _coins, parent, pos)
 	coin.scale = Vector3.ONE * 2.0
+
+
+func _glow_mat(color: Color, energy: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = energy
+	return m
 
 
 func _mat(color: Color) -> StandardMaterial3D:
