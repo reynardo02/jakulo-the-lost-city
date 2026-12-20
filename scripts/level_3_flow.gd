@@ -14,6 +14,9 @@ extends Node
 ## Hat der Spieler den Dorfbewohner in Level 2 befreit (Flag "villager_freed"), ist er am Ende
 ## freundlicher. Optional kann er beim Aufstieg mit einer Liane helfen (helper_vine, helper_area).
 ##
+## Rückkehr (return_mode, Pauls Wunsch vom 20.12.): Sonne statt Regen, keine Flut. Auf der
+## Lichtung ruft die Wache "Schaltet ihn aus, bevor er den Geheimweg findet!" und rennt weg.
+##
 ## Erster Besuch (Pauls Plan vom 19.12.): Der Höhleneingang ist noch nicht zu sehen. Nach dem
 ## Kronenhebel ruft Baro aus seinem Käfig in der Krone; er zeigt nach der Befreiung den geheimen
 ## Pfad zum Dorf (scripts/level_3_rescue.gd, Knoten "Ausbau"). Erst ab dem zweiten Besuch
@@ -31,6 +34,9 @@ const LEVEL_ID := "level_3"
 const CAVE_FROM_VISIT := 2               # ab diesem Besuch ist der Weg zur Höhle zu sehen
 const DONE_FLAG := "l3_flood_stopped"
 const FREED_FLAG := "villager_freed"
+const GUARD_CALLED_FLAG := "l3r_guard_called"   # Rückkehr: die Wache hat schon gerufen
+const GUARD_LINE := "Schaltet ihn aus, bevor er den Geheimweg findet! Macht schnell!"
+const CUTSCENE := preload("res://scripts/cutscene.gd")
 
 @export var water: NodePath
 @export var clearing_trigger: NodePath
@@ -51,6 +57,11 @@ const FREED_FLAG := "villager_freed"
 @export var cave_nodes: Array[NodePath] = []   ## Höhleneingang samt Portal: beim ersten Besuch entfernt
 @export var crown_spawn: NodePath       ## Marker3D: Startpunkt in der Krone nach dem Hebel
 @export var rain: NodePath              ## scripts/rain.gd: hört auf, sobald der Kronenhebel umgelegt ist
+## Rückkehr zum großen Baum (scenes/level_3_return.tscn, eigenes Level nach der Schwefelklamm):
+## Höhleneingang und Dorfbewohner sind da, der Kronenhebel startet die alte Abschluss-Cutscene,
+## Baro ist nicht mehr im Käfig. Die Gegner (Bogenschützen statt Affen) setzt
+## scripts/tree_return.gd ein.
+@export var return_mode: bool = false
 ## Zum Ausprobieren im Editor: so tun, als wäre das der n-te Besuch (0 = echt zählen).
 @export var debug_visit: int = 0
 
@@ -63,7 +74,7 @@ var _visit := 1
 
 ## Ist der Weg zur Höhle schon zu sehen? Erst ab dem zweiten Besuch des Levels.
 func cave_visible() -> bool:
-	return _visit >= CAVE_FROM_VISIT
+	return return_mode or _visit >= CAVE_FROM_VISIT
 
 
 func _ready() -> void:
@@ -78,7 +89,9 @@ func _ready() -> void:
 	var done := checkpoint in DONE_CHECKPOINTS
 	if not done:
 		GameState.set_flag(DONE_FLAG, false)   # z. B. beim erneuten Spielen des Levels
-	if checkpoint in FLOODED_CHECKPOINTS or done:
+	if return_mode:
+		_ready_return(done)
+	elif checkpoint in FLOODED_CHECKPOINTS or done:
 		_open_sluice_now()
 	else:
 		(get_node(clearing_trigger) as Area3D).body_entered.connect(_on_clearing_entered)
@@ -101,6 +114,109 @@ func _ready() -> void:
 	if area and freed and not done:
 		area.body_entered.connect(_on_helper_area_entered)
 	_play_villager_idle()
+
+
+# ---------- Rückkehr: keine Flut, die Wache ruft ----------
+
+## Bei der Rückkehr scheint die Sonne: kein Regen, kein steigendes Wasser, die Schleuse bleibt
+## zu. Statt der Flut-Cutscene ruft die Wache am Schleusenhebel ihre Bogenschützen.
+func _ready_return(done: bool) -> void:
+	_stop_rain(0.0)
+	var w := get_node(water)
+	w.set("checkpoint_ids", PackedStringArray())   # kein Abschnitt lässt das Wasser steigen
+	w.call("drain_now")
+	_drop_water_line()
+	if done or GameState.has_flag(GUARD_CALLED_FLAG):
+		(get_node(guard) as Node3D).hide()
+	else:
+		(get_node(clearing_trigger) as Area3D).body_entered.connect(_on_clearing_entered_return)
+
+
+## Bei der Rückkehr gibt es keine Flut: Die Zeile „das Wasser fließt ab“ fällt aus der
+## Abschluss-Cutscene. Animation und Bibliothek werden kopiert, damit level_3.tscn
+## (gleiche Ressource) seine Zeile behält.
+func _drop_water_line() -> void:
+	var cut := get_node_or_null(end_cutscene)
+	var player := cut.get_node_or_null("AnimationPlayer") as AnimationPlayer if cut else null
+	if player == null:
+		return
+	var anim_name := StringName(cut.get("animation"))
+	var lib_name := player.find_animation_library(player.get_animation(anim_name))
+	var lib := player.get_animation_library(lib_name).duplicate() as AnimationLibrary
+	var anim := player.get_animation(anim_name).duplicate() as Animation
+	for t in anim.get_track_count():
+		if anim.track_get_type(t) != Animation.TYPE_METHOD:
+			continue
+		for k in range(anim.track_get_key_count(t) - 1, -1, -1):
+			var args: Array = anim.method_track_get_params(t, k)
+			if args.size() >= 2 and String(args[1]).contains("Wasser"):
+				anim.track_remove_key(t, k)
+	var key := String(anim_name).trim_prefix(String(lib_name) + "/")
+	lib.remove_animation(key)
+	lib.add_animation(key, anim)
+	player.remove_animation_library(lib_name)
+	player.add_animation_library(lib_name, lib)
+
+
+func _on_clearing_entered_return(body: Node3D) -> void:
+	if not body.is_in_group("player") or GameState.has_flag(GUARD_CALLED_FLAG):
+		return
+	GameState.set_flag(GUARD_CALLED_FLAG)
+	(get_node(clearing_trigger) as Area3D).body_entered.disconnect(_on_clearing_entered_return)
+	var g := get_node(guard) as Node3D
+	await _shout(g, [["Wache", GUARD_LINE]])
+	# Sie rennt zum Baum davon, die Bogenschützen übernehmen.
+	var tween := create_tween()
+	tween.tween_property(g, "global_position", g.global_position + Vector3(-4.0, 0, -12.0), 3.0)
+	tween.tween_callback(g.hide)
+	g.look_at(g.global_position + Vector3(-4.0, 0, -12.0), Vector3.UP, true)
+	_play_animation(g, &"Walk")
+
+
+## Kurze Untertitel-Szene über die Schulter des Spielers auf `actor` (wie die Dorfgespräche).
+func _shout(actor: Node3D, lines: Array) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null:
+		return
+	var scene := Node3D.new()
+	scene.name = "WacheRuft"
+	scene.set_script(CUTSCENE)
+	var cam := Camera3D.new()
+	cam.name = "Camera"
+	cam.fov = 50.0
+	scene.add_child(cam)
+	var anim_player := AnimationPlayer.new()
+	anim_player.name = "AnimationPlayer"
+	scene.add_child(anim_player)
+	var anim := Animation.new()
+	var track := anim.add_track(Animation.TYPE_METHOD)
+	anim.track_set_path(track, NodePath("."))
+	var t := 0.2
+	for line in lines:
+		anim.track_insert_key(track, t, {"method": &"say", "args": [line[0], line[1]]})
+		t += clampf(1.6 + String(line[1]).length() / 17.0, 3.0, 8.0)
+	anim.track_insert_key(track, t - 0.1, {"method": &"clear_text", "args": []})
+	anim.length = t
+	var library := AnimationLibrary.new()
+	library.add_animation(&"cutscene", anim)
+	anim_player.add_animation_library(&"", library)
+	get_parent().add_child(scene)
+	var a := actor.global_position
+	var p := player.global_position
+	var to_player := Vector3(p.x - a.x, 0, p.z - a.z)
+	if to_player.length() < 0.1:
+		to_player = Vector3.BACK
+	to_player = to_player.normalized()
+	var side := Vector3.UP.cross(to_player)
+	# Die Wache steht weit weg am Schleusenhebel: Kamera ein paar Meter vor ihr, leicht seitlich.
+	var dist := minf(Vector2(p.x - a.x, p.z - a.z).length(), 5.0)
+	cam.global_position = a + to_player * dist + side * 1.2 + Vector3.UP * 1.8
+	cam.look_at(a + Vector3.UP * 1.4)
+	# Die Wache dreht sich zum Spieler und ruft
+	actor.look_at(Vector3(p.x, a.y, p.z), Vector3.UP, true)
+	scene.call("play")
+	await scene.finished
+	scene.queue_free()
 
 
 # ---------- Flut ----------

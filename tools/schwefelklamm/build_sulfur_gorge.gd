@@ -21,7 +21,7 @@ extends SceneTree
 ## Meshy-Modelle: assets/schwefelklamm/, assets/props/gas_mask.glb (docs/meshy-assets.md).
 
 const OUT := "res://scenes/sulfur_gorge.tscn"
-const NEXT := "res://scenes/level_4.tscn"
+const NEXT := "res://scenes/level_3_return.tscn"
 
 const START_Z := 8.0
 const FIELD_Z := -8.0

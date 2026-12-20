@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/level_3.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/tree_return.gd" id="2_return"]
+[ext_resource type="Script" path="res://scripts/tree_archer.gd" id="3_archer"]
+
+[node name="level3" instance=ExtResource("1_base")]
+
+[node name="MagicPortal" parent="Abschluss"]
+next_scene = "res://scenes/level_4.tscn"
+
+[node name="Ablauf" parent="."]
+return_mode = true
+
+[node name="Rueckkehr" type="Node" parent="."]
+script = ExtResource("2_return")
+
+[node name="Bogenschuetzen" type="Node3D" parent="Rueckkehr"]
+
+[node name="SumpfSchuetze1" type="Node3D" parent="Rueckkehr/Bogenschuetzen"]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 6, 0, -33)
+script = ExtResource("3_archer")
+start_delay = 0.0
+
+[node name="SumpfSchuetze2" type="Node3D" parent="Rueckkehr/Bogenschuetzen"]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -4, 0, -38.8)
+script = ExtResource("3_archer")
+start_delay = 1.1
+
+[node name="SumpfSchuetze3" type="Node3D" parent="Rueckkehr/Bogenschuetzen"]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -3, 0, -59)
+script = ExtResource("3_archer")
+start_delay = 0.5
+
+[node name="SumpfSchuetze4" type="Node3D" parent="Rueckkehr/Bogenschuetzen"]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 3.5, 0, -83.5)
+script = ExtResource("3_archer")
+start_delay = 0.0
+
+[node name="SumpfSchuetze5" type="Node3D" parent="Rueckkehr/Bogenschuetzen"]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -3.5, 0, -94)
+script = ExtResource("3_archer")
+start_delay = 1.3
+
+[node name="AstSchuetze" type="Node3D" parent="Rueckkehr/Bogenschuetzen"]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -2.5, 7.2, -128.5)
+script = ExtResource("3_archer")
+start_delay = 0.4
+
+[node name="KronenastSchuetze" type="Node3D" parent="Rueckkehr/Bogenschuetzen"]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 4.3, 13.2, -126.7)
+script = ExtResource("3_archer")
+start_delay = 0.8
+
+[node name="WipfelSchuetze" type="Node3D" parent="Rueckkehr/Bogenschuetzen"]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 1.4, 18.0, -127.6)
+script = ExtResource("3_archer")
+start_delay = 0.2

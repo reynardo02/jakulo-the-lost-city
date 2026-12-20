@@ -188,8 +188,9 @@ func _find_portal(level: Node) -> Node:
 
 
 func _test_level3_portal() -> void:
-	var text := FileAccess.get_file_as_string("res://scenes/level_3.tscn")
-	check(text.contains("next_scene = \"res://scenes/level_4.tscn\""), "Level 3 Portal führt nach Level 4")
+	# Seit der Rückkehr zum großen Baum führt deren Höhlenportal nach Level 4 (Akt 2).
+	var text := FileAccess.get_file_as_string("res://scenes/level_3_return.tscn")
+	check(text.contains("next_scene = \"res://scenes/level_4.tscn\""), "Rückkehr zum großen Baum: Portal führt nach Level 4")
 
 
 ## Level 5: Kapitän, Dynamit, Sprengwände und ein lösbares Labyrinth.
