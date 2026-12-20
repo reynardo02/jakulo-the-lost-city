@@ -351,7 +351,7 @@ const ACTION_LABELS := {
 	"spin": ["R HALTEN", "VIERECK HALTEN"],
 	"dodge": ["V", "KREIS"],
 	"sprint": ["ALT", "L3"],
-	"gas_mask": ["M", "CREATE"],
+	"gas_mask": ["M", "STEUERKREUZ OBEN"],
 }
 
 var _hud_label: Label
@@ -591,7 +591,7 @@ func reset() -> void:
 const SPIN_ITEM := "spin_attack"
 ## Schild der Prinzessin (Grüner Pfad). Blockt Treffer aus diesem Kegel vor dem Spieler.
 const SHIELD_ITEM := "shield"
-## Gasmaske vom Häuptling im Dorf: mit Taste "gas_mask" (M / Create) aufsetzen und absetzen
+## Gasmaske vom Häuptling im Dorf: mit Taste "gas_mask" (M / Steuerkreuz oben) aufsetzen und absetzen
 ## (scripts/gas_mask_hand.gd). Nur aufgesetzt schützt sie im Giftgas.
 const GAS_MASK_ITEM := "gas_mask"
 const BLOCK_COS := 0.35   # etwa 70° zu jeder Seite
