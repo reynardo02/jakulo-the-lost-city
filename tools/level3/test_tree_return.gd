@@ -97,15 +97,15 @@ func _run() -> void:
 		"Meshy-Animationen Schießen und Umfallen geladen")
 	check(archers[0].find_child("Bogen", true, false) != null, "Bogen hängt an der Hand")
 
-	# Schlinge schon im Gepäck, kein Wespennest, Randnebel
+	# Schlinge schon im Gepäck, kein Wespennest, kein Nebel
 	check(state.has_item("sling"), "Spieler hat die Schlinge schon")
 	check(level.get_node_or_null("Teil2_Baum/Schlinge") == null, "Schlinge liegt nicht noch einmal im Baum")
 	check(level.get_node_or_null("Teil2_Baum/Wespennest") == null and level.get_node_or_null("Teil2_Baum/NestAst") == null,
 		"Kein Wespennest im Baum")
 	check(String(level.get_node("Teil2_Baum/HinweisScheibe").get("hint")).begins_with("Ziel 2 von 2"), "Hinweise zählen 2 Ziele")
-	var fog := level.get_node_or_null("EdgeFog") as GeometryInstance3D
-	check(fog != null and fog.material_override != null and (fog.material_override as ShaderMaterial).get_shader_parameter("mask") != null,
-		"Randnebel mit Maske ist da")
+	check(level.get_node_or_null("EdgeFog") == null, "Kein Randnebel (Paul: ohne Nebel besser)")
+	var env := (level.get_node("WorldEnvironment") as WorldEnvironment).environment
+	check(not env.fog_enabled, "Kein Dunst im Level")
 
 	# Sonne statt Regen, keine Flut
 	check(not level.get_node("Regen").call("is_raining"), "Bei der Rückkehr regnet es nicht")
