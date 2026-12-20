@@ -1,7 +1,8 @@
 extends Node3D
 
 const TARGET := preload("res://scripts/village_target.gd")
-const CHOICE := preload("res://scripts/choice_dialog.gd")
+const CUTSCENE := preload("res://scripts/cutscene.gd")
+const SECRET_PATH := preload("res://scripts/village_secret_path.gd")
 const TREE := preload("res://assets/nature/tree_large.glb")
 const PALM := preload("res://assets/nature/palm.glb")
 const BUSH := preload("res://assets/nature/jungle/jungle_bush_dense.glb")
@@ -12,7 +13,6 @@ const ROUND_TIME := 30.0
 const TARGET_COUNT := 5
 
 var rng := RandomNumberGenerator.new()
-var dialog := CHOICE.new()
 var nearby: Node3D
 var targets: Array[Node3D] = []
 var round_number := 0
@@ -26,7 +26,6 @@ var result_time := 0.0
 
 
 func _ready() -> void:
-	add_child(dialog)
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	hud.add_child(counter)
@@ -84,6 +83,8 @@ func _label(actor: Node3D, title: String, height := 2.55) -> Label3D:
 
 
 func _plant(asset: PackedScene, point: Vector3, size: float) -> void:
+	if SECRET_PATH.blocks(point, size):
+		return   # hier beginnt der Geheimgang
 	var plant := asset.instantiate() as Node3D
 	plant.position = point
 	plant.rotation.y = rng.randf_range(0, TAU)
@@ -150,30 +151,89 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not nearby or GameState.ui_just_closed() or not event.is_action_pressed("interact"):
 		return
+	if not player.is_physics_processing():
+		return   # läuft schon ein Gespräch
 	get_viewport().set_input_as_handled()
 	var actor := nearby
 	nearby = null
 	counter.text = ""
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if actor == $Chief:
-		dialog.ask("Der Häuptling", "Als die Lost City im Dschungel versank, blieb ein Wächter zurück. Man sagt, der Steinjaguar erwacht, wenn jemand die Stadt betritt. Nimm diese Maske. Halte sie dir vors Gesicht, dann filtert sie das Gas in der Schwefelklamm hinter dem Laden.", "Danke!", "Bis bald")
-		if not GameState.has_item(GameState.GAS_MASK_ITEM):
+		if GameState.has_item(GameState.GAS_MASK_ITEM):
+			await _talk(actor, [
+				["Der Häuptling", "Der Geheimgang beginnt am Westrand, hinter dem Laden."],
+				["Der Häuptling", "Setz die Maske auf, bevor du in den Nebel gehst (%s). Am Ende wartet das Tor zur Schwefelklamm." % GameState.action_label("gas_mask")],
+			])
+		else:
+			await _talk(actor, [
+				["Der Häuptling", "Du hast meiner Tochter geholfen. Dann sollst du auch die Wahrheit hören."],
+				["Der Häuptling", "Als die Lost City im Dschungel versank, blieb ein Wächter zurück: der Steinjaguar."],
+				["Der Häuptling", "Man sagt, er erwacht, wenn jemand die Stadt betritt."],
+				["Der Häuptling", "Der Weg dorthin führt durch unseren Geheimgang hinter dem Laden. Er ist voller Giftnebel."],
+				["Der Häuptling", "Nimm diese Maske. Setz sie auf, bevor du hineingehst (%s)." % GameState.action_label("gas_mask")],
+			])
 			GameState.grant_purchase(GameState.GAS_MASK_ITEM)
 		GameState.set_flag("village_mask")
 		GameState.unlock_note("lost_city_story")
 	elif actor == $Prinzessin:
-		dialog.ask("Die Prinzessin", "Du hast es geschafft! Erinnerst du dich an die blauen Falter? Einer ist hinter dem Wasserfall verschwunden. Dort liegt eine geflutete Höhle. Am Grund glitzert ein Schatz. Hüte dich vor den Aalen!", "Erzähl mehr", "Bis bald")
+		await _talk(actor, [
+			["Die Prinzessin", "Du hast es geschafft! Erinnerst du dich an die blauen Falter?"],
+			["Die Prinzessin", "Einer ist hinter dem Wasserfall verschwunden. Dort liegt eine geflutete Höhle, und am Grund glitzert ein Schatz."],
+			["Die Prinzessin", "Hüte dich vor den Aalen! Folge unter Wasser den Luftblasen. Wenn du durch sie schwimmst, kannst du wieder Atem holen."],
+		])
 	else:
-		dialog.ask("Schleuder-Zielschießen", "Triff fünf Scheiben in 30 Sekunden. Bleib am Stand. Halte %s zum Zielen und lass zum Schießen los. Für den ersten Sieg jeder Runde gibt es fünf Münzen." % GameState.action_label("sling"), "Los geht’s", "Später")
-	var yes: bool = await dialog.chosen
-	if actor == $Prinzessin and yes:
-		dialog.ask("Die Prinzessin", "Folge unter Wasser den Luftblasen. Wenn du durch sie schwimmst, kannst du wieder Atem holen.", "Danke!", "Bis bald")
-		await dialog.chosen
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if actor == stand and yes:
+		await _talk(actor.get_node("Spielleiter"), [
+			["Der Spielleiter", "Triff fünf Scheiben in 30 Sekunden und bleib am Stand."],
+			["Der Spielleiter", "Halte %s zum Zielen und lass zum Schießen los. Für den ersten Sieg jeder Runde gibt es fünf Münzen." % GameState.action_label("sling")],
+		])
 		if not GameState.has_item("sling"):
 			GameState.grant_purchase("sling")
 		_start_round(1)
+
+
+## Gespräch wie in den anderen Leveln: kurze Cutscene mit Untertiteln (scripts/cutscene.gd),
+## die Kamera schaut dem Spieler über die Schulter auf die Figur. SPRINGEN überspringt.
+func _talk(actor: Node3D, lines: Array) -> void:
+	var scene := Node3D.new()
+	scene.name = "Gespraech"
+	scene.set_script(CUTSCENE)
+	var cam := Camera3D.new()
+	cam.name = "Camera"
+	cam.fov = 50.0
+	scene.add_child(cam)
+	var anim_player := AnimationPlayer.new()
+	anim_player.name = "AnimationPlayer"
+	scene.add_child(anim_player)
+	var anim := Animation.new()
+	var track := anim.add_track(Animation.TYPE_METHOD)
+	anim.track_set_path(track, NodePath("."))
+	var t := 0.2
+	for line in lines:
+		anim.track_insert_key(track, t, {"method": &"say", "args": [line[0], line[1]]})
+		t += clampf(1.6 + String(line[1]).length() / 17.0, 3.0, 8.0)
+	anim.track_insert_key(track, t - 0.1, {"method": &"clear_text", "args": []})
+	anim.length = t
+	var library := AnimationLibrary.new()
+	library.add_animation(&"cutscene", anim)
+	anim_player.add_animation_library(&"", library)
+	add_child(scene)
+	# Über die Schulter des Spielers auf die Figur
+	var a := actor.global_position
+	var p := player.global_position
+	var to_player := Vector3(p.x - a.x, 0, p.z - a.z)
+	if to_player.length() < 0.1:
+		to_player = Vector3.BACK
+	to_player = to_player.normalized()
+	var side := Vector3.UP.cross(to_player)
+	cam.global_position = p + to_player * 1.6 + side * 0.9 + Vector3.UP * 1.75
+	cam.look_at(a + Vector3.UP * 1.45)
+	# Figur und Spieler schauen sich an
+	var visuals := player.get_node_or_null("visuals") as Node3D
+	if visuals:
+		visuals.look_at(Vector3(a.x, visuals.global_position.y, a.z), Vector3.UP, true)
+	scene.call("play")
+	await scene.finished
+	scene.queue_free()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _start_round(number: int) -> void:

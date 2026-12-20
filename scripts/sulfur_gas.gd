@@ -1,14 +1,15 @@
 extends Area3D
-## Schwefelgas (Schwefelklamm): dünnes, gelbgrünes Gas über dem Boden. Mit der Gasmaske des
-## Häuptlings hält der Spieler sie hier vors Gesicht (scripts/gas_mask_hand.gd) und atmet
-## ruhig. Ohne Maske hustet er, und alle COUGH_DAMAGE_TIME Sekunden kostet es ein Leben.
+## Giftnebel (Schwefelklamm, Geheimgang im Dorf). Mit aufgesetzter Gasmaske (Taste
+## "gas_mask", scripts/gas_mask_hand.gd) atmet der Spieler ruhig. Ohne hustet er, und alle
+## COUGH_DAMAGE_TIME Sekunden kostet es ein Leben.
 ## Die Wolken selbst zeichnet der Builder (FogVolume und Schwaden); dieser Bereich zählt nur,
 ## ob der Spieler drin ist.
 
 const COUGH := preload("res://assets/music/sounds/hurt.wav")
 const COUGH_DAMAGE_TIME := 2.5
 
-@export_multiline var no_mask_text := "Schwefelgas! Ohne Gasmaske hältst du das nicht lange aus."
+@export_multiline var no_mask_text := "Giftnebel! Ohne Gasmaske hältst du das nicht lange aus."
+@export_multiline var put_on_text := "Giftnebel! Setz die Gasmaske auf (%s)."
 
 var _inside: Node3D
 var _air := 0.0
@@ -37,8 +38,8 @@ func _on_enter(body: Node3D) -> void:
 	var mask := body.get_node_or_null("Gasmaske")
 	if mask:
 		mask.gas_enter()
-	if not GameState.has_item(GameState.GAS_MASK_ITEM):
-		GameState.flash_message(no_mask_text, 3.0)
+	if not (mask and mask.is_masked()):
+		_warn()
 
 
 func _on_exit(body: Node3D) -> void:
@@ -57,10 +58,18 @@ func _physics_process(delta: float) -> void:
 	if mask and mask.is_masked():
 		_air = COUGH_DAMAGE_TIME
 		return
-	if GameState.has_item(GameState.GAS_MASK_ITEM):
+	if mask and mask.raised > 0.0 and mask.worn:
 		return   # hebt sie gerade
 	_air -= delta
 	if _air <= 0.0:
 		_air = COUGH_DAMAGE_TIME
 		_sound.play()
 		GameState.hurt(_inside, "*hust* Das Gas brennt!")
+		_warn()
+
+
+func _warn() -> void:
+	if GameState.has_item(GameState.GAS_MASK_ITEM):
+		GameState.flash_message(put_on_text % GameState.action_label("gas_mask"), 3.0)
+	else:
+		GameState.flash_message(no_mask_text, 3.0)

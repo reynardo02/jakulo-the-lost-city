@@ -36,7 +36,7 @@ func _ready() -> void:
 	_cloud = Node3D.new()
 	_cloud.name = "Welle"
 	add_child(_cloud)
-	_smoke = _particles(110, 2.2, Vector2(half_width * 2.0, height), 3.4, Color(0.86, 0.76, 0.28, 0.55))
+	_smoke = _particles(110, 2.2, Vector2(half_width * 2.0, height), 3.4, Color(0.78, 0.8, 0.3, 0.55))
 	_core = _particles(60, 1.2, Vector2(half_width * 1.8, height * 0.6), 2.4, Color(0.95, 0.85, 0.4, 0.75))
 	_glow = OmniLight3D.new()
 	_glow.light_color = Color(1.0, 0.8, 0.3)

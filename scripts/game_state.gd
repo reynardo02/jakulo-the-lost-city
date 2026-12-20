@@ -351,6 +351,7 @@ const ACTION_LABELS := {
 	"spin": ["R HALTEN", "VIERECK HALTEN"],
 	"dodge": ["V", "KREIS"],
 	"sprint": ["ALT", "L3"],
+	"gas_mask": ["M", "CREATE"],
 }
 
 var _hud_label: Label
@@ -373,6 +374,8 @@ var _ice_axe_box: HBoxContainer
 var _ice_axe_label: Label
 var _shield_box: HBoxContainer
 var _shield_label: Label
+var _mask_box: HBoxContainer
+var _mask_label: Label
 var _flash_id := 0
 
 const BLACKOUT_PHYSICS_FRAMES := 3
@@ -588,7 +591,8 @@ func reset() -> void:
 const SPIN_ITEM := "spin_attack"
 ## Schild der Prinzessin (Grüner Pfad). Blockt Treffer aus diesem Kegel vor dem Spieler.
 const SHIELD_ITEM := "shield"
-## Gasmaske vom Häuptling im Dorf: wirkt passiv, öffnet Gaszonen (scripts/gas_zone.gd).
+## Gasmaske vom Häuptling im Dorf: mit Taste "gas_mask" (M / Create) aufsetzen und absetzen
+## (scripts/gas_mask_hand.gd). Nur aufgesetzt schützt sie im Giftgas.
 const GAS_MASK_ITEM := "gas_mask"
 const BLOCK_COS := 0.35   # etwa 70° zu jeder Seite
 
@@ -1149,6 +1153,21 @@ func _build_hud() -> void:
 	_ice_axe_label = _ice_axe_box.get_child(1) as Label
 	_shield_box = _item_box(layer, ShieldIcon.new(), Color(0.95, 0.75, 0.5))
 	_shield_label = _shield_box.get_child(1) as Label
+	_mask_box = _item_box(layer, GasMaskIcon.new(), Color(0.7, 0.95, 0.6))
+	_mask_label = _mask_box.get_child(1) as Label
+
+
+## Lederne Gasmaske mit zwei Gläsern und Filter (Gasmasken-Anzeige).
+class GasMaskIcon extends Control:
+	func _draw() -> void:
+		var leather := Color(0.38, 0.24, 0.14)
+		draw_colored_polygon(PackedVector2Array([Vector2(4, 12), Vector2(22, 12), Vector2(24, 26),
+			Vector2(18, 36), Vector2(8, 36), Vector2(2, 26)]), leather)
+		for x in [8.5, 17.5]:
+			draw_circle(Vector2(x, 20), 4.2, Color(0.75, 0.6, 0.3))
+			draw_circle(Vector2(x, 20), 3.0, Color(0.55, 0.75, 0.75))
+		draw_circle(Vector2(13, 35), 5.0, Color(0.35, 0.4, 0.3))
+		draw_circle(Vector2(13, 35), 3.0, Color(0.2, 0.22, 0.18))
 
 
 ## Rundes Holzschild mit bemaltem Rand und Buckel (Schild-Anzeige).
@@ -1197,13 +1216,14 @@ func _update_hud() -> void:
 ## Schlinge, Dynamit und Eispickel: sichtbar, sobald man sie hat; rücken unter Flasche und
 ## Fackel nach oben. Schlinge und Dynamit hält man zum Zielen, den Pickel drückt man je Zug.
 func _update_item_hud() -> void:
-	if _sling_box == null or _dynamite_box == null or _ice_axe_box == null or _shield_box == null:
+	if _sling_box == null or _dynamite_box == null or _ice_axe_box == null or _shield_box == null or _mask_box == null:
 		return
 	var top := 142.0
 	for entry in [[_sling_box, _sling_label, "sling", "Schlinge", "halten"],
 			[_dynamite_box, _dynamite_label, "dynamite", "Dynamit", "halten"],
 			[_ice_axe_box, _ice_axe_label, "ice_axe", "Eispickel", "drücken"],
-			[_shield_box, _shield_label, SHIELD_ITEM, "Schild", "halten"]]:
+			[_shield_box, _shield_label, SHIELD_ITEM, "Schild", "halten"],
+			[_mask_box, _mask_label, GAS_MASK_ITEM, "Gasmaske", "auf / ab"]]:
 		var box: HBoxContainer = entry[0]
 		box.visible = has_item(entry[2])
 		if not box.visible:
@@ -1211,7 +1231,7 @@ func _update_item_hud() -> void:
 		var how: String = entry[4]
 		if entry[2] == "ice_axe" and has_item(SPIN_ITEM):
 			how = "/ VIERECK halten: Wirbel" if using_gamepad else "/ halten: Wirbel"
-		var key: String = "block" if entry[2] == SHIELD_ITEM else entry[2]
+		var key: String = {SHIELD_ITEM: "block", GAS_MASK_ITEM: "gas_mask"}.get(entry[2], entry[2])
 		(entry[1] as Label).text = "%s\n%s %s" % [entry[3], action_label(key), how]
 		box.offset_top = top
 		box.offset_bottom = top + 58.0
@@ -1244,6 +1264,9 @@ func _consider_debug_bottle() -> void:
 	# Nach dem Grünen Pfad direkt geöffnet (Editor): das Schild der Prinzessin nachreichen.
 	if index > level_index("green_path") and not has_item(SHIELD_ITEM):
 		add_item(SHIELD_ITEM)
+	# Nach dem Dorf direkt geöffnet: die Gasmaske des Häuptlings nachreichen.
+	if index > level_index("peaceful_village") and not has_item(GAS_MASK_ITEM):
+		add_item(GAS_MASK_ITEM)
 	if index >= 0 and LEVELS[index].id != _level_start_id:
 		_capture_level_start(LEVELS[index].id)
 

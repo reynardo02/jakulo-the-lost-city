@@ -4,10 +4,11 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/schwefelklamm/build_sulfur_gorge.gd
 ## Die Szene wird bei jedem Lauf komplett neu erzeugt.
 ##
-## Eine enge Vulkanschlucht voller Schwefelgas. Die Gasmaske des Häuptlings hält Jakulo mit
-## der linken Hand vors Gesicht (scripts/gas_mask_hand.gd), solange er im Gas ist. Gegen
-## Hitze, Steine und Säure hilft sie nicht: Hier muss man ausweichen. Der Weg führt nach -Z:
-##   Eingang (z +8 .. -8): noch ohne Gas, Hinweis auf die Maske.
+## Eine enge Vulkanschlucht, überall grüner Giftnebel (Pauls Wunsch vom 20.12.). Die Gasmaske
+## des Häuptlings setzt man mit der Taste "gas_mask" auf; Jakulo hält sie dann mit der linken
+## Hand vors Gesicht (scripts/gas_mask_hand.gd). Gegen Hitze, Steine und Säure hilft sie nicht:
+## Hier muss man ausweichen. Der Weg führt nach -Z:
+##   Eingang (z +8 .. -8): Nebel ab z = 2, Hinweis auf die Maske.
 ##   1 Geysirfeld (-8 .. -72): fünf Felsriegel quer durch die Klamm, jeder mit Durchlässen, in
 ##     denen ein Dampfgeysir sitzt. Sie brechen im Takt nacheinander aus (scripts/steam_vent.gd).
 ##   2 Säuresee (-74 .. -130): gelbgrüne, kochende Säure, Trittsteine, zwei davon gleiten, auf
@@ -16,7 +17,7 @@ extends SceneTree
 ##     (scripts/rockfall.gd).
 ##   4 Schwefelwellen (-198 .. -258): enger Gang, heiße Rauchwände rollen im Takt heran, Schutz
 ##     nur in den Nischen (scripts/gas_wave.gd).
-##   Ende (-258 .. -292): kein Gas mehr, Steintafel mit dem Steinjaguar (Notiz), Portal.
+##   Ende (-258 .. -292): Steintafel mit dem Steinjaguar (Notiz), Portal.
 ## Meshy-Modelle: assets/schwefelklamm/, assets/props/gas_mask.glb (docs/meshy-assets.md).
 
 const OUT := "res://scenes/sulfur_gorge.tscn"
@@ -123,7 +124,7 @@ func _build() -> void:
 func _environment() -> void:
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(0.46, 0.5, 0.52)
-	sky_mat.sky_horizon_color = Color(0.86, 0.8, 0.58)
+	sky_mat.sky_horizon_color = Color(0.72, 0.8, 0.55)
 	sky_mat.sky_curve = 0.15
 	sky_mat.ground_bottom_color = Color(0.1, 0.09, 0.05)
 	sky_mat.ground_horizon_color = Color(0.7, 0.64, 0.44)
@@ -145,7 +146,7 @@ func _environment() -> void:
 	env.glow_bloom = 0.08
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.84, 0.78, 0.5)
+	env.fog_light_color = Color(0.62, 0.76, 0.45)
 	env.fog_sun_scatter = 0.2
 	env.fog_density = 0.6
 	env.fog_sky_affect = 0.5
@@ -154,7 +155,7 @@ func _environment() -> void:
 	# Volumetrischer Nebel nur für die Gaswolken (FogVolume), überall sonst Dichte 0
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_density = 0.0
-	env.volumetric_fog_albedo = Color(0.9, 0.86, 0.55)
+	env.volumetric_fog_albedo = Color(0.55, 0.85, 0.35)
 	env.volumetric_fog_length = 48.0
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.06
@@ -293,8 +294,8 @@ func _cliff(parent: Node, pos: Vector3, yaw: float, height: float) -> void:
 func _entrance() -> void:
 	var e := _node("Node3D", "Eingang", level)
 	_hint("HinweisMaske", e, Vector3(0, 0, -2.0),
-		"Die Schwefelklamm. Gelbes Gas hängt in der Schlucht.\nIm Gas hält Jakulo die Gasmaske des Häuptlings vors Gesicht. Gegen Dampf, Steine und Säure hilft sie nicht.",
-		"", Vector3(2 * HALF_FIELD, 3, 3))
+		"Die Schwefelklamm ist voller Giftnebel! Setz die Gasmaske auf (%s).\nGegen Dampf, Steine und Säure hilft sie nicht.",
+		"gas_mask", Vector3(2 * HALF_FIELD, 3, 3))
 	var note := _scene("res://scenes/note_trigger.tscn", "NotizKlamm", e, Vector3(0, 1, -4.0))
 	note.set("note_id", "sulfur_gorge")
 	for x: float in [-5.5, 5.5]:
@@ -513,24 +514,26 @@ func _end() -> void:
 
 # ---------- Gas ----------
 
-## Ein Gasbereich über die ganze Klamm (scripts/sulfur_gas.gd), sichtbar als volumetrischer
-## Nebel und als treibende Schwaden.
+## Grüner Giftnebel über die ganze Klamm (scripts/sulfur_gas.gd), sichtbar als
+## volumetrischer Nebel und als treibende Schwaden. Nur die ersten Meter am Start sind frei,
+## damit man die Maske in Ruhe aufsetzen kann.
 func _gas() -> void:
-	var g := _node("Node3D", "Schwefelgas", level)
-	var top := FIELD_Z + 2.0
-	var bottom := WAVE_END - 1.0
+	var g := _node("Node3D", "Giftnebel", level)
+	var top := START_Z - 6.0
+	var bottom := END_Z
 	var area := _area("res://scripts/sulfur_gas.gd", "GasBereich", g, Vector3(0, 0, (top + bottom) * 0.5),
 		Vector3(2 * HALF_ACID + 4.0, 9.0, top - bottom), Vector3(0, 2.5, 0))
 	area.name = "GasBereich"
 	var fog_mat := FogMaterial.new()
-	fog_mat.density = 0.055
-	fog_mat.albedo = Color(0.88, 0.86, 0.42)
-	fog_mat.emission = Color(0.08, 0.07, 0.0)
+	fog_mat.density = 0.06
+	fog_mat.albedo = Color(0.45, 0.82, 0.28)
+	fog_mat.emission = Color(0.02, 0.07, 0.0)
 	fog_mat.height_falloff = 0.6
 	fog_mat.edge_fade = 0.3
 	var sections := [
-		[top, ACID_START, HALF_FIELD], [ACID_START, ACID_END, HALF_ACID],
-		[ACID_END, WAVE_START, HALF_FALL], [WAVE_START, bottom, HALF_WAVE + NICHE_DEPTH],
+		[START_Z + 4.0, ACID_START, HALF_FIELD], [ACID_START, ACID_END, HALF_ACID],
+		[ACID_END, WAVE_START, HALF_FALL], [WAVE_START, WAVE_END, HALF_WAVE + NICHE_DEPTH],
+		[WAVE_END, END_Z, HALF_END],
 	]
 	var n := 0
 	for s in sections:
@@ -540,7 +543,7 @@ func _gas() -> void:
 		fv.size = Vector3(2.0 * s[2] + 1.0, 3.2, len + 2.0)
 		fv.material = fog_mat
 		_drift_particles(g, "Schwaden%d" % n, Vector3(0, 0.9, (s[0] + s[1]) * 0.5),
-			Vector3(s[2], 0.7, len * 0.5), int(len * 1.6), 9.0, 4.5, Color(0.86, 0.84, 0.4, 0.22))
+			Vector3(s[2], 0.7, len * 0.5), int(len * 1.6), 9.0, 4.5, Color(0.5, 0.85, 0.32, 0.24))
 
 
 func _drift_particles(parent: Node, node_name: String, center: Vector3, extents: Vector3, amount: int,

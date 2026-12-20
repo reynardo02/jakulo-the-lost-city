@@ -1,10 +1,13 @@
 extends Area3D
-## Giftgas (Level 3, Gaspfad): Ohne Gasmaske (Item GameState.GAS_MASK_ITEM) kommt man nicht
-## hinein. Wer es versucht, hustet, wird zurückgestoßen (Richtung lokal +Z, also aus dem Gas
-## heraus) und bekommt einen Hinweis. Das kostet kein Leben. Mit Maske passiert nichts außer
-## einer einmaligen Meldung, und der Spieler hält die Maske vors Gesicht (scripts/gas_mask_hand.gd).
+## Giftgas am Eingang eines Gaswegs (Level 3 Gaspfad, Geheimgang im Dorf): Ohne aufgesetzte
+## Gasmaske (scripts/gas_mask_hand.gd, Taste "gas_mask") kommt man nicht hinein. Wer es
+## versucht, hustet, wird zurückgestoßen (Richtung lokal +Z, also aus dem Gas heraus) und
+## bekommt einen Hinweis. Das kostet kein Leben. Mit aufgesetzter Maske passiert nichts außer
+## einer einmaligen Meldung.
 
 @export_multiline var no_mask_text: String = "Giftgas! Ohne Gasmaske kommst du hier nicht durch."
+## Hinweis, wenn man die Maske hat, aber nicht aufgesetzt ("%s" = Taste).
+@export_multiline var put_on_text: String = "Giftgas! Setz die Gasmaske auf (%s)."
 @export_multiline var mask_text: String = "Die Gasmaske filtert das Gas."
 @export var push_speed: float = 6.0
 
@@ -40,7 +43,7 @@ func _on_body_entered(body: Node3D) -> void:
 	var mask := body.get_node_or_null("Gasmaske")
 	if mask:
 		mask.gas_enter()
-	if GameState.has_item(GameState.GAS_MASK_ITEM):
+	if _masked(body):
 		if not _mask_told:
 			_mask_told = true
 			GameState.flash_message(mask_text, 2.5)
@@ -50,7 +53,7 @@ func _on_body_entered(body: Node3D) -> void:
 
 func _physics_process(_delta: float) -> void:
 	# Wer drin stehen bleibt (z. B. hineingesprungen), wird immer wieder hinausgeschoben.
-	if _inside and Time.get_ticks_msec() >= _next_push and not GameState.has_item(GameState.GAS_MASK_ITEM):
+	if _inside and Time.get_ticks_msec() >= _next_push and not _masked(_inside):
 		_push_out()
 
 
@@ -62,4 +65,12 @@ func _push_out() -> void:
 	if _inside.has_method("knockback"):
 		_inside.call("knockback", out * push_speed)
 	_sound.play()
-	GameState.flash_message(no_mask_text, 3.0)
+	if GameState.has_item(GameState.GAS_MASK_ITEM):
+		GameState.flash_message(put_on_text % GameState.action_label("gas_mask"), 3.0)
+	else:
+		GameState.flash_message(no_mask_text, 3.0)
+
+
+func _masked(body: Node) -> bool:
+	var mask := body.get_node_or_null("Gasmaske")
+	return mask != null and mask.is_masked()

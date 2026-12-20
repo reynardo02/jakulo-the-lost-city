@@ -1,10 +1,10 @@
 extends Node
 ## Gasmaske des Häuptlings (GameState.GAS_MASK_ITEM). Hängt als Kind "Gasmaske" am Spieler.
 ##
-## Die Maske wird nicht getragen, sondern in der Hand vor Mund und Nase gehalten (Pauls
-## Wunsch vom 20.12.): Sobald der Spieler in Giftgas tritt (Gaszonen melden sich mit
-## gas_enter()/gas_exit()), hebt er sie mit der linken Hand vors Gesicht, und solange er im
-## Gas bleibt, hält er sie dort. Draußen nimmt er sie wieder herunter; dann ist sie weg.
+## Ein Item zum Aufsetzen (Pauls Wünsche vom 20.12.): Taste "gas_mask" (M, Controller
+## Create) hebt die Maske mit der linken Hand vors Gesicht, und dort hält er sie, bis man die
+## Taste noch einmal drückt. Nur so schützt sie im Giftgas (is_masked()); die Gaszonen melden
+## sich mit gas_enter()/gas_exit() und fragen is_masked() ab.
 ## Beine, Hüfte und die rechte Hand (Fackel) laufen normal weiter.
 ##
 ## Die Armbewegung ist die Meshy-Animation "Stand and Drink" (action 342, Hand führt einen
@@ -39,6 +39,8 @@ const BONES := {
 }
 
 var raised := 0.0
+## Vom Spieler aufgesetzt (Taste "gas_mask").
+var worn := false
 var _zones := 0
 var _player: CharacterBody3D
 var _skeleton: Skeleton3D
@@ -215,8 +217,23 @@ func _fallback_model() -> Node3D:
 	return root
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("gas_mask") or not GameState.has_item(GameState.GAS_MASK_ITEM):
+		return
+	if not _player.is_physics_processing() or GameState.ui_just_closed():
+		return
+	get_viewport().set_input_as_handled()
+	toggle()
+
+
+## Maske aufsetzen oder absetzen.
+func toggle() -> void:
+	worn = not worn
+	GameState.flash_message("Gasmaske auf" if worn else "Gasmaske ab", 1.0)
+
+
 func _wants_mask() -> bool:
-	if _zones <= 0 or not GameState.has_item(GameState.GAS_MASK_ITEM):
+	if not worn or not GameState.has_item(GameState.GAS_MASK_ITEM):
 		return false
 	if not _player.is_physics_processing():
 		return false   # Cutscene, Tod
