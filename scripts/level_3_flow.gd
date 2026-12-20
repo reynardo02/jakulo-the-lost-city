@@ -125,10 +125,37 @@ func _ready_return(done: bool) -> void:
 	var w := get_node(water)
 	w.set("checkpoint_ids", PackedStringArray())   # kein Abschnitt lässt das Wasser steigen
 	w.call("drain_now")
+	_drop_water_line()
 	if done or GameState.has_flag(GUARD_CALLED_FLAG):
 		(get_node(guard) as Node3D).hide()
 	else:
 		(get_node(clearing_trigger) as Area3D).body_entered.connect(_on_clearing_entered_return)
+
+
+## Bei der Rückkehr gibt es keine Flut: Die Zeile „das Wasser fließt ab“ fällt aus der
+## Abschluss-Cutscene. Animation und Bibliothek werden kopiert, damit level_3.tscn
+## (gleiche Ressource) seine Zeile behält.
+func _drop_water_line() -> void:
+	var cut := get_node_or_null(end_cutscene)
+	var player := cut.get_node_or_null("AnimationPlayer") as AnimationPlayer if cut else null
+	if player == null:
+		return
+	var anim_name := StringName(cut.get("animation"))
+	var lib_name := player.find_animation_library(player.get_animation(anim_name))
+	var lib := player.get_animation_library(lib_name).duplicate() as AnimationLibrary
+	var anim := player.get_animation(anim_name).duplicate() as Animation
+	for t in anim.get_track_count():
+		if anim.track_get_type(t) != Animation.TYPE_METHOD:
+			continue
+		for k in range(anim.track_get_key_count(t) - 1, -1, -1):
+			var args: Array = anim.method_track_get_params(t, k)
+			if args.size() >= 2 and String(args[1]).contains("Wasser"):
+				anim.track_remove_key(t, k)
+	var key := String(anim_name).trim_prefix(String(lib_name) + "/")
+	lib.remove_animation(key)
+	lib.add_animation(key, anim)
+	player.remove_animation_library(lib_name)
+	player.add_animation_library(lib_name, lib)
 
 
 func _on_clearing_entered_return(body: Node3D) -> void:

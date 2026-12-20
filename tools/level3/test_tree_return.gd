@@ -103,6 +103,17 @@ func _run() -> void:
 	check(level.get_node_or_null("Teil2_Baum/Wespennest") == null and level.get_node_or_null("Teil2_Baum/NestAst") == null,
 		"Kein Wespennest im Baum")
 	check(String(level.get_node("Teil2_Baum/HinweisScheibe").get("hint")).begins_with("Ziel 2 von 2"), "Hinweise zählen 2 Ziele")
+	var cut_anim := (level.get_node("EndeCutscene/AnimationPlayer") as AnimationPlayer)
+	var water_line := false
+	for an in cut_anim.get_animation_list():
+		var a := cut_anim.get_animation(an)
+		for t in a.get_track_count():
+			if a.track_get_type(t) == Animation.TYPE_METHOD:
+				for k in a.track_get_key_count(t):
+					var ps: Array = a.method_track_get_params(t, k)
+					if ps.size() >= 2 and String(ps[1]).contains("Wasser"):
+						water_line = true
+	check(not water_line, "Abschluss-Cutscene sagt nichts mehr vom abfließenden Wasser")
 	check(level.get_node_or_null("EdgeFog") == null, "Kein Randnebel (Paul: ohne Nebel besser)")
 	var env := (level.get_node("WorldEnvironment") as WorldEnvironment).environment
 	check(not env.fog_enabled, "Kein Dunst im Level")
