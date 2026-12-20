@@ -55,6 +55,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="53_oanch"]
 [ext_resource type="Script" path="res://scripts/jungle_ambience.gd" id="54_p0f15"]
 [ext_resource type="PackedScene" path="res://assets/props/field_chest.glb" id="55_kiste"]
+[ext_resource type="PackedScene" path="res://scenes/props/edge_fog.tscn" id="edge_fog"]
+[ext_resource type="Texture2D" path="res://assets/environment/edge_fog_masks/green_path.png" id="edge_fog_mask"]
+[ext_resource type="Shader" path="res://assets/environment/edge_fog.gdshader" id="edge_fog_shader"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_822fd"]
 sky_top_color = Color(0.34, 0.56, 0.8, 1)
@@ -860,6 +863,14 @@ tracks/3/keys = {
 _data = {
 &"cutscene": SubResource("Animation_k7lao")
 }
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_edgefog"]
+render_priority = 127
+shader = ExtResource("edge_fog_shader")
+shader_parameter/mask = ExtResource("edge_fog_mask")
+shader_parameter/mask_rect = Vector4(-162.7, -303.6, 326.1, 445.2)
+shader_parameter/fog_color = Color(0.625, 0.633, 0.545, 1)
+shader_parameter/fog_height = 9.0
 
 [node name="GruenerPfad" type="Node3D" unique_id=1187615722]
 script = ExtResource("1_oviqv")
@@ -7000,6 +7011,12 @@ transform = Transform3D(0.9129453, 0, -0.40806416, 0, 1, 0, 0.40806416, 0, 0.912
 
 [node name="VersteckFels" parent="." instance=ExtResource("11_xhum0")]
 position = Vector3(-9.45, -0.18, -10.1)
+
+
+
+
+[node name="EdgeFog" parent="." unique_id=1766998178 instance=ExtResource("edge_fog")]
+material_override = SubResource("ShaderMaterial_edgefog")
 
 [editable path="See/Parcours/Checkpoint_gp_insel_a"]
 [editable path="See/Parcours/Checkpoint_gp_insel_b"]

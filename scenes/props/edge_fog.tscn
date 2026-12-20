@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/environment/edge_fog.gdshader" id="1_fog"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fog"]
+render_priority = 127
+shader = ExtResource("1_fog")
+
+[sub_resource type="QuadMesh" id="QuadMesh_fog"]
+material = SubResource("ShaderMaterial_fog")
+flip_faces = true
+size = Vector2(2, 2)
+
+[node name="EdgeFog" type="MeshInstance3D"]
+cast_shadow = 0
+extra_cull_margin = 16384.0
+gi_mode = 0
+mesh = SubResource("QuadMesh_fog")

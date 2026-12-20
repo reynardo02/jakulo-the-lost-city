@@ -62,6 +62,9 @@
 [ext_resource type="Script" uid="uid://cickteinopf72" path="res://scripts/jungle_ambience.gd" id="polish_ambience"]
 [ext_resource type="PackedScene" path="res://scenes/dressing/level_1.tscn" id="polish_dressing"]
 [ext_resource type="Script" path="res://scripts/meshy_pit.gd" id="meshy_pit"]
+[ext_resource type="PackedScene" path="res://scenes/props/edge_fog.tscn" id="edge_fog"]
+[ext_resource type="Texture2D" path="res://assets/environment/edge_fog_masks/level_1.png" id="edge_fog_mask"]
+[ext_resource type="Shader" path="res://assets/environment/edge_fog.gdshader" id="edge_fog_shader"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bswci"]
 sky_top_color = Color(0.36, 0.56, 0.78, 1)
@@ -122,6 +125,13 @@ size = Vector3(1, 12, 106)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_level1coin"]
 radius = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_edgefog"]
+render_priority = 127
+shader = ExtResource("edge_fog_shader")
+shader_parameter/mask = ExtResource("edge_fog_mask")
+shader_parameter/mask_rect = Vector4(-157.8, -294.8, 409.9, 444.7)
+shader_parameter/fog_color = Color(0.597, 0.537, 0.437, 1)
 
 [node name="level1" type="Node3D" unique_id=784429693]
 transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 0, 0, 0)
@@ -2148,6 +2158,11 @@ transform = Transform3D(-2.8212997e-07, 0, -1, 0, 1, 0, 1, 0, -2.8212997e-07, -9
 
 [node name="JungleAmbience" type="Node3D" parent="." unique_id=755404054]
 script = ExtResource("polish_ambience")
+
+
+
+[node name="EdgeFog" parent="." unique_id=289177530 instance=ExtResource("edge_fog")]
+material_override = SubResource("ShaderMaterial_edgefog")
 
 [editable path="KillZone2"]
 
