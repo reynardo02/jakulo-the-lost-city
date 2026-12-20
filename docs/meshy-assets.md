@@ -2,12 +2,12 @@
 
 ## 20.12.2026 · Rückkehr zum großen Baum · Meshy Text-to-3D (Standard) · 71 Credits
 
-Feindliche Bogenschützen der Dorfleute (scripts/tree_archer.gd). Guthaben danach 8.
+Feindliche Bogenschützen der Dorfleute (scripts/tree_archer.gd). Guthaben danach 8, nach der Rückwärts-Animation 5.
 
 ### `assets/village/tribal_archer.glb`
 
 - Vorschau `01a2937f-497b-71a3-9484-7a57c3da6342` (A-Pose, 20 Credits), Refine `01a29382-afc7-76a2-9ce5-89989a8c8862` (10 Credits), Rig `01a2938c-946e-76d1-9630-68cc44f609e5` (1,75 m, 5 Credits).
-- Animationen (je 3 Credits): `01a2938c-d83f-7222-83e7-c0bc643a0fcb` Archery Shot (action 224) → "Shoot", `01a2938c-db5d-7553-b648-c6fe7b21f898` Knock Down (action 187) → "Down". Ausgelesen mit tools/level3/extract_archer_anims.gd nach `assets/village/tribal_archer_anims.res` ("Idle" = erster Moment von Shoot).
+- Animationen (je 3 Credits): `01a2938c-d83f-7222-83e7-c0bc643a0fcb` Archery Shot (action 224) → "Shoot", `01a2938c-db5d-7553-b648-c6fe7b21f898` Knock Down (action 187) → "Down", `01a293ce-1ab7-707a-a74a-38a9bad98e1c` Walk Backward with Bow Aimed (action 230) → "Back" (Zurückweichen, nachgekauft, Guthaben danach 5). Ausgelesen mit tools/level3/extract_archer_anims.gd nach `assets/village/tribal_archer_anims.res` ("Idle" = erster Moment von Shoot).
 - Modellprompt — Hostile jungle tribe archer warrior, original stylized adventure game enemy. Full body standing in A pose, lean athletic build, fierce face with red and black war paint stripes, dark hair tied up with feathers, bone necklace, short woven loincloth skirt with leather belt, leather bracers, quiver strap across chest with small quiver on back, bare feet with ankle wraps. Readable silhouette, empty hands, no weapon in hands, no base.
 - Texturprompt — Stylized hand painted adventure game enemy, warm brown skin, fierce red and black war paint stripes on face and chest, black hair with red and white feathers, ivory bone necklace, dark brown leather loincloth and bracers with red geometric trim, worn leather quiver strap.
 

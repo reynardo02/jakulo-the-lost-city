@@ -27,11 +27,14 @@ const EYE := Vector3(0, 1.5, 0)
 const MUZZLE := Vector3(0.8, 1.4, 0.0)     # hier verlässt der Pfeil den Bogen (linke Faust)
 const HIT_RADIUS := 0.5
 const GRACE := 1.2                         # nach einem Treffer so lange kein zweiter
-const PUSH := 4.5
+const PUSH := 2.0                          # Rückstoß bei einem Treffer (m/s), nur ein kleiner Schubs
 const AIM_SPREAD := 0.25                   # Streuung (m) am Ziel
 const TURN_SPEED := 5.0
 const MIN_DIST := 1.2                      # so nah schießt er nicht mehr (Tritt-Reichweite)
 const GLOW_COLOR := Color(1.0, 0.35, 0.08)
+## Pfeil-Modell. Wird EINMAL geladen und festgehalten (static), sonst gibt Godot die Szene frei,
+## sobald kein Pfeil mehr fliegt, und lädt sie beim nächsten Schuss neu von der Platte: Das
+## kostete jedes Mal über 100 ms und war das Ruckeln beim Schießen.
 const ARROW_MODEL := "res://assets/traps/dart.glb"
 const ARROW_SCALE := 0.42
 const SHOT_SOUND := preload("res://assets/music/sounds/tap.wav")
@@ -54,6 +57,11 @@ const SHOOT_FROM := 0.3
 const SHOOT_RELEASE := 3.6
 
 static var _grace_until := 0              # gemeinsam für alle Bogenschützen
+static var _arrow_scene: PackedScene
+## Zurückweichen: Kommt der Spieler näher als RETREAT_DIST, geht der Schütze langsam rückwärts
+## (nur solange hinter ihm Boden ist), statt stur stehen zu bleiben.
+const RETREAT_DIST := 3.2
+const RETREAT_SPEED := 0.9                 # m/s, gemächlich: Der Spieler holt ihn ein
 static var _hint_shown := false
 
 var kick_reach := 0.4                      # kick_attack.gd: etwas mehr Reichweite (breite Figur)
@@ -78,6 +86,7 @@ var _fall_vel := Vector3.ZERO
 var _falling := false
 var _fall_floor := -INF
 var _after_shot := 0.0
+var _retreating := false
 
 
 func _ready() -> void:
@@ -99,6 +108,7 @@ func _ready() -> void:
 	add_child(_sound)
 	_build_body()
 	_build_glow()
+	_prewarm()
 	if GameState.has_flag(defeated_flag()):
 		_lie_down_now()
 	else:
@@ -152,6 +162,18 @@ func _build_body() -> void:
 	shape.position = Vector3(0, 0.9, 0)
 	_body.add_child(shape)
 	add_child(_body)
+
+
+## Pfeil-Modell laden und einmal unsichtbar zeigen, damit Szene, Texturen und Shader schon da
+## sind, wenn der erste Pfeil fliegt.
+func _prewarm() -> void:
+	if _arrow_scene == null and ResourceLoader.exists(ARROW_MODEL):
+		_arrow_scene = load(ARROW_MODEL) as PackedScene
+	var probe := _make_arrow()
+	probe.name = "PfeilVorwaermen"
+	add_child(probe)
+	probe.position = Vector3(0, -50, 0)
+	get_tree().create_timer(0.3).timeout.connect(probe.queue_free)
 
 
 func _build_glow() -> void:
@@ -214,6 +236,8 @@ func _physics_process(delta: float) -> void:
 			GameState.unlock_note("archers")
 			GameState.flash_message("Bogenschützen! %s halten blockt die Pfeile,\n%s schaltet sie aus." \
 				% [GameState.action_label("block"), GameState.action_label("kick")], 4.5)
+	if _retreat(delta):
+		return
 	if _drawing:
 		_draw_left -= delta
 		_set_warning(clampf(1.0 - _draw_left / draw_time, 0.0, 1.0))
@@ -237,6 +261,42 @@ func _physics_process(delta: float) -> void:
 		_drawing = true
 		_draw_left = draw_time
 		_play_shot()
+
+
+## Spieler sehr nah: langsam rückwärts weg von ihm, solange hinter dem Schützen Boden ist und
+## keine Wand im Weg. Währenddessen spannt er nicht. true, solange er zurückweicht.
+func _retreat(delta: float) -> bool:
+	var flat := global_position - _player.global_position
+	flat.y = 0.0
+	var close := flat.length() < RETREAT_DIST and absf(_player.global_position.y - global_position.y) < 2.0
+	if not close or flat.length() < 0.01:
+		if _retreating:
+			_retreating = false
+			_play(&"Idle", true)
+		return false
+	var away := flat.normalized()
+	var step := away * RETREAT_SPEED * delta
+	var ahead := global_position + away * 0.6
+	var space := get_world_3d().direct_space_state
+	var floor_q := PhysicsRayQueryParameters3D.create(ahead + Vector3.UP * 0.5, ahead + Vector3.DOWN * 0.6, 1)
+	floor_q.exclude = _excluded()
+	var wall_q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.9, ahead + Vector3.UP * 0.9, 1)
+	wall_q.exclude = _excluded()
+	if space.intersect_ray(floor_q).is_empty() or not space.intersect_ray(wall_q).is_empty():
+		# Kein Platz mehr nach hinten: stehen bleiben und weiter schießen
+		if _retreating:
+			_retreating = false
+			_play(&"Idle", true)
+		return false
+	if not _retreating:
+		_retreating = true
+		_drawing = false
+		_set_warning(0.0)
+		_timer = maxf(_timer, 0.6)
+		_play(&"Back", true)
+	global_position += step
+	_face_player(delta)
+	return true
 
 
 func _set_warning(amount: float) -> void:
@@ -264,8 +324,9 @@ func _face_player(delta: float) -> void:
 	flat.y = 0.0
 	if flat.length() < 0.05:
 		return
-	# Der Schütze steht seitlich: Er schießt über seine linke Schulter (lokal +x).
-	var want := atan2(flat.x, flat.z) - PI / 2.0
+	# Beim Schießen steht der Schütze seitlich (Pfeil über die linke Schulter, lokal +x). Beim
+	# Zurückweichen ("Back") zielt er mit dem Bogen nach vorn (+z) auf den Spieler.
+	var want := atan2(flat.x, flat.z) - (0.0 if _retreating else PI / 2.0)
 	rotation.y = lerp_angle(rotation.y, want, minf(1.0, TURN_SPEED * delta))
 
 
@@ -308,8 +369,8 @@ func _shoot() -> void:
 func _make_arrow() -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Pfeil"
-	if ResourceLoader.exists(ARROW_MODEL):
-		var model := (load(ARROW_MODEL) as PackedScene).instantiate() as Node3D
+	if _arrow_scene:
+		var model := _arrow_scene.instantiate() as Node3D
 		model.scale = Vector3.ONE * ARROW_SCALE
 		model.rotation.y = -PI / 2.0   # GLB liegt entlang x, Spitze bei -x → Spitze nach -z
 		holder.add_child(model)

@@ -38,6 +38,9 @@ const SHOT_SOUND := preload("res://assets/music/sounds/tap.wav")
 const BLOCK_SOUND := preload("res://assets/music/sounds/stone_hit.wav")
 
 static var _grace_until := 0   # gemeinsam für alle Fallen
+## Pfeil-Modell einmal laden und festhalten: Sonst gibt Godot es frei, sobald kein Pfeil mehr
+## fliegt, und lädt es beim nächsten Schuss neu von der Platte (über 100 ms Ruckeln).
+static var _dart_scene: PackedScene
 
 var _player: Node3D
 var _timer := 0.0
@@ -144,8 +147,10 @@ func _player_in_lane() -> bool:
 
 func _make_dart() -> Node3D:
 	var holder := Node3D.new()
-	if ResourceLoader.exists(DART_MODEL):
-		var model := (load(DART_MODEL) as PackedScene).instantiate() as Node3D
+	if _dart_scene == null and ResourceLoader.exists(DART_MODEL):
+		_dart_scene = load(DART_MODEL) as PackedScene
+	if _dart_scene:
+		var model := _dart_scene.instantiate() as Node3D
 		# Das GLB liegt entlang x (1,9 m, Spitze bei -x): auf 0,45 m bringen, Spitze nach -z
 		model.scale = Vector3.ONE * DART_SCALE
 		model.rotation.y = -PI / 2.0

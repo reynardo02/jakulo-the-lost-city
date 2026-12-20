@@ -4,7 +4,8 @@ extends SceneTree
 ## zum Skelett in assets/village/tribal_archer.glb. Die waagrechte Hüftbewegung wird entfernt
 ## (der Schütze bleibt an seinem Platz), beim Umfallen bleibt sie, damit er wirklich hinfällt.
 ## "Idle" ist der erste Moment der Schuss-Animation (Bogen locker in der Hand), als Schleife.
-## Aufruf: godot --headless --path . -s res://tools/level3/extract_archer_anims.gd -- Shoot=datei.glb Down=datei.glb
+## "Back" = Walk Backward with Bow Aimed (Zurückweichen, Hüfte am Platz, der Schütze bewegt sich im Skript).
+## Aufruf: godot --headless --path . -s res://tools/level3/extract_archer_anims.gd -- Shoot=datei.glb Down=datei.glb Back=datei.glb
 
 const OUT := "res://assets/village/tribal_archer_anims.res"
 const KEEP_ROOT_MOTION := ["Down"]

@@ -62,6 +62,34 @@ func _run() -> void:
 	player = level.get_node("Player") as CharacterBody3D
 	level.get_node("Regen").call("stop", 0.0)
 	var archers := level.get_node("Rueckkehr/Bogenschuetzen")
+	for a in archers.get_children():
+		a.set_physics_process(false)
+
+	# 0) Sonne über dem Baum, die Wache ruft auf der Lichtung
+	await _shot("00_sonne.png", Vector3(6.0, 4.0, -92.0), Vector3(0.0, 9.0, -128.0), 60.0, 8)
+	player.global_position = Vector3(0, 0.3, -101)
+	for i in 10:
+		await physics_frame
+	player.global_position = Vector3(0, 0.3, -106)
+	var shout: Node = null
+	for i in 60:
+		await physics_frame
+		shout = level.get_node_or_null("WacheRuft")
+		if shout:
+			break
+	for i in 30:
+		await physics_frame
+	Engine.time_scale = 0.0
+	for i in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out.path_join("00_wache_ruft.png"))
+	Engine.time_scale = 1.0
+	if shout:
+		(shout.get_node("AnimationPlayer") as AnimationPlayer).stop()
+		shout.call("_end")
+	for i in 10:
+		await physics_frame
 
 	# 1) Sumpf: Schütze spannt, Spieler hält den Schild hoch
 	var a1 := archers.get_node("SumpfSchuetze1") as Node3D

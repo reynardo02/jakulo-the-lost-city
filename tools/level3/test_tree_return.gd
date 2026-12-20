@@ -97,6 +97,35 @@ func _run() -> void:
 		"Meshy-Animationen Schießen und Umfallen geladen")
 	check(archers[0].find_child("Bogen", true, false) != null, "Bogen hängt an der Hand")
 
+	# Sonne statt Regen, keine Flut
+	check(not level.get_node("Regen").call("is_raining"), "Bei der Rückkehr regnet es nicht")
+	check((level.get_node("DirectionalLight3D") as DirectionalLight3D).light_energy > 1.0, "Die Sonne scheint (Licht %.2f)" % (level.get_node("DirectionalLight3D") as DirectionalLight3D).light_energy)
+	var water := level.get_node("Wasser")
+	state.set_checkpoint("l3_wurzeln", Vector3(0, 1.3, -126.6))
+	await frames(120)
+	check(float(water.get("water_level")) < 0.0 and not water.call("is_rising"), "Kein steigendes Wasser (%.2f)" % float(water.get("water_level")))
+	state.clear_checkpoint()
+
+	# Die Wache ruft auf der Lichtung
+	_only(level, null)
+	player.global_position = Vector3(0, 0.3, -101)
+	await frames(10)
+	_place(Vector3(0, 0.3, -106), Vector3(0, 0, -120))
+	var shout: Node = null
+	for i in 60:
+		await physics_frame
+		shout = level.get_node_or_null("WacheRuft")
+		if shout:
+			break
+	check(shout != null and shout.get("is_playing"), "Wache ruft auf der Lichtung (Untertitel-Szene)")
+	check(state.has_flag("l3r_guard_called"), "Ruf ist gemerkt")
+	check(not (level.get_node("Lichtung/Schleusentor") as Node3D).has_meta("opened"), "Schleuse bleibt zu")
+	if shout:
+		(shout.get_node("AnimationPlayer") as AnimationPlayer).stop()
+		shout.call("_end")
+	await frames(240)
+	check(not (level.get_node("Lichtung/Wache") as Node3D).visible, "Wache rennt danach weg")
+
 	# Ohne Schild trifft der Pfeil
 	var a1 := _archer(level, "SumpfSchuetze1")
 	_only(level, a1)
@@ -128,6 +157,18 @@ func _run() -> void:
 	check(shots > 0, "Der Schütze hat dabei geschossen")
 	Input.action_release("block")
 	await frames(60)
+
+	# Spieler ganz nah: Der Schütze weicht langsam zurück
+	var a2 := _archer(level, "SumpfSchuetze3")
+	_only(level, a2)
+	var a2_start := a2.global_position
+	_place(a2_start + Vector3(0, 0.2, 2.0), a2_start)
+	await frames(60)
+	var moved := a2.global_position.distance_to(a2_start)
+	check(moved > 0.3 and moved < 1.6, "Schütze weicht langsam zurück (%.2f m in 1 s)" % moved)
+	check(a2.global_position.z < a2_start.z, "Er weicht vom Spieler weg aus")
+	check(a2.get("_retreating"), "Er ist im Rückwärtsgang")
+	_only(level, a1)
 
 	# Tritt besiegt den Schützen
 	var to_archer := a1.global_position - Vector3(0, 0, -28)
@@ -163,8 +204,10 @@ func _run() -> void:
 	_only(level, krone)
 	var krone_start := krone.global_position
 	var dir := Vector3(3.46, 0, -127.5) - Vector3(krone.global_position.x, 0, krone.global_position.z)
+	krone.set_physics_process(false)   # landen lassen, ohne dass er schon zurückweicht
 	_place(krone.global_position + dir.normalized() * 1.5 + Vector3.UP * 0.2, krone.global_position)
 	await frames(40)
+	krone.set_physics_process(true)
 	check(kick.call("start_kick"), "Tritt oben im Baum startet")
 	await frames(180)
 	check(krone.get("is_defeated"), "Kronenast-Schütze besiegt")

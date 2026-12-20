@@ -5,9 +5,10 @@ extends Node
 ## (scripts/tree_archer.gd, Kinder von "Bogenschuetzen"), unten im Sumpf und oben im Baum.
 ## Pfeile blockt man mit dem Schild, die Schützen schaltet ein Tritt aus.
 ##
-## Den Rest regelt level_3_flow.gd mit return_mode = true: Flut wie beim ersten Mal, oben in der
-## Krone der Hebel, danach die alte Cutscene mit dem Dorfbewohner, der den Höhleneingang zeigt.
-## Das Portal dort führt nach Akt 2 (Level 4).
+## Anders als beim ersten Besuch scheint die Sonne (_sunny: hellerer Himmel, warmes Licht, kaum
+## Nebel) und es gibt keine Flut. Den Rest regelt level_3_flow.gd mit return_mode = true: Auf der
+## Lichtung ruft die Wache ihre Schützen, oben in der Krone der Hebel, danach die alte Cutscene
+## mit dem Dorfbewohner, der den Höhleneingang zeigt. Das Portal dort führt nach Akt 2 (Level 4).
 
 const MONKEY_SCRIPT := "res://scripts/sleeping_monkey.gd"
 ## Was zu den Affen gehört und bei der Rückkehr verschwindet (Pfade relativ zur Levelwurzel).
@@ -28,6 +29,7 @@ const WATER := "Wasser"
 func _ready() -> void:
 	var level := get_parent()
 	_remove_monkeys(level)
+	_sunny(level)
 	var water := level.get_node_or_null(WATER)
 	for archer in archers.get_children():
 		if water and archer.get("water") != null:
@@ -40,6 +42,35 @@ func _ready() -> void:
 	if GameState.checkpoint_id == "":
 		GameState.flash_message.call_deferred(
 			"Zurück am großen Baum.\nDie feindlichen Dorfleute lauern jetzt mit Pfeil und Bogen!", 4.0)
+
+
+## Sonniger Tag statt Regenwetter: eigener Himmel und eigenes Licht (Kopien, die Szene von
+## Level 3 bleibt unverändert).
+func _sunny(level: Node) -> void:
+	var world := level.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if world and world.environment:
+		var env := world.environment.duplicate() as Environment
+		if env.sky and env.sky.sky_material is ProceduralSkyMaterial:
+			env.sky = env.sky.duplicate() as Sky
+			var sky := env.sky.sky_material.duplicate() as ProceduralSkyMaterial
+			sky.sky_top_color = Color(0.24, 0.48, 0.82)
+			sky.sky_horizon_color = Color(0.68, 0.8, 0.9)
+			sky.ground_horizon_color = Color(0.55, 0.62, 0.55)
+			sky.sun_angle_max = 40.0
+			env.sky.sky_material = sky
+		env.ambient_light_energy = 1.0
+		env.fog_light_color = Color(0.72, 0.82, 0.86)
+		env.fog_density = 0.3
+		env.fog_depth_begin = 30.0
+		env.fog_depth_end = 160.0
+		env.adjustment_saturation = 1.0
+		env.adjustment_brightness = 1.05
+		world.environment = env
+	var sun := level.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if sun:
+		sun.light_color = Color(1.0, 0.94, 0.82)
+		sun.light_energy = 1.35
+		sun.directional_shadow_max_distance = 90.0
 
 
 func _remove_monkeys(level: Node) -> void:
