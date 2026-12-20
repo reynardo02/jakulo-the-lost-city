@@ -66,7 +66,9 @@ func _sunny(level: Node) -> void:
 			var sky := env.sky.sky_material.duplicate() as ProceduralSkyMaterial
 			sky.sky_top_color = Color(0.24, 0.48, 0.82)
 			sky.sky_horizon_color = Color(0.68, 0.8, 0.9)
-			sky.ground_horizon_color = Color(0.55, 0.62, 0.55)
+			# Unterhalb des Horizonts (hinter dem Wasserrand) blau wie das Wasser statt dunkel.
+			sky.ground_horizon_color = Color(0.5, 0.68, 0.82)
+			sky.ground_bottom_color = Color(0.2, 0.42, 0.6)
 			sky.sun_angle_max = 40.0
 			env.sky.sky_material = sky
 		env.ambient_light_energy = 1.0
