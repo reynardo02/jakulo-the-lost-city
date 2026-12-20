@@ -70,28 +70,40 @@ func _ready() -> void:
 		if path_material:
 			for mi in tile.find_children("*", "MeshInstance3D", true, false):
 				(mi as MeshInstance3D).material_overlay = path_material
-		for i in per_tile:
-			var local := Vector3(rng.randf_range(-TILE_HALF, TILE_HALF), 0.0, rng.randf_range(-TILE_HALF, TILE_HALF))
-			var pos: Vector3 = xf * local
-			var on_path := _on_path(Vector2(pos.x, pos.z))
-			if on_path and (path_grass_retention <= 0.0 or rng.randf() >= path_grass_retention):
-				continue
-			var h := rng.randf_range(blade_height.x, blade_height.y)
-			if on_path:
-				h *= 0.55
-			var basis := Basis(Vector3.UP, rng.randf() * TAU) \
-					* Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25)) \
-					* Basis.from_scale(Vector3(1.0, h, 1.0))
-			var key := Vector2i(floori(pos.x / chunk_size), floori(pos.z / chunk_size))
-			if not chunks.has(key):
-				chunks[key] = []
-			chunks[key].append(Transform3D(basis, pos))
-		_scatter_flowers(xf, flower_density, flower_chunks)
+		_scatter_tile(xf, rng, chunks, per_tile, flower_density, flower_chunks)
+	for xf in _extra_surfaces():
+		_scatter_tile(xf, rng, chunks, per_tile, flower_density, flower_chunks)
 
 	var mesh := _make_blade_mesh()
 	_build_chunks(chunks, mesh, "Grass", settings)
 	if not flower_chunks.is_empty():
 		_build_chunks(flower_chunks, _make_flower_mesh(), "Flowers", settings)
+
+
+func _scatter_tile(xf: Transform3D, rng: RandomNumberGenerator, chunks: Dictionary,
+		per_tile: int, flower_density: float, flower_chunks: Dictionary) -> void:
+	for i in per_tile:
+		var local := Vector3(rng.randf_range(-TILE_HALF, TILE_HALF), 0.0, rng.randf_range(-TILE_HALF, TILE_HALF))
+		var pos: Vector3 = xf * local
+		var on_path := _on_path(Vector2(pos.x, pos.z))
+		if on_path and (path_grass_retention <= 0.0 or rng.randf() >= path_grass_retention):
+			continue
+		var h := rng.randf_range(blade_height.x, blade_height.y)
+		if on_path:
+			h *= 0.55
+		var basis := Basis(Vector3.UP, rng.randf() * TAU) \
+				* Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25)) \
+				* Basis.from_scale(Vector3(1.0, h, 1.0))
+		var key := Vector2i(floori(pos.x / chunk_size), floori(pos.z / chunk_size))
+		if not chunks.has(key):
+			chunks[key] = []
+		chunks[key].append(Transform3D(basis, pos))
+	_scatter_flowers(xf, flower_density, flower_chunks)
+
+
+## Für durchgehende Wiesen ohne einzelne GLB-Kacheln.
+func _extra_surfaces() -> Array[Transform3D]:
+	return []
 
 
 func _build_chunks(chunks: Dictionary, mesh: Mesh, prefix: String, settings: Node) -> void:

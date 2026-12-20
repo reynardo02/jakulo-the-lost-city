@@ -7065,7 +7065,7 @@ shape = SubResource("BoxShape3D_xxl1f")
 
 [node name="MagicPortal" parent="." unique_id=787998223 instance=ExtResource("43_6ibq6")]
 transform = Transform3D(-1.2, 0, -1.04907336e-07, 0, 1.8, 0, 8.742278e-08, 0, -1, 0, 0, -254)
-next_scene = "res://scenes/level_4.tscn"
+next_scene = "res://scenes/peaceful_village.tscn"
 
 [node name="JungleAmbience" type="Node3D" parent="." unique_id=1509482646]
 script = ExtResource("44_q1mgt")
