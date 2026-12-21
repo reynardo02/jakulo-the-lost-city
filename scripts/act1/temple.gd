@@ -1,13 +1,5 @@
 extends "res://scripts/act1/landscape.gd"
 
-const ORDER := ["Mond","Stern","Sonne"]
-const SEALS := ["Sonne","Mond","Stern"]
-var progress := 0
-var lamps: Array[OmniLight3D] = []
-var prompt: Label3D
-var near := -1
-@onready var player: CharacterBody3D = $"../Player"
-
 func _ready() -> void:
 	rng.seed = 712
 	var shrine := preload("res://scripts/act1/jaguar_shrine.gd").new()
@@ -55,48 +47,3 @@ func _ready() -> void:
 			light(at+Vector3.UP*1.55,Color("ff9f45"),4,3.8)
 		prop("schwefelklamm/jaguar_tablet",Vector3(side*6,0,-243),3.7,-side*0.5)
 	light(Vector3(0,19,-259),Color("ffb44d"),7,3)
-	for i in 3:
-		var at := Vector3([-4.5,-1.7,3.5][i],0,-237)
-		prop("ruins/ruin_pedestal",at,0.85)
-		prop("level3/jewel_v2",at+Vector3.UP*0.86,0.38,i)
-		label_at(at+Vector3.UP*1.64,SEALS[i])
-		lamps.append(light(at+Vector3.UP*1.32,Color("46edcf"),2.8,0))
-	prompt = label_at(Vector3(0,2.7,-238),"")
-	if GameState.has_flag("temple_sun"):
-		for lamp in lamps:
-			lamp.light_energy = 4
-		set_process(false)
-
-func _process(_delta: float) -> void:
-	near = -1
-	for i in lamps.size():
-		if player.global_position.distance_to(lamps[i].position-Vector3.UP) < 1.75:
-			near = i
-	prompt.text = "Der Mond begrüßt den ersten Stern.\nZuletzt erwacht der Tag."
-	if near >= 0:
-		prompt.text = "%s   %s berühren  ·  %d / 3" % [GameState.action_label("interact"), SEALS[near],progress]
-
-func _unhandled_input(event: InputEvent) -> void:
-	if near >= 0 and player.is_physics_processing() and event.is_action_pressed("interact") and not GameState.ui_just_closed():
-		get_viewport().set_input_as_handled()
-		_touch(near)
-
-func _touch(index: int) -> void:
-	if GameState.has_flag("temple_sun"):
-		return
-	if SEALS[index] != ORDER[progress]:
-		progress = 0
-		for lamp in lamps:
-			lamp.light_energy = 0
-		sound(lamps[index].position,preload("res://assets/music/sounds/stone_hit.wav"))
-		GameState.flash_event("Die Siegel erlöschen. Beginne mit dem Mond.",2)
-		return
-	lamps[index].light_energy = 4
-	sound(lamps[index].position,preload("res://assets/music/sounds/coin.wav"))
-	progress += 1
-	if progress == ORDER.size():
-		GameState.set_flag("temple_sun")
-		GameState.flash_event("Die drei Siegel leuchten. Das Tor auf dem Gipfel ist offen!",3)
-		prompt.hide()
-		near = -1
-		set_process(false)

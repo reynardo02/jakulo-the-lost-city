@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/act1/inside_temple.gd" id="1_flow"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="3_portal"]
+
+[sub_resource type="Environment" id="vault"]
+background_mode = 1
+background_color = Color(0.018, 0.035, 0.047, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.58, 0.69, 0.78, 1)
+ambient_light_energy = 0.37
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.09, 0.19, 0.21, 1)
+fog_density = 0.021
+
+[node name="InsideTheTemple" type="Node3D"]
+script = ExtResource("1_flow")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("vault")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector3(0, 3.2, 1)
+rotation = Vector3(0, 3.141593, 0)
+collision_layer = 3
+allow_long_jump = false
+floor_snap_length = 0.35
+
+[node name="MagicPortal" parent="." instance=ExtResource("3_portal")]
+position = Vector3(0, 0, -212)
+rotation = Vector3(0, 3.141593, 0)
+next_scene = "res://scenes/peaceful_village.tscn"
+required_flag = "inside_temple_open"
+locked_hint = "Richte alle drei Brücken aus."

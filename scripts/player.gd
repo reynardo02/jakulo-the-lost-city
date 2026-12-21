@@ -6,6 +6,8 @@ const ROTATION_SPEED = 10.0
 const COYOTE_TIME := 0.10
 const JUMP_BUFFER_TIME := 0.12
 var _coyote_left := 0.0
+@export var allow_long_jump := true
+var fixed_camera := false
 var _jump_buffer := 0.0
 var _footsteps: Node
 
@@ -136,7 +138,7 @@ func _ready() -> void:
 	add_child(mask)
 	
 func _unhandled_input(event: InputEvent) -> void:	
-	if event is InputEventMouseMotion:
+	if event is InputEventMouseMotion and not fixed_camera:
 		camera_pivot.rotate_y(-event.relative.x * MOUSE_SENSITY)
 		spring_arm_3d.rotate_x(-event.relative.y * MOUSE_SENSITY)
 		
@@ -152,7 +154,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	# Kamera mit dem rechten Stick des Controllers (läuft auch an der Liane und im Krokodilmaul)
 	var look := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
-	if look == Vector2.ZERO:
+	if fixed_camera or look == Vector2.ZERO:
 		return
 	camera_pivot.rotate_y(-look.x * STICK_YAW_SPEED * delta)
 	spring_arm_3d.rotation.x = clamp(
@@ -212,7 +214,7 @@ func _physics_process(delta: float) -> void:
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	if Input.is_action_just_pressed("jump") and not staggered and not GameState.ui_just_closed() \
 			and not is_blocking():
-		if not is_on_floor() and jump_time >= 0.0 and jump_time <= LONG_JUMP_WINDOW:
+		if allow_long_jump and not is_on_floor() and jump_time >= 0.0 and jump_time <= LONG_JUMP_WINDOW:
 			extend_jump()
 		else:
 			_jump_buffer = JUMP_BUFFER_TIME

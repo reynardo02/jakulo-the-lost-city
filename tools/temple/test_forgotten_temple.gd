@@ -36,7 +36,7 @@ func _run() -> void:
 
 	# Levelkette: Level 3 → Tempel → friedliches Dorf
 	var ti: int = _state.level_index("forgotten_temple")
-	_check(ti == _state.level_index("level_3") + 1 and ti + 1 == _state.level_index("peaceful_village"), "Tempel liegt zwischen Level 3 und dem Dorf")
+	_check(ti == _state.level_index("level_3") + 1 and ti + 1 == _state.level_index("inside_temple") and ti + 2 == _state.level_index("peaceful_village"), "Tempel liegt zwischen Level 3 und dem Dorf")
 	_check(FileAccess.get_file_as_string("res://scenes/level3/rescue_paths.tscn").contains('next_scene = "res://scenes/forgotten_temple.tscn"'),
 		"Portal am geheimen Pfad in Level 3 führt in den Tempel")
 
@@ -78,7 +78,7 @@ func _run() -> void:
 	var jaguars := scene.get_node("Jaguare").get_children()
 	_check(jaguars.size() == 2, "zwei Jaguare auf der Ebene")
 	var portal := scene.get_node("MagicPortal")
-	_check(portal.get("next_scene") == "res://scenes/peaceful_village.tscn", "Portal führt weiter ins Dorf")
+	_check(portal.get("next_scene") == "res://scenes/inside_temple.tscn" and portal.is_active(), "Portal führt ins Tempelinnere")
 
 	var baby := scene.get_node("Gorillas/Kind") as CharacterBody3D
 	_check(baby.get("state") == 0, "Gorillababy sitzt am Anfang im Nest")
@@ -272,7 +272,7 @@ func _run() -> void:
 			break
 	Input.action_release("move_forward")
 	_check(trigger.overlaps_body(walker) and walker.global_position.y > 16.5,
-		"Normales Laufen erreicht das Dorfportal auf der Pyramide")
+		"Normales Laufen erreicht das Gipfelportal auf der Pyramide")
 	again.queue_free()
 	await _frames(2)
 

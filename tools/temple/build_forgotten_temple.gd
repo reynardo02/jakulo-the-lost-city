@@ -11,11 +11,11 @@ extends SceneTree
 ##   Abschnitt 2, Abgrund (z -78 .. -148): schwebende Steinplattformen und zwei Lianen um eine
 ##   riesige Menschenstatue, die aus der Tiefe ragt.
 ##   Abschnitt 3, Grasebene (z -148 .. -262): offene Dschungelwiese mit einigen Tempelruinen und
-##   zwei Jaguaren, die einen jagen. Die Tempeltreppe führt zum Dorfportal.
+##   zwei Jaguaren, die einen jagen. Die Tempeltreppe führt ins Tempelinnere.
 ## Meshy-Modelle: assets/temple/ (siehe docs/meshy-assets.md). Fehlt eines, steht ein Platzhalter.
 
 const OUT := "res://scenes/forgotten_temple.tscn"
-const NEXT := "res://scenes/level_4.tscn"
+const NEXT := "res://scenes/inside_temple.tscn"
 
 const START_Z := 6.0
 const COURT_END := -78.0       # Kante zum Abgrund
@@ -617,8 +617,6 @@ func _portal() -> void:
 	portal.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(1.2, 1.8, 1.0)), SUMMIT)
 	portal.set("next_scene", NEXT)
 	portal.set("rock_half_width", 4.65)
-	portal.set("required_flag", "temple_sun")
-	portal.set("locked_hint", "Am Fuß der Treppe warten drei Siegel.")
 
 
 func _placeholder(parent: Node, color: Color, size: Vector3) -> void:
