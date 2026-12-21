@@ -1326,7 +1326,6 @@ extra_offsets = PackedVector3Array()
 [node name="l6_axt" parent="." unique_id=1934969638 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -12)
 checkpoint_id = "l6_axt"
-show_marker = true
 
 [node name="Wind1" type="Area3D" parent="." unique_id=2134295514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -17)
@@ -1464,7 +1463,6 @@ shape = SubResource("CapsuleShape3D_ngr5h")
 [node name="l6_wand1" parent="." unique_id=399278054 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -33)
 checkpoint_id = "l6_wand1"
-show_marker = true
 
 [node name="Schneehang" type="StaticBody3D" parent="." unique_id=1426109546]
 transform = Transform3D(1, 0, 0, 0, 0.9943091, -0.10653312, 0, 0.10653312, 0.9943091, 0.2, 7.5262804, -49.02397)
@@ -1559,7 +1557,6 @@ mesh = SubResource("BoxMesh_dgvfo")
 [node name="l6_grat" parent="." unique_id=769415355 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -64)
 checkpoint_id = "l6_grat"
-show_marker = true
 
 [node name="NischeBoden" type="StaticBody3D" parent="." unique_id=1559310028]
 transform = Transform3D(1, 0, 0, 0, 0.98893636, -0.14834045, 0, 0.14834045, 0.98893636, -4.6, 9.655, -65.7)
@@ -1648,7 +1645,6 @@ mesh = SubResource("BoxMesh_5esf0")
 [node name="l6_wand2" parent="." unique_id=7069385 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, -84)
 checkpoint_id = "l6_wand2"
-show_marker = true
 
 [node name="SprengwandSchamane" type="StaticBody3D" parent="." unique_id=2099382551]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 9.7, -64.2)
@@ -1830,7 +1826,6 @@ color_ramp = SubResource("Gradient_2brcp")
 [node name="l6_schamane" parent="." unique_id=864449447 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 9.7, -64.2)
 checkpoint_id = "l6_schamane"
-show_marker = true
 
 [node name="Schamane" type="Node3D" parent="." unique_id=1957652992]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25.8, 9.7, -64.2)
@@ -2095,7 +2090,6 @@ shape = SubResource("CapsuleShape3D_j0pn5")
 [node name="l6_gletscher" parent="." unique_id=344416035 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, -92)
 checkpoint_id = "l6_gletscher"
-show_marker = true
 
 [node name="@Area3D@222" parent="." unique_id=1061598958 instance=ExtResource("12_apg4w")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7.3, 16.75, -105.8)
@@ -2191,7 +2185,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.55, -0.75)
 [node name="l6_eisfall" parent="." unique_id=55704245 instance=ExtResource("9_7g0up")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, -144)
 checkpoint_id = "l6_eisfall"
-show_marker = true
 
 [node name="Aussicht" type="StaticBody3D" parent="." unique_id=835469192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24.75, -166.1)

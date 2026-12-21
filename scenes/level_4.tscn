@@ -775,7 +775,6 @@ mesh = SubResource("BoxMesh_8mk8k")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
 script = ExtResource("9_xs4lr")
 checkpoint_id = "l4_mund"
-show_marker = true
 
 [node name="Muenze" type="Area3D" parent="." unique_id=804164784 instance=ExtResource("10_oiyts")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1, 0.95000005, -6)
@@ -964,7 +963,6 @@ length = 8.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36)
 script = ExtResource("9_xs4lr")
 checkpoint_id = "l4_tropf"
-show_marker = true
 
 [node name="Quelle" type="StaticBody3D" parent="." unique_id=114724001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -44)
@@ -1412,7 +1410,6 @@ mesh = SubResource("BoxMesh_csnym")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, -86)
 script = ExtResource("9_xs4lr")
 checkpoint_id = "l4_untere"
-show_marker = true
 
 [node name="SkorpionUnten" type="CharacterBody3D" parent="." unique_id=1730040610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.8, -104)
@@ -1513,7 +1510,6 @@ mesh = SubResource("BoxMesh_pjhu1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -124)
 script = ExtResource("9_xs4lr")
 checkpoint_id = "l4_stollen"
-show_marker = true
 
 [node name="NotizStollen" type="Area3D" parent="." unique_id=1081118595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, -128)

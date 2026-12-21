@@ -42,8 +42,10 @@ func _run() -> void:
 	player.set_physics_process(false)
 	var portal := scene.get_node("MagicPortal") as Node3D
 	var env := (scene.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment
-	_check(not env.fog_enabled and not env.volumetric_fog_enabled and not scene.has_node("EdgeFog"),
-		"Level 1 ohne Hintergrundnebel")
+	_check(env.fog_enabled and env.fog_mode == Environment.FOG_MODE_DEPTH
+			and env.fog_depth_begin >= 15.0 and env.fog_density > 0.0 and env.fog_density <= 0.25
+			and is_zero_approx(env.fog_sky_affect) and not env.volumetric_fog_enabled and not scene.has_node("EdgeFog"),
+		"Level 1 mit leichtem Fernnebel und klarem Nahbereich")
 	var area := portal.get_node("PortalArea") as Area3D
 	var mat := (portal.get_node("Void") as MeshInstance3D).material_override as ShaderMaterial
 	for i in 3:

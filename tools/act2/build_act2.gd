@@ -207,7 +207,6 @@ func _checkpoint(parent: Node, id: String, pos: Vector3) -> void:
 	node.name = id
 	node.position = pos
 	node.set("checkpoint_id", id)
-	node.set("show_marker", true)
 	parent.add_child(node)
 
 
@@ -820,7 +819,6 @@ func _level_5() -> Node3D:
 	var front := _static(root, "KreuzungStirn", Vector3(0, 0, -16), "stone")
 	_shape_box(front, Vector3(9.5, 3.0, 0.6), Vector3(-7.25, 1.5, -0.1), _mat(STONE_DARK))
 	_shape_box(front, Vector3(3.5, 3.0, 0.6), Vector3(4.25, 1.5, -0.1), _mat(STONE_DARK))
-	# Vor dem Auslöser der Cutscene, damit „Checkpoint erreicht“ nicht in die Szene fällt.
 	_checkpoint(root, "l5_hoehle", Vector3(0, 0, -14.5))
 	_character(root, "Kapitaen", CAPTAIN_POS, "res://assets/prolog/captain.glb", Vector3(-60, 90, 0), 1.8)   # halb sitzend, Rücken zur Wand
 	_lantern(root, "KapitaenLaterne", Vector3(-9.5, 0, -21.1), 1.8)

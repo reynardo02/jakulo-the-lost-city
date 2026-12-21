@@ -23,12 +23,13 @@ func _frames(n: int) -> void:
 
 
 func _skip(scene: Node) -> void:
-	# Cutscene wie mit SPRINGEN überspringen
-	await create_timer(0.7).timeout
-	var ev := InputEventAction.new()
-	ev.action = "jump"
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = JOY_BUTTON_A  # Kreuz auf PS5
 	ev.pressed = true
-	scene.call("_unhandled_input", ev)
+	scene.get_viewport().push_input(ev)
+	await create_timer(1.1).timeout
+	ev.pressed = false
+	root.push_input(ev)
 	await _frames(2)
 
 

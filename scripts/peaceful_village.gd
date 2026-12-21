@@ -190,7 +190,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Gespräch wie in den anderen Leveln: kurze Cutscene mit Untertiteln (scripts/cutscene.gd),
-## die Kamera schaut dem Spieler über die Schulter auf die Figur. SPRINGEN überspringt.
+## die Kamera schaut dem Spieler über die Schulter auf die Figur. X halten überspringt.
 func _talk(actor: Node3D, lines: Array) -> void:
 	var scene := Node3D.new()
 	scene.name = "Gespraech"

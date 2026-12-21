@@ -31,12 +31,13 @@ func light(at: Vector3, color: Color, radius: float, energy: float) -> OmniLight
 	add_child(lamp)
 	return lamp
 
-func sound(at: Vector3, clip: AudioStream, volume := -6.0) -> void:
+func sound(at: Vector3, clip: AudioStream, volume := -6.0, max_db := 3.0) -> void:
 	var audio := AudioStreamPlayer3D.new()
 	audio.position = at
 	audio.stream = clip
 	audio.bus = &"Sounds"
 	audio.volume_db = volume
+	audio.max_db = max_db
 	add_child(audio)
 	audio.finished.connect(audio.queue_free)
 	audio.play()

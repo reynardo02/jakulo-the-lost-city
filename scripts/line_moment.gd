@@ -34,4 +34,4 @@ func _show() -> void:
 	if speaker != "":
 		text = "%s: %s" % [speaker, line]
 	if text != "":
-		GameState.flash_message(text, 4.5)
+		GameState.flash_event(text, 4.5)

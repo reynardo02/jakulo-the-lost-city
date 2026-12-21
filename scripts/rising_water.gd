@@ -99,4 +99,4 @@ func _on_checkpoint_changed(id: String) -> void:
 		if note_id != "":
 			GameState.unlock_note(note_id)
 		if start_message != "":
-			GameState.flash_message(start_message, 3.0)
+			GameState.flash_event(start_message, 3.0)

@@ -226,9 +226,9 @@ func catch() -> void:
 	GameState.add_item(ITEM)
 	var count := GameState.get_item_count(ITEM)
 	if count >= GOAL:
-		GameState.flash_message("Fünf blaue Falter! Zurück zur Prinzessin.", 3.0)
+		GameState.flash_event("Fünf blaue Falter! Zurück zur Prinzessin.", 3.0)
 	else:
-		GameState.flash_message("Blauer Falter gefangen (%d/%d)" % [count, GOAL], 2.0)
+		GameState.flash_event("Blauer Falter gefangen (%d/%d)" % [count, GOAL], 2.0)
 	# Der Spieler greift zu; im Moment des Zugreifens fliegt der Falter in die Hand.
 	var player := get_tree().get_first_node_in_group("player")
 	var grab := player.get_node_or_null("Greifen") if player else null

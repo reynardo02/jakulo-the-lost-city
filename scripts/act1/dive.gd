@@ -10,6 +10,7 @@ var short_course := false
 var target := LOOT
 var breath := AIR
 var time := 0.0
+var tutorial := false
 var immunity := 0.0
 var camera := Camera3D.new()
 var original: Camera3D
@@ -20,6 +21,7 @@ var previous_mode: ProcessMode
 @onready var player: CharacterBody3D = $"../../Player"
 
 func _ready() -> void:
+	tutorial = GameState.first_hint("dive_controls")
 	rng.seed = 882
 	if short_course:
 		target = Vector3(0,1.3,-25)
@@ -142,9 +144,11 @@ func _physics_process(delta: float) -> void:
 			immunity = 1.65
 			sound(camera.position,preload("res://assets/music/sounds/hurt.wav"))
 	meter.modulate = Color("ff995f") if breath<3 or immunity>1 else Color.WHITE
-	meter.text = "Luft %d %%   |   Schatz %d m   |   Luftblasen sammeln, Aale meiden\n[%s] Aufsteigen   [%s] Abtauchen   [%s] Zurück zum Ufer" % [
-		ceili(100*maxf(breath,0)/AIR),ceili(camera.position.distance_to(target)),
-		GameState.action_label("jump"), GameState.action_label("crouch") if GameState.using_gamepad else "STRG / SHIFT",GameState.action_label("interact")]
+	meter.text = "Luft %d %%   |   Schatz %d m" % [
+		ceili(100*maxf(breath,0)/AIR), ceili(camera.position.distance_to(target))]
+	if tutorial and time < 6.0:
+		meter.text += "   |   Luftblasen sammeln, Aale meiden\n[%s] Aufsteigen   [%s] Abtauchen   [%s] Zurück zum Ufer" % [
+			GameState.action_label("jump"), GameState.action_label("crouch") if GameState.using_gamepad else "STRG / SHIFT", GameState.action_label("interact")]
 	if breath<=0:
 		_finish("Keine Luft mehr! Du bist wieder am Wasserfall.")
 	elif camera.position.distance_to(target)<2.05:

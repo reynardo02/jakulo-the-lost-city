@@ -34,15 +34,27 @@ func _wait(seconds: float) -> void:
 	await create_timer(seconds).timeout
 
 
-func _press_jump() -> void:
-	var ev := InputEventAction.new()
-	ev.action = &"jump"
-	ev.pressed = true
-	Input.parse_input_event(ev)
-	await process_frame
-	ev = ev.duplicate()
-	ev.pressed = false
-	Input.parse_input_event(ev)
+func _key(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = down
+	root.push_input(event)
+
+
+func _hold_x(cut: Node) -> void:
+	for code in [KEY_SPACE, KEY_E]:
+		_key(code, true)
+		_key(code, false)
+	_key(KEY_X, true)
+	await _wait(0.55)
+	_key(KEY_X, false)
+	await _wait(0.1)
+	_key(KEY_X, true)
+	await _wait(0.55)
+	check(cut.get("is_playing"), "Leertaste, E und kurze X-Eingaben überspringen nicht")
+	await _wait(0.6)
+	_key(KEY_X, false)
 	await process_frame
 
 
@@ -51,7 +63,7 @@ func _run() -> void:
 	await _test_level_3()
 	await _test_level_4()
 	await _test_level_6()
-	quit(1 if _failed else 0)
+	root.get_node("Menu").quit_game(1 if _failed else 0)
 
 
 func _test_level_3() -> void:
@@ -109,7 +121,7 @@ func _test_level_4() -> void:
 	level = await _load("res://scenes/level_4.tscn")
 	cut = level.get_node("Begruessung")
 	await _wait(0.8)
-	await _press_jump()
+	await _hold_x(cut)
 	check(not cut.get("is_playing"), "Level 4: Begrüßung lässt sich überspringen")
 	check(state.has_torch and not state.torch_on, "Level 4: nach Überspringen Fackel da, aus")
 
@@ -131,7 +143,7 @@ func _test_level_6() -> void:
 	await _wait(3.0)
 	to_city = ((level.get_node("StadtFerne/Tor") as Node3D).global_position - cam.global_position).normalized()
 	check(-cam.global_basis.z.dot(to_city) > 0.98, "Level 6: Kamera schwenkt auf die Stadt (%.3f)" % -cam.global_basis.z.dot(to_city))
-	await _press_jump()
+	await _hold_x(cut)
 	check(not cut.get("is_playing"), "Level 6: Stadtblick lässt sich überspringen")
 	check(state.has_note("lost_city_glimpse"), "Level 6: Notiz verlorene Stadt")
 	level = await _load("res://scenes/level_6.tscn")

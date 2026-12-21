@@ -321,7 +321,7 @@ func _update_sprint(input_dir: Vector2, staggered: bool) -> void:
 	if sprint_blocks > 0:
 		is_sprinting = false
 		if Input.is_action_just_pressed("sprint") and sprint_block_message != "":
-			GameState.show_message(sprint_block_message)
+			GameState.flash_message(sprint_block_message)
 		return
 	if Input.is_action_just_pressed("sprint"):
 		is_sprinting = not is_sprinting

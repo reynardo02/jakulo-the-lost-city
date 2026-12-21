@@ -87,7 +87,8 @@ func _ready() -> void:
 	_anim.play("Idle")
 	_sound = AudioStreamPlayer3D.new()
 	_sound.unit_size = 8.0
-	_sound.max_db = 4.0
+	_sound.volume_db = -12.0
+	_sound.max_db = -8.0
 	add_child(_sound)
 	_ring = _make_ring()
 
@@ -181,7 +182,7 @@ func _stalk(delta: float, player: CharacterBody3D) -> void:
 		_target = player.global_position
 		_set_state(State.CROUCH)
 		_show_ring(_target)
-		GameState.flash_message("Jetzt rollen!  %s   ·   %d/%d" % [GameState.action_label("dodge"), dodges, REQUIRED_DODGES], crouch_time)
+		GameState.flash_event("Jetzt rollen!  %s   ·   %d/%d" % [GameState.action_label("dodge"), dodges, REQUIRED_DODGES], crouch_time)
 		_play(GROWL, 1.0)
 		return
 	_walk(_chase_direction(player, flat, delta), stalk_speed)
@@ -324,7 +325,7 @@ func _leap(delta: float, player: CharacterBody3D) -> void:
 		_halt()
 		if _rolled:
 			dodges += 1
-			GameState.flash_message("Ausgewichen!  %d/%d" % [dodges, REQUIRED_DODGES], recover_time)
+			GameState.flash_event("Ausgewichen!  %d/%d" % [dodges, REQUIRED_DODGES], recover_time)
 		_set_state(State.RECOVER)
 
 
@@ -357,7 +358,7 @@ func _give_up() -> void:
 	_set_state(State.LEAVE)
 	GameState.set_flag(cleared_flag)
 	_open_path()
-	GameState.flash_message(flee_message, 2.0)
+	GameState.flash_event(flee_message, 2.0)
 	gave_up.emit()
 
 

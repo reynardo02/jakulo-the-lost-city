@@ -62,7 +62,8 @@ func _ready() -> void:
 				_anim.get_animation(loop_name).loop_mode = Animation.LOOP_LINEAR
 	_sound = AudioStreamPlayer3D.new()
 	_sound.unit_size = 10.0
-	_sound.max_db = 4.0
+	_sound.volume_db = -12.0
+	_sound.max_db = -8.0
 	add_child(_sound)
 	_play_anim("Idle")
 
@@ -108,7 +109,7 @@ func _physics_process(delta: float) -> void:
 				_face((player.global_position - global_position))
 				_play_anim("ChestPound")
 				_play(ROAR, 0.75)
-				GameState.flash_message("Die Gorillamutter warnt dich! Weg von ihrem Kind!", warn_time)
+				GameState.flash_event("Die Gorillamutter warnt dich! Weg von ihrem Kind!", warn_time)
 			else:
 				_face_slowly(Vector3(sin(_home_yaw), 0, cos(_home_yaw)), delta)
 		State.WARN:

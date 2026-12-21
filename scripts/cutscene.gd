@@ -6,7 +6,7 @@ extends Node3D
 ## Knoten im Level (Pfad relativ zu diesem Knoten).
 ##
 ## play() sperrt die Steuerung des Spielers, blendet schwarze Balken ein, spielt die Zeitleiste
-## ab und gibt danach alles wieder frei. Mit SPRINGEN oder BENUTZEN lässt sie sich überspringen.
+## ab und gibt danach alles wieder frei. Mit Halten von X lässt sie sich überspringen.
 ## Wer auf das Ende reagieren muss (auch beim Überspringen), hängt sich an `finished`.
 
 signal started
@@ -26,7 +26,6 @@ var _previous_camera: Camera3D
 var _ui: CanvasLayer
 var _speaker: Label
 var _text: Label
-var _skip_ready := false
 
 
 ## Startet die Cutscene. Kehrt sofort zurück; das Ende meldet das Signal `finished`.
@@ -34,7 +33,6 @@ func play() -> void:
 	if is_playing:
 		return
 	is_playing = true
-	_skip_ready = false
 	_player = get_tree().get_first_node_in_group("player")
 	if is_instance_valid(_player):
 		_player.set_physics_process(false)   # keine Steuerung; Wachen ignorieren ihn so lange
@@ -48,17 +46,12 @@ func play() -> void:
 	_build_ui()
 	started.emit()
 	_anim.play(animation)
-	# der Tastendruck, der die Szene ausgelöst hat, soll sie nicht gleich überspringen
-	get_tree().create_timer(0.6).timeout.connect(func() -> void: _skip_ready = true)
 	await _anim.animation_finished
 	_end()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not is_playing or not skippable or not _skip_ready:
-		return
-	if event.is_action_pressed("jump") or event.is_action_pressed("interact"):
-		get_viewport().set_input_as_handled()
+func _skip() -> void:
+	if is_playing and skippable:
 		_anim.stop()
 		_end()
 
@@ -118,15 +111,8 @@ func _build_ui() -> void:
 	box.add_child(_text)
 
 	if skippable:
-		var skip := _make_label(18, Color(1, 1, 1, 0.6))
-		skip.text = "%s: überspringen" % GameState.action_label("jump")
-		skip.autowrap_mode = TextServer.AUTOWRAP_OFF   # sonst bricht der Text in der schmalen Ecke Buchstabe für Buchstabe um
-		skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		skip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		# rechts im unteren Balken
-		skip.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-		skip.offset_top = -bar_height
-		skip.offset_right = -24.0
+		var skip := preload("res://scripts/cutscene_skip.gd").new()
+		skip.requested.connect(_skip)
 		_ui.add_child(skip)
 
 

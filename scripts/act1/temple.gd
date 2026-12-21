@@ -89,14 +89,14 @@ func _touch(index: int) -> void:
 		for lamp in lamps:
 			lamp.light_energy = 0
 		sound(lamps[index].position,preload("res://assets/music/sounds/stone_hit.wav"))
-		GameState.flash_message("Die Siegel erlöschen. Beginne mit dem Mond.",2)
+		GameState.flash_event("Die Siegel erlöschen. Beginne mit dem Mond.",2)
 		return
 	lamps[index].light_energy = 4
 	sound(lamps[index].position,preload("res://assets/music/sounds/coin.wav"))
 	progress += 1
 	if progress == ORDER.size():
 		GameState.set_flag("temple_sun")
-		GameState.flash_message("Die drei Siegel leuchten. Das Tor auf dem Gipfel ist offen!",3)
+		GameState.flash_event("Die drei Siegel leuchten. Das Tor auf dem Gipfel ist offen!",3)
 		prompt.hide()
 		near = -1
 		set_process(false)

@@ -9,6 +9,7 @@ var prompt: Label3D
 var spirit: Node3D
 var glow: OmniLight3D
 var trial: Node3D
+var gate: Node3D
 @onready var fog := get_node_or_null("../../EdgeFog") as Node3D
 @onready var player: CharacterBody3D = $"../../Player"
 
@@ -21,7 +22,7 @@ func _ready() -> void:
 	statue.rotation.y = 0.62
 	for mesh: MeshInstance3D in statue.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = preload("res://assets/ruins/materials/portal_stone.tres")
-	prompt = label_at(Vector3.UP*2.35, "")
+	prompt = label_at(Vector3(0, 2.35, 0.8), "")
 	glow = light(Vector3.UP*1.65, Color("ffbe51"), 4, 2.8)
 	var body := StaticBody3D.new()
 	add_child(body)
@@ -33,6 +34,15 @@ func _ready() -> void:
 	shape.position.y = 0.725
 	body.add_child(shape)
 
+	gate = preload("res://scenes/ruins/magic_portal.tscn").instantiate()
+	gate.set_script(preload("res://scripts/act1/jaguar_gate.gd"))
+	gate.position = Vector3(4.65, 0, 0)
+	gate.rock_half_width = 3.2
+	gate.traveler = player
+	gate.open = not GameState.has_flag(REWARD)
+	gate.crossed.connect(_enter_trial)
+	add_child(gate)
+
 func _near() -> bool:
 	return player.global_position.distance_to(global_position) < 2.8 and player.is_on_floor()
 
@@ -43,22 +53,20 @@ func _process(_delta: float) -> void:
 		prompt.text = "Jaguarprüfung bestanden"
 		glow.light_color = Color("63ead3")
 	elif _near():
-		prompt.text = "%s   In einen Jaguar verwandeln\nBonusprüfung  ·  %d Münzen" % [GameState.action_label("interact"), COINS]
+		prompt.text = "Verwandle dich in einen Jaguar\nPortal rechts  ·  %d Münzen  →" % COINS
 	else:
 		prompt.text = "Jaguarprüfung  ·  freiwillig"
 
-func _unhandled_input(event: InputEvent) -> void:
-	if busy or GameState.has_flag(REWARD) or not event.is_action_pressed("interact"):
+func _enter_trial() -> void:
+	if busy or GameState.has_flag(REWARD) or not player.is_physics_processing():
 		return
-	if not _near() or not player.is_physics_processing() or GameState.ui_just_closed():
-		return
-	get_viewport().set_input_as_handled()
 	busy = true
 	prompt.hide()
 	previous_mode = player.process_mode
 	previous_camera = get_viewport().get_camera_3d()
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	player.velocity = Vector3.ZERO
+	player.global_position = gate.global_position + Vector3(0, 0.06, 2.0)
 	spirit = preload("res://assets/animals/jaguar.glb").instantiate()
 	add_child(spirit)
 	spirit.global_position = player.global_position + Vector3.UP*0.735
@@ -76,7 +84,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	add_child(trial)
 
 func _transform(into_cat: bool) -> void:
-	sound(Vector3.UP, preload("res://assets/music/sounds/jaguar_roar.wav"))
+	sound(Vector3.UP, preload("res://assets/music/sounds/jaguar_roar.wav"), -18.0, -9.0)
 	var flash := light(to_local(player.global_position)+Vector3.UP, Color("ffce66"), 4, 0)
 	var tween := create_tween()
 	tween.tween_property(flash, "light_energy", 14.0, 0.32)
@@ -95,9 +103,10 @@ func _return_to_temple(won: bool) -> void:
 		fog.show()
 	previous_camera.make_current()
 	if won and not GameState.has_flag(REWARD):
+		gate.set_open(false)
 		GameState.set_flag(REWARD)
 		GameState.add_coin(COINS)
-		GameState.flash_message("Jaguarprüfung bestanden!  +%d Münzen" % COINS, 3.5)
+		GameState.flash_event("Jaguarprüfung bestanden!  +%d Münzen" % COINS, 3.5)
 	await _transform(false)
 	spirit.queue_free()
 	player.process_mode = previous_mode

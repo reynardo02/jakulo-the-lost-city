@@ -387,6 +387,9 @@ var _shield_label: Label
 var _mask_box: HBoxContainer
 var _mask_label: Label
 var _flash_id := 0
+var _seen_hints: Dictionary = {}
+var _info_label: Label
+var _info_timer: Timer
 
 const BLACKOUT_PHYSICS_FRAMES := 3
 const BLACKOUT_FADE_TIME := 0.3
@@ -567,6 +570,9 @@ func _play_cue(stream: AudioStream, pitch: float) -> void:
 
 
 func reset() -> void:
+	_seen_hints.clear()
+	_info_timer.stop()
+	_info_label.hide()
 	max_lives = MAX_LIVES
 	lives = MAX_LIVES
 	has_bottle = false
@@ -874,6 +880,7 @@ func player_caught(player: Node3D = null, costs_life: bool = false, delay: float
 	if _transitioning:
 		return
 	_transitioning = true
+	_info_label.hide()
 	_freeze(player)
 	coins = _level_start_coins
 	score = _level_start_score
@@ -932,6 +939,7 @@ func player_died(player: Node3D = null, delay: float = 0.5) -> void:
 	if _transitioning:
 		return
 	_transitioning = true
+	_info_label.hide()
 	_freeze(player)
 
 	lives -= 1
@@ -964,6 +972,7 @@ func level_completed(player: Node3D = null, next_scene: String = "", delay: floa
 	if _transitioning:
 		return
 	_transitioning = true
+	_info_label.hide()
 	_freeze(player)
 
 	score += LEVEL_SCORE
@@ -978,7 +987,10 @@ func level_completed(player: Node3D = null, next_scene: String = "", delay: floa
 			_skip_debug_bottle = true
 
 	var has_next := next_scene != "" and ResourceLoader.exists(next_scene)
-	_show_message("Level geschafft!" if has_next else "Level geschafft!\nWeitere Level folgen …")
+	if not has_next or first_hint("level_complete"):
+		_show_message("Level geschafft!" if has_next else "Level geschafft!\nWeitere Level folgen …")
+	else:
+		_show_message("")
 	await get_tree().create_timer(delay).timeout
 
 	clear_checkpoint()
@@ -1108,6 +1120,30 @@ func _build_hud() -> void:
 	_message_label.add_theme_constant_override("outline_size", 14)
 	_message_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_message_label)
+
+	# Kurze Infos bleiben getrennt von Interaktionen und zeitkritischen Warnungen.
+	_info_label = Label.new()
+	_info_label.name = "Info"
+	_info_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_info_label.offset_left = 48
+	_info_label.offset_right = -48
+	_info_label.offset_top = -126
+	_info_label.offset_bottom = -30
+	_info_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_info_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_info_label.add_theme_font_size_override("font_size", 23)
+	_info_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_info_label.add_theme_constant_override("outline_size", 6)
+	_info_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_info_label.hide()
+	layer.add_child(_info_label)
+	_info_timer = Timer.new()
+	_info_timer.one_shot = true
+	_info_timer.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_info_timer.timeout.connect(_info_label.hide)
+	add_child(_info_timer)
 
 	_bottle_box = HBoxContainer.new()
 	var corner := _bottle_box
@@ -1323,8 +1359,24 @@ func show_message(text: String) -> void:
 		_show_message(text)
 
 
-## Zeigt einen Hinweis für ein paar Sekunden.
+## Gilt über Respawns und Levelwechsel hinweg, bis ein neues Spiel beginnt.
+func first_hint(key: String) -> bool:
+	if key.is_empty() or _seen_hints.has(key):
+		return false
+	_seen_hints[key] = true
+	return true
+
+
 func flash_message(text: String, duration: float = 2.0) -> void:
+	if _transitioning or not first_hint(text):
+		return
+	_info_label.text = text
+	_info_label.show()
+	_info_timer.start(duration)
+
+
+## Zeitkritische Signale und Dialoge müssen auch nach einem Fehlversuch lesbar bleiben.
+func flash_event(text: String, duration: float = 2.0) -> void:
 	show_message(text)
 	var id := _flash_id
 	await get_tree().create_timer(duration).timeout
@@ -1336,8 +1388,8 @@ func flash_message(text: String, duration: float = 2.0) -> void:
 func _show_message(text: String) -> void:
 	if _message_label:
 		var long_message := text.length() > 28
-		_message_label.add_theme_font_size_override("font_size", 32 if long_message else 64)
-		_message_label.add_theme_constant_override("outline_size", 8 if long_message else 14)
+		_message_label.add_theme_font_size_override("font_size", (32 if long_message else 64) if _transitioning else 26)
+		_message_label.add_theme_constant_override("outline_size", (8 if long_message else 14) if _transitioning else 7)
 		_message_label.text = text
 
 

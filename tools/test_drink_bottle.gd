@@ -21,12 +21,8 @@ func frames(count: int) -> void:
 
 
 func hud_message() -> String:
-	var hud := root.get_node("GameState/HUD")
-	for child in hud.get_children():
-		if child is Label and child.vertical_alignment == VERTICAL_ALIGNMENT_CENTER \
-				and child.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER:
-			return child.text
-	return ""
+	var info := root.get_node("GameState/HUD/Info") as Label
+	return info.text if info.visible else ""
 
 
 func _run() -> void:
@@ -63,7 +59,6 @@ func _test_checkpoint(state) -> void:
 	arena.add_child(floor)
 	var cp = load("res://scenes/checkpoint.tscn").instantiate()
 	cp.checkpoint_id = "test_cp"
-	cp.show_marker = false
 	arena.add_child(cp)
 	var body := CharacterBody3D.new()
 	body.add_to_group("player")
@@ -78,12 +73,30 @@ func _test_checkpoint(state) -> void:
 	body.position = Vector3(0, 0.2, 6)
 	arena.add_child(body)
 	await frames(3)
-	check(hud_message() != "Checkpoint erreicht", "Checkpoint message waits until the player arrives")
+	check(not cp.get_node("Model").is_visible_in_tree(), "Inactive marker stays hidden")
 	body.global_position = Vector3(0, 0.2, 0)
 	await frames(8)
 	check(state.checkpoint_id == "test_cp", "Checkpoint saves without a visible marker")
-	check(hud_message() == "Checkpoint erreicht", "Checkpoint message shows without show_marker")
-	check(not cp.get_node("Model").visible, "Marker stays hidden when show_marker is off")
+	check(hud_message().is_empty(), "First checkpoint saves silently")
+	check(not cp.get_node("Model").is_visible_in_tree() and not cp.get_node("ActiveLight").is_visible_in_tree(),
+		"Active marker and light stay hidden")
+	var second = load("res://scenes/checkpoint.tscn").instantiate()
+	second.checkpoint_id = "next_cp"
+	second.position.x = 6
+	arena.add_child(second)
+	body.position.x = 6
+	await frames(8)
+	check(state.checkpoint_id == "next_cp" and hud_message().is_empty(), "Next checkpoint saves silently")
+	check(state.get_respawn_position().is_equal_approx(second.get_node("SpawnPoint").global_position),
+		"Respawn moves to the second checkpoint")
+	state.flash_message("B")
+	state.flash_message("A")
+	state.flash_message("B")
+	check(hud_message() == "A", "A repeated hint does not replace a new one")
+	state.reset()
+	state.flash_message("B")
+	check(hud_message() == "B", "New game shows the info again")
+	state.reset()
 	arena.queue_free()
 	await frames(2)
 	state.clear_checkpoint()
@@ -290,8 +303,8 @@ func _check_level_1_coin(level: Node) -> void:
 	check(uniform, "Level 1 coin collision node scale is uniform %s" % node_scale)
 	var mesh := coin.get_node("coin") as Node3D
 	var mesh_scale := mesh.scale
-	check(absf(mesh_scale.x - 2.0) < 0.05 and absf(mesh_scale.y - 2.0) < 0.05 and absf(mesh_scale.z - 1.0) < 0.05,
-		"Level 1 coin mesh keeps the wide scale")
+	check(mesh_scale.distance_to(Vector3(1.6, 1.6, 0.8)) < 0.05,
+		"Level 1 coin keeps its wide proportions at 80 percent size")
 	var shape := coin.get_node("CollisionShape3D").shape as SphereShape3D
 	check(shape != null and absf(shape.radius - 1.0) < 0.05, "Level 1 coin uses sphere radius 1")
 	var flat := Vector2(coin.global_position.x, coin.global_position.z)

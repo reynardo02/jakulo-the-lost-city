@@ -266,7 +266,7 @@ func guard_leave() -> void:
 func _on_flood_cutscene_finished() -> void:
 	_open_sluice_now()
 	GameState.set_checkpoint(FLOOD_CHECKPOINT, (get_node(flood_spawn) as Node3D).global_position)
-	GameState.flash_message("Das Wasser steigt!\nSchnell zum großen Baum!", 3.5)
+	GameState.flash_event("Das Wasser steigt!\nSchnell zum großen Baum!", 3.5)
 
 
 ## Endzustand der Flut-Cutscene ohne Animation (nach dem Überspringen oder einem Neustart).
@@ -292,7 +292,7 @@ func _on_helper_area_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
 	(get_node(helper_area) as Area3D).body_entered.disconnect(_on_helper_area_entered)
-	GameState.flash_message("„Fremder! Hier oben – nimm die Liane!“\nDer Dorfbewohner aus dem Dorf hilft dir.", 4.0)
+	GameState.flash_event("„Fremder! Hier oben – nimm die Liane!“\nDer Dorfbewohner aus dem Dorf hilft dir.", 4.0)
 
 
 # ---------- Abschluss ----------
@@ -312,7 +312,7 @@ func _on_crown_lever_pulled() -> void:
 		# Erster Besuch: Baro ruft aus dem Käfig, der Spieler bleibt oben in der Krone.
 		get_node(rescue).call("call_from_cage", func() -> void:
 			GameState.set_checkpoint(CAGE_CHECKPOINT, (get_node(crown_spawn) as Node3D).global_position)
-			GameState.flash_message("Das Wasser sinkt.\nBaro sitzt im Käfig neben dir!", 3.0))
+			GameState.flash_event("Das Wasser sinkt.\nBaro sitzt im Käfig neben dir!", 3.0))
 		return
 	var cutscene := get_node(end_cutscene)
 	cutscene.finished.connect(_on_end_cutscene_finished, CONNECT_ONE_SHOT)
@@ -382,7 +382,7 @@ func villager_say(index: int) -> void:
 func _on_end_cutscene_finished() -> void:
 	show_ending()
 	GameState.set_checkpoint(END_CHECKPOINT, (get_node(end_spawn) as Node3D).global_position)
-	GameState.flash_message("Der Höhleneingang ist frei.", 3.0)
+	GameState.flash_event("Der Höhleneingang ist frei.", 3.0)
 
 
 func _show_ending_state() -> void:

@@ -61,6 +61,8 @@ func _ready() -> void:
 	_mother = get_node_or_null(mother_path)
 	_sound = AudioStreamPlayer3D.new()
 	_sound.unit_size = 6.0
+	_sound.volume_db = -12.0
+	_sound.max_db = -8.0
 	add_child(_sound)
 	_ring = _make_ring()
 	if _model:

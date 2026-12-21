@@ -8,7 +8,7 @@ extends Node3D
 ## Geräusche), leitet _process() jedes Bild aus `storm` ab.
 ##
 ## Erzeugt wird die Szene von tools/cutscenes/build_prolog.gd; danach lässt sich alles
-## normal im Editor bearbeiten. SPRINGEN oder BENUTZEN überspringt den Prolog.
+## normal im Editor bearbeiten. Halten von X überspringt den Prolog.
 ##
 ## Das Erwachen spielt am echten Strand von Level 1: Level 1 wird während des Sturms im
 ## Hintergrund geladen und beim Schnitt zum Strand ohne Spiellogik eingehängt (_level_view).
@@ -56,7 +56,7 @@ var _jolt := 0.0            # Stoß beim Auflaufen aufs Riff, klingt ab
 var _flash := 0.0           # Blitz, klingt ab
 var _on_beach := false
 var _leaving := false
-var _skip_ready := false
+var _level_scene: PackedScene
 var _sea_offset := Vector2.ZERO
 var _ship_base_y := 0.0
 
@@ -100,15 +100,6 @@ func _ready() -> void:
 	ResourceLoader.load_threaded_request(NEXT_SCENE)
 	_anim.animation_finished.connect(func(_name: StringName) -> void: _go_next())
 	_anim.play(_beach_in_level_1())
-	get_tree().create_timer(0.6).timeout.connect(func() -> void: _skip_ready = true)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not _skip_ready or _leaving:
-		return
-	if event.is_action_pressed("jump") or event.is_action_pressed("interact"):
-		get_viewport().set_input_as_handled()
-		_go_next()
 
 
 func _process(delta: float) -> void:
@@ -271,10 +262,10 @@ func _beach_in_level_1() -> StringName:
 
 ## Hängt Level 1 ohne Spieler, Gegner, Münzen, Portal, Licht und Geräusche ein.
 func _level_view() -> void:
-	var packed := ResourceLoader.load_threaded_get(NEXT_SCENE) as PackedScene
-	if packed == null:
+	_level_scene = ResourceLoader.load_threaded_get(NEXT_SCENE) as PackedScene
+	if _level_scene == null:
 		return
-	var level := packed.instantiate()
+	var level := _level_scene.instantiate()
 	level.name = "Level1Kulisse"
 	_strip_gameplay(level)
 	add_child(level)
@@ -333,7 +324,13 @@ func _go_next() -> void:
 		hud.visible = _hud_was_visible
 	if not Music.playing:
 		Music.play()
-	get_tree().change_scene_to_file(NEXT_SCENE)
+	# Beim Überspringen vor dem Strand ist die Ladeanfrage noch offen.
+	if not _level_scene:
+		_level_scene = ResourceLoader.load_threaded_get(NEXT_SCENE) as PackedScene
+	if _level_scene:
+		get_tree().change_scene_to_packed(_level_scene)
+	else:
+		get_tree().change_scene_to_file(NEXT_SCENE)
 
 
 # ---------- Oberfläche ----------
@@ -366,17 +363,8 @@ func _build_ui() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.add_child(_fade)
 
-	var skip := Label.new()
-	skip.text = "%s: überspringen" % GameState.action_label("jump")
-	skip.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	skip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	skip.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	skip.offset_right = -24.0
-	skip.offset_bottom = -18.0
-	skip.add_theme_font_size_override("font_size", 18)
-	skip.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
-	skip.add_theme_color_override("font_outline_color", Color.BLACK)
-	skip.add_theme_constant_override("outline_size", 6)
+	var skip := preload("res://scripts/cutscene_skip.gd").new()
+	skip.requested.connect(_go_next)
 	_ui.add_child(skip)
 
 
