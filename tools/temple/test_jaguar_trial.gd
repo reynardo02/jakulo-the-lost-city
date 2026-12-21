@@ -114,6 +114,6 @@ func run() -> void:
 	check(player.visible and player.is_physics_processing() and root.get_camera_3d() == cam, "Wieder Mensch")
 	check(state.coins == coins+15 and state.has_flag(shrine.REWARD), "Belohnung")
 	await enter(shrine, player)
-	check(not shrine.busy and state.coins == coins+15 and not state.has_flag("temple_sun"), "Einmalig und unabhängig vom Portal")
+	check(not shrine.busy and state.coins == coins+15 and temple.get_node("MagicPortal").is_active(), "Einmalig und unabhängig vom Portal")
 	print("Fehler: ", failures)
 	root.get_node("Menu").quit_game(failures)

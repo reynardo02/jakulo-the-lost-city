@@ -57,6 +57,12 @@ const LEVELS: Array[Dictionary] = [
 		"description": "Ein Tempelhof mit einer wachsamen Gorillamutter, schwebende Steine um eine riesige Statue und eine Ebene voller Jaguare.",
 	},
 	{
+		"id": "inside_temple",
+		"name": "Inside the Temple",
+		"scene": "res://scenes/inside_temple.tscn",
+		"description": "Lege die Hebel um und bahne dir einen Weg über die drei Abgründe. Zwischen den Hallen liegt ein verborgener Schatz.",
+	},
+	{
 		"id": "peaceful_village",
 		"name": "Das friedliche Dorf",
 		"scene": "res://scenes/peaceful_village.tscn",

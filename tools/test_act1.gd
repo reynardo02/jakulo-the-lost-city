@@ -124,17 +124,7 @@ func run() -> void:
 	scene = await visit("forgotten_temple")
 	var gate := scene.get_node("MagicPortal")
 	var player := scene.get_node("Player") as CharacterBody3D
-	check(not gate.is_active(),"Portal wartet auf die Siegel")
-	for x in [-1.7,-4.5,-1.7,3.5,-4.5]:
-		player.position = Vector3(x,0.05,-236)
-		await physics_frame
-		await process_frame
-		interact()
-		if x == 3.5:
-			check(not gate.is_active(),"Falsche Folge setzt das Rätsel zurück")
-	check(gate.is_active(),"Mond, Stern und Sonne öffnen das Portal")
-	scene = await visit("forgotten_temple")
-	check(scene.get_node("MagicPortal").is_active(),"Siegel bleiben beim Neuladen aktiv")
+	check(gate.is_active() and gate.next_scene == "res://scenes/inside_temple.tscn", "Gipfelportal führt direkt in den Tempel")
 	scene = await visit("green_path")
 	player = scene.get_node("Player")
 	var pool := scene.get_node("Landschaft")
