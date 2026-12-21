@@ -16,10 +16,10 @@ enum State { SIT, CHASE, CROUCH, LEAP, RECOVER, CLING, HOME }
 @export var territory: Rect2 = Rect2(-16, -68, 32, 52)
 @export var mother_path: NodePath
 ## Hüpftempo beim Verfolgen (m/s). Gehen 5, Sprinten 7,75.
-@export var chase_speed: float = 8.2
+@export var chase_speed: float = 6.9
 @export var home_speed: float = 5.0
 ## Ab diesem Abstand springt es; so weit trägt ein Sprung höchstens.
-@export var pounce_range: float = 6.5
+@export var pounce_range: float = 4.8
 ## Warnzeit vor dem Sprung (s).
 @export var crouch_time: float = 0.5
 @export var leap_time: float = 0.45

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_never;
+instance uniform float opacity = 1.0;
 uniform sampler2D spray : repeat_enable, filter_linear_mipmap;
 
 void vertex() {
@@ -18,5 +19,5 @@ void fragment() {
     ALBEDO = mix(vec3(0.03,0.26,0.29),vec3(0.63,0.95,0.94),max(white,foam));
     EMISSION = ALBEDO*0.22;
     ROUGHNESS = 0.24;
-    ALPHA = sides * (0.58 + 0.35*max(white,foam));
+    ALPHA = opacity * sides * (0.58 + 0.35*max(white,foam));
 }

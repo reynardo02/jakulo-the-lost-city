@@ -10,6 +10,8 @@ var steps: Array[Node3D] = []
 
 func _ready() -> void:
 	rng.seed = 733
+	# Nur die dekorative Krone anheben. Alle Plattformen und Kollisionen bleiben am Stamm.
+	$"../Teil2_Baum/Krone".scale.y = 1.72
 	for mangrove in $"../Teil1_Sumpf".get_children():
 		if mangrove.name.begins_with("Mangrove"):
 			mangrove.get_node("Model").hide()

@@ -90,27 +90,27 @@ rotation = Vector3(0, 0, 0)
 scale = Vector3(0.85, 0.85, 0.85)
 
 [node name="bamboo_cluster_9" parent="." instance=ExtResource("bamboo_cluster")]
-position = Vector3(-3.35, -0.04, 98.8)
+position = Vector3(-7.3, -0.04, 96.6)
 rotation = Vector3(0, 1.7, 0)
 scale = Vector3(0.92, 0.92, 0.92)
 
 [node name="monstera_10" parent="." instance=ExtResource("monstera")]
-position = Vector3(-2.72, -0.04, 99.1)
+position = Vector3(-6.7, -0.04, 100.2)
 rotation = Vector3(0, 1.4, 0)
 scale = Vector3(0.88, 0.88, 0.88)
 
 [node name="jungle_bush_dense_11" parent="." instance=ExtResource("jungle_bush_dense")]
-position = Vector3(-3.4, -0.04, 97.3)
+position = Vector3(-5.0, -0.04, 91.8)
 rotation = Vector3(0, 2, 0)
 scale = Vector3(0.96, 0.96, 0.96)
 
 [node name="heliconia_12" parent="." instance=ExtResource("heliconia")]
-position = Vector3(-2.21, -0.04, 98.7)
+position = Vector3(-2.41, -0.04, 95.1)
 rotation = Vector3(0, 1.6, 0)
 scale = Vector3(0.76, 0.76, 0.76)
 
 [node name="ground_leaves_13" parent="." instance=ExtResource("ground_leaves")]
-position = Vector3(-1.72, -0.04, 98.3)
+position = Vector3(-2.12, -0.04, 100.4)
 rotation = Vector3(0, 2.5, 0)
 scale = Vector3(1.1, 1.1, 1.1)
 

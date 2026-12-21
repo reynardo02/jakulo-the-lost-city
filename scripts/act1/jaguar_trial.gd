@@ -4,13 +4,15 @@ signal finished(won: bool)
 const LEDGES := [
 	Vector3.ZERO, Vector3(-3, 0.8, -12), Vector3(1, 1.4, -24),
 	Vector3(4, 0.8, -37), Vector3(-1, 1.6, -49),
-	Vector3(-4, 2.2, -62), Vector3(0, 3, -75)
+	Vector3(-4, 2.2, -62), Vector3(0, 3, -75),
+	Vector3(4, 3.8, -87), Vector3(1, 3.1, -100),
+	Vector3(-4, 3.9, -112), Vector3(0, 4.6, -124)
 ]
-const MARKS := [1, 3, 5]
+const MARKS := [1, 3, 5, 7, 9]
 var checkpoint := 0
 var broken := 0
 var stones: Array[Node3D] = []
-var exit_light: OmniLight3D
+var portal: Node3D
 var message := ""
 var remaining := 0.0
 @onready var cat: CharacterBody3D = $Jaguar
@@ -23,16 +25,20 @@ func _ready() -> void:
 	for i in LEDGES.size():
 		_island(LEDGES[i], i)
 	for side in [-1, 1]:
-		for i in 12:
+		for i in 18:
 			var at := Vector3(side*rng.randf_range(14, 19), -13, 5-i*8)
 			prop("schwefelklamm/sulfur_cliff", at, rng.randf_range(16, 23), -side*PI/2)
 			prop("nature/jungle/giant_tree", at + Vector3.UP*13, rng.randf_range(10, 20), i)
 			if i % 3 == 0:
 				cascade(at + Vector3(-side*4, 0, 0), 16)
 	var end: Vector3 = LEDGES.back()
-	prop("schwefelklamm/jaguar_tablet", end+Vector3.FORWARD*2, 3.2)
-	exit_light = light(end+Vector3.UP*2, Color("7affdf"), 6, 0)
-	label_at(end+Vector3.UP*3.55, "Schrein der Heimkehr")
+	portal = preload("res://scenes/ruins/magic_portal.tscn").instantiate()
+	portal.set_script(preload("res://scripts/act1/jaguar_gate.gd"))
+	portal.rock_half_width = 3.2
+	portal.position = end + Vector3.FORWARD * 1.8
+	portal.get_node("PortalArea").collision_mask = cat.collision_layer
+	add_child(portal)
+	portal.crossed.connect(func(): finished.emit(true), CONNECT_ONE_SHOT)
 	$Jaguar.claw.connect(_claw)
 	_respawn()
 	camera.make_current()
@@ -88,7 +94,8 @@ func _claw() -> void:
 	stone.hide()
 	broken += 1
 	checkpoint = MARKS[broken-1]
-	exit_light.light_energy = 5 if broken == MARKS.size() else 0
+	if broken == MARKS.size():
+		portal.unlock()
 	for i in 3:
 		var cut := MeshInstance3D.new()
 		var blade := BoxMesh.new()
@@ -121,23 +128,16 @@ func _physics_process(delta: float) -> void:
 		message = "Noch ein Versuch! Deine Zeichen bleiben erhalten."
 		remaining = 1.6
 	camera.position = camera.position.lerp(cat.position+Vector3(0,4.6,6.1),1.0-exp(-9*delta))
-	var action := GameState.action_label("interact")
-	var objective := "Zerschlage die leuchtenden Steine   ·   %d / 3" % broken
+	var objective := "Zerschlage die leuchtenden Steine   ·   %d / %d" % [broken, MARKS.size()]
 	if broken == MARKS.size():
-		objective = "Erreiche den Schrein der Heimkehr"
+		objective = "Laufe durch das blaue Portal zurück zum Tempel"
 	elif cat.position.distance_to(stones[broken].position) <= 2.3:
 		objective = "%s   Stein mit den Krallen zerschlagen" % GameState.action_label("kick")
-	if _at_exit():
-		objective = "%s   Prüfung abschließen und zurückverwandeln" % action
 	remaining -= delta
 	hint.text = (message if remaining > 0 else objective) + "\n%s  Weitsprung     %s  Krallenhieb     %s  Abbrechen" % [
 		GameState.action_label("jump"), GameState.action_label("kick"), GameState.action_label("dodge")]
 
-func _at_exit() -> bool:
-	return broken == MARKS.size() and cat.is_on_floor() and cat.position.distance_to(LEDGES.back()) < 2.9
-
 func _unhandled_input(event: InputEvent) -> void:
-	var won := event.is_action_pressed("interact") and _at_exit()
-	if won or event.is_action_pressed("dodge"):
+	if event.is_action_pressed("dodge"):
 		get_viewport().set_input_as_handled()
-		finished.emit(won)
+		finished.emit(false)
