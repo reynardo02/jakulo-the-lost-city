@@ -21,6 +21,7 @@ const TILE_HALF := 2.0   # Bodenkacheln sind 4 x 4 m, Grasoberfläche bei lokal 
 @export var visibility_range: float = 60.0                ## Meter, danach werden Halme ausgeblendet
 @export var random_seed: int = 1234
 ## World-space x/z endpoints, at most eight paths. High-grass hiding zones stay separate.
+@export var clearing := Rect2()
 @export var worn_paths: Array[Vector4] = []
 @export var path_half_width: float = 0.8
 @export_range(0.0, 1.0) var path_opacity: float = 0.82
@@ -85,6 +86,8 @@ func _scatter_tile(xf: Transform3D, rng: RandomNumberGenerator, chunks: Dictiona
 	for i in per_tile:
 		var local := Vector3(rng.randf_range(-TILE_HALF, TILE_HALF), 0.0, rng.randf_range(-TILE_HALF, TILE_HALF))
 		var pos: Vector3 = xf * local
+		if clearing.has_point(Vector2(pos.x, pos.z)):
+			continue
 		var on_path := _on_path(Vector2(pos.x, pos.z))
 		if on_path and (path_grass_retention <= 0.0 or rng.randf() >= path_grass_retention):
 			continue
@@ -151,7 +154,7 @@ func _scatter_flowers(xf: Transform3D, density: float, flower_chunks: Dictionary
 	var count := int(density * area) + (1 if _style_rng.randf() < fmod(density * area, 1.0) else 0)
 	for i in count:
 		var pos: Vector3 = xf * Vector3(_style_rng.randf_range(-TILE_HALF, TILE_HALF), 0.0, _style_rng.randf_range(-TILE_HALF, TILE_HALF))
-		if _on_path(Vector2(pos.x, pos.z), path_half_width + 0.4):
+		if clearing.has_point(Vector2(pos.x, pos.z)) or _on_path(Vector2(pos.x, pos.z), path_half_width + 0.4):
 			continue
 		var s := _style_rng.randf_range(0.75, 1.25)
 		var basis := Basis(Vector3.UP, _style_rng.randf() * TAU) \

@@ -45,7 +45,7 @@ func tuft(at: Vector3, height: float) -> void:
 	var choices := ["nature/jungle/monstera", "nature/fern_large", "nature/jungle/heliconia", "nature/bush"]
 	prop(choices[rng.randi_range(0, choices.size()-1)], at, height, rng.randf() * TAU)
 
-func cascade(at: Vector3, height: float) -> void:
+func cascade(at: Vector3, height: float, radius := 1.85, rear_depth := 0.0) -> MeshInstance3D:
 	var stream := MeshInstance3D.new()
 	var plane := QuadMesh.new()
 	plane.size = Vector2(2.85,height)
@@ -67,19 +67,24 @@ func cascade(at: Vector3, height: float) -> void:
 	stream.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(stream)
 	var pool := MeshInstance3D.new()
-	pool.mesh = SphereMesh.new()
-	pool.scale = Vector3(3.9,0.11,2.4)
-	pool.position = at+Vector3(0,0.012,0.55)
-	var water := StandardMaterial3D.new()
-	water.albedo_color = Color("216569")
-	water.roughness = 0.14
+	var surface := PlaneMesh.new()
+	surface.size = Vector2(radius*2.28,radius*1.98+rear_depth)
+	pool.mesh = surface
+	var impact := at+Vector3(0,0.24 if rear_depth > 0 else 0.065,0.55)
+	pool.position = impact+Vector3.FORWARD*rear_depth*0.5
+	var water := ShaderMaterial.new()
+	water.shader = preload("res://scripts/act1/pool.gdshader")
+	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	water.set_shader_parameter("rear_fraction",rear_depth / surface.size.y)
 	pool.material_override = water
 	add_child(pool)
 	for i in 12:
 		var angle := i*TAU/12
-		prop("deco/river_stone",pool.position+Vector3(cos(angle)*1.8,-0.09,sin(angle)*1.02),0.18+0.12*absf(sin(i)),angle)
+		if rear_depth > 0 and sin(angle) < -0.01:
+			continue
+		prop("deco/river_stone",impact+Vector3(cos(angle)*radius,-0.12,sin(angle)*radius),0.18+0.12*absf(sin(i)),angle)
 	var spray := GPUParticles3D.new()
-	spray.position = pool.position
+	spray.position = impact
 	spray.amount = 65
 	spray.lifetime = 0.55
 	var m := ParticleProcessMaterial.new()
@@ -96,6 +101,7 @@ func cascade(at: Vector3, height: float) -> void:
 	foam.material = preload("res://scripts/steam_vent.gd").puff_material()
 	spray.draw_pass_1 = foam
 	add_child(spray)
+	return stream
 
 func label_at(at: Vector3, text: String) -> Label3D:
 	var label := Label3D.new()

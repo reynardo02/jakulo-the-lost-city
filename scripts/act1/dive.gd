@@ -5,6 +5,9 @@ const GOLD := "village_dive_gold"
 const LOOT := Vector3(0,1.3,-48)
 const AIR := 10.0
 const BUBBLES := [Vector3(-1.7,2,-10),Vector3(1.7,4.0,-23),Vector3(-1.3,1.6,-36)]
+const POOL_GOLD := "level2_pool_gold"
+var short_course := false
+var target := LOOT
 var breath := AIR
 var time := 0.0
 var immunity := 0.0
@@ -18,6 +21,8 @@ var previous_mode: ProcessMode
 
 func _ready() -> void:
 	rng.seed = 882
+	if short_course:
+		target = Vector3(0,1.3,-25)
 	original = get_viewport().get_camera_3d()
 	previous_mode = player.process_mode
 	player.process_mode = Node.PROCESS_MODE_DISABLED
@@ -38,6 +43,8 @@ func _ready() -> void:
 	camera.make_current()
 	_cavern()
 	for at: Vector3 in BUBBLES:
+		if at.z <= target.z + 3:
+			continue
 		var pearl := Node3D.new()
 		pearl.position = at
 		add_child(pearl)
@@ -47,18 +54,11 @@ func _ready() -> void:
 			bubble.scale *= 0.76 if not i else rng.randf_range(0.08,0.27)
 			bubble.position = Vector3.ZERO if not i else Vector3(sin(i)*0.45,i*0.23,cos(i)*0.32)
 		light(at,Color("56dfff"),3,2)
-	for i in 3:
-		var eel := Node3D.new()
+	for i in (1 if short_course else 3):
+		var eel := preload("res://assets/animals/river_eel.glb").instantiate() as Node3D
+		eel.set_script(preload("res://scripts/act1/river_eel.gd"))
 		add_child(eel)
 		eels.append(eel)
-		for j in 17:
-			var segment := _sphere(eel,Color("14333b") if j%4 else Color("996134"),0.03)
-			segment.scale = Vector3(0.48,0.35,0.35)*(1.0-0.045*j)
-			if j==0:
-				for side in [-1,1]:
-					var eye := _sphere(segment,Color("ff7339"),2.6)
-					eye.position = Vector3(0.24,0.15,side*0.39)
-					eye.scale *= 0.16
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(meter)
@@ -91,12 +91,12 @@ func _sphere(parent: Node3D, color: Color, glow: float) -> MeshInstance3D:
 
 func _cavern() -> void:
 	for side in [-1,1]:
-		for i in 16:
+		for i in (10 if short_course else 16):
 			var at := Vector3(side*5.45,-1,-i*3.65+2)
 			prop("schwefelklamm/sulfur_cliff",at,rng.randf_range(8.7,10.6),-side*PI/2)
 			prop("nature/jungle_boulder",Vector3(side*3.8,-0.65,at.z),rng.randf_range(0.85,1.65),i)
 			tuft(Vector3(side*3.35,-0.18,at.z),rng.randf_range(0.6,1.4))
-	for i in 12:
+	for i in (7 if short_course else 12):
 		prop("nature/jungle_boulder",Vector3(0,5.9,-4.8*i),4.6,i)
 		if i%2==0:
 			prop("ruins/ruin_pillar_broken",Vector3(3 if i%4 else -3,0,-4.8*i),3.7,i)
@@ -111,19 +111,25 @@ func _cavern() -> void:
 	bed.mesh = floor_mesh
 	bed.position.z = -25
 	add_child(bed)
-	prop("ruins/ruin_pedestal",Vector3(0,0,-48),0.88)
-	prop("props/field_chest",Vector3(0,0.88,-48),1.0)
-	prop("schwefelklamm/jaguar_tablet",Vector3(0,0,-51),4.6)
-	prop("schwefelklamm/sulfur_cliff",Vector3(0,-0.4,-54),11.5).scale.x *= 2.2
-	light(LOOT+Vector3(0,1,1),Color("ffbc50"),6,6)
+	prop("ruins/ruin_pedestal",Vector3(0,0,target.z),0.88)
+	prop("props/field_chest",Vector3(0,0.88,target.z),1.0)
+	prop("schwefelklamm/jaguar_tablet",Vector3(0,0,target.z-3),4.6)
+	prop("schwefelklamm/sulfur_cliff",Vector3(0,-0.4,target.z-6),11.5).scale.x *= 2.2
+	light(target+Vector3(0,1,1),Color("ffbc50"),6,6)
 
 func _physics_process(delta: float) -> void:
 	time += delta
 	breath -= delta
 	immunity -= delta
 	var axis := Input.get_vector("move_left","move_right","move_forward","move_backward")
-	var direction := Vector3(axis.x,Input.get_axis("crouch","jump"),axis.y).limit_length()
-	camera.position = (camera.position+direction*4.2*delta).clamp(Vector3(-2.45,0.8,-48),Vector3(2.45,5,0))
+	var down := Input.is_action_pressed("crouch") or Input.is_physical_key_pressed(KEY_CTRL) or Input.is_physical_key_pressed(KEY_SHIFT)
+	for pad in Input.get_connected_joypads():
+		if Input.is_joy_button_pressed(pad, JOY_BUTTON_LEFT_SHOULDER) and Input.is_joy_button_pressed(pad, JOY_BUTTON_RIGHT_SHOULDER):
+			down = true
+	var vertical := -1.0 if down else Input.get_action_strength("jump")
+	var direction := Vector3(axis.x,vertical,axis.y).limit_length()
+	camera.rotation.x = lerpf(camera.rotation.x, vertical*0.24, 1.0-exp(-7*delta))
+	camera.position = (camera.position+direction*4.2*delta).clamp(Vector3(-2.45,0.8,target.z),Vector3(2.45,5,0))
 	for pearl in pearls:
 		pearl.rotation.y = time
 		if pearl.visible and camera.position.distance_to(pearl.position)<1.17:
@@ -131,28 +137,23 @@ func _physics_process(delta: float) -> void:
 			breath = minf(AIR,breath+4.0)
 			sound(camera.position,preload("res://assets/music/sounds/sulfur_bubble.wav"))
 	for i in eels.size():
-		var phase := time*1.35+i*2.15
-		var eel := eels[i]
-		eel.position = Vector3(3.1*sin(phase),2.6+sin(phase*0.7),-16-i*13)
-		eel.rotation.y = 0 if cos(phase)>0 else PI
-		for segment: Node3D in eel.get_children():
-			var j := segment.get_index()
-			segment.position = Vector3(-j*0.216,0.12*sin(time*4-j*0.5),0.32*sin(time*5-j*0.54))
-			if immunity<=0 and camera.global_position.distance_to(segment.global_position)<0.63:
-				breath -= 3
-				immunity = 1.65
-				sound(camera.position,preload("res://assets/music/sounds/hurt.wav"))
+		if eels[i].swim(time, i, camera.position) and immunity<=0:
+			breath -= 3
+			immunity = 1.65
+			sound(camera.position,preload("res://assets/music/sounds/hurt.wav"))
 	meter.modulate = Color("ff995f") if breath<3 or immunity>1 else Color.WHITE
-	meter.text = "Luft %d %%   |   Schatz %d m   |   Luftblasen sammeln, Aale meiden\n[%s] Aufsteigen   [%s] Abtauchen   [%s] Zurück ins Dorf" % [
-		ceili(100*maxf(breath,0)/AIR),ceili(camera.position.distance_to(LOOT)),
-		GameState.action_label("jump"), GameState.action_label("crouch"),GameState.action_label("interact")]
+	meter.text = "Luft %d %%   |   Schatz %d m   |   Luftblasen sammeln, Aale meiden\n[%s] Aufsteigen   [%s] Abtauchen   [%s] Zurück zum Ufer" % [
+		ceili(100*maxf(breath,0)/AIR),ceili(camera.position.distance_to(target)),
+		GameState.action_label("jump"), GameState.action_label("crouch") if GameState.using_gamepad else "STRG / SHIFT",GameState.action_label("interact")]
 	if breath<=0:
 		_finish("Keine Luft mehr! Du bist wieder am Wasserfall.")
-	elif camera.position.distance_to(LOOT)<2.05:
-		if not GameState.has_flag(GOLD):
-			GameState.set_flag(GOLD)
-			GameState.add_coin(10)
-		_finish("Schatz der versunkenen Kammer geborgen!  +10 Münzen")
+	elif camera.position.distance_to(target)<2.05:
+		var flag := POOL_GOLD if short_course else GOLD
+		var coins := 5 if short_course else 10
+		if not GameState.has_flag(flag):
+			GameState.set_flag(flag)
+			GameState.add_coin(coins)
+		_finish("Schatz der versunkenen Kammer geborgen!  +%d Münzen" % coins)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):

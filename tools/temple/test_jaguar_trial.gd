@@ -69,6 +69,7 @@ func run() -> void:
 	await frames(80)
 	var trial: Node = shrine.trial
 	var cat: CharacterBody3D = trial.cat
+	check(not trial.portal.is_active(), "Portal wartet auf die Zeichen")
 	for i in range(1, trial.LEDGES.size()):
 		await crossing(cat,trial.LEDGES[i])
 		check(cat.is_on_floor() and cat.position.distance_to(trial.LEDGES[i])<2.2, "Sprung %d bei %s" % [i, cat.position])
@@ -84,7 +85,10 @@ func run() -> void:
 			check(state.lives == lives and cat.position.distance_to(trial.LEDGES[i])<0.2,"Rücksetzpunkt")
 		if failures:
 			break
-	press("interact")
+	check(trial.portal.is_active(), "Portal ist offen")
+	Input.action_press("move_forward")
+	await frames(24)
+	Input.action_release("move_forward")
 	await frames(90)
 	check(player.visible and player.is_physics_processing() and root.get_camera_3d() == cam, "Wieder Mensch")
 	check(state.coins == coins+15 and state.has_flag(shrine.REWARD), "Belohnung")
