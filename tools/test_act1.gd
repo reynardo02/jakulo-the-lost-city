@@ -71,7 +71,7 @@ func waterfall(player: CharacterBody3D, pool: Node) -> void:
 	for dir in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.UP]:
 		var hit := KinematicCollision3D.new()
 		var blocked := player.test_move(start,dir*5,hit)
-		check(blocked and (hit.get_collider().get_parent() == pool or hit.get_collider().name == "SeiteLinks"),"Felswand geschlossen %s" % dir)
+		check(blocked and hit.get_collider().get_parent() == pool,"Felswand geschlossen %s" % dir)
 	for side in [-1,1]:
 		# Der Vorhang ist auch am schmalen oberen Rand 2,62 m breit.
 		# Die Felsen müssen bereits innerhalb dieser Breite beginnen.
@@ -106,7 +106,7 @@ func waterfall(player: CharacterBody3D, pool: Node) -> void:
 	for i in 14:
 		await physics_frame
 	Input.action_release("move_right")
-	check(state.get_item_count("jewel") == jewels+1 and state.has_flag("jewel_l2_waterfall"),"Smaragd eingesammelt")
+	check(state.get_item_count("jewel") == jewels+1 and state.has_flag("jewel_gp_waterfall"),"Smaragd eingesammelt")
 	pool._emerald()
 	check(not pool.has_node("WasserfallSmaragd"), "Smaragd bleibt eingesammelt")
 
@@ -115,23 +115,6 @@ func run() -> void:
 	state.reset()
 	var scene := await visit("level_2")
 	var scout := scene.get_node("Player") as CharacterBody3D
-	var pool := scene.get_node("Landschaft")
-	var before: int = state.coins
-	scout.position = Vector3(-2.6,0.12,98.4)
-	for i in 20:
-		await physics_frame
-	interact()
-	check(pool.swimming, "Einstieg vor dem Wasserfall in Level 2")
-	if pool.swimming:
-		var grotto := pool.get_child(-1)
-		await dive_key(grotto,KEY_CTRL)
-		await dive_key(grotto,KEY_SHIFT)
-		await swim(grotto,Vector3(0,1.3,-12))
-		await swim(grotto,Vector3(0,1.3,-25))
-		for i in 4:
-			await physics_frame
-		check(not pool.swimming and state.coins == before + 5 and scout.can_process(), "Grotte geschafft und zurück am Pfad")
-	await waterfall(scout,pool)
 	for p: Vector3 in [Vector3(-5,0,-191),Vector3(6,0,-201),Vector3(-6,0,-210),Vector3(4,0,-217)]:
 		scout.position = p+Vector3.UP*0.1
 		scout.velocity = Vector3.ZERO
@@ -154,8 +137,28 @@ func run() -> void:
 	check(scene.get_node("MagicPortal").is_active(),"Siegel bleiben beim Neuladen aktiv")
 	scene = await visit("green_path")
 	player = scene.get_node("Player")
-	player.position = Vector3(-24,0.15,-130)
-	for i in 12:
+	var pool := scene.get_node("Landschaft")
+	var before: int = state.coins
+	player.position = pool.POOL + Vector3(0,0.15,1.8)
+	for i in 20:
+		await physics_frame
+	interact()
+	check(pool.swimming, "Einstieg vor dem Wasserfall im Grünen Pfad")
+	if pool.swimming:
+		var grotto := pool.get_child(-1)
+		await dive_key(grotto,KEY_CTRL)
+		await dive_key(grotto,KEY_SHIFT)
+		await swim(grotto,Vector3(0,1.3,-12))
+		await swim(grotto,Vector3(0,1.3,-25))
+		for i in 4:
+			await physics_frame
+		check(not pool.swimming and state.coins == before + 5 and player.can_process(), "Grotte geschafft und zurück am Pfad")
+	await waterfall(player,pool)
+	Input.action_press("move_left")
+	for i in 22:
+		await physics_frame
+	Input.action_release("move_left")
+	for i in 8:
 		await physics_frame
 	var coins: int = state.coins
 	interact()

@@ -2486,6 +2486,7 @@ tile_scenes = PackedStringArray("res://assets/terrain/ground_straight.glb", "res
 blades_per_m2 = 24.0
 blade_height = Vector2(0.14, 0.36)
 random_seed = 1713
+clearing = Rect2(-27.6, -133.2, 5, 7.5)
 worn_paths = Array[Vector4]([Vector4(0, -92, 0, -147), Vector4(0, -153, 0, -166)])
 path_half_width = 0.7
 path_opacity = 0.35
@@ -4927,13 +4928,13 @@ anchors = PackedVector3Array(-4, 1.36, -136, 7.5, 0.765, -137, -7.5, 1.36, -142,
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.993002, 1.36, -111.8888)
 script = ExtResource("36_vyxqq")
 butterfly_id = "2"
-anchors = PackedVector3Array(-17, 1.36, -117.9, -19.993002, 1.36, -111.8888, -24.333513, 1.36, -118.49977, -29.326895, 1.36, -123.47803, -22.278252, 1.36, -130.69652)
+anchors = PackedVector3Array(-17, 1.36, -117.9, -19.993002, 1.36, -111.8888, -24.333513, 1.36, -118.49977, -29.326895, 1.36, -123.47803, -24.65, 1.36, -125.35)
 
 [node name="Falter3" type="Node3D" parent="Bluetenpfad/Falter" unique_id=1599850473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.326895, 1.36, -123.47803)
 script = ExtResource("36_vyxqq")
 butterfly_id = "3"
-anchors = PackedVector3Array(-17, 1.36, -117.9, -19.993002, 1.36, -111.8888, -24.333513, 1.36, -118.49977, -29.326895, 1.36, -123.47803, -22.278252, 1.36, -130.69652)
+anchors = PackedVector3Array(-17, 1.36, -117.9, -19.993002, 1.36, -111.8888, -24.333513, 1.36, -118.49977, -29.326895, 1.36, -123.47803, -24.65, 1.36, -125.35)
 
 [node name="Falter4" type="Node3D" parent="Bluetenpfad/Falter" unique_id=1823396604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.86, 1.36, -145.52)
@@ -5468,28 +5469,28 @@ script = ExtResource("4_04mu3")
 transform = Transform3D(1.2535276, 0, 0, 0, 1.2535276, 0, 0, 0, 1.2535276, 0, 0.004121573, 0)
 
 [node name="Heliconia387" type="Node3D" parent="Nebenwege/NebenwegLinks" unique_id=1256170353]
-transform = Transform3D(-0.46272084, 0, -0.88650405, 0, 1, 0, 0.88650405, 0, -0.46272084, -22.278252, 0, -130.69652)
+transform = Transform3D(-0.46272084, 0, -0.88650405, 0, 1, 0, 0.88650405, 0, -0.46272084, -24.65, 0, -125.35)
 script = ExtResource("4_04mu3")
 
 [node name="Model" parent="Nebenwege/NebenwegLinks/Heliconia387" unique_id=1606049663 instance=ExtResource("29_2sx0c")]
 transform = Transform3D(0.67103463, 0, 0, 0, 0.67103463, 0, 0, 0, 0.67103463, -0.010726217, 0.0066363416, 0.022932954)
 
 [node name="FlowerYellow388" type="Node3D" parent="Nebenwege/NebenwegLinks" unique_id=2048444679]
-transform = Transform3D(0.0939536, 0, -0.99557656, 0, 1, 0, 0.99557656, 0, 0.0939536, -22.203718, 0, -129.99107)
+transform = Transform3D(0.0939536, 0, -0.99557656, 0, 1, 0, 0.99557656, 0, 0.0939536, -24.575466, 0, -124.64455)
 script = ExtResource("4_04mu3")
 
 [node name="Model" parent="Nebenwege/NebenwegLinks/FlowerYellow388" unique_id=241646168 instance=ExtResource("32_wotyo")]
 transform = Transform3D(1.1132182, 0, 0, 0, 1.1132182, 0, 0, 0, 1.1132182, 0, 0.0036602388, 0)
 
 [node name="FlowerPurple389" type="Node3D" parent="Nebenwege/NebenwegLinks" unique_id=1923635487]
-transform = Transform3D(0.81628853, 0, 0.57764435, 0, 1, 0, -0.57764435, 0, 0.81628853, -23.043236, 0, -130.1689)
+transform = Transform3D(0.81628853, 0, 0.57764435, 0, 1, 0, -0.57764435, 0, 0.81628853, -25.414984, 0, -124.82238)
 script = ExtResource("4_04mu3")
 
 [node name="Model" parent="Nebenwege/NebenwegLinks/FlowerPurple389" unique_id=1149993246 instance=ExtResource("30_7kpub")]
 transform = Transform3D(1.0416627, 0, 0, 0, 1.0416627, 0, 0, 0, 1.0416627, 0, 0.0034249658, 0)
 
 [node name="Muenze7" parent="Nebenwege/NebenwegLinks" unique_id=1690814512 instance=ExtResource("14_j7mv8")]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -24, 1, -131.5)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -26.9, 1, -125.3)
 
 [node name="NebenwegRechts" type="Node3D" parent="Nebenwege" unique_id=1830225286]
 

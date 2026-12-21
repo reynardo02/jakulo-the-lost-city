@@ -20,8 +20,8 @@ const TILE_HALF := 2.0   # Bodenkacheln sind 4 x 4 m, Grasoberfläche bei lokal 
 @export var chunk_size: float = 16.0
 @export var visibility_range: float = 60.0                ## Meter, danach werden Halme ausgeblendet
 @export var random_seed: int = 1234
-## World-space x/z endpoints, at most eight paths. High-grass hiding zones stay separate.
 @export var clearing := Rect2()
+## World-space x/z endpoints, at most eight paths. High-grass hiding zones stay separate.
 @export var worn_paths: Array[Vector4] = []
 @export var path_half_width: float = 0.8
 @export_range(0.0, 1.0) var path_opacity: float = 0.82
@@ -138,6 +138,8 @@ func _scatter_on_island(island: Node, rng: RandomNumberGenerator, chunks: Dictio
 	var count := int(density * float(island.call("top_area")))
 	for i in count:
 		var pos: Vector3 = island.call("random_top_point", rng)
+		if clearing.has_point(Vector2(pos.x, pos.z)):
+			continue
 		var h := rng.randf_range(blade_height.x, blade_height.y)
 		var basis := Basis(Vector3.UP, rng.randf() * TAU) 				* Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25)) 				* Basis.from_scale(Vector3(1.0, h, 1.0))
 		var key := Vector2i(floori(pos.x / chunk_size), floori(pos.z / chunk_size))

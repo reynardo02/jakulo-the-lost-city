@@ -255,7 +255,6 @@ func _path() -> void:
 	floor_node.set_script(load("res://scripts/grass_field.gd"))
 	floor_node.set("blades_per_m2", 20.0)
 	floor_node.set("random_seed", 2413)
-	floor_node.set("clearing", Rect2(-7.3, 92.4, 5.2, 7.6))
 	floor_node.set("worn_paths", [Vector4(0, 113, -0.65, 103), Vector4(-0.65, 103, 0.55, 92), Vector4(0.55, 92, 0, 81)] as Array[Vector4])
 	floor_node.set("path_half_width", 0.85)
 	floor_node.set("path_opacity", 0.32)
@@ -274,8 +273,6 @@ func _path() -> void:
 	while z < PATH_START + 4.0:
 		for side: float in [-1.0, 1.0]:
 			var box := _scene(JUNGLE_BOX, "Wuerfel%d" % i, walls, Vector3(side * rng.randf_range(4.6, 5.4), -1.2, z))
-			if side < 0 and z >= 94 and z < 104:
-				box.position.x = -9.75 if z < 96 else (-9.35 if z < 101 else -6.6)
 			box.scale = Vector3(1, rng.randf_range(2.0, 2.6), 1)
 			box.rotation.y = rng.randf() * TAU
 			i += 1

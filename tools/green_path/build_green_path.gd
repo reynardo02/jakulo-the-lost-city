@@ -483,6 +483,7 @@ func _ground() -> void:
 	meadow.set("blades_per_m2", 24.0)
 	meadow.set("blade_height", Vector2(0.14, 0.36))
 	meadow.set("random_seed", 1713)
+	meadow.set("clearing", Rect2(-27.6, -133.2, 5, 7.5))
 	meadow.set("color_variation", 1.0)
 	meadow.set("up_normal_blend", 0.65)
 	meadow.set("flowers_per_m2", 2.2)
@@ -900,6 +901,8 @@ func _side_paths() -> void:
 			var seg_dir := ((pts[i] as Vector2) - (pts[i - 1] as Vector2)).normalized()
 			var normal := Vector2(-seg_dir.y, seg_dir.x) * (1.0 if i % 2 == 1 else -1.0)
 			var spot := Vector3(q.x + normal.x * (PATH_W * 0.5 - 0.4), 0, q.y + normal.y * (PATH_W * 0.5 - 0.4))
+			if name_str == "NebenwegLinks" and i == pts.size() - 1:
+				spot = Vector3(-24.65, 0, -125.35)
 			_deco(kinds[(i - 1) % kinds.size()], node, spot, 1.6, rng.randf() * TAU)
 			for k in 2:
 				var off := Vector3(rng.randf_range(-0.9, 0.9), 0, rng.randf_range(-0.9, 0.9))
@@ -912,6 +915,8 @@ func _side_paths() -> void:
 			bf.set("anchors", anchors)
 			butterfly += 1
 		var tip: Vector2 = pts[pts.size() - 1]
+		if name_str == "NebenwegLinks":
+			tip = Vector2(-26.9, -125.3)
 		_coin(node, Vector3(tip.x, 1.0, tip.y))
 
 

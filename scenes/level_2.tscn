@@ -4589,7 +4589,6 @@ script = ExtResource("v_grass")
 tile_scenes = PackedStringArray("res://assets/terrain/ground_straight.glb", "res://assets/terrain/ground_end.glb", "res://assets/terrain/ground_narrow.glb", "res://assets/terrain/ground_corner_inner.glb", "res://assets/terrain/ground_corner_outer.glb")
 blades_per_m2 = 20.0
 random_seed = 2413
-clearing = Rect2(-7.3, 92.4, 5.2, 7.6)
 worn_paths = Array[Vector4]([Vector4(0, 113, -0.65, 103), Vector4(-0.65, 103, 0.55, 92), Vector4(0.55, 92, 0, 81)])
 path_half_width = 0.85
 path_opacity = 0.32
@@ -4725,19 +4724,19 @@ transform = Transform3D(0.99347013, 0, 0.11409262, 0, 2.1107635, 0, -0.11409262,
 transform = Transform3D(-0.17016296, 0, 0.98541594, 0, 2.5947003, 0, -0.98541594, 0, -0.17016296, 4.830247, -1.2, 90.5)
 
 [node name="Wuerfel6" parent="Dschungelpfad/Dschungelwand" unique_id=1664516326 instance=ExtResource("v_junglebox")]
-transform = Transform3D(-0.56715566, 0, 0.8236106, 0, 2.5163321, 0, -0.8236106, 0, -0.56715566, -9.75, -1.2, 94.5)
+transform = Transform3D(-0.56715566, 0, 0.8236106, 0, 2.5163321, 0, -0.8236106, 0, -0.56715566, -4.6915917, -1.2, 94.5)
 
 [node name="Wuerfel7" parent="Dschungelpfad/Dschungelwand" unique_id=812000322 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.13442169, 0, 0.99092424, 0, 2.2746387, 0, -0.99092424, 0, 0.13442169, 4.9886503, -1.2, 94.5)
 
 [node name="Wuerfel8" parent="Dschungelpfad/Dschungelwand" unique_id=788389558 instance=ExtResource("v_junglebox")]
-transform = Transform3D(0.53807825, 0, 0.8428949, 0, 2.095903, 0, -0.8428949, 0, 0.53807825, -9.35, -1.2, 98.5)
+transform = Transform3D(0.53807825, 0, 0.8428949, 0, 2.095903, 0, -0.8428949, 0, 0.53807825, -4.628047, -1.2, 98.5)
 
 [node name="Wuerfel9" parent="Dschungelpfad/Dschungelwand" unique_id=1006348944 instance=ExtResource("v_junglebox")]
 transform = Transform3D(0.99578685, 0, 0.09169806, 0, 2.594174, 0, -0.09169806, 0, 0.99578685, 4.7401147, -1.2, 98.5)
 
 [node name="Wuerfel10" parent="Dschungelpfad/Dschungelwand" unique_id=132349146 instance=ExtResource("v_junglebox")]
-transform = Transform3D(0.89176464, 0, 0.45249957, 0, 2.473281, 0, -0.45249957, 0, 0.89176464, -6.6, -1.2, 102.5)
+transform = Transform3D(0.89176464, 0, 0.45249957, 0, 2.473281, 0, -0.45249957, 0, 0.89176464, -5.259474, -1.2, 102.5)
 
 [node name="Wuerfel11" parent="Dschungelpfad/Dschungelwand" unique_id=1230315057 instance=ExtResource("v_junglebox")]
 transform = Transform3D(-0.9838007, 0, 0.17926575, 0, 2.0034332, 0, -0.17926575, 0, -0.9838007, 4.897318, -1.2, 102.5)
