@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/guard_chest.gd" id="1_chest"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.26, 0.15, 0.08, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_iron"]
+albedo_color = Color(0.25, 0.24, 0.22, 1)
+metallic = 0.7
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Mat_gold"]
+albedo_color = Color(0.95, 0.72, 0.25, 1)
+metallic = 0.9
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.5, 0.33, 0.05, 1)
+emission_energy_multiplier = 0.3
+
+[sub_resource type="BoxMesh" id="Box_body"]
+material = SubResource("Mat_wood")
+size = Vector3(1.1, 0.55, 0.66)
+
+[sub_resource type="BoxMesh" id="Box_lid"]
+material = SubResource("Mat_wood")
+size = Vector3(1.14, 0.16, 0.7)
+
+[sub_resource type="BoxMesh" id="Box_band"]
+material = SubResource("Mat_iron")
+size = Vector3(0.07, 0.57, 0.68)
+
+[sub_resource type="BoxMesh" id="Box_lidband"]
+material = SubResource("Mat_iron")
+size = Vector3(0.07, 0.17, 0.72)
+
+[sub_resource type="BoxMesh" id="Box_lock"]
+material = SubResource("Mat_iron")
+size = Vector3(0.14, 0.16, 0.05)
+
+[sub_resource type="CylinderMesh" id="Cyl_coins"]
+material = SubResource("Mat_gold")
+top_radius = 0.3
+bottom_radius = 0.44
+height = 0.14
+radial_segments = 16
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(1.1, 0.7, 0.66)
+
+[sub_resource type="SphereShape3D" id="Shape_talk"]
+radius = 1.8
+
+[node name="TruheWachen" type="Node3D"]
+script = ExtResource("1_chest")
+
+[node name="Modell" type="Node3D" parent="."]
+
+[node name="Korpus" type="MeshInstance3D" parent="Modell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+mesh = SubResource("Box_body")
+
+[node name="BandL" type="MeshInstance3D" parent="Modell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.275, 0)
+mesh = SubResource("Box_band")
+
+[node name="BandR" type="MeshInstance3D" parent="Modell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.275, 0)
+mesh = SubResource("Box_band")
+
+[node name="Schloss" type="MeshInstance3D" parent="Modell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0.345)
+mesh = SubResource("Box_lock")
+
+[node name="Gold" type="MeshInstance3D" parent="Modell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.62, 0, 0.5, 0)
+mesh = SubResource("Cyl_coins")
+
+[node name="Deckel" type="Node3D" parent="Modell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.33)
+
+[node name="Platte" type="MeshInstance3D" parent="Modell/Deckel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.33)
+mesh = SubResource("Box_lid")
+
+[node name="BandL" type="MeshInstance3D" parent="Modell/Deckel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.08, 0.33)
+mesh = SubResource("Box_lidband")
+
+[node name="BandR" type="MeshInstance3D" parent="Modell/Deckel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.08, 0.33)
+mesh = SubResource("Box_lidband")
+
+[node name="Koerper" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Koerper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("Shape_body")
+
+[node name="Bereich" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Bereich"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Shape_talk")

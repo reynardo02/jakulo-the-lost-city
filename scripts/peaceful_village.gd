@@ -21,6 +21,9 @@ var hits := 0
 var counter := Label.new()
 var stand_label: Label3D
 var result_time := 0.0
+## Der Dorfbewohner aus dem Käfig in Level 2, nur wenn er befreit wurde (scripts/decisions.gd).
+var friend: Node3D
+const FRIEND_SPOT := Vector3(4.2, 0, -5.2)
 @onready var player: Node3D = $Player
 @onready var stand: Node3D = $Schiesstand
 
@@ -44,7 +47,10 @@ func _ready() -> void:
 	_label($Geheimweg, "Geheimweg", 3.4)
 	if GameState.has_item(GameState.GAS_MASK_ITEM):
 		GameState.set_flag("village_mask")
-	for actor in [$Chief, $Prinzessin, $Schamane, $Schiesstand/Spielleiter]:
+	if Decisions.villager_freed():
+		_add_friend()
+		$Schamane.set("discount", Decisions.FRIEND_DISCOUNT)
+	for actor in [$Chief, $Prinzessin, $Schamane, $Schiesstand/Spielleiter] + ([friend] if friend else []):
 		var body := StaticBody3D.new()
 		var shape := CollisionShape3D.new()
 		var capsule := CapsuleShape3D.new()
@@ -137,7 +143,9 @@ func _process(delta: float) -> void:
 			counter.text = ""
 		return
 	var current: Node3D
-	for actor in [$Chief, $Prinzessin, stand]:
+	for actor in [$Chief, $Prinzessin, stand, friend]:
+		if actor == null:
+			continue
 		if player.global_position.distance_to(actor.global_position) < 3.1:
 			current = actor
 			break
@@ -164,7 +172,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			])
 		else:
 			await _talk(actor, [
-				["Der Häuptling", "Du hast meiner Tochter geholfen. Dann sollst du auch die Wahrheit hören."],
+				["Der Häuptling", _chief_greeting()],
 				["Der Häuptling", "Als die Lost City im Dschungel versank, blieb ein Wächter zurück: der Steinjaguar."],
 				["Der Häuptling", "Man sagt, er erwacht, wenn jemand die Stadt betritt."],
 				["Der Häuptling", "Der Weg dorthin führt durch unseren Geheimgang hinter dem Laden. Er ist voller Giftnebel."],
@@ -173,6 +181,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameState.grant_purchase(GameState.GAS_MASK_ITEM)
 		GameState.set_flag("village_mask")
 		GameState.unlock_note("lost_city_story")
+	elif actor == friend:
+		await _talk(actor, [
+			["Dorfbewohner", "Fremder! Ohne dich säße ich immer noch in diesem Käfig."],
+			["Dorfbewohner", "Ich habe dem Schamanen von dir erzählt. Bei ihm zahlst du jetzt weniger."],
+			["Dorfbewohner", "Und wenn du zum großen Baum zurückgehst: Den Schützen im Wipfel locke ich für dich weg."],
+		])
 	elif actor == $Prinzessin:
 		await _talk(actor, [
 			["Die Prinzessin", "Du hast es geschafft! Erinnerst du dich an die blauen Falter?"],
@@ -187,6 +201,31 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not GameState.has_item("sling"):
 			GameState.grant_purchase("sling")
 		_start_round(1)
+
+
+## Folge der Entscheidung in Level 2: Der Häuptling weiß, was mit dem Gefangenen geschah.
+func _chief_greeting() -> String:
+	if Decisions.villager_freed():
+		return "Du hast meiner Tochter geholfen und unseren Bruder aus dem Käfig geholt. Dann sollst du auch die Wahrheit hören."
+	if Decisions.villager_left():
+		return "Du hast meiner Tochter geholfen. Dass du unseren Bruder im Käfig gelassen hast, vergesse ich nicht. Trotzdem sollst du die Wahrheit hören."
+	return "Du hast meiner Tochter geholfen. Dann sollst du auch die Wahrheit hören."
+
+
+func _add_friend() -> void:
+	friend = Node3D.new()
+	friend.name = "Befreiter"
+	friend.position = FRIEND_SPOT
+	friend.rotation.y = deg_to_rad(-30)
+	add_child(friend)
+	var model := preload("res://assets/village/villager.glb").instantiate() as Node3D
+	friend.add_child(model)
+	for animator in model.find_children("*", "AnimationPlayer", true, false):
+		var anim := animator as AnimationPlayer
+		if anim.has_animation(&"Idle"):
+			anim.get_animation(&"Idle").loop_mode = Animation.LOOP_LINEAR
+			anim.play(&"Idle")
+	_label(friend, "Befreiter Dorfbewohner")
 
 
 ## Gespräch wie in den anderen Leveln: kurze Cutscene mit Untertiteln (scripts/cutscene.gd),

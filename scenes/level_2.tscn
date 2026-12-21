@@ -66,6 +66,8 @@
 [ext_resource type="PackedScene" path="res://assets/props/torch.glb" id="v_torch"]
 [ext_resource type="PackedScene" path="res://assets/nature/tree_large.glb" id="v_tree_large"]
 [ext_resource type="PackedScene" path="res://assets/nature/tree_medium.glb" id="v_tree_medium"]
+[ext_resource type="PackedScene" path="res://scenes/village/village_key.tscn" id="v_key"]
+[ext_resource type="PackedScene" path="res://scenes/village/guard_chest.tscn" id="v_chest"]
 [ext_resource type="Script" path="res://scripts/meshy_pit.gd" id="meshy_pit"]
 [ext_resource type="PackedScene" path="res://scenes/props/edge_fog.tscn" id="edge_fog"]
 [ext_resource type="Texture2D" path="res://assets/environment/edge_fog_masks/level_2.png" id="edge_fog_mask"]
@@ -3182,13 +3184,19 @@ cutscene = NodePath("../Rettung")
 
 [node name="Rettung" parent="Umgebung/Dorf" unique_id=953631035 instance=ExtResource("v_rescue_cutscene")]
 
+[node name="SchluesselWachen" parent="Umgebung/Dorf" unique_id=1873410256 instance=ExtResource("v_key")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, -218)
+
+[node name="TruheWachen" parent="Umgebung/Dorf" unique_id=1873410257 instance=ExtResource("v_chest")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -228.5)
+
 [node name="Podest" parent="Umgebung/Dorf" unique_id=2024759987 instance=ExtResource("v_pedestal")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -228)
 
 [node name="Trinkflasche" parent="Umgebung/Dorf" unique_id=1796072412 instance=ExtResource("v_bottle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -228)
 visible = false
-required_flag = "villager_freed"
+required_flag = "l2_key_used"
 
 [node name="Brunnen" parent="Umgebung/Dorf" unique_id=1955466327 instance=ExtResource("v_brunnen")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -200)
@@ -5180,9 +5188,9 @@ shape = SubResource("Shape_Dorf_Z")
 [node name="MagicPortal" parent="." unique_id=866163846 instance=ExtResource("7_portal")]
 transform = Transform3D(1.2, 0, 0, 0, 1.8, 0, 0, 0, 1, 0, 0, -232)
 next_scene = "res://scenes/green_path.tscn"
-required_flag = "villager_freed"
+required_flag = "l2_key_used"
 locked_hint = "Das Portal ist verschlossen.
-Vielleicht weiß der Gefangene im Käfig mehr."
+Der Gefangene im Käfig weiß mehr – oder die Truhe der Wachen."
 
 [node name="LandscapeDetails" parent="." unique_id=1284373491 instance=ExtResource("polish_dressing")]
 
