@@ -6,6 +6,7 @@ extends CanvasLayer
 signal opened
 signal closed
 
+const JewelSpots := preload("res://scripts/jewel_spots.gd")
 const PAPER := Color(0.93, 0.86, 0.7)
 const PAPER_DARK := Color(0.83, 0.74, 0.56)
 const INK := Color(0.24, 0.15, 0.08)
@@ -207,8 +208,51 @@ func _inventory_bbcode() -> String:
 	else:
 		for id in GameState.items:
 			text += "%s × %d\n" % [ITEM_NAMES.get(id, id), GameState.items[id]]
-	text += "\n[font_size=22][b]Erfolge[/b][/font_size]\n[i]Folgen später.[/i]"
+	text += "\n" + _achievements_bbcode()
 	return text
+
+
+## Juwelen pro Level, Bestzeiten und Juwel-Belohnungen.
+func _achievements_bbcode() -> String:
+	var text := "[font_size=22][b]Erfolge[/b][/font_size]\n"
+	text += "Juwelen gefunden: [b]%d[/b]\n\n" % GameState.jewel_count()
+	var compass := "jewel_compass" in GameState.jewel_rewards
+	var any := false
+	for level: Dictionary in GameState.LEVELS:
+		var id: String = level.id
+		if not GameState.is_level_unlocked(id) or not JewelSpots.LEVEL_JEWELS.has(id):
+			continue
+		any = true
+		var n := GameState.level_jewels(id)
+		var gems := ""
+		for i in n.y:
+			gems += "[color=#c0303a]◆[/color]" if i < n.x else "[color=#00000055]◇[/color]"
+		var time := ""
+		if GameState.best_times.has(id):
+			time = "   Bestzeit %s" % GameState.format_time(float(GameState.best_times[id]))
+		text += "%s  %s  %d/%d%s\n" % [gems, level.name, n.x, n.y, time]
+		if compass:
+			for f: String in JewelSpots.LEVEL_JEWELS[id]:
+				var hint: String = JewelSpots.hint_for(f)
+				if not GameState.has_flag(f) and hint != "":
+					text += "      [i]%s[/i]\n" % hint
+	if not any:
+		text += "[i]Noch keine Level.[/i]\n"
+	text += "\n[b]Belohnungen[/b]\n"
+	var total := GameState.jewel_count()
+	for reward: Dictionary in GameState.JEWEL_REWARDS:
+		var done := str(reward.id) in GameState.jewel_rewards
+		text += "%s  %d Juwelen: %s\n" % ["[color=#2f6b1f]☑[/color]" if done else "☐", reward.count, reward.text]
+	if total < int(GameState.JEWEL_REWARDS[-1].count):
+		text += "[i]Noch %d bis zur nächsten Belohnung.[/i]\n" % _next_reward_gap(total)
+	return text
+
+
+func _next_reward_gap(total: int) -> int:
+	for reward: Dictionary in GameState.JEWEL_REWARDS:
+		if total < int(reward.count):
+			return int(reward.count) - total
+	return 0
 
 
 # ---------- Aufbau ----------
@@ -379,6 +423,17 @@ class MapView extends Control:
 			draw_string(font, p + Vector2(-num_size.x / 2.0, 8.0), number,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 22, INK)
 
+			# Juwelen dieses Levels als kleine Rauten unter dem Kreis
+			var n := GameState.level_jewels(levels[i].id)
+			if unlocked and n.y > 0:
+				for j in n.y:
+					var c := p + Vector2((j - (n.y - 1) * 0.5) * 11.0, 30.0)
+					var diamond := PackedVector2Array([c + Vector2(0, -5), c + Vector2(4, 0), c + Vector2(0, 5), c + Vector2(-4, 0)])
+					if j < n.x:
+						draw_colored_polygon(diamond, Color(0.75, 0.18, 0.22))
+					else:
+						diamond.append(diamond[0])
+						draw_polyline(diamond, INK_FADED, 1.0, true)
 			var label: String = levels[i].name if unlocked else "???"
 			var label_y := -44.0 if i % 2 == 0 else 58.0
 			draw_string(font, p + Vector2(-90.0, label_y), label, HORIZONTAL_ALIGNMENT_CENTER,
