@@ -19,6 +19,7 @@ const ITEM_NAMES := {
 	"jewel": "Juwel",
 	"dynamite": "Dynamit",
 	"ice_axe": "Eispickel",
+	"super_jump": "Supersprung",
 }
 
 const MISSION_TEXT := """[font_size=26][b]Die Lost City[/b][/font_size]
@@ -33,6 +34,7 @@ Laufen: W A S D und Pfeiltasten
 Kamera: Maus
 Springen, Liane loslassen, aus dem Maul befreien: Leertaste
 Weiter Sprung: im Laufen zweimal Leertaste
+Supersprung (nach der Schwefelklamm): beim Schleichen Leertaste
 An der Liane klettern: Pfeil runter / W
 Schleichen an/aus: Strg          Schild (sobald man es hat): X halten
 Sprinten: Alt (bis man stehen bleibt)          Gasmaske auf/ab: M
@@ -48,6 +50,7 @@ Laufen: linker Stick oder Steuerkreuz links/rechts/unten
 Kamera: rechter Stick
 Springen, Liane loslassen, aus dem Maul befreien: Kreuz
 Weiter Sprung: im Laufen zweimal Kreuz
+Supersprung (nach der Schwefelklamm): beim Schleichen Kreuz
 An der Liane klettern: linker Stick runter / hoch
 Sprinten: L3 (linken Stick drücken, bis man stehen bleibt)          Gasmaske auf/ab: Steuerkreuz oben
 Schleichen an/aus: L1 + R1 zusammen          Schild (sobald man es hat): L1 halten

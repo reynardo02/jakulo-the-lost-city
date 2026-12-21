@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://scripts/sulfur_gas.gd" id="21_2klyh"]
 [ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="22_e6xb0"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="23_xa3f1"]
+[ext_resource type="Script" path="res://scripts/super_jump_tablet.gd" id="super_jump_tablet"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_fks6q"]
 sky_top_color = Color(0.46, 0.5, 0.52, 1)
@@ -682,6 +683,9 @@ albedo_color = Color(0.46, 0.41, 0.28, 1)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_vcipx"]
 size = Vector2(160, 360)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_superjump"]
+size = Vector3(6, 3, 3)
 
 [node name="Schwefelklamm" type="Node3D" unique_id=1269952455]
 
@@ -3526,6 +3530,16 @@ transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57
 light_color = Color(1, 0.9, 0.7, 1)
 light_energy = 1.5
 spot_range = 10.0
+
+[node name="SupersprungTafel" type="Area3D" parent="Ende"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -269.5)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("super_jump_tablet")
+
+[node name="Shape" type="CollisionShape3D" parent="Ende/SupersprungTafel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_superjump")
 
 [node name="Fumarole217" type="Node3D" parent="Ende" unique_id=830790683]
 transform = Transform3D(0.24394053, 0, -0.9697902, 0, 1, 0, 0.9697902, 0, 0.24394053, -5, 0, -266)

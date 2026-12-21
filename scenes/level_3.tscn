@@ -66,6 +66,7 @@
 [ext_resource type="Script" path="res://scripts/jungle_ambience.gd" id="61_3mr4m"]
 [ext_resource type="Script" path="res://scripts/flood_details.gd" id="62_h2na3"]
 [ext_resource type="PackedScene" path="res://scenes/level3/rescue_paths.tscn" id="rescue_paths"]
+[ext_resource type="PackedScene" path="res://scenes/ledges/level_3_ledges.tscn" id="ledges_level_3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ntqtb"]
 sky_top_color = Color(0.3, 0.34, 0.38, 1)
@@ -5268,3 +5269,5 @@ note_id = "letter_swamp"
 
 [node name="Landschaft" type="Node3D" parent="."]
 script = ExtResource("act1_detail")
+
+[node name="HoheVorspruenge" parent="." instance=ExtResource("ledges_level_3")]

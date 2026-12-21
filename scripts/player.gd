@@ -90,6 +90,7 @@ var arm_ik_tween: Tween
 
 var _roll: Node
 var _shield: Node
+var _super_jump: Node
 var _pad_combo_held := false
 
 const MOUSE_SENSITY = 0.003
@@ -132,6 +133,10 @@ func _ready() -> void:
 	_shield = preload("res://scripts/shield_block.gd").new()
 	_shield.name = "Schild"
 	add_child(_shield)
+	# Supersprung aus der Hocke (Belohnung der Schwefelklamm)
+	_super_jump = preload("res://scripts/super_jump.gd").new()
+	_super_jump.name = "Supersprung"
+	add_child(_super_jump)
 	# Gasmaske des Häuptlings: im Giftgas mit der linken Hand vors Gesicht halten
 	var mask := preload("res://scripts/gas_mask_hand.gd").new()
 	mask.name = "Gasmaske"
@@ -221,9 +226,12 @@ func _physics_process(delta: float) -> void:
 	if _jump_buffer > 0.0 and _coyote_left > 0.0:
 		_jump_buffer = 0.0
 		_coyote_left = 0.0
+		var super_jump: bool = is_sneaking and _super_jump.can_jump()
 		is_sneaking = false   # Springen richtet auf
 		velocity.y = JUMP_VELOCITY
-		if direction.length_squared() > 0.01:
+		if super_jump:
+			_super_jump.launch(self, direction)
+		elif direction.length_squared() > 0.01:
 			velocity.y = FORWARD_JUMP_VELOCITY
 			air_momentum = direction * SHORT_JUMP_SPEED
 			jump_time = 0.0

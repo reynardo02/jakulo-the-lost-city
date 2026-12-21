@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/item_pickup.gd" id="1_pick"]
+[ext_resource type="PackedScene" path="res://assets/level3/jewel_t2.glb" id="2_gem"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gem"]
+size = Vector3(1.2, 1.6, 1.2)
+
+[node name="Juwel" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_pick")
+item_id = "jewel"
+message = "Ein Juwel!"
+once = false
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_gem")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Gem" parent="Model" instance=ExtResource("2_gem")]
+transform = Transform3D(0.7310552, 0, 0, 0, 0.7310552, 0, 0, 0, 0.7310552, 0, 0.7, 0)
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+light_color = Color(1, 0.2, 0.25, 1)
+light_energy = 1.6
+omni_range = 2.5

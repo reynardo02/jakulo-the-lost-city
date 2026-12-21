@@ -525,6 +525,9 @@ func _end() -> void:
 	light.light_color = Color(1, 0.9, 0.7)
 	light.spot_range = 10.0
 	light.light_energy = 1.5
+	# Belohnung der Klamm: an der Tafel lernt man den Supersprung (scripts/super_jump_tablet.gd)
+	_area("res://scripts/super_jump_tablet.gd", "SupersprungTafel", e, TABLET_POS + Vector3(0, 0, 2.5),
+		Vector3(6, 3, 3), Vector3(0, 1.5, 0))
 	for x: float in [-5.0, 5.0]:
 		_deco(VENT, e, Vector3(x, 0, -266.0), 0.9, _rng.randf() * TAU)
 		_deco(BOULDER, e, Vector3(x * 1.2, 0, -279.0), 1.6, _rng.randf() * TAU)

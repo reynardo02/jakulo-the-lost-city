@@ -203,6 +203,10 @@ const NOTES := {
 		"title": "Der Steinjaguar",
 		"text": "Am Ende der Klamm steht eine Tafel mit einem Jaguar aus Stein, durchzogen von Adern aus Gold. Die Zeichen erzählen: Er schläft unter der großen Pyramide und erwacht, sobald ein Fremder das goldene Auge berührt. Kein Schlag dringt durch seinen Panzer, nur dort, wo das Gold durch den Stein scheint. Und er springt höher als jede Mauer der Stadt.",
 	},
+	"super_jump": {
+		"title": "Der Supersprung",
+		"text": "Als ich die goldenen Adern der Steintafel berührte, fuhr mir eine Wärme in die Beine. Seitdem springe ich aus der Hocke so hoch wie ein Jaguar, gut vier Meter. Ducken, stillhalten, springen. In den ersten Gebieten des Dschungels gab es Vorsprünge, die viel zu hoch für mich waren. Jetzt nicht mehr.",
+	},
 	"driftwood": {
 		"title": "Treibholz",
 		"text": "Treibt auf dem Wasser hin und her und trägt einen Menschen. Am besten aufspringen, wenn es gerade am nächsten ist, und mitfahren.",
@@ -616,6 +620,9 @@ const SHIELD_ITEM := "shield"
 ## Gasmaske vom Häuptling im Dorf: mit Taste "gas_mask" (M / Steuerkreuz oben) aufsetzen und absetzen
 ## (scripts/gas_mask_hand.gd). Nur aufgesetzt schützt sie im Giftgas.
 const GAS_MASK_ITEM := "gas_mask"
+## Supersprung, Belohnung der Schwefelklamm (Steintafel am Ende, scripts/super_jump_tablet.gd):
+## geduckt springen = etwa 4 m hoch (scripts/super_jump.gd). Erreicht die hohen Vorsprünge in Level 1–3.
+const SUPER_JUMP_ITEM := "super_jump"
 const BLOCK_COS := 0.35   # etwa 70° zu jeder Seite
 
 ## Bezahlt `price` Münzen. Gekauft ist gekauft: Auch nach einem Tod oder Game Over (beide
