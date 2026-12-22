@@ -63,6 +63,7 @@
 [ext_resource type="Script" uid="uid://cickteinopf72" path="res://scripts/jungle_ambience.gd" id="polish_ambience"]
 [ext_resource type="PackedScene" path="res://scenes/dressing/level_1.tscn" id="polish_dressing"]
 [ext_resource type="Script" path="res://scripts/meshy_pit.gd" id="meshy_pit"]
+[ext_resource type="PackedScene" path="res://scenes/ledges/level_1_ledges.tscn" id="ledges_level_1"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bswci"]
 sky_top_color = Color(0.36, 0.56, 0.78, 1)
@@ -2152,3 +2153,5 @@ script = ExtResource("act1_detail")
 [editable path="KillZone2"]
 
 [node name="JaguarRevier" parent="Umgebung" instance=ExtResource("91_jaguar")]
+
+[node name="HoheVorspruenge" parent="Umgebung" instance=ExtResource("ledges_level_1")]

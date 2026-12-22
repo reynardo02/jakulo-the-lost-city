@@ -70,6 +70,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/edge_fog.tscn" id="edge_fog"]
 [ext_resource type="Texture2D" path="res://assets/environment/edge_fog_masks/level_2.png" id="edge_fog_mask"]
 [ext_resource type="Shader" path="res://assets/environment/edge_fog.gdshader" id="edge_fog_shader"]
+[ext_resource type="PackedScene" path="res://scenes/ledges/level_2_ledges.tscn" id="ledges_level_2"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bswci"]
 sky_top_color = Color(0.24, 0.32, 0.55, 1)
@@ -5204,3 +5205,5 @@ script = ExtResource("act1_detail")
 
 [editable path="Affenschlucht/TrockenerAst1/Model/Ast"]
 [editable path="Affenschlucht/TrockenerAst2/Model/Ast"]
+
+[node name="HoheVorspruenge" parent="." instance=ExtResource("ledges_level_2")]

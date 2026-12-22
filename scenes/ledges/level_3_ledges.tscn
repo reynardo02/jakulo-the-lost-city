@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/strip_collision.gd" id="1_fj4hr"]
+[ext_resource type="PackedScene" path="res://assets/level3/cliff_wall.glb" id="2_gvyqu"]
+[ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="3_tr8g1"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/jewel.tscn" id="4_q55uq"]
+[ext_resource type="Script" path="res://scripts/ledge_hint.gd" id="5_m1lrg"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k4g1x"]
+size = Vector3(3, 3.4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4v2q0"]
+size = Vector3(2.4, 6.6, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5kbte"]
+size = Vector3(6, 3, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_61n8y"]
+size = Vector3(1, 8, 4.4)
+
+[node name="HoheVorspruenge" type="Node3D" unique_id=312842959]
+
+[node name="StufeA" type="StaticBody3D" parent="." unique_id=1124634751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -143)
+
+[node name="Shape" type="CollisionShape3D" parent="StufeA" unique_id=1548718788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+shape = SubResource("BoxShape3D_k4g1x")
+
+[node name="Fels" type="Node3D" parent="StufeA" unique_id=1595978312]
+script = ExtResource("1_fj4hr")
+
+[node name="Model" parent="StufeA/Fels" unique_id=2134199884 instance=ExtResource("2_gvyqu")]
+transform = Transform3D(3.7765775, 0, 0, 0, 1.8113211, 0, 0, 0, 7.004314, -0.0019959756, 1.724151, -0.001034435)
+
+[node name="Muenze1" parent="." unique_id=804164784 instance=ExtResource("3_tr8g1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 4.4, -143)
+
+[node name="Muenze2" parent="." unique_id=1516620094 instance=ExtResource("3_tr8g1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 4.4, -143)
+
+[node name="Muenze3" parent="." unique_id=164251440 instance=ExtResource("3_tr8g1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 4.4, -143)
+
+[node name="StufeB" type="StaticBody3D" parent="." unique_id=845554719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.3, 0, -145.7)
+
+[node name="Shape" type="CollisionShape3D" parent="StufeB" unique_id=1273800345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+shape = SubResource("BoxShape3D_4v2q0")
+
+[node name="Fels" type="Node3D" parent="StufeB" unique_id=1292912853]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+script = ExtResource("1_fj4hr")
+
+[node name="Model" parent="StufeB/Fels" unique_id=2017751116 instance=ExtResource("2_gvyqu")]
+transform = Transform3D(3.021262, 0, 0, 0, 3.4913871, 0, 0, 0, 5.6034513, -0.0015967804, 3.3233635, -0.000827548)
+
+[node name="Juwel" parent="." unique_id=1242258088 instance=ExtResource("4_q55uq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.3, 6.6, -145.7)
+pickup_flag = "jewel_l3_3"
+
+[node name="Schimmer" type="OmniLight3D" parent="." unique_id=361798260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.3, 8, -145.7)
+light_color = Color(1, 0.82, 0.45, 1)
+light_energy = 1.2
+omni_range = 4.5
+
+[node name="Hinweis" type="Area3D" parent="." unique_id=1696167266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -140)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("5_m1lrg")
+
+[node name="Shape" type="CollisionShape3D" parent="Hinweis" unique_id=651928192]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_5kbte")
+
+[node name="Sperren" type="Node3D" parent="." unique_id=1047247459]
+
+[node name="Sperre1" type="StaticBody3D" parent="Sperren" unique_id=1636416211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7.3, -112.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Sperren/Sperre1" unique_id=762251897]
+shape = SubResource("BoxShape3D_61n8y")
