@@ -20,8 +20,9 @@ const CHIME := preload("res://assets/music/sounds/coin.wav")
 const GOLD := Color("ffac51")
 const JADE := Color("46efd5")
 const ARROWS := ["↑", "→", "↓", "←"]
-# Lösung Halle 3 (jeder Hebel nimmt den rechten Nachbarn mit): 1, 2, 0, 1, 1 Mal ziehen.
-const TARGETS := [[1, 2, 3], [3, 2, 1, 3], [1, 3, 2, 1, 2]]
+# Lösung Halle 3 (jeder Hebel nimmt den rechten Nachbarn mit): 2, 1, 3, 0, 1 Mal ziehen.
+# Hebel 3 steht am Anfang schon richtig und wird beim Lösen erst verstellt.
+const TARGETS := [[1, 2, 3], [3, 2, 1, 3], [2, 3, 0, 3, 1]]
 const LANES := [
 	[0, 0, 1, 1, 0, 0],
 	[0, -1, -1, 0, 1, 1, 0, 0],

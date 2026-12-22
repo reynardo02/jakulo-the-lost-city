@@ -90,7 +90,7 @@ func _run() -> void:
 	await frames(10)
 	check(not player.allow_long_jump and not portal.is_active(), "Weitsprung und Portal gesperrt")
 	await walk(14)
-	var solutions := [[1, 2, 3], [3, 3, 2, 1], [1, 2, 0, 1, 1]]
+	var solutions := [[1, 2, 3], [3, 3, 2, 1], [2, 1, 3, 0, 1]]
 	for index in 3:
 		var hall = scene.halls[index]
 		player.position = Vector3(0, 0.1, -hall.end + 2)
