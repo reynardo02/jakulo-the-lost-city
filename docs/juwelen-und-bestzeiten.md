@@ -15,8 +15,8 @@
 | Korb am Seil | Schlinge (Level 3) | Level 2 rechter Weg, Grüner Pfad See-Insel, Tempel-Ebene, Dorf |
 | Geröll mit rotem Kreuz | Dynamit (Level 5) | Grüner Pfad Wiese, Inside the Temple Halle 3, Schwefelklamm Ende |
 
-Ohne Item gibt es beim Näherkommen einen Hinweis. Über „Level wählen“ im Hauptmenü kommt man mit
-neuen Items zurück.
+Ohne Item gibt es beim Näherkommen einen Hinweis. „Level wählen“ im Hauptmenü gibt es erst, wenn alle
+spielbaren Level geschafft sind (Paul, 22.12.); danach kommt man mit allen Items zurück.
 
 ## Belohnungen
 - Alle Juwelen eines Levels: +500 Punkte.

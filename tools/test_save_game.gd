@@ -47,11 +47,11 @@ func _run() -> void:
 	state.reset()
 	check(not state.has_save(), "Kein Spielstand am Anfang")
 
-	# Hauptmenü ohne Spielstand: nur "Spiel starten".
+	# Hauptmenü ohne Spielstand: "Neues Spiel" oben, kein Weiterspielen.
 	change_scene_to_file(MAIN_MENU)
 	await frames(4)
 	var texts := menu_buttons(menu)
-	check("Spiel starten" in texts and not ("Weiterspielen" in texts), "Ohne Spielstand: Spiel starten (%s)" % [texts])
+	check(texts[0] == "Neues Spiel" and not ("Weiterspielen" in texts), "Ohne Spielstand: Neues Spiel oben (%s)" % [texts])
 	menu.close()
 
 	# Level 2 betreten: Stand wird gespeichert.
@@ -78,8 +78,8 @@ func _run() -> void:
 	change_scene_to_file(MAIN_MENU)
 	await frames(4)
 	texts = menu_buttons(menu)
-	check("Weiterspielen" in texts and "Neues Spiel" in texts and "Level wählen" in texts,
-		"Mit Spielstand: Weiterspielen, Level wählen, Neues Spiel (%s)" % [texts])
+	check(texts[0] == "Neues Spiel" and texts[1] == "Weiterspielen" and not ("Level wählen" in texts),
+		"Mit Spielstand: Neues Spiel oben, Weiterspielen, noch keine Levelwahl (%s)" % [texts])
 	menu._continue_game("")
 	await create_timer(0.3).timeout
 	await frames(8)
@@ -114,9 +114,21 @@ func _run() -> void:
 	check(data.get("level_id") == "green_path" and data.get("checkpoint_id") == "", "Spielstand zeigt auf den Grünen Pfad ohne Checkpoint")
 	check("green_path" in data.get("unlocked_levels", []), "Grüner Pfad freigeschaltet gespeichert")
 
-	# Levelwahl: Level 2 von vorn, mit allem Gesammelten.
+	# Levelwahl erst, wenn alle spielbaren Level geschafft sind (Level 7 freigeschaltet).
 	state.add_item("gas_mask")
 	state.save_game()
+	check(not state.all_levels_completed(), "Noch nicht alle Level geschafft")
+	for level: Dictionary in state.LEVELS:
+		if str(level.scene) != "":
+			state.unlock_level(level.id)
+	state.unlock_level("level_7")
+	state.save_game()
+	check(state.all_levels_completed(), "Alle spielbaren Level geschafft")
+	menu.show_main_menu()
+	await frames(2)
+	texts = menu_buttons(menu)
+	check("Level wählen" in texts, "Nach dem Durchspielen: Level wählen (%s)" % [texts])
+	menu.close()
 	state.reset()
 	menu._continue_game("level_2")
 	await create_timer(0.3).timeout
@@ -128,8 +140,10 @@ func _run() -> void:
 	check(state.lives == state.max_lives, "Levelwahl mit vollen Leben")
 	check(state._read_save().get("level_id") == "level_2", "Levelwahl speichert das gewählte Level")
 
-	# Neues Spiel löscht den Spielstand.
-	menu._start_game()
+	# Neues Spiel startet sofort und löscht den Spielstand.
+	menu.show_main_menu()
+	await frames(2)
+	(menu._main_buttons.get_child(0) as Button).pressed.emit()
 	await frames(4)
 	check(not state.has_save(), "Neues Spiel löscht den Spielstand")
 

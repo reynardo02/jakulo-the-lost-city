@@ -2,7 +2,8 @@ extends CanvasLayer
 ## Menü (Autoload "Menu"): Hauptmenü beim Spielstart und Pausenmenü im Spiel.
 ##
 ## - Hauptmenü (scenes/main_menu.tscn ruft show_main_menu() auf): Weiterspielen und Level
-##   wählen (nur mit Spielstand, GameState.save_game), Neues Spiel, Optionen, Steuerung, Beenden.
+##   wählen (nur mit Spielstand, GameState.save_game; Levelwahl erst nach allen spielbaren Leveln),
+##   Neues Spiel (immer oben, ohne Rückfrage), Optionen, Steuerung, Beenden.
 ## - Pausenmenü: Esc bzw. die Options-Taste am Controller ("pause"). Fortsetzen, Optionen,
 ##   Steuerung, am Checkpoint neu starten, Hauptmenü, Beenden. Das Spiel ist solange pausiert.
 ## - Optionen: Grafik Niedrig/Hoch, Musik- und Effektlautstärke, Vollbild (Autoload GameSettings).
@@ -30,7 +31,6 @@ var _title: Label
 var _pages := {}            # Name -> Control
 var _main_buttons: VBoxContainer
 var _level_list: VBoxContainer
-var _confirm_new: VBoxContainer
 var _quality_buttons := {}  # GameSettings.QUALITY_* -> Button
 var _quality_info: Label
 var _music_slider: HSlider
@@ -135,14 +135,6 @@ func _start_game() -> void:
 	GameState.delete_save()
 	GameState.reset()
 	get_tree().change_scene_to_file(START_SCENE)
-
-
-## Neues Spiel: Mit Spielstand erst nachfragen, er wird überschrieben.
-func _new_game() -> void:
-	if GameState.has_save():
-		_show_page("confirm_new")
-	else:
-		_start_game()
 
 
 ## Weiterspielen am letzten Checkpoint, oder `level_id` von vorn (Levelwahl).
@@ -291,22 +283,6 @@ func _build() -> void:
 	column.add_child(_level_list)
 	_pages["levels"] = _level_list
 
-	# Neues Spiel trotz Spielstand?
-	_confirm_new = VBoxContainer.new()
-	_confirm_new.add_theme_constant_override("separation", 12)
-	column.add_child(_confirm_new)
-	_pages["confirm_new"] = _confirm_new
-	_confirm_new.add_child(_heading("Neues Spiel?"))
-	var warn := Label.new()
-	warn.text = "Dein Spielstand wird dabei gelöscht."
-	warn.add_theme_color_override("font_color", INK)
-	_confirm_new.add_child(warn)
-	# Zurück zuerst: Der Fokus landet darauf, ein versehentlicher Druck löscht nichts.
-	_confirm_new.add_child(_back_button())
-	var yes := Button.new()
-	yes.text = "Ja, neu anfangen"
-	yes.pressed.connect(_start_game)
-	_confirm_new.add_child(yes)
 	_sync_options()
 
 
@@ -316,14 +292,14 @@ func _fill_main_buttons() -> void:
 		child.queue_free()
 	var entries: Array = []
 	if mode == Mode.MAIN:
+		# Neues Spiel steht immer oben und startet sofort (ein alter Spielstand wird gelöscht).
+		entries.append(["Neues Spiel", _start_game])
 		var summary := GameState.save_summary()
 		if not summary.is_empty():
 			entries.append(["Weiterspielen", _continue_game.bind("")])
-			if int(summary.unlocked) > 1:
+			# Levelwahl erst, wenn alle spielbaren Level geschafft sind.
+			if bool(summary.all_completed):
 				entries.append(["Level wählen", _open_level_list])
-			entries.append(["Neues Spiel", _new_game])
-		else:
-			entries.append(["Spiel starten", _start_game])
 		entries.append_array([["Optionen", _show_page.bind("options")],
 			["Steuerung", _show_page.bind("controls")], ["Beenden", _quit]])
 	else:
