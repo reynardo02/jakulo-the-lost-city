@@ -10,7 +10,14 @@ extends SceneTree
 
 const OUT := "res://scenes/prolog.tscn"
 const HERO_SCENE := "res://assets/character/Meshy_AI_Adventure_Scout_All_Animations(1).glb"
-const LENGTH := 52.0
+const JAMES_SCENE := "res://assets/prolog/james.glb"
+const CAPTAIN_SCENE := "res://assets/prolog/captain_rigged.glb"
+## Dialog zwischen James und Jakulo an Deck vor dem Sturm. Alles, was früher ab 10 s kam,
+## liegt um OFF später (der alte Blick auf den Helden mit der Karte, 6–10 s, entfällt).
+const DIALOG_START := 6.0
+const DIALOG_END := 32.0
+const OFF := DIALOG_END - 10.0
+const LENGTH := 52.0 + OFF
 
 ## Drehung des Schiffsmodells, damit der Bug nach +X zeigt
 const SHIP_YAW := PI
@@ -21,7 +28,11 @@ const SHIP_DRAFT := 0.9            # so tief liegt der Rumpf im Wasser
 const MAIN_DECK_Y := 0.5
 const QUARTER_DECK_Y := 2.95
 ## Standplatz des Helden an Deck (relativ zum Schiff)
-const HERO_DECK := Vector3(-2.5, MAIN_DECK_Y, 0.0)
+const HERO_DECK := Vector3(-2.9, MAIN_DECK_Y, 0.8)
+## James steht ihm gegenüber zum Bug hin. Beide nah an der Seite +Z, über die sie später gehen,
+## damit die Kamera von außen ohne Masten dazwischen auf sie blickt.
+const JAMES_DECK := Vector3(-1.7, MAIN_DECK_Y, 0.8)
+const CAPTAIN_DECK := Vector3(-5.2, QUARTER_DECK_Y, 0.0)
 
 ## Sandhöhe am Strand: steigt von der Wasserlinie (x ≈ -3) zum Dschungel (+X) an
 const SAND_SLOPE := 0.07
@@ -94,6 +105,11 @@ func _fit(node: Node3D, size: float, height := false) -> void:
 	var k := size / maxf(measure, 0.001)
 	node.scale = Vector3.ONE * k
 	node.position.y -= box.position.y * k
+
+
+## Drehung um Y, mit der ein Modell (Blick nach +Z) von `from` nach `to` schaut
+func _yaw_to(from: Vector3, to: Vector3) -> float:
+	return atan2(to.x - from.x, to.z - from.z)
 
 
 func _sand_y(x: float) -> float:
@@ -177,22 +193,32 @@ func _ship() -> void:
 	# Der Held steht an Deck, Blick zum Bug, und studiert die Karte
 	var hero := _instance(HERO_SCENE, ship, "Hero")
 	hero.position = HERO_DECK
-	hero.rotation.y = PI / 2.0
+	hero.rotation.y = _yaw_to(HERO_DECK, JAMES_DECK) - 0.35   # halb zu James, halb zur Karte
 	var map := _instance("res://assets/prolog/map.glb", hero, "Map")
 	map.scale = Vector3.ONE * 0.22
 	map.position = Vector3(0.0, 1.05, 0.34)
 	map.rotation = Vector3(-0.7, 0.0, 0.0)
 
+	# Schiffslaterne: hält Held, James und Kapitän im Sturm erkennbar
+	var lantern := OmniLight3D.new()
+	lantern.name = "Laterne"
+	lantern.position = Vector3(-3.0, 3.2, 1.6)
+	lantern.light_color = Color(1.0, 0.72, 0.42)
+	lantern.light_energy = 1.6
+	lantern.omni_range = 9.0
+	_own(lantern, ship)
+
 	# Mannschaft: verschwindet mit dem Schiff, am Strand ist der Held allein
 	var crew := Node3D.new()
 	crew.name = "Crew"
 	_own(crew, ship)
-	var captain := Node3D.new()
-	captain.name = "Captain"
-	_own(captain, crew)
-	captain.position = Vector3(-5.2, QUARTER_DECK_Y, 0.0)
+	# Kapitän und James: geriggte Meshy-Modelle (Skelett in cm, Maßstab steckt im GLB)
+	var captain := _instance(CAPTAIN_SCENE, crew, "Captain")
+	captain.position = CAPTAIN_DECK
 	captain.rotation.y = PI / 2.0   # Blick zum Bug
-	_fit(_instance("res://assets/prolog/captain.glb", captain, "Model"), 1.85, true)
+	var james := _instance(JAMES_SCENE, crew, "James")
+	james.position = JAMES_DECK
+	james.rotation.y = _yaw_to(JAMES_DECK, HERO_DECK) + 0.35
 	var sailors := Node3D.new()
 	sailors.name = "Sailors"
 	_own(sailors, crew)
@@ -340,30 +366,60 @@ func _camera() -> void:
 func _timeline() -> void:
 	var h := HERO_DECK
 	var chest := h + Vector3(0, 1.3, 0)
+	var j := JAMES_DECK
+	var hero_head := h + Vector3(0, 1.6, 0)
+	var james_head := j + Vector3(0, 1.65, 0)
+	# Schuss/Gegenschuss von außen (Seite +Z), schräg von der Seite des Zuhörers
+	var on_james := Vector3(h.x - 0.4, 2.05, 2.7)
+	var on_hero := Vector3(j.x + 0.4, 2.05, 2.7)
+	var d := Vector3.RIGHT
+	var two := (hero_head + james_head) / 2.0
+	var o := OFF
 	# Kameraeinstellungen: [Zeit, Position, Blickpunkt]. Zwei Keys im Abstand von 0,02 s = Schnitt.
 	var shots := [
 		# 1 – Ruhige See bei Abendlicht
 		[0.0, Vector3(-26, 5, 30), Vector3(0, 4, 0)],
 		[6.0, Vector3(-12, 4.5, 20), Vector3(0, 4, 0)],
-		[6.02, h + Vector3(2.8, 2.0, 2.4), chest],
-		[10.0, h + Vector3(2.1, 1.8, 1.7), chest],
+		# 1b – Dialog an Deck: James und Jakulo über El Dorado
+		[6.02, Vector3(two.x, 2.4, 4.8), two],
+		[9.2, Vector3(two.x, 2.3, 4.1), two],
+		[9.22, on_hero, hero_head],
+		[12.4, on_hero + d * 0.15, hero_head],
+		[12.42, on_james, james_head],
+		[15.6, on_james - d * 0.15, james_head],
+		[15.62, on_hero + d * 0.1, hero_head],
+		[18.8, on_hero + d * 0.25, hero_head],
+		[18.82, on_james, james_head],
+		[22.0, on_james - d * 0.2, james_head],
+		[22.02, Vector3(two.x + 0.6, 2.2, 4.3), two],
+		[25.2, Vector3(two.x + 0.4, 2.1, 3.8), two],
+		[25.22, on_james - d * 0.1, james_head],
+		[28.4, on_james - d * 0.3, james_head],
+		# Der Kapitän ruft vom Achterdeck
+		[28.42, CAPTAIN_DECK + Vector3(2.4, 1.6, 4.6), CAPTAIN_DECK + Vector3(0, 1.5, 0)],
+		[DIALOG_END, CAPTAIN_DECK + Vector3(2.8, 1.9, 5.6), CAPTAIN_DECK + Vector3(0, 1.4, 0)],
 		# 2 – Der Sturm zieht auf
-		[10.02, Vector3(6, 9, 26), Vector3(0, 4, 0)],
-		[20.0, Vector3(-4, 7, 19), Vector3(0, 4, 0)],
+		[o + 10.02, Vector3(6, 9, 26), Vector3(0, 4, 0)],
+		[o + 20.0, Vector3(-4, 7, 19), Vector3(0, 4, 0)],
 		# 3 – Das Unglück: über das Heck nach vorn aufs Riff
-		[20.02, Vector3(-20, 10, 7), Vector3(35, 1, 0)],
-		[26.3, Vector3(-14, 8.5, 5), Vector3(25, 1, 0)],
+		[o + 20.02, Vector3(-20, 10, 7), Vector3(35, 1, 0)],
+		[o + 26.3, Vector3(-14, 8.5, 5), Vector3(25, 1, 0)],
 		# ... der Held geht über Bord
-		[26.32, h + Vector3(-4.5, 3.0, 8.5), h + Vector3(0, 0.8, 2.0)],
-		[29.5, h + Vector3(-4.0, 2.6, 10.0), h + Vector3(0, -0.5, 4.5)],
-		[29.52, h + Vector3(-4, 3.5, 19), h + Vector3(0, 0, 8)],
-		[35.0, h + Vector3(-3, 5, 21), h + Vector3(0, 0, 8)],
+		[o + 26.32, h + Vector3(-4.5, 3.0, 8.5), h + Vector3(0, 0.8, 2.0)],
+		[o + 29.0, h + Vector3(-4.0, 2.6, 10.0), h + Vector3(0, -0.5, 4.5)],
+		# ... James und der Kapitän springen hinterher
+		[o + 29.02, j + Vector3(1.8, 1.7, 5.6), j + Vector3(0, 1.3, 1.8)],
+		[o + 30.4, j + Vector3(1.6, 1.9, 6.2), j + Vector3(0, 0.3, 3.2)],
+		[o + 30.42, CAPTAIN_DECK + Vector3(2.4, 2.0, 7.0), CAPTAIN_DECK + Vector3(0, 0.8, 1.8)],
+		[o + 32.0, CAPTAIN_DECK + Vector3(2.2, 1.6, 7.6), CAPTAIN_DECK + Vector3(0, -1.2, 3.2)],
+		[o + 32.02, h + Vector3(-4, 3.5, 19), h + Vector3(0, 0, 8)],
+		[o + 35.0, h + Vector3(-3, 5, 21), h + Vector3(0, 0, 8)],
 		# 4 – Schwarzblende (Kamera schon am Strand)
-		[35.02, Vector3(1.6, 1.3, 3.6), Vector3(-1.6, 0.2, -2.4)],
+		[o + 35.02, Vector3(1.6, 1.3, 3.6), Vector3(-1.6, 0.2, -2.4)],
 		# 5 – Erwachen am Ufer (Wrack im Hintergrund), dann hinter den Helden
-		[40.0, Vector3(1.6, 1.3, 3.6), Vector3(-1.6, 0.2, -2.4)],
-		[45.0, Vector3(0.6, 1.5, 3.4), Vector3(-0.8, 0.8, -1.0)],
-		[51.0, Vector3(-3.4, 2.1, 0.0), Vector3(3.0, 1.3, 0)],
+		[o + 40.0, Vector3(1.6, 1.3, 3.6), Vector3(-1.6, 0.2, -2.4)],
+		[o + 45.0, Vector3(0.6, 1.5, 3.4), Vector3(-0.8, 0.8, -1.0)],
+		[o + 51.0, Vector3(-3.4, 2.1, 0.0), Vector3(3.0, 1.3, 0)],
 		[LENGTH, Vector3(-3.4, 2.1, 0.0), Vector3(3.0, 1.3, 0)],
 	]
 
@@ -380,39 +436,52 @@ func _timeline() -> void:
 
 	var storm := anim.add_track(Animation.TYPE_VALUE)
 	anim.track_set_path(storm, NodePath(".:storm"))
-	for key in [[0.0, 0.0], [11.0, 0.0], [20.0, 0.65], [22.5, 1.0], [35.9, 1.0], [36.0, 0.0]]:
+	for key in [[0.0, 0.0], [o + 11.0, 0.0], [o + 20.0, 0.65], [o + 22.5, 1.0], [o + 35.9, 1.0], [o + 36.0, 0.0]]:
 		anim.track_insert_key(storm, key[0], key[1])
 
 	var volume := anim.add_track(Animation.TYPE_VALUE)
 	anim.track_set_path(volume, NodePath(".:sea_volume"))
-	for key in [[0.0, 1.0], [35.0, 1.0], [37.2, 0.0], [38.6, 0.0], [40.5, 0.4]]:
+	for key in [[0.0, 1.0], [o + 35.0, 1.0], [o + 37.2, 0.0], [o + 38.6, 0.0], [o + 40.5, 0.4]]:
 		anim.track_insert_key(volume, key[0], key[1])
 
 	var reef := anim.add_track(Animation.TYPE_VALUE)
 	anim.track_set_path(reef, NodePath("Reef:position"))
-	for key in [[0.0, Vector3(150, 0, 0)], [19.98, Vector3(150, 0, 0)], [20.0, Vector3(30, 0, 0)], [26.5, Vector3(11, 0, 0)]]:
+	for key in [[0.0, Vector3(150, 0, 0)], [o + 19.98, Vector3(150, 0, 0)], [o + 20.0, Vector3(30, 0, 0)], [o + 26.5, Vector3(11, 0, 0)]]:
 		anim.track_insert_key(reef, key[0], key[1])
 
 	var calls := anim.add_track(Animation.TYPE_METHOD)
 	anim.track_set_path(calls, NodePath("."))
 	var events := [
 		[0.2, &"fade", [0.0, 2.0]],
-		[1.5, &"title", ["Auf der Suche nach El Dorado …"]],
-		[7.0, &"title", [""]],
-		[21.0, &"lightning", []],
-		[24.2, &"lightning", []],
-		[26.5, &"crash", []],
-		[27.0, &"map_fly", []],
-		[27.6, &"hero_overboard", []],
-		[30.2, &"lightning", []],
-		[32.6, &"lightning", []],
-		[33.5, &"fade", [1.0, 1.5]],
-		[36.0, &"to_beach", []],
-		[38.6, &"birds", [true]],
-		[40.0, &"fade", [0.0, 2.5]],
-		[41.0, &"title", ["Irgendwo an einer fremden Küste …"]],
-		[43.0, &"stand_up", []],
-		[45.0, &"title", [""]],
+		[1.0, &"title", ["Auf der Suche nach El Dorado …"]],
+		[5.0, &"title", [""]],
+		# Dialog. Wer spricht, spielt eine Gesprächsanimation (siehe prolog.gd talk()).
+		[6.5, &"say", ["James", "„Riechst du das, Jakulo? Morgen früh sehen wir Land.“"]],
+		[9.4, &"say", ["Jakulo", "„Und irgendwo dahinter liegt El Dorado. Laut der Karte nur ein paar Tage durch den Dschungel.“"]],
+		[12.6, &"say", ["James", "„Eine ganze Stadt aus Gold! Tempel, Statuen, Juwelen so groß wie Fäuste …“"]],
+		[15.8, &"say", ["Jakulo", "„Das Gold ist mir fast egal. Denk an die Abenteuer, die da drüben auf uns warten!“"]],
+		[19.0, &"say", ["James", "„Wie früher, was? Du und ich, quer durch jeden Dschungel und jede Höhle.“"]],
+		[22.2, &"say", ["Jakulo", "„Ohne dich wäre ich nie so weit gekommen, alter Freund. Wir teilen alles, wie immer.“"]],
+		[25.4, &"say", ["James", "„Halbe-halbe. Auf El Dorado!“"]],
+		[28.6, &"say", ["Kapitän", "„Ihr zwei, genug geträumt! Da hinten braut sich etwas zusammen. Alle Mann an Deck!“"]],
+		[DIALOG_END - 0.2, &"say", ["", ""]],
+		[o + 21.0, &"lightning", []],
+		[o + 24.2, &"lightning", []],
+		[o + 26.5, &"crash", []],
+		[o + 27.0, &"map_fly", []],
+		[o + 27.6, &"hero_overboard", []],
+		[o + 29.15, &"jump_overboard", ["James"]],
+		[o + 29.6, &"lightning", []],
+		[o + 29.9, &"jump_overboard", ["Captain"]],
+		[o + 31.0, &"lightning", []],
+		[o + 32.6, &"lightning", []],
+		[o + 33.5, &"fade", [1.0, 1.5]],
+		[o + 36.0, &"to_beach", []],
+		[o + 38.6, &"birds", [true]],
+		[o + 40.0, &"fade", [0.0, 2.5]],
+		[o + 41.0, &"title", ["Irgendwo an einer fremden Küste …"]],
+		[o + 43.0, &"stand_up", []],
+		[o + 45.0, &"title", [""]],
 	]
 	for e in events:
 		anim.track_insert_key(calls, e[0], {"method": e[1], "args": e[2]})

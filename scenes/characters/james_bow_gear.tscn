@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/village/tribal_bow.glb" id="1_3f3tv"]
+[ext_resource type="PackedScene" path="res://scenes/props/red_arrow.tscn" id="2_8egvs"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7bog1"]
+albedo_color = Color(0.36, 0.2, 0.1, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_y432g"]
+material = SubResource("StandardMaterial3D_7bog1")
+top_radius = 0.05
+bottom_radius = 0.045
+height = 0.6
+radial_segments = 10
+
+[node name="JamesBowGear" type="Node3D" unique_id=1089901497]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0)
+
+[node name="Bogen" type="Node3D" parent="." unique_id=1015485845]
+transform = Transform3D(-3.6076568e-08, -0.5646425, 0.8253356, -2.4681308e-08, 0.8253356, 0.5646425, -1, 0, -4.371139e-08, 0.02, -0.12, -0.17)
+
+[node name="Model" type="Node3D" parent="Bogen" unique_id=597045575 instance=ExtResource("1_3f3tv")]
+transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 0, 0, 0)
+
+[node name="Koecher" type="Node3D" parent="." unique_id=952714821]
+transform = Transform3D(0.921061, 0.38941833, 0, -0.3850456, 0.91071844, 0.14943814, 0.05819395, -0.13764164, 0.9887711, -0.1, -0.2, -0.2)
+
+[node name="Rohr" type="MeshInstance3D" parent="Koecher" unique_id=1165578252]
+mesh = SubResource("CylinderMesh_y432g")
+
+[node name="Pfeil1" type="Node3D" parent="Koecher" unique_id=628644413 instance=ExtResource("2_8egvs")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.018, -0.3, 0)
+
+[node name="Pfeil2" type="Node3D" parent="Koecher" unique_id=1558855167 instance=ExtResource("2_8egvs")]
+transform = Transform3D(0.62161, -0.7833269, 0, -3.424031e-08, -2.7171435e-08, 1, -0.7833269, -0.62161, -4.371139e-08, -0.018, -0.33, 0.012)
+
+[node name="Pfeil3" type="Node3D" parent="Koecher" unique_id=1438467205 instance=ExtResource("2_8egvs")]
+transform = Transform3D(-0.22720204, -0.9738476, 0, -4.256823e-08, 9.931317e-09, 1, -0.9738476, 0.22720204, -4.371139e-08, 0, -0.3, -0.02)
+
+[node name="Pfeil4" type="Node3D" parent="Koecher" unique_id=2130165665 instance=ExtResource("2_8egvs")]
+transform = Transform3D(-0.90407217, -0.42737985, 0, -1.8681366e-08, 3.951825e-08, 1, -0.42737985, 0.90407217, -4.371139e-08, -0.01, -0.33, 0.025)

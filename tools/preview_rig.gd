@@ -2,6 +2,7 @@ extends SceneTree
 ## Bildreihe einer Animation an einem geriggten Modell (zum Prüfen von Rig und Animation).
 ## Aufruf: xvfb-run godot --rendering-driver opengl3 --rendering-method gl_compatibility \
 ##   --path . -s res://tools/preview_rig.gd -- <modell.glb> <animation> <bild.png> [bilder=6]
+##   [zubehör.tscn knochen] [kamera-gier in grad]
 ## Die Einzelbilder liegen nebeneinander in einem PNG, Kamera schräg von vorn.
 
 
@@ -37,12 +38,19 @@ func _initialize() -> void:
 	var model := (load(path) as PackedScene).instantiate() as Node3D
 	world.add_child(model)
 	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if args.size() > 5:
+		var skeleton := model.find_child("Skeleton3D", true, false) as Skeleton3D
+		var attach := BoneAttachment3D.new()
+		attach.bone_name = args[5]
+		skeleton.add_child(attach)
+		attach.add_child((load(args[4]) as PackedScene).instantiate())
+	var yaw := deg_to_rad(float(args[6])) if args.size() > 6 else 0.0
 	for layer in root.get_node("GameState").find_children("*", "CanvasLayer", false, false):
 		(layer as CanvasLayer).visible = false   # HUD aus
 	var cam := Camera3D.new()
 	cam.fov = 40.0
 	world.add_child(cam)
-	cam.position = Vector3(2.6, 1.6, 4.6)
+	cam.position = Vector3(2.6, 1.6, 4.6).rotated(Vector3.UP, yaw)
 	cam.look_at(Vector3(0, 1.0, 0))
 	cam.make_current()
 

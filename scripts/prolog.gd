@@ -15,10 +15,14 @@ extends Node3D
 ## Held, Kamera und Sonne der Strand-Einstellungen werden dafür mit STRAND_IN_LEVEL_1 in
 ## Weltkoordinaten von Level 1 umgerechnet, so liegt der Held genau am Startpunkt und
 ## blickt am Ende in den Dschungelpfad.
+##
+## Am Anfang unterhalten sich Jakulo und sein alter Freund James an Deck über El Dorado
+## (Untertitel über say()). Beim Untergang springen James und der Kapitän über Bord
+## (jump_overboard()). Beide sind geriggte Meshy-Modelle mit den Animationen Idle, Talk, Jump.
 
 const NEXT_SCENE := "res://scenes/level_1.tscn"
 const ANIMATION := &"prolog"
-const BEACH_TIME := 35.01   # ab hier zeigt die Kamera den Strand (Schwarzblende)
+const BEACH_TIME := 57.01   # ab hier zeigt die Kamera den Strand (Schwarzblende)
 ## Prolog-Strand -> Level 1: +X (in den Dschungel) wird -Z (der Pfad), der liegende Held
 ## (Prolog 0, 0.2, 0) landet am Startpunkt des Spielers (0, Sand -0.4, 12).
 const STRAND_IN_LEVEL_1 := Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(0.0, -0.6, 12.0))
@@ -31,6 +35,10 @@ const VIEW_SCRIPTS := ["res://scripts/grass_field.gd", "res://scripts/mesh_colli
 @export_range(0.0, 1.0) var sea_volume := 1.0
 ## Fahrt des Schiffs in m/s (verschiebt nur das Wellenmuster)
 @export var ship_speed := 3.0
+## James trägt Bogen und Köcher mit rot gefiederten Pfeilen auf dem Rücken
+@export var james_bow := true
+
+const JAMES_BOW_GEAR := "res://scenes/characters/james_bow_gear.tscn"
 
 @onready var _anim: AnimationPlayer = $AnimationPlayer
 @onready var _camera: Camera3D = $Camera
@@ -41,7 +49,9 @@ const VIEW_SCRIPTS := ["res://scripts/grass_field.gd", "res://scripts/mesh_colli
 @onready var _ship: Node3D = $Ship
 @onready var _ship_hero: Node3D = $Ship/Hero
 @onready var _map: Node3D = $Ship/Hero/Map
-@onready var _crew: Node3D = $Ship/Crew   # Kapitän und Matrosen, nur auf dem Schiff
+@onready var _crew: Node3D = $Ship/Crew   # Kapitän, James und Matrosen, nur auf dem Schiff
+@onready var _james: Node3D = $Ship/Crew/James
+@onready var _captain: Node3D = $Ship/Crew/Captain
 @onready var _reef: Node3D = $Reef
 @onready var _beach: Node3D = $Beach
 @onready var _beach_hero: Node3D = $Beach/Hero
@@ -64,6 +74,9 @@ var _ui: CanvasLayer
 var _fade: ColorRect
 var _flash_rect: ColorRect
 var _title: Label
+var _speaker: Label
+var _line: Label
+var _talk_count := 0
 var _hud_was_visible := true
 
 # Geräusche (prozedural, es gibt noch keine Sturm-Samples)
@@ -95,6 +108,10 @@ func _ready() -> void:
 		hud.visible = false
 	_beach.visible = false
 	_play_hero(_ship_hero, &"Idle_9", true)
+	_play_hero(_james, &"Idle", true)
+	_play_hero(_captain, &"Idle", true)
+	if james_bow:
+		_attach(_james, &"Spine", load(JAMES_BOW_GEAR) as PackedScene)
 	_lie_down(_beach_hero)
 	_camera.make_current()
 	ResourceLoader.load_threaded_request(NEXT_SCENE)
@@ -194,6 +211,36 @@ func hero_overboard() -> void:
 	tween.tween_callback(hero.hide)
 
 
+## Untertitel für den Dialog ("" blendet aus). Wer spricht, spielt eine Gesprächsanimation.
+func say(speaker: String, text: String) -> void:
+	_speaker.text = speaker
+	_line.text = text
+	var who: Node3D = {"James": _james, "Kapitän": _captain}.get(speaker)
+	if who:
+		_talk(who)
+
+
+## Springt über Bord (zur Seite +Z des Schiffs, wie der Held): "James" oder "Captain".
+func jump_overboard(who: String) -> void:
+	var person := _crew.get_node_or_null(who) as Node3D
+	if person == null:
+		return
+	person.reparent(self)
+	var side := _ship.global_basis.z.normalized()
+	person.global_basis = Basis.looking_at(-side)   # Modelle schauen nach +Z
+	var player := _hero_player(person)
+	if player == null or not player.has_animation(&"Jump"):
+		return
+	player.play(&"Jump", 0.15)
+	# Die Animation trägt die Figur selbst über die Reling (Wurzelbewegung). Danach fällt sie ins Meer.
+	var air := player.get_animation(&"Jump").length * (0.38 if who == "James" else 0.47)
+	var tween := create_tween()
+	tween.tween_interval(air)
+	tween.tween_property(person, "global_position:y", -4.0, 1.0) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(person.hide)
+
+
 ## Die Karte fliegt davon.
 func map_fly() -> void:
 	var start := _map.global_position
@@ -213,6 +260,8 @@ func to_beach() -> void:
 	_sea.visible = false   # Level 1 hat sein eigenes Meer
 	_map.visible = false
 	_crew.visible = false
+	_james.visible = false
+	_captain.visible = false
 	_sun.basis = STRAND_IN_LEVEL_1.basis * _sun.basis
 	_level_view()
 	# Vom Prolog-Strand bleibt nur der Held, Sand, Wrack und Dschungel kommen aus Level 1.
@@ -283,7 +332,33 @@ func _strip_gameplay(node: Node) -> void:
 			_strip_gameplay(child)
 
 
-# ---------- Held ----------
+# ---------- Figuren ----------
+
+## Abwechselnd Talk und Talk2 (falls vorhanden), danach wieder Idle
+func _talk(who: Node3D) -> void:
+	var player := _hero_player(who)
+	if player == null:
+		return
+	_talk_count += 1
+	var anim := &"Talk2" if _talk_count % 2 == 0 and player.has_animation(&"Talk2") else &"Talk"
+	if not player.has_animation(anim):
+		return
+	player.get_animation(anim).loop_mode = Animation.LOOP_NONE
+	player.play(anim, 0.3)
+	player.queue(&"Idle")
+
+
+## Hängt eine Szene an einen Knochen des Modells
+func _attach(model: Node3D, bone: StringName, scene: PackedScene) -> void:
+	var skeleton := model.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skeleton == null or scene == null:
+		return
+	var attachment := BoneAttachment3D.new()
+	attachment.name = "Ausruestung"
+	attachment.bone_name = bone
+	skeleton.add_child(attachment)
+	attachment.add_child(scene.instantiate())
+
 
 func _hero_player(hero: Node) -> AnimationPlayer:
 	return hero.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -357,6 +432,21 @@ func _build_ui() -> void:
 	_title.modulate.a = 0.0
 	_ui.add_child(_title)
 
+	# Untertitel unten: Name und Satz
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	box.offset_bottom = -60.0
+	box.offset_left = 120.0
+	box.offset_right = -120.0
+	box.alignment = BoxContainer.ALIGNMENT_END
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(box)
+	_speaker = _subtitle_label(26, Color(1.0, 0.85, 0.45))
+	_line = _subtitle_label(32, Color.WHITE)
+	box.add_child(_speaker)
+	box.add_child(_line)
+
 	_fade = ColorRect.new()
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.color = Color.BLACK   # die Zeitleiste blendet am Anfang auf
@@ -366,6 +456,17 @@ func _build_ui() -> void:
 	var skip := preload("res://scripts/cutscene_skip.gd").new()
 	skip.requested.connect(_go_next)
 	_ui.add_child(skip)
+
+
+func _subtitle_label(font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 10)
+	return label
 
 
 # ---------- Geräusche: Meer, Regen, Donner, Vögel ----------
