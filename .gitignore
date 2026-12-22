@@ -6,3 +6,7 @@
 # Used addons stay tracked: addons/terrain_3d, addons/GDQuest_GDScript_formatter.
 # Do not ignore /addons/ or /blender/: a blanket ignore hides new files inside them.
 /demo/
+
+# Sicherungskopien gehören nicht ins Repo.
+*.bak
+*.bak[0-9]
