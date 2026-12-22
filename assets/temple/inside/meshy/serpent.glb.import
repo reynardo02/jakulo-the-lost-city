@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cnnl1jyyvvoli"
-path="res://.godot/imported/serpent.glb-9ce08a0189fe2a282a16ef9f90d1d3af.scn"
+uid="uid://cc1aftr7pw1yt"
+path="res://.godot/imported/serpent.glb-13813e3d5f942d13810f0705f0a11f3b.scn"
 
 [deps]
 
-source_file="res://assets/temple/inside/serpent.glb"
-dest_files=["res://.godot/imported/serpent.glb-9ce08a0189fe2a282a16ef9f90d1d3af.scn"]
+source_file="res://assets/temple/inside/meshy/serpent.glb"
+dest_files=["res://.godot/imported/serpent.glb-13813e3d5f942d13810f0705f0a11f3b.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ckpalndeku3xp"
-path="res://.godot/imported/guardian.glb-15b9ec2d3232c18e1b07400d055c665f.scn"
+uid="uid://6svjuq6bar73"
+path="res://.godot/imported/jade_mask.glb-f155b7fc7fd940cb64351db6a6a1ed30.scn"
 
 [deps]
 
-source_file="res://assets/temple/inside/guardian.glb"
-dest_files=["res://.godot/imported/guardian.glb-15b9ec2d3232c18e1b07400d055c665f.scn"]
+source_file="res://assets/temple/inside/meshy/jade_mask.glb"
+dest_files=["res://.godot/imported/jade_mask.glb-f155b7fc7fd940cb64351db6a6a1ed30.scn"]
 
 [params]
 

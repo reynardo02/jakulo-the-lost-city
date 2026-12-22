@@ -1,20 +1,24 @@
 extends "res://scripts/act1/landscape.gd"
 
 const ROCK := preload("res://assets/ruins/materials/portal_stone.tres")
-const WALL := preload("res://assets/temple/inside/frieze.glb")
+# Wände, Säulen, Schlangenköpfe, Tor und Masken sind Meshy-Modelle (auf ±0,95 m normiert).
+# _fitted() setzt sie in den Platz der alten Blender-Teile ein.
+const WALL := preload("res://assets/temple/inside/meshy/wall_blocks.glb")
+const WALL_MASK := preload("res://assets/temple/inside/meshy/wall_mask.glb")
+const JADE_MASK := preload("res://assets/temple/inside/meshy/jade_mask.glb")
 const TILE := preload("res://assets/temple/inside/paving.glb")
-const GUARD := preload("res://assets/temple/inside/guardian.glb")
+const GUARD := preload("res://assets/temple/inside/meshy/pillar.glb")
 const LEVER_BASE := preload("res://assets/temple/inside/lever_base.glb")
 const LEVER_ARM := preload("res://assets/temple/inside/lever_arm.glb")
 const TILTS := [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 const TILT := 0.62
 const DIAL := preload("res://assets/temple/inside/dial.glb")
-const SERPENT := preload("res://assets/temple/inside/serpent.glb")
+const SERPENT := preload("res://assets/temple/inside/meshy/serpent.glb")
 const DISC := preload("res://assets/temple/inside/sun_disc.glb")
 const KITE := preload("res://assets/temple/inside/kite.glb")
 const ELBOW := preload("res://assets/temple/inside/elbow.glb")
 const SPAN := preload("res://assets/temple/inside/span.glb")
-const GATE := preload("res://assets/temple/inside/sun_gate.glb")
+const GATE := preload("res://assets/temple/inside/meshy/gate.glb")
 const STONE := preload("res://assets/music/sounds/stone_hit.wav")
 const CHIME := preload("res://assets/music/sounds/coin.wav")
 const GOLD := Color("ffac51")
@@ -65,6 +69,7 @@ var secret: StaticBody3D
 var treasure: Node3D
 var prompt: Label3D
 var stone_finishes := {}
+var meshy_bounds := {}
 var barrier_hint_at := -10.0
 var clock := 0.0
 
@@ -193,6 +198,90 @@ func _model(scene: PackedScene, pos: Vector3, yaw := 0.0, parent: Node3D = self)
 	return model
 
 
+# Passt ein Meshy-Modell in einen Kasten. Mit fit_height wird gleichmäßig nach der Höhe skaliert,
+# das Modell steht dann unten auf dem Kasten und lehnt (back) an seiner Rückseite oder steht mittig.
+func _fitted(scene: PackedScene, box: AABB, pos: Vector3, yaw := 0.0, parent: Node3D = self,
+		turn := 0.0, fit_height := false, back := false) -> Node3D:
+	var key := "%s/%s" % [scene.resource_path, turn]
+	var holder := Node3D.new()
+	var fit := Node3D.new()
+	var model := scene.instantiate() as Node3D
+	model.rotation.y = turn
+	fit.add_child(model)
+	holder.add_child(fit)
+	if not meshy_bounds.has(key):
+		var bounds := AABB()
+		var first := true
+		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			var local := model.transform * _relative(mesh, model)
+			var part := local * mesh.get_aabb()
+			bounds = part if first else bounds.merge(part)
+			first = false
+		meshy_bounds[key] = bounds
+	var bounds: AABB = meshy_bounds[key]
+	var size := box.size / bounds.size
+	if fit_height:
+		size = Vector3.ONE * size.y
+	fit.scale = size
+	var anchor := box.get_center()
+	var source := bounds.get_center()
+	if fit_height:
+		anchor.y = box.position.y
+		source.y = bounds.position.y
+		if back:
+			anchor.z = box.position.z
+			source.z = bounds.position.z
+	fit.position = anchor - source * size
+	holder.position = pos
+	holder.rotation.y = yaw
+	parent.add_child(holder)
+	return holder
+
+
+func _relative(node: Node3D, top: Node3D) -> Transform3D:
+	var result := Transform3D.IDENTITY
+	while node != top:
+		result = node.transform * result
+		node = node.get_parent()
+	return result
+
+
+# Ein Wandstück ist 4 m breit, 8 m hoch und von beiden Seiten verkleidet.
+func _panel(pos: Vector3, yaw := 0.0, parent: Node3D = self, carved := false) -> Node3D:
+	var face := WALL_MASK if carved else WALL
+	var holder := Node3D.new()
+	holder.position = pos
+	holder.rotation.y = yaw
+	parent.add_child(holder)
+	for side: PackedScene in [face, WALL]:
+		var part := _fitted(side, AABB(Vector3(-2, 0, 0), Vector3(4, 8, 0.6)), Vector3.ZERO,
+			0.0 if side == face else PI, holder)
+		_dim(part)
+	return holder
+
+
+# Der helle Meshy-Kalkstein wird etwas abgedunkelt, damit Laternen und Jadelichter wirken.
+func _dim(node: Node3D) -> void:
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		for surface in mesh.mesh.get_surface_count():
+			var material := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
+			if material == null:
+				continue
+			if not stone_finishes.has(material):
+				var darker := material.duplicate() as BaseMaterial3D
+				darker.albedo_color = material.albedo_color * Color(0.66, 0.64, 0.62)
+				stone_finishes[material] = darker
+			mesh.set_surface_override_material(surface, stone_finishes[material])
+
+
+func _pillar(pos: Vector3, yaw := 0.0) -> void:
+	_fitted(GUARD, AABB(Vector3(-1, 0, -1), Vector3(2, 7.95, 2)), pos, yaw, self, 0.0, true)
+
+
+func _jade_mask(pos: Vector3, yaw: float, height := 1.5) -> void:
+	_fitted(JADE_MASK, AABB(Vector3(-1, -height / 2, 0), Vector3(2, height, 1)), pos, yaw, self, 0.0, true, true)
+
+
 func _solid(pos: Vector3, size: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.position = pos
@@ -205,10 +294,10 @@ func _solid(pos: Vector3, size: Vector3) -> StaticBody3D:
 	return body
 
 
-func _wall(x: float, distance: float, yaw := 0.0) -> void:
+func _wall(x: float, distance: float, yaw := 0.0, carved := false) -> void:
 	var body := _solid(Vector3(x, 4, -distance), Vector3(4, 8, 0.8))
 	body.rotation.y = yaw
-	_model(WALL, Vector3.DOWN * 4, 0, body)
+	_panel(Vector3.DOWN * 4, 0, body, carved)
 
 
 func _floor(x: float, distance: float, height := 0.0) -> void:
@@ -280,27 +369,32 @@ func _hall(start: float, index: int) -> Hall:
 	_embers(Vector3(0, -6, -mid), half_width, hall.end - hall.pit - 12)
 	for side in [-1, 1]:
 		for d in range(int(start) + 2, int(hall.end), 4):
-			_wall(side * (half_width + 0.4), d, PI / 2)
+			_wall(side * (half_width + 0.4), d, PI / 2, posmod(d / 4, 3) == 0)
 		for d in range(int(hall.pit) + 2, int(hall.end) - 12, 4):
-			_model(WALL, Vector3(side * (half_width + 0.4), -8, -d), PI / 2)
+			_panel(Vector3(side * (half_width + 0.4), -8, -d), PI / 2)
 		for d in range(int(hall.pit) + 4, int(hall.end) - 12, 8):
-			var x: float = side * (half_width - 0.5)
-			_model(SERPENT, Vector3(x, 2.7, -d), -side * PI/2)
+			var x: float = side * (half_width - 0.15)
+			_fitted(SERPENT, AABB(Vector3(-2, -0.9, 0), Vector3(4, 3.6, 3)), Vector3(x, 2.7, -d),
+				-side * PI/2, self, 0.0, true, true)
+			if d + 4 < hall.end - 12:
+				_jade_mask(Vector3(x, 4.4, -d - 4), -side * PI/2)
 			light(Vector3(x - side * 3, 2.8, -d), [GOLD, JADE, Color("f38854")][index], 9, 3)
 		for edge in [start, hall.end]:
 			for x in range(4, half_width + 1, 4):
-				_wall(side * x, edge)
+				_wall(side * x, edge, 0.0, x == 4)
 			for tier in 3:
 				_model(TILE, Vector3(side * (4.1 - tier * 0.3), 5 + tier * 0.45, -edge)).scale.z = 0.44
 		for d in [start + 2, hall.end - 2]:
-			_model(GUARD, Vector3(5.8 * side, 0, -d))
+			_pillar(Vector3(5.8 * side, 0, -d))
 			_solid(Vector3(5.8 * side, 4, -d), Vector3(1.35, 8, 1.35))
 			light(Vector3(4.7 * side, 3.6, -d + 0.8), GOLD, 8, 4)
 	for edge in [start, hall.end]:
-		_model(WALL, Vector3(0, 5.85, -edge)).scale.y = 0.28
+		_panel(Vector3(0, 5.85, -edge)).scale.y = 0.28
+	# Über dem Sonnentor wacht eine Jademaske.
+	_jade_mask(Vector3(0, 7.0, -hall.end + 0.62), 0.0, 1.6)
 	for x in range(2 - half_width, half_width, 4):
 		for edge in [hall.pit - 0.45, hall.end - 11.55]:
-			_model(WALL, Vector3(x, -8.45, -edge))
+			_panel(Vector3(x, -8.45, -edge))
 		for d in [start + 2, start + 6, start + 10, hall.end - 10, hall.end - 6, hall.end - 2]:
 			_floor(x, d)
 	light(Vector3(0, 5, -hall.pit + 3), GOLD, 9, 3)
@@ -313,13 +407,13 @@ func _hall(start: float, index: int) -> Hall:
 	for side in [-1, 1]:
 		for d in [hall.pit - 5, hall.end - 7]:
 			var x: float = side * (half_width - 3)
-			_model(GUARD, Vector3(x, 0, -d), -side * PI/2)
+			_pillar(Vector3(x, 0, -d), -side * PI/2)
 			_solid(Vector3(x, 4, -d), Vector3(1.5, 8, 1.5))
 			light(Vector3(x - side * 2, 3, -d), JADE, 9, 2.5)
 	# Bis die Brücke eingerastet ist, hält eine unsichtbare Wand an der Abgrundkante.
 	hall.barrier = _solid(Vector3(0, 4, -hall.pit - 0.2), Vector3(2 * half_width, 8, 0.4))
 	hall.gate = _solid(Vector3(0, 3, -hall.end), Vector3(4, 6, 0.7))
-	_model(GATE, Vector3.DOWN * 3, 0, hall.gate)
+	_fitted(GATE, AABB(Vector3(-2, 0, -0.35), Vector3(4, 6, 0.9)), Vector3.DOWN * 3, 0, hall.gate)
 	for i in count:
 		var x := (i - (count - 1) * 0.5) * 3.2
 		if count % 2 == 1:
@@ -360,7 +454,7 @@ func _corridor(start: float, index: int) -> void:
 
 func _secret_room() -> void:
 	secret = _solid(Vector3(2.4, 4, -secret_depth), Vector3(0.8, 8, 4))
-	_model(WALL, Vector3.DOWN * 4, PI / 2, secret)
+	_panel(Vector3.DOWN * 4, PI / 2, secret)
 	_model(DIAL, Vector3(0.54, -2.6, 0), 0, secret).rotation.z = PI / 2
 	light(Vector3(1.5, 1.6, -secret_depth), JADE, 3, 1.5)
 	for x in [4, 8]:
