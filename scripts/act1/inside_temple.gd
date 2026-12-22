@@ -20,7 +20,9 @@ const CHIME := preload("res://assets/music/sounds/coin.wav")
 const GOLD := Color("ffac51")
 const JADE := Color("46efd5")
 const ARROWS := ["↑", "→", "↓", "←"]
-const TARGETS := [[1, 2, 3], [3, 2, 1, 3], [2, 1, 3, 3, 1]]
+# Lösung Halle 3 (jeder Hebel nimmt den rechten Nachbarn mit): 2, 1, 3, 0, 1 Mal ziehen.
+# Hebel 3 steht am Anfang schon richtig und wird beim Lösen erst verstellt.
+const TARGETS := [[1, 2, 3], [3, 2, 1, 3], [2, 3, 0, 3, 1]]
 const LANES := [
 	[0, 0, 1, 1, 0, 0],
 	[0, -1, -1, 0, 1, 1, 0, 0],
@@ -45,6 +47,8 @@ class Hall:
 	var signs: Array[Label3D] = []
 	var roof: Node3D
 	var gate: StaticBody3D
+	var barrier: StaticBody3D
+	var solved_at := -1.0
 	var solved := false
 	var moving := false
 
@@ -61,6 +65,8 @@ var secret: StaticBody3D
 var treasure: Node3D
 var prompt: Label3D
 var stone_finishes := {}
+var barrier_hint_at := -10.0
+var clock := 0.0
 
 
 func _enter_tree() -> void:
@@ -118,13 +124,6 @@ func _frame_hall(weight: float) -> void:
 	var angle := rad_to_deg(near_angle - far_angle)
 	var center: float = (room.levers.front().position.x + room.levers.back().position.x) * 0.5
 	var x := clampf(center, pos.x - 7.0, pos.x + 7.0)
-	if room.solved:
-		# Beim Überqueren bleiben der nächste Knick und die Figur zusammen im Bild.
-		height = 12.0
-		eye_depth = depth - 4.5
-		pitch = deg_to_rad(63)
-		angle = 56.0
-		x = pos.x
 	overhead.position = overhead.position.lerp(Vector3(x, height, -eye_depth), weight)
 	overhead.rotation.x = lerpf(overhead.rotation.x, -pitch, weight)
 	overhead.fov = lerpf(overhead.fov, angle, weight)
@@ -317,6 +316,8 @@ func _hall(start: float, index: int) -> Hall:
 			_model(GUARD, Vector3(x, 0, -d), -side * PI/2)
 			_solid(Vector3(x, 4, -d), Vector3(1.5, 8, 1.5))
 			light(Vector3(x - side * 2, 3, -d), JADE, 9, 2.5)
+	# Bis die Brücke eingerastet ist, hält eine unsichtbare Wand an der Abgrundkante.
+	hall.barrier = _solid(Vector3(0, 4, -hall.pit - 0.2), Vector3(2 * half_width, 8, 0.4))
 	hall.gate = _solid(Vector3(0, 3, -hall.end), Vector3(4, 6, 0.7))
 	_model(GATE, Vector3.DOWN * 3, 0, hall.gate)
 	for i in count:
@@ -432,11 +433,10 @@ func _enable_bridge(hall: Hall) -> void:
 		body.add_child(collision)
 
 
+# Ab der zweiten Halle nimmt jeder Hebel seinen rechten Nachbarn mit; der letzte bewegt nur sich.
 func _linked(hall: Hall, i: int) -> int:
-	match hall.levers.size():
-		4: return i + 1 if i < 3 else -1
-		5: return (i + 2) % 5
-	return -1
+	var count := hall.levers.size()
+	return i + 1 if count > 3 and i < count - 1 else -1
 
 
 func _sign(hall: Hall, i: int) -> void:
@@ -471,15 +471,22 @@ func _pull_lever(hall: Hall, index: int) -> void:
 	if hall.turns != hall.target:
 		return
 	hall.solved = true
+	hall.solved_at = _now()
+	hall.barrier.queue_free()
 	for sign_label in hall.signs:
 		sign_label.hide()
 	# Erst die vollständig eingerastete Brücke trägt. Das Tor sperrt auch weite Sprünge.
 	_enable_bridge(hall)
 	create_tween().tween_property(hall.gate, "position:y", 9.0, 1.3)
 	sound(hall.levers[index].position, CHIME)
-	GameState.flash_message("Die Brücke trägt. Folge den Jadepunkten.", 3)
+	GameState.flash_event("Die Brücke trägt. Folge den Jadepunkten.", 3)
 	if halls.all(func(room: Hall) -> bool: return room.solved):
 		GameState.set_flag("inside_temple_open")
+
+
+# Spielzeit statt Wanduhr, damit Pausen und Tests mit fester Bildrate gleich ablaufen.
+func _now() -> float:
+	return clock
 
 
 func _near_lever(hall: Hall) -> int:
@@ -518,7 +525,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	clock += delta
 	if not player.is_physics_processing():
 		return
 	var depth := -player.position.z
@@ -546,14 +554,19 @@ func _physics_process(_delta: float) -> void:
 		if depth < hall.start or depth > hall.end:
 			continue
 		var margin := 2.0 if active_hall == hall else 3.0
-		if depth >= hall.start + margin and depth <= hall.end - margin:
+		# Nach dem Lösen zeigt die Vogelperspektive noch kurz die Brücke, dann führt die normale Kamera hinüber.
+		var overview := not hall.solved or _now() - hall.solved_at < 1.6
+		if overview and depth >= hall.start + margin and depth <= hall.end - margin:
 			current = hall
+		if not hall.solved and depth > hall.pit - 1.2 and _now() - barrier_hint_at > 4.0:
+			barrier_hint_at = _now()
+			GameState.flash_event("Die Brücke ist noch nicht ausgerichtet. Stelle zuerst alle Hebel aufs Ziel.", 3)
 		var spawn := Vector3(0, 0.15, -hall.start - 2)
 		if safe_spot != spawn:
 			safe_spot = spawn
 			var hint: String = ["Links steht die Hebelstellung, rechts das Ziel.",
 				"+ zeigt, welcher Hebel mitgeht.",
-				"Jeder Hebel bewegt den übernächsten mit."][index]
+				"Jeder Hebel nimmt den rechten mit. Fang links an."][index]
 			GameState.flash_message("%s  ·  %s" % [TITLES[index], hint], 4)
 		var i := _near_lever(hall)
 		for j in hall.signs.size():
