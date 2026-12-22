@@ -774,6 +774,7 @@ func _portal(parent: Node, pos: Vector3, next_scene: String, scene_path := "res:
 	gate.set("next_scene", next_scene)
 	if next_scene == "res://scenes/act2_end.tscn":
 		gate.set("rock_half_width", 7.4)
+		gate.set("open_view", true)
 	parent.add_child(gate)
 
 
@@ -1507,13 +1508,14 @@ func _aussicht(root: Node) -> void:
 	vista.set("cutscene", NodePath("../AussichtCutscene"))
 	vista.set("once_flag", "l6_vista_seen")
 	vista.set("note_id", "lost_city_glimpse")
-	# Schwenk von den Gefährten auf die Stadtsilhouette (StadtFerne), Issue 12
+	# Schwenk von den Gefährten an die Kante und hinunter auf die Stadt (StadtFerne), Issue 12
 	_cutscene(root, "AussichtCutscene", 9.0, [
 		[0.0, Vector3(0.6, VISTA_Y + 2.4, -155.5), Vector3(0, VISTA_Y + 1.3, -166)],
 		[2.2, Vector3(0.4, VISTA_Y + 2.5, -157), Vector3(-1, VISTA_Y + 1.3, -170)],
-		[6.5, Vector3(-5.5, VISTA_Y + 2.7, -167), Vector3(-15, VISTA_Y, -251)],
-		[9.0, Vector3(-6, VISTA_Y + 2.7, -168.5), Vector3(-15, VISTA_Y, -251)]],
-		[[".", 3.6, "say", ["", "Im Tal stehen die Tore. Das ist die verlorene Stadt."]],
+		# links am Portal vorbei (Rahmen bis x -2,2), nicht durch den Torrahmen
+		[6.5, Vector3(-7, VISTA_Y + 3.8, -176), Vector3(0, VISTA_Y - 55.0, -330)],
+		[9.0, Vector3(-6, VISTA_Y + 3.8, -177.5), Vector3(0, VISTA_Y - 60.0, -350)]],
+		[[".", 3.6, "say", ["", "Tief unten im Tal liegt sie. Das ist die verlorene Stadt."]],
 		[".", 8.8, "clear_text", []]])
 	_city_silhouette(root)
 	_portal(root, Vector3(0, VISTA_Y, -170), "res://scenes/act2_end.tscn", "res://scenes/ruins/magic_portal.tscn", Vector3(1.15, 1.15, 1.15))
@@ -1524,8 +1526,9 @@ func _city_silhouette(parent: Node) -> void:
 	# frei), Säulen daneben, ein gedämpft grünes Tal darunter. Nur Kulisse, keine Kollision.
 	var holder := Node3D.new()
 	holder.name = "StadtFerne"
-	# Wie früher 7,2 m unter der Aussicht und 81 m hinter ihrem Anfang
-	holder.position = Vector3(0, VISTA_Y - 7.2, VISTA_Z0 - 97.0)
+	holder.set_script(load("res://scripts/city_vista.gd"))   # Tal grün, Ruinen ohne Passnebel, Bäume
+	# Tief unten im Tal: 70 m unter der Aussicht, die Tore 122 m hinter ihrer Kante
+	holder.position = Vector3(0, VISTA_Y - 70.0, VISTA_Z1 - 122.0)
 	parent.add_child(holder)
 	for entry in [
 			["Tor", "res://assets/ruins/gate_realistic.glb", 18.0, Vector3(-15, 8.57, 0), -8.0],
@@ -1542,10 +1545,10 @@ func _city_silhouette(parent: Node) -> void:
 	var valley := MeshInstance3D.new()
 	valley.name = "Tal"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(320, 130)
+	plane.size = Vector2(2000, 1600)
 	plane.material = _mat(Color(0.36, 0.45, 0.33), 1.0)
 	valley.mesh = plane
-	valley.position = Vector3(0, -0.3, -10)   # erst hinter der Aussicht, nicht unter dem Pass
+	valley.position = Vector3(0, -0.3, -150)   # beginnt hinter der Aussicht, reicht bis zum Horizont
 	holder.add_child(valley)
 
 
