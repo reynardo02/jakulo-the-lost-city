@@ -774,6 +774,7 @@ func _portal(parent: Node, pos: Vector3, next_scene: String, scene_path := "res:
 	gate.set("next_scene", next_scene)
 	if next_scene == "res://scenes/act2_end.tscn":
 		gate.set("rock_half_width", 7.4)
+		gate.set("open_view", true)
 	parent.add_child(gate)
 
 

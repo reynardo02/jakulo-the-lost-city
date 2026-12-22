@@ -11,6 +11,9 @@ extends Node3D
 ## Abstand von der Mitte zum Wegrand in lokalen Portaleinheiten.
 @export_range(3.2, 20.0) var rock_half_width := 5.6
 const ROCK_WING := preload("res://assets/ruins/portal_wing.glb")
+## Freie Sicht: ohne Felsbogen und Felsflügel, nur der Torrahmen steht.
+## Die Flanken bleiben als unsichtbare Kollision, damit niemand ums Portal läuft.
+@export var open_view := false
 @export var locked_hint: String = "Das Portal ist verschlossen.\nVielleicht verrät das alte Buch mehr."
 
 @onready var _portal_area: Area3D = $PortalArea
@@ -44,7 +47,10 @@ func _gray_stone(part: Node3D) -> void:
 
 
 func _close_sides() -> void:
-	_gray_stone($Felsbogen if has_node("Felsbogen") else $Collision)
+	if open_view and has_node("Felsbogen"):
+		$Felsbogen.queue_free()
+	else:
+		_gray_stone($Felsbogen if has_node("Felsbogen") else $Collision)
 	# Die Pfeiler reichen bis x = ±1,9. Die Flanken überlappen sie leicht.
 	var width := rock_half_width - 1.8
 	var box := BoxShape3D.new()
@@ -57,6 +63,8 @@ func _close_sides() -> void:
 		shape.shape = box
 		shape.position = Vector3(side * (1.8 + width * 0.5), 2.0, 0)
 		$Collision.add_child(shape)
+		if open_view:
+			continue
 		for i in count:
 			var wing := ROCK_WING.instantiate() as Node3D
 			var span := extra / count
