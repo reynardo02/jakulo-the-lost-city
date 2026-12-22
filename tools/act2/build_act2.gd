@@ -1525,6 +1525,7 @@ func _city_silhouette(parent: Node) -> void:
 	# frei), Säulen daneben, ein gedämpft grünes Tal darunter. Nur Kulisse, keine Kollision.
 	var holder := Node3D.new()
 	holder.name = "StadtFerne"
+	holder.set_script(load("res://scripts/city_vista.gd"))   # Tal grün, Ruinen ohne Passnebel, Bäume
 	# Wie früher 7,2 m unter der Aussicht und 81 m hinter ihrem Anfang
 	holder.position = Vector3(0, VISTA_Y - 7.2, VISTA_Z0 - 97.0)
 	parent.add_child(holder)
@@ -1543,10 +1544,10 @@ func _city_silhouette(parent: Node) -> void:
 	var valley := MeshInstance3D.new()
 	valley.name = "Tal"
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(320, 130)
+	plane.size = Vector2(700, 420)
 	plane.material = _mat(Color(0.36, 0.45, 0.33), 1.0)
 	valley.mesh = plane
-	valley.position = Vector3(0, -0.3, -10)   # erst hinter der Aussicht, nicht unter dem Pass
+	valley.position = Vector3(0, -0.3, -150)   # beginnt hinter der Aussicht, reicht bis zum Horizont
 	holder.add_child(valley)
 
 

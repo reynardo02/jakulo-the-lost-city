@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" uid="uid://bp6srgmx8oeaw" path="res://assets/prolog/captain.glb" id="24_o5p8o"]
 [ext_resource type="Script" uid="uid://bgly2ai7152ko" path="res://scripts/cutscene.gd" id="25_cutsc"]
 [ext_resource type="Script" uid="uid://8u4mo6ogvkd4" path="res://scripts/cutscene_trigger.gd" id="25_vhs4m"]
+[ext_resource type="Script" path="res://scripts/city_vista.gd" id="city_vista"]
 [ext_resource type="PackedScene" uid="uid://c3wvchm5cnor8" path="res://assets/ruins/gate_realistic.glb" id="26_d1h3c"]
 [ext_resource type="PackedScene" uid="uid://b0ua2evcshb8" path="res://assets/ruins/pillar.glb" id="27_85e71"]
 [ext_resource type="PackedScene" uid="uid://cj4u2bmgf7rta" path="res://assets/ruins/ruin_pillar_broken.glb" id="28_8ymrs"]
@@ -1186,7 +1187,7 @@ albedo_color = Color(0.36, 0.45, 0.33, 1)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_nmjb0"]
 material = SubResource("StandardMaterial3D_icrnl")
-size = Vector2(320, 130)
+size = Vector2(700, 420)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_e8bn6"]
 size = Vector3(60, 2, 210)
@@ -2259,6 +2260,7 @@ libraries/ = SubResource("AnimationLibrary_l6blick")
 
 [node name="StadtFerne" type="Node3D" parent="." unique_id=1132401716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.8, -251.2)
+script = ExtResource("city_vista")
 
 [node name="Tor" parent="StadtFerne" unique_id=1395416646 instance=ExtResource("26_d1h3c")]
 transform = Transform3D(17.824825, 0, -2.505116, 0, 18, 0, 2.505116, 0, 17.824825, -15, 8.57, 0)
@@ -2276,7 +2278,7 @@ transform = Transform3D(2.5431838, 0, 0.5405704, 0, 2.6, 0, -0.5405704, 0, 2.543
 transform = Transform3D(9.396926, 0, -3.4202013, 0, 10, 0, 3.4202013, 0, 9.396926, 22, 4.76, 4)
 
 [node name="Tal" type="MeshInstance3D" parent="StadtFerne" unique_id=1029778592]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -150)
 mesh = SubResource("PlaneMesh_nmjb0")
 
 [node name="MagicPortal" parent="." unique_id=1525297625 instance=ExtResource("29_sm3xw")]
