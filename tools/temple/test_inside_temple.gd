@@ -90,7 +90,7 @@ func _run() -> void:
 	await frames(10)
 	check(not player.allow_long_jump and not portal.is_active(), "Weitsprung und Portal gesperrt")
 	await walk(14)
-	var solutions := [[1, 2, 3], [3, 3, 2, 1], [1, 2, 2, 1, 3]]
+	var solutions := [[1, 2, 3], [3, 3, 2, 1], [1, 2, 0, 1, 1]]
 	for index in 3:
 		var hall = scene.halls[index]
 		player.position = Vector3(0, 0.1, -hall.end + 2)
@@ -101,6 +101,15 @@ func _run() -> void:
 		player.position = Vector3(0, 0.1, -hall.pit - 2)
 		await frames(68)
 		check(abs(player.position.z + hall.start + 2) < 0.5, "Sturz setzt an Halleneingang zurück")
+		scene.barrier_hint_at = -10.0
+		player.position = Vector3(0, 0.1, -hall.pit + 2.2)
+		Input.action_press("move_forward")
+		await frames(70)
+		Input.action_release("move_forward")
+		check(-player.position.z < hall.pit and player.position.y > -0.3, "Ungelöst: Wand an der Abgrundkante hält %s" % player.position)
+		check(state._message_label.text.begins_with("Die Brücke ist noch nicht"), "Hinweis an der gesperrten Brücke")
+		player.position = Vector3(0, 0.1, -hall.start - 2)
+		await frames(10)
 		for i in hall.levers.size():
 			var reached := await walk_to(hall.levers[i].position + Vector3(0, -0.8, 1.15))
 			await frames(4)
@@ -126,7 +135,10 @@ func _run() -> void:
 					var expected: Vector3 = scene.TILTS[hall.turns[k]] * scene.TILT
 					if not hall.levers[k].rotation.is_equal_approx(expected):
 						check(false, "Hebel %d rastet nicht richtig ein" % k)
-		await frames(90)
+		await frames(20)
+		check(not hall.solved or root.get_camera_3d() == scene.overhead, "Vogelperspektive zeigt kurz die fertige Brücke")
+		await frames(100)
+		check(hall.solved and root.get_camera_3d() == scene.chase and not player.fixed_camera, "Nach dem Lösen normale Kamera")
 		check(hall.solved and hall.gate.position.y > 8, "Sonnentor %d offen %s" % [index + 1, hall.turns])
 		check(portal.is_active() == (index == 2), "Portalstatus nach Halle %d" % (index + 1))
 		player.position = Vector3(0, 0.1, -hall.start - 2)
@@ -145,6 +157,9 @@ func _run() -> void:
 		for piece in hall.pieces:
 			if not await walk_to(piece.model.position):
 				check(false, "Weg unterbrochen bei %s, Ziel %s" % [player.position, piece.model.position])
+				break
+			if root.get_camera_3d() != scene.chase:
+				check(false, "Vogelperspektive auf der Brücke")
 				break
 		await walk(hall.end + 1)
 		check(root.get_camera_3d() == scene.chase and not player.fixed_camera, "Normale Kamera im Gang")
