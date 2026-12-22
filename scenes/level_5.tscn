@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/coin.gd" id="12_uucwl"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="13_hf2rb"]
 [ext_resource type="Script" path="res://scripts/cutscene.gd" id="14_k58mw"]
+[ext_resource type="Script" path="res://scripts/captain_ambush.gd" id="captain_ambush"]
 [ext_resource type="Script" path="res://scripts/blast_wall.gd" id="15_q14mj"]
 [ext_resource type="Material" path="res://assets/cave/blast_rubble.tres" id="16_k17je"]
 [ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l5_sprengpfropfen.res" id="17_y24n2"]
@@ -150,7 +151,7 @@ size = Vector3(3.5, 3, 0.6)
 size = Vector3(12, 2.5, 3)
 
 [sub_resource type="Animation" id="Animation_b64ws"]
-length = 22.0
+length = 34.0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -158,10 +159,10 @@ tracks/0/path = NodePath("Camera:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 4.4, 4.5, 12.8, 12.9, 17.2, 17.3, 22),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 4.4, 4.5, 12.8, 12.9, 17.2, 17.3, 25.2, 25.3, 30.4, 30.5, 34.0),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-2.6, 1.8, -17.6), Vector3(-4.6, 1.5, -19), Vector3(-8.200001, 1.2, -21.1), Vector3(-8.6, 1.15, -21.4), Vector3(-7.6000004, 2.05, -24.2), Vector3(-5.1000004, 2.15, -25.4), Vector3(-8.200001, 1.25, -24), Vector3(-8.5, 1.2, -23.800001)]
+"values": [Vector3(-2.6, 1.8, -17.6), Vector3(-4.6, 1.5, -19), Vector3(-8.200001, 1.2, -21.1), Vector3(-8.6, 1.15, -21.4), Vector3(-7.6000004, 2.05, -24.2), Vector3(-5.1000004, 2.15, -25.4), Vector3(-8.200001, 1.25, -24), Vector3(-8.6, 1.2, -23.7), Vector3(3.0, 1.45, -19.6), Vector3(2.7, 1.45, -19.0), Vector3(-7.6, 1.6, -23.9), Vector3(-8.3, 1.3, -23.6)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -170,10 +171,10 @@ tracks/1/path = NodePath("Camera:quaternion")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 4.4, 4.5, 12.8, 12.9, 17.2, 17.3, 22),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 4.4, 4.5, 12.8, 12.9, 17.2, 17.3, 25.2, 25.3, 30.4, 30.5, 34.0),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Quaternion(-0.04844944, 0.48402417, 0.026852986, 0.8732996), Quaternion(-0.040288568, 0.49217048, 0.022810996, 0.8692668), Quaternion(-0.058453772, 0.5186742, 0.035575476, 0.85222924), Quaternion(-0.057587158, 0.53133917, 0.036235787, 0.8444225), Quaternion(-0.030416403, -0.443212, -0.015049456, 0.89577425), Quaternion(-0.04966838, -0.40574342, -0.022088226, 0.9123692), Quaternion(-0.040904675, 0.84446883, 0.065168865, 0.5300493), Quaternion(-0.040128037, 0.83999765, 0.0627165, 0.53745747)]
+"values": [Quaternion(-0.04844944, 0.48402417, 0.026852986, 0.8732996), Quaternion(-0.040288568, 0.49217048, 0.022810996, 0.8692668), Quaternion(-0.058453772, 0.5186742, 0.035575476, 0.85222924), Quaternion(-0.057587158, 0.53133917, 0.036235787, 0.8444225), Quaternion(-0.030416403, -0.443212, -0.015049456, 0.89577425), Quaternion(-0.04966838, -0.40574342, -0.022088226, 0.9123692), Quaternion(-0.040904675, 0.84446883, 0.065168865, 0.5300493), Quaternion(-0.040128037, 0.83999765, 0.0627165, 0.53745747), Quaternion(-0.005823, 0.976493, 0.026594, 0.213824), Quaternion(-0.006561, 0.976865, 0.030288, 0.211598), Quaternion(-0.083924, 0.832625, 0.131494, 0.531414), Quaternion(-0.083924, 0.832625, 0.131494, 0.531414)]
 }
 tracks/2/type = "method"
 tracks/2/imported = false
@@ -182,26 +183,60 @@ tracks/2/path = NodePath(".")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0.5, 4.6, 8.6, 13, 17.4, 21.7),
+"times": PackedFloat32Array(0.5, 4.6, 13.0, 17.4, 21.4, 24.3),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "values": [{
 "args": ["Kapitän", "Wer ist da? … Ach, du bist es. Dem Himmel sei Dank!"],
 "method": &"say"
 }, {
-"args": ["Kapitän", "Ich habe mich in diesen Gängen verirrt. Überall Fels, kein Ausgang."],
+"args": ["Kapitän", "Komm her, schnell. Ich bin schwer verletzt … hier komme ich nicht mehr heraus."],
 "method": &"say"
 }, {
-"args": ["Kapitän", "Dann hat mich ein Skorpion erwischt. Mein Bein … ich komme nicht mehr weiter."],
+"args": ["Kapitän", "Nimm mein Dynamit. Siehst du das rote Kreuz dort? Dahinter ist Luft, spreng dir einen Weg frei!"],
 "method": &"say"
 }, {
-"args": ["Kapitän", "Nimm das Dynamit, das ich gefunden habe. Siehst du das rote Kreuz dort?"],
+"args": ["Kapitän", "Und hör mir gut zu. Der Schiffbruch war kein Unglück. Jemand hat uns absichtlich auf die Riffe gesteuert."],
 "method": &"say"
 }, {
-"args": ["Kapitän", "Dahinter ist Luft. Spreng dir einen Ausweg frei! Und hüte dich vor den Skorpionen."],
+"args": ["Kapitän", "Ich weiß jetzt, wer es war. Nimm dich in Acht vor …"],
 "method": &"say"
 }, {
 "args": [],
 "method": &"clear_text"
+}]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("..")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(8.6),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"captain_map_line"
+}]
+}
+tracks/4/type = "method"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("../Hinterhalt")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(23.0, 23.95, 27.6),
+"transitions": PackedFloat32Array(1, 1, 1),
+"values": [{
+"args": [],
+"method": &"show_shadow"
+}, {
+"args": [],
+"method": &"shoot"
+}, {
+"args": [],
+"method": &"shadow_leave"
 }]
 }
 
@@ -615,6 +650,7 @@ size = Vector3(60, 2, 130)
 script = ExtResource("1_sbc0t")
 cutscene = NodePath("KapitaenSzene")
 trigger = NodePath("KapitaenTreffen")
+ambush = NodePath("Hinterhalt")
 
 [node name="Welt" type="WorldEnvironment" parent="." unique_id=727495723]
 environment = SubResource("Environment_dh6km")
@@ -790,6 +826,10 @@ collision_mask = 2
 
 [node name="@CollisionShape3D@117" type="CollisionShape3D" parent="KapitaenTreffen" unique_id=1105829285]
 shape = SubResource("BoxShape3D_3fvbl")
+
+[node name="Hinterhalt" type="Node3D" parent="." unique_id=1390935901]
+script = ExtResource("captain_ambush")
+captain = NodePath("../Kapitaen")
 
 [node name="KapitaenSzene" type="Node3D" parent="." unique_id=1390935862]
 script = ExtResource("14_k58mw")

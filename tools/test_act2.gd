@@ -51,6 +51,10 @@ func _test_scorpion_count() -> void:
 			var model := node.get_node("Model") as Node3D
 			check(model.scale.x > 2.0, "Level 4: %s ist groß" % node.name)
 	check(count >= 1 and count <= 3, "Level 4: höchstens 3 große Skorpione (%d)" % count)
+	# Spuren des Kapitäns: Lager mit Logbuchseite (Notiz) in der Quellhalle
+	var camp := level.get_node_or_null("KapitaensLager")
+	check(camp != null and camp.get("note_id") == "captain_log", "Level 4: Lager des Kapitäns mit Logbuchseite")
+	check(root.get_node("GameState").NOTES.has("captain_log"), "Notiz captain_log existiert")
 	level.free()
 
 func _test_glb_magic() -> void:
@@ -231,6 +235,16 @@ func _test_level5_maze() -> void:
 	level.give_dynamite()
 	check(state.has_item("dynamite") and state.has_flag("l5_captain_met"), "Dynamit: der Kapitän gibt es")
 	check(state.has_note("rival") and state.has_note("dynamite"), "Dynamit: Notizen freigeschaltet")
+	check(state.has_item("mine_map") and state.has_note("mine_map"), "Kapitän gibt die Grubenkarte")
+	# Hinterhalt: Pfeil steckt, Schatten weg, Kapitän nennt keinen Namen vor dem Schuss
+	var ambush := level.get_node("Hinterhalt")
+	check(ambush.get("_dead") == true, "Hinterhalt: Kapitän ist nach der Szene tot")
+	check(ambush.get("_arrow") != null and is_instance_valid(ambush.get("_arrow")), "Hinterhalt: Pfeil steckt")
+	var shadow = ambush.get("_shadow")
+	check(shadow == null or not shadow.visible, "Hinterhalt: Schatten ist verschwunden")
+	var scene_text := FileAccess.get_file_as_string("res://scenes/level_5.tscn")
+	check(not scene_text.contains("James"), "Kapitänsszene: James wird nicht beim Namen genannt")
+	check(ambush.get("_dead") == true and level.get_node("KapitaenSzene/AnimationPlayer").get_animation("cutscene").length > 30.0, "Kapitänsszene: mit Pfeil und Schatten")
 	var hud_dyn = state.get("_dynamite_box")
 	check(hud_dyn.visible and hud_dyn.offset_top > hud_sling.offset_top, "HUD zeigt Dynamit unter der Schlinge")
 	# Schlinge gegen Skorpion B: Treffer erledigt ihn

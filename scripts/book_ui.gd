@@ -19,6 +19,7 @@ const ITEM_NAMES := {
 	"sling": "Schlinge",
 	"jewel": "Juwel",
 	"dynamite": "Dynamit",
+	"mine_map": "Grubenkarte",
 	"ice_axe": "Eispickel",
 	"super_jump": "Supersprung",
 }
