@@ -18,6 +18,8 @@ class_name Decisions
 ## - Level 4: freundliche Begrüßung bei der Fackel.
 ## Ohne Befreiung sind die Zeilen kühler und die Hilfe fehlt, dafür gab es die Münzen der Truhe.
 ##
+## `james_followed()` / `james_refused()`: Wahl in der Schaltkammer (siehe Konstanten unten).
+##
 ## `trust()` zählt, wie oft der Spieler geholfen hat (Level 2, Kapitän in Level 5). Er ist für
 ## die Enden in Akt 3 gedacht.
 
@@ -26,6 +28,13 @@ const VILLAGER_LEFT := "villager_left"
 const L2_KEY_USED := "l2_key_used"
 const RIVAL_RESCUED := "rival_rescued"
 const RIVAL_ABANDONED := "rival_abandoned"
+## Schaltkammer (Akt 2): Folgt der Spieler James oder geht er allein? Beide Wege enden im
+## Käfig. Folgen: James führt an den Fallen vorbei und nimmt auch die Hälfte der Münzen
+## ("james_coin_bag", gedacht für die Höhlenfabrik). Nicht folgen: scharfe Fallen, Kampf,
+## den man nicht gewinnen kann; jeder Treffer an James setzt "james_wounded" (Akt 3: Verband).
+const JAMES_FOLLOWED := "james_followed"
+const JAMES_REFUSED := "james_refused"
+const JAMES_WOUNDED := "james_wounded"
 
 ## Name des Gefangenen aus Level 2 (Paul 22.12.: eigener Name, graue Haare, blaues Tuch,
 ## Modell assets/village/villager_amaru.glb). Die anderen Dorfbewohner nutzen villager_a/b/c.
@@ -59,6 +68,22 @@ static func choose_villager(freed: bool) -> bool:
 	_state().use_item(KEY_ITEM)
 	_state().set_flag(VILLAGER_FREED if freed else VILLAGER_LEFT)
 	_state().set_flag(L2_KEY_USED)
+	return true
+
+
+static func james_followed() -> bool:
+	return _state().has_flag(JAMES_FOLLOWED)
+
+
+static func james_refused() -> bool:
+	return _state().has_flag(JAMES_REFUSED)
+
+
+## Merkt sich die Wahl in der Schaltkammer. Ein zweites Mal ändert nichts mehr.
+static func choose_james(follow: bool) -> bool:
+	if james_followed() or james_refused():
+		return false
+	_state().set_flag(JAMES_FOLLOWED if follow else JAMES_REFUSED)
 	return true
 
 

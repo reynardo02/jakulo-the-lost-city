@@ -94,6 +94,12 @@ const LEVELS: Array[Dictionary] = [
 		"description": "Ein verletzter Kapitän, eine Kiste Dynamit und ein Labyrinth aus verschütteten Gängen.",
 	},
 	{
+		"id": "switch_chamber",
+		"name": "Die Schaltkammer",
+		"scene": "res://scenes/switch_chamber.tscn",
+		"description": "Hinter der Mine wartet ein alter Freund. Er erinnert sich an nichts, kennt aber angeblich einen Weg. Folgst du ihm?",
+	},
+	{
 		"id": "level_6",
 		"name": "Der Bergpass",
 		"scene": "res://scenes/level_6.tscn",
@@ -292,6 +298,18 @@ const NOTES := {
 		"title": "Das Auge des Steinjaguars",
 		"text": "Alle Juwelen des Dschungels zusammen ergeben ein Auge, so groß wie meine Faust. Es glüht, sobald ich an den Steinjaguar denke. Vielleicht findet es die Stelle, an der das Gold durch seinen Panzer scheint.",
 	},
+	"captain_log_2": {
+		"title": "Logbuch, zweite Hälfte",
+		"text": "Die andere Hälfte der Seite, mit einem Pfeil an die Wand geheftet: „… Kurs war richtig, als ich mich schlafen legte. Am Morgen stand J. am Steuer, und die Nadel zeigte zwei Strich zu weit nach Westen. Er sagte, der Sturm habe sie verdreht. Ich glaube ihm nicht mehr.“",
+	},
+	"james_confession": {
+		"title": "James",
+		"text": "James hat es mir ins Gesicht gesagt: Er hat das Schiff auf die Klippen gesteuert, und er hat den Kapitän erschossen. Aus Neid. Immer war ich der, den alle gefeiert haben, sagt er. Er hat mich im Käfig verrotten lassen wollen. Er ist mit meinem Werkzeug im Kopf weiter, Richtung Lost City.",
+	},
+	"james_trail": {
+		"title": "Rote Federn",
+		"text": "Hinter der Schaltkammer liegen Fußspuren im Staub und eine rote Feder, wie an seinen Pfeilen. James ist vorausgegangen, bergauf. Ich hole ihn ein.",
+	},
 	"lost_city_glimpse": {
 		"title": "Die Stadt",
 		"text": "Im Tal, hinter dem Nebel, stehen die Tore. Der Pass ist der letzte Weg von Akt 2. Hinunter führt noch kein Steg.",
@@ -320,6 +338,9 @@ var _skip_debug_bottle := false
 ## Besitz und Schalter bleiben über Tod und Levelwechsel.
 var has_torch := false
 var torch_on := false
+## Ausrüstung, die James in der Schaltkammer in die Truhe sperrt (take_gear/return_gear).
+## Leer, solange nichts weggesperrt ist. Steht mit im Spielstand.
+var stashed_gear: Dictionary = {}
 var coins: int = 0
 var score: int = 0
 var items: Dictionary = {}           # Item-ID -> Anzahl
@@ -614,6 +635,7 @@ func reset() -> void:
 	coins = 0
 	score = 0
 	items.clear()
+	stashed_gear = {}
 	notes.clear()
 	unread_notes.clear()
 	unlocked_levels = ["level_1"]
@@ -719,11 +741,67 @@ func use_item(id: String, amount: int = 1) -> bool:
 	return true
 
 
+## Nimmt dem Spieler die Ausrüstung weg (Schaltkammer: James sperrt sie in eine Truhe).
+## Fähigkeiten aus dem Laden (Wirbel, Supersprung) bleiben, sie sind keine Gegenstände.
+## Mit coin_share > 0 nimmt James auch diesen Anteil der Münzen; die liegen als Item
+## "james_coin_bag" (Anzahl = Münzen) im Gepäck von James und kommen nicht in die Truhe.
+func take_gear(coin_share := 0.0) -> void:
+	if not stashed_gear.is_empty():
+		return
+	var kept := {}
+	var taken := {}
+	for id: String in items:
+		if id in [SPIN_ITEM, SUPER_JUMP_ITEM, "james_coin_bag"]:
+			kept[id] = items[id]
+		else:
+			taken[id] = items[id]
+	stashed_gear = {
+		"items": taken,
+		"has_bottle": has_bottle,
+		"bottle_charges": bottle_charges,
+		"has_torch": has_torch,
+		"torch_on": torch_on,
+	}
+	items = kept
+	var bag := int(floor(coins * coin_share))
+	if bag > 0:
+		coins -= bag
+		_level_start_coins = mini(_level_start_coins, coins)
+		items["james_coin_bag"] = int(items.get("james_coin_bag", 0)) + bag
+		coins_changed.emit(coins)
+	has_bottle = false
+	bottle_charges = 0
+	has_torch = false
+	torch_on = false
+	items_changed.emit(items)
+	bottle_changed.emit(false)
+	_emit_torch()
+	_update_hud()
+
+
+## Gibt die weggesperrte Ausrüstung zurück. false, wenn nichts weggesperrt war.
+func return_gear() -> bool:
+	if stashed_gear.is_empty():
+		return false
+	for id: String in stashed_gear.get("items", {}):
+		items[id] = int(items.get(id, 0)) + int(stashed_gear.items[id])
+	has_bottle = has_bottle or bool(stashed_gear.get("has_bottle", false))
+	bottle_charges = maxi(bottle_charges, int(stashed_gear.get("bottle_charges", 0)))
+	has_torch = has_torch or bool(stashed_gear.get("has_torch", false))
+	torch_on = has_torch and bool(stashed_gear.get("torch_on", false))
+	stashed_gear = {}
+	items_changed.emit(items)
+	bottle_changed.emit(bottle_full)
+	_emit_torch()
+	_update_hud()
+	return true
+
+
 # ---------- Notizen ----------
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye"]
+	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "james_confession", "james_trail"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
@@ -873,6 +951,7 @@ func restore_level_start() -> bool:
 	has_torch = start.has_torch
 	torch_on = start.torch_on
 	items = (start.items as Dictionary).duplicate(true)
+	stashed_gear = {}
 	flags = (start.flags as Dictionary).duplicate(true)
 	clear_checkpoint()
 	_detections.clear()
@@ -964,6 +1043,7 @@ func save_game() -> bool:
 		"coins": _level_start_coins,
 		"score": _level_start_score,
 		"items": items,
+		"stashed_gear": stashed_gear,
 		"notes": notes,
 		"unread_notes": unread_notes,
 		"unlocked_levels": unlocked_levels,
@@ -1040,6 +1120,9 @@ func _apply_save(data: Dictionary) -> void:
 	_level_start_coins = coins
 	_level_start_score = score
 	items = _int_values(data.get("items", {}))
+	stashed_gear = (data.get("stashed_gear", {}) as Dictionary).duplicate(true)
+	if stashed_gear.has("items"):
+		stashed_gear.items = _int_values(stashed_gear.items)
 	for id: Variant in data.get("notes", []):
 		notes.append(str(id))
 	for id: Variant in data.get("unread_notes", []):
