@@ -44,7 +44,7 @@ EXTREM = {'LeftHand', 'RightHand', 'LeftFoot', 'RightFoot', 'LeftToeBase', 'Righ
 
 def acc(j, binc, i):
     a = j['accessors'][i]; bv = j['bufferViews'][a['bufferView']]
-    n = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]
+    n = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}[a['type']]
     dt = {5126: np.float32, 5121: np.uint8, 5123: np.uint16, 5125: np.uint32}[a['componentType']]
     o = bv.get('byteOffset', 0) + a.get('byteOffset', 0)
     arr = np.frombuffer(binc, dt, a['count'] * n, o)
