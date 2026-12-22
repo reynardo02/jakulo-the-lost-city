@@ -238,7 +238,15 @@ const NOTES := {
 	},
 	"rival": {
 		"title": "Der Kapitän",
-		"text": "Er ist vom Schiffbruch allein bis in die Mine gekommen und hat sich in den Gängen verirrt. Ein Skorpion hat ihn ins Bein gestochen, er kann nicht weiter. Er sagt, hinter der markierten Wand gibt es einen Ausweg.",
+		"text": "Ich habe den Kapitän in der Mine gefunden. Er lag an der Wand, schwer verletzt, und gab mir sein Dynamit. Er sagte, der Schiffbruch war kein Unglück: Jemand hat uns absichtlich auf die Riffe geführt. Er wusste, wer. Bevor er den Namen sagen konnte, traf ihn ein Pfeil aus dem Dunkel. Im Gang stand nur ein Schatten, und dann war er fort.",
+	},
+	"captain_log": {
+		"title": "Logbuch des Kapitäns",
+		"text": "Eine nasse Seite, hastig geschrieben: \"Seit dem Schiffbruch allein. Kein Zeichen von der Mannschaft. Die Gänge führen nach unten, dort soll eine alte Mine sein. Seit gestern höre ich Schritte hinter mir, aber wenn ich mich umdrehe, ist da niemand. Ich lasse das Feuer nicht lange brennen.\" Die Asche ist noch warm. Er kann nicht weit sein.",
+	},
+	"mine_map": {
+		"title": "Die Grubenkarte",
+		"text": "Die Karte des Kapitäns von der alten Mine, voller Bleistiftstriche. Ein paar Stellen tief unten hat er eingekreist, dort, wo die Stollen auf etwas viel Älteres treffen.",
 	},
 	"baro": {
 		"title": "Baro",
@@ -723,7 +731,7 @@ func use_item(id: String, amount: int = 1) -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye"]
+	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.

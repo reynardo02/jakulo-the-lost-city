@@ -553,6 +553,12 @@ func _level_4() -> Node3D:
 	_coin(root, Vector3(2, 0.6, -42))
 	_stalactite(root, Vector3(-3, 5.2, -48))
 	_scorpion(root, "SkorpionQuelle", Vector3(-3, 0.2, -50))
+	# Spuren des Kapitäns: verlassenes Lager, Logbuchseite, Stiefelabdrücke zum Ausgang
+	var camp := Node3D.new()
+	camp.name = "KapitaensLager"
+	camp.set_script(load("res://scripts/captain_camp.gd"))
+	camp.position = Vector3(-4.6, 0, -44.6)
+	root.add_child(camp)
 	_hint(root, Vector3(0, 0, -37), "Große Skorpione kriechen auf dich zu. Schieß sie mit der Schlinge ab: %s", "sling")
 	# Dunkelgang
 	_corridor(root, "Dunkelgang", -52, -78, -1.75, 1.75, 0, 3.2, "stone", STONE_DARK)

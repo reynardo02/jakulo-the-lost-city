@@ -35,8 +35,16 @@ func _run() -> void:
 	for t in [2.0, 7.0, 15.0, 19.5]:
 		anim.seek(t, true)
 		await _shot(folder, "kapitaen_%04.1f" % t)
-	anim.seek(21.9, true)
-	await create_timer(0.5).timeout
+	# Ab der Warnung in Echtzeit, damit Pfeil, Zusammensacken und Schatten (Tweens) laufen
+	anim.seek(22.0, true)
+	var shots := [22.5, 24.1, 24.6, 25.6, 27.0, 28.6, 31.5]
+	for t in shots:
+		while anim.current_animation_position < t and cut.is_playing:
+			await process_frame
+		await _shot(folder, "kapitaen_%04.1f" % t)
+	while cut.is_playing:
+		await process_frame
+	await create_timer(0.3).timeout
 	# Sprengwand 1 aus der Höhle, dann eine Explosion davor
 	player.set_physics_process(false)
 	player.global_position = Vector3(0, 0.05, -23.5)
