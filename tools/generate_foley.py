@@ -264,43 +264,58 @@ def jaguar_effects():
     effect('jaguar_roar', .55, roar, 67)
 
 
-# Vowel formants (F1, F2, F3 in Hz) of a shouting male voice.
-VOWELS = {'u': (330, 800, 2300), 'a': (780, 1250, 2550), 'l': (380, 1100, 2600), 'o': (550, 900, 2450)}
+# Sounds of a shouting male voice: formants F1, F2, F3 (Hz), voiced loudness, hiss (fricative).
+PHONES = {
+    'w': ((300, 700, 2200), .45, 0.0),
+    'u': ((320, 800, 2300), 1.0, 0.0),
+    'z': ((350, 1600, 2600), .35, .9),
+    'e': ((500, 1500, 2500), .75, 0.0),   # unstressed "e" (schwa)
+    'b': ((300, 900, 2300), .03, 0.0),    # lips closed, released with a burst
+    'a': ((780, 1250, 2550), 1.0, 0.0),
+    '_': ((500, 1500, 2500), 0.0, 0.0),   # breath pause
+}
+
+# Chant "WUU-ze BAA-ba, WUU-ze BAA-ba!": (sound, seconds, pitch factor)
+CHANT = [('w', .06, 1.0), ('u', .30, 1.15), ('z', .10, 1.0), ('e', .13, .95), ('b', .06, 1.0),
+         ('a', .30, 1.25), ('b', .06, 1.05), ('a', .18, 1.0), ('_', .14, 1.0),
+         ('w', .06, 1.05), ('u', .30, 1.22), ('z', .10, 1.05), ('e', .13, 1.0), ('b', .06, 1.05),
+         ('a', .36, 1.35), ('b', .06, 1.1), ('a', .30, 1.0)]
 
 
 def war_cry_effects():
-    """Tribal archers (tree return): war cry when they spot the player, "Hu - AAAH - a-la-la-la!".
+    """Tribal archers (tree return): war cry when they spot the player, "Wuuze baaba, wuuze baaba!".
 
-    Formant voice: a bright glottal pulse train (pitch contour of a shout, jitter, vibrato) through
-    three parallel vowel resonances that glide between the vowels, plus breath noise.
-    Two voices (pitch, timing), so two archers don't sound alike.
+    Formant voice: a bright glottal pulse train (pitch of a shout, jitter, vibrato) through
+    three parallel resonances that glide from sound to sound, hiss for the "z", a lip burst
+    after each "b". Two voices (pitch), so two archers don't sound alike.
     """
-    def voice(name, base, seed, trill_hz):
-        # (time, vowel, pitch factor, loudness): keyframes, linearly interpolated
-        keys = [(0.00, 'u', .80, .0), (0.05, 'u', .90, .7), (0.16, 'u', 1.0, .6),
-                (0.24, 'a', 1.25, 1.0), (0.80, 'a', 1.45, 1.0), (0.95, 'a', 1.40, .9),
-                (1.55, 'a', 1.30, .8), (1.75, 'o', .95, .0)]
+    keys, bursts, t = [], [], 0.0
+    for name, dur, pitch in CHANT:
+        f, amp, fric = PHONES[name]
+        edge = min(.025, dur / 3)
+        keys.append((t + edge, f, pitch, amp, fric))
+        keys.append((t + dur - edge, f, pitch, amp, fric))
+        t += dur
+        if name == 'b':
+            bursts.append(t)
+    keys.append((t + .08, PHONES['a'][0], .85, 0.0, 0.0))
+    length = t + .1
 
-        def at(t):
-            for (t0, v0, p0, a0), (t1, v1, p1, a1) in zip(keys, keys[1:]):
-                if t <= t1:
-                    k = (t - t0) / (t1 - t0)
-                    f = [x + (y - x) * k for x, y in zip(VOWELS[v0], VOWELS[v1])]
-                    return f, p0 + (p1 - p0) * k, a0 + (a1 - a0) * k
-            return list(VOWELS['o']), .95, 0.0
+    def at(t):
+        if t <= keys[0][0]:
+            return keys[0][1], keys[0][2], keys[0][3] * t / keys[0][0], 0.0
+        for (t0, f0, p0, a0, h0), (t1, f1, p1, a1, h1) in zip(keys, keys[1:]):
+            if t <= t1:
+                k = (t - t0) / (t1 - t0)
+                return [x + (y - x) * k for x, y in zip(f0, f1)], p0 + (p1 - p0) * k, a0 + (a1 - a0) * k, h0 + (h1 - h0) * k
+        return keys[-1][1], keys[-1][2], 0.0, 0.0
 
+    def voice(name, base, seed):
         state = {'phase': 0.0, 'jit': 0.0, 'filters': None}
-        breath = Biquad('band', 1800, .6)
-        rng = random.Random(seed)
+        breath, hiss, pop = Biquad('band', 1800, .6), Biquad('band', 5200, 1.2), Biquad('low', 1500)
 
         def sample(t, rng):
-            f, pitch, amp = at(t)
-            # ululation "a-la-la": from 0.95 s the tongue flicks, the vowel dips towards "l"
-            trill = 0.0
-            if t > .95:
-                trill = max(0.0, math.sin(math.tau * trill_hz * (t - .95))) ** 3
-                f = [x + (y - x) * trill for x, y in zip(f, VOWELS['l'])]
-                amp *= 1.0 - .55 * trill
+            f, pitch, amp, fric = at(t)
             if int(t * RATE) % 32 == 0:
                 state['jit'] = state['jit'] * .7 + rng.uniform(-1, 1) * .3
                 old = state['filters']
@@ -309,7 +324,7 @@ def war_cry_effects():
                     for o, n in zip(old, new):
                         n.x1, n.x2, n.y1, n.y2 = o.x1, o.x2, o.y1, o.y2
                 state['filters'] = new
-            f0 = base * pitch * (1 + .025 * math.sin(math.tau * 5.5 * t) + .02 * state['jit'])
+            f0 = base * pitch * (1 + .02 * math.sin(math.tau * 5.5 * t) + .02 * state['jit'])
             state['phase'] += math.tau * f0 / RATE
             ph = state['phase']
             # strained, bright source: harmonics up to ~5 kHz, slight roughness
@@ -317,12 +332,17 @@ def war_cry_effects():
             src *= 1 + .25 * math.sin(ph * .5)
             src += rng.uniform(-1, 1) * .8
             f1, f2, f3 = state['filters']
-            out = f1(src) * 1.0 + f2(src) * .75 + f3(src) * .35 + breath(rng.uniform(-1, 1)) * .25
-            return out * amp
-        effect(name, 1.8, sample, seed)
+            n = rng.uniform(-1, 1)
+            out = (f1(src) + f2(src) * .75 + f3(src) * .35 + breath(n) * .25) * amp
+            out += hiss(n) * fric * (.6 + .4 * math.sin(ph))   # voiced "z": hiss buzzes with the voice
+            for b in bursts:
+                if 0 <= t - b < .02:
+                    out += pop(n) * 2.5 * math.exp(-(t - b) / .004)
+            return out
+        effect(name, length, sample, seed)
 
-    voice('war_cry', 150, 81, 7.5)
-    voice('war_cry_2', 175, 83, 8.5)
+    voice('war_cry', 150, 81)
+    voice('war_cry_2', 178, 83)
 
 
 def write(name, seconds, sample):
