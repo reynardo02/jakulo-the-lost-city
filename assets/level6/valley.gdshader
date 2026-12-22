@@ -5,10 +5,10 @@ render_mode fog_disabled;
 
 uniform vec3 grass_dark : source_color = vec3(0.11, 0.25, 0.08);
 uniform vec3 grass_light : source_color = vec3(0.26, 0.41, 0.14);
-uniform vec3 haze_color : source_color = vec3(0.70, 0.79, 0.86);
-uniform float haze_start = 70.0;
-uniform float haze_end = 320.0;
-uniform float haze_max = 0.85;
+uniform vec3 haze_color : source_color = vec3(0.6, 0.7, 0.68);
+uniform float haze_start = 140.0;
+uniform float haze_end = 800.0;
+uniform float haze_max = 0.7;
 
 varying vec3 world_pos;
 

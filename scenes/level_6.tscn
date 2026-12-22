@@ -1145,7 +1145,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 2.2, 6.5, 9),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.6, 27.4, -155.5), Vector3(0.4, 27.5, -157), Vector3(-5.5, 27.7, -167), Vector3(-6, 27.7, -168.5)]
+"values": [Vector3(0.6, 27.4, -155.5), Vector3(0.4, 27.5, -157), Vector3(-3, 28.8, -175), Vector3(-2, 28.8, -177)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -1157,7 +1157,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0, 2.2, 6.5, 9),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Quaternion(-0.05206, 0.0285, 0.00149, 0.99824), Quaternion(-0.04568, 0.05356, 0.00245, 0.99752), Quaternion(-0.01594, 0.05627, 0.0009, 0.99829), Quaternion(-0.01624, 0.0543, 0.00088, 0.99839)]
+"values": [Quaternion(-0.05206, 0.0285, 0.00149, 0.99824), Quaternion(-0.04568, 0.05356, 0.00245, 0.99752), Quaternion(-0.18026, -0.00952, -0.00174, 0.98357), Quaternion(-0.17572, -0.00569, -0.00102, 0.98442)]
 }
 tracks/2/type = "method"
 tracks/2/imported = false
@@ -1169,7 +1169,7 @@ tracks/2/keys = {
 "times": PackedFloat32Array(3.6, 8.8),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["", "Im Tal stehen die Tore. Das ist die verlorene Stadt."],
+"args": ["", "Tief unten im Tal liegt sie. Das ist die verlorene Stadt."],
 "method": &"say"
 }, {
 "args": [],
@@ -1187,7 +1187,7 @@ albedo_color = Color(0.36, 0.45, 0.33, 1)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_nmjb0"]
 material = SubResource("StandardMaterial3D_icrnl")
-size = Vector2(700, 420)
+size = Vector2(2000, 1600)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_e8bn6"]
 size = Vector3(60, 2, 210)
@@ -2259,7 +2259,7 @@ fov = 55.0
 libraries/ = SubResource("AnimationLibrary_l6blick")
 
 [node name="StadtFerne" type="Node3D" parent="." unique_id=1132401716]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.8, -251.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -45, -300)
 script = ExtResource("city_vista")
 
 [node name="Tor" parent="StadtFerne" unique_id=1395416646 instance=ExtResource("26_d1h3c")]
