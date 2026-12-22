@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c0dkkc2wsfebm"
-path="res://.godot/imported/frieze.glb-c624c25ef2e8d03e72bb524a58415c91.scn"
+uid="uid://b511ieeyjf72h"
+path="res://.godot/imported/pillar.glb-40cdd16fd59bacdd9de58d49a3e1cc33.scn"
 
 [deps]
 
-source_file="res://assets/temple/inside/frieze.glb"
-dest_files=["res://.godot/imported/frieze.glb-c624c25ef2e8d03e72bb524a58415c91.scn"]
+source_file="res://assets/temple/inside/meshy/pillar.glb"
+dest_files=["res://.godot/imported/pillar.glb-40cdd16fd59bacdd9de58d49a3e1cc33.scn"]
 
 [params]
 

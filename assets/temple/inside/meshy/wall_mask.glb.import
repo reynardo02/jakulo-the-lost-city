@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bvcwf23ri034g"
-path="res://.godot/imported/sun_gate.glb-a6248ff9a06f3e83472e1954f045371a.scn"
+uid="uid://bcswi2ni6n418"
+path="res://.godot/imported/wall_mask.glb-29fddd8918a6add69e831bb1c6786809.scn"
 
 [deps]
 
-source_file="res://assets/temple/inside/sun_gate.glb"
-dest_files=["res://.godot/imported/sun_gate.glb-a6248ff9a06f3e83472e1954f045371a.scn"]
+source_file="res://assets/temple/inside/meshy/wall_mask.glb"
+dest_files=["res://.godot/imported/wall_mask.glb-29fddd8918a6add69e831bb1c6786809.scn"]
 
 [params]
 
