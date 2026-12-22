@@ -111,6 +111,7 @@ var james_timer := 0.0
 var james_hit_lock := 0.0
 var james_body: StaticBody3D
 var james_push: Tween
+var swing_impact := 0.75
 
 # Cutscene
 var in_scene := false
@@ -297,17 +298,15 @@ func _trap_scene() -> void:
 	sound(gate.position, STONE, 0.0)
 	await _say("", "Die Tür ruckelt ein Stück nach oben …", 1.4)
 	await _say("James", "„Ja! Halt ihn fest, genau so …“", 1.6)
-	james.play("Walk")
+	james.play("Sneak")
 	var behind := player.global_position + Vector3(1.0, 0, 1.2)
 	james.face(behind)
-	await _move(james, "global_position", behind, 1.2)
+	await _move(james, "global_position", behind, 1.6)
 	james.face(player.global_position)
 	james.play("Idle")
 	james.club.visible = true
-	james.pose(JamesNpc.POSE_RAISED, 0.45)
 	await _say("James", "„Tut mir leid, alter Freund. Eigentlich nicht.“", 1.8)
-	james.pose(JamesNpc.POSE_STRUCK, 0.16)
-	await _wait(0.14)
+	await _wait(_james_swing())
 	await _knock_out()
 	await _cage_scene(true)
 
@@ -361,32 +360,48 @@ func _fight(delta: float) -> void:
 				if james_timer > 0.35:
 					james_state = "windup"
 					james_timer = 0.0
-					james.pose(JamesNpc.POSE_RAISED, 0.4)
+					swing_impact = _james_swing()
 		"windup":
-			james.turn_toward(player.global_position, delta, 5.0)
-			if james_timer > 0.6:
+			# Bis kurz vor dem Einschlag dreht er sich noch mit, danach nicht mehr (ausweichen!).
+			if james_timer < swing_impact - 0.3:
+				james.turn_toward(player.global_position, delta, 5.0)
+			if james_timer >= swing_impact:
 				james_state = "strike"
 				james_timer = 0.0
-				james.pose(JamesNpc.POSE_STRUCK, 0.15)
-				sound(james.global_position, WHOOSH, -4.0)
-		"strike":
-			if james_timer > 0.12 and james_timer - delta <= 0.12:
 				_james_swing_hits(to, dist)
-			if james_timer > 0.4:
+		"strike":
+			if james_timer > 0.45:
 				james_state = "recover"
 				james_timer = 0.0
 				james.pose(JamesNpc.POSE_REST, 0.4)
+				james.play("Idle", 0.35)
 		"recover":
 			if james_timer > 0.9:
 				james_state = "approach"
 				james_timer = 0.0
 		"stagger":
-			if james_timer > 0.8:
+			if james_timer > 1.0:
 				james_state = "approach"
 				james_timer = 0.0
 	james_body.global_position = james.global_position + Vector3.UP * 0.9
 	if fight_hits >= FIGHT_HITS or fight_time >= FIGHT_TIME:
 		_end_fight()
+
+
+## Startet den Knüppelschlag und gibt zurück, wie lange es bis zum Einschlag dauert.
+## Mit dem Meshy-Hammerschlag (Einschlag bei 1,45 s, Start ab 0,55 s), sonst mit der Armhaltung.
+func _james_swing() -> float:
+	james.club.visible = true
+	if james.has_clip("Swing"):
+		james.pose(JamesNpc.POSE_REST, 0.0)
+		james.play_from("Swing", 0.55, 0.1)
+		get_tree().create_timer(0.7).timeout.connect(func() -> void: sound(james.global_position, WHOOSH, -4.0))
+		return 0.9
+	james.pose(JamesNpc.POSE_RAISED, 0.4)
+	get_tree().create_timer(0.6).timeout.connect(func() -> void:
+		james.pose(JamesNpc.POSE_STRUCK, 0.15)
+		sound(james.global_position, WHOOSH, -4.0))
+	return 0.75
 
 
 func _james_swing_hits(to: Vector3, dist: float) -> void:
@@ -417,6 +432,7 @@ func james_kicked(from: Vector3) -> void:
 	james_push = create_tween()
 	james_push.tween_property(james, "global_position", _inside_chamber(james.global_position + away.normalized() * 1.4), 0.3)
 	james.pose(JamesNpc.POSE_REST, 0.15)
+	james.play_from("Hit")
 	james_state = "stagger"
 	james_timer = 0.0
 	var lines := ["James: „Na warte!“", "James: „Das wirst du bereuen!“", "James: „Genug gespielt!“"]
@@ -438,14 +454,17 @@ func _end_fight() -> void:
 	james.face(player.global_position)
 	_face_player(james.global_position)
 	_cam(spot + Vector3(3.2, 1.8, 0.6), spot + Vector3(0, 1.2, -1.0))
-	james.pose(JamesNpc.POSE_THROW, 0.2)
+	if james.has_clip("Throw"):
+		# Er bückt sich, greift Sand und wirft (Meshy "Crouch Charge and Throw" ab 4,4 s).
+		james.club.visible = false
+		james.play_from("Throw", 4.4)
+		await _say("James", "„Fang!“", 1.3)
+	else:
+		james.pose(JamesNpc.POSE_THROW, 0.2)
 	_sand_burst(james.global_position + Vector3.UP * 1.4 + james.global_basis.z * 0.6, player.global_position + Vector3.UP * 1.6)
-	await _say("James", "„Fang!“", 0.9)
 	await _say("Du", "„Aah! Meine Augen!“", 1.4)
-	james.pose(JamesNpc.POSE_RAISED, 0.3)
-	await _wait(0.35)
-	james.pose(JamesNpc.POSE_STRUCK, 0.15)
-	await _wait(0.14)
+	james.club.visible = true
+	await _wait(_james_swing())
 	await _knock_out()
 	await _cage_scene(false)
 
@@ -509,10 +528,15 @@ func _cage_scene(followed: bool) -> void:
 	# Er schiebt die Kiste auf die Platte, legt den Hebel um, tritt die Kiste weg und geht.
 	_cam(Vector3(1.0, 3.6, -86.0), Vector3(0, 1.0, -100.0))
 	james.play("Walk")
-	await _move(james, "global_position", CRATE_START + Vector3(-1.0, 0, 0), 2.0)
-	_move(crate, "global_position", PLATE_POS, 2.2)
-	await _move(james, "global_position", PLATE_POS + Vector3(-1.0, 0, 1.4), 2.2)
+	var push_from := CRATE_START + (CRATE_START - PLATE_POS).normalized() * 1.1
+	james.face(push_from)
+	await _move(james, "global_position", push_from, 2.0)
+	james.face(PLATE_POS)
+	james.play("Push")
+	_move(crate, "global_position", PLATE_POS, 3.0)
+	await _move(james, "global_position", PLATE_POS + (CRATE_START - PLATE_POS).normalized() * 1.1, 3.0)
 	_press_plate(true)
+	james.play("Walk")
 	await _move(james, "global_position", LEVER_POS + Vector3(0.9, 0, 1.0), 1.6)
 	james.face(LEVER_POS)
 	_tween_lever(true, 0.35)

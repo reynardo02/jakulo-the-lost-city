@@ -13,6 +13,12 @@ signal kicked(from: Vector3)
 const MODEL := "res://assets/prolog/james.glb"
 ## Bogen und Köcher aus dem Prolog (an den Knochen "Spine", Szene schon auf cm skaliert).
 const BOW_GEAR := "res://scenes/characters/james_bow_gear.tscn"
+## Kampf-Animationen von Meshy (Swing, Run, Hit, Throw, Sneak, Push) für denselben Rig,
+## gebaut mit tools/act2/build_james_fight_anims.gd. Nur für das echte Modell.
+const FIGHT_ANIMS := "res://assets/prolog/james_fight_anims.res"
+const FIGHT_LIBRARY := &"kampf"
+## Achse des Handknochens, in die der Knüppel zeigt (am Hammerschlag ausprobiert).
+static var CLUB_HAND_AXIS := Vector3(-1, 0, 0)
 const FALLBACK := "res://assets/character/Meshy_AI_Adventure_Scout_All_Animations(1).glb"
 const WALK_SPEED := 2.6
 const RUN_SPEED := 4.2
@@ -53,6 +59,8 @@ func _ready() -> void:
 	var players := model.find_children("*", "AnimationPlayer", true, false)
 	if not players.is_empty():
 		anim = players[0]
+		if not placeholder and ResourceLoader.exists(FIGHT_ANIMS) and not anim.has_animation_library(FIGHT_LIBRARY):
+			anim.add_animation_library(FIGHT_LIBRARY, load(FIGHT_ANIMS) as AnimationLibrary)
 		for clip in anim.get_animation_list():
 			if clip in ["Idle", "Walk", "Talk", "Talk2", "Idle_9", "Walking", "Running"]:
 				anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
@@ -93,12 +101,27 @@ func play(clip: String, blend := 0.25) -> void:
 	if anim == null:
 		return
 	var real: String = FALLBACK_ANIMS.get(clip, clip) if placeholder else clip
+	if not anim.has_animation(real) and anim.has_animation("%s/%s" % [FIGHT_LIBRARY, clip]):
+		real = "%s/%s" % [FIGHT_LIBRARY, clip]
 	if clip == "Run" and not anim.has_animation(real):
 		real = "Walk"
 	if not anim.has_animation(real) or _current == real:
 		return
 	_current = real
 	anim.play(real, blend)
+
+
+## true, wenn der Rig die Meshy-Animation hat (sonst nimmt switch_chamber.gd die Armhaltung).
+func has_clip(clip: String) -> bool:
+	return anim != null and not placeholder and anim.has_animation("%s/%s" % [FIGHT_LIBRARY, clip])
+
+
+## Spielt eine Animation von vorn ab `from` (Sekunden), auch wenn sie schon läuft.
+func play_from(clip: String, from := 0.0, blend := 0.15) -> void:
+	_current = ""
+	play(clip, blend)
+	if anim and from > 0.0:
+		anim.seek(from, true)
 
 
 ## Dreht James (Modellfront +z) zum Punkt.
@@ -148,11 +171,16 @@ func _place_club() -> void:
 		var hand := skeleton.global_transform * skeleton.get_bone_global_pose(_arm.hand)
 		var elbow := skeleton.global_transform * skeleton.get_bone_global_pose(_arm.fore_arm)
 		var along := (hand.origin - elbow.origin).normalized()
-		var side := global_basis.x.normalized()
-		var up := along.cross(side).normalized()
-		if up.dot(global_basis.y) < 0.0 and _arm.weight < 0.5:
-			up = -up
-		var axis := (up * 0.85 + along * 0.5).normalized()
+		var axis: Vector3
+		if _arm.weight > 0.01:
+			var side := global_basis.x.normalized()
+			axis = (along.cross(side).normalized() * 0.85 + along * 0.5).normalized()
+		else:
+			# Mit Meshy-Animation: der Knüppel folgt der Hand (Achse aus dem Handknochen).
+			var hand_axis: Vector3 = hand.basis * CLUB_HAND_AXIS
+			axis = (hand_axis.normalized() * 0.85 + along * 0.5).normalized()
+		if axis.cross(along).length() < 0.01:
+			axis = global_basis.y
 		club.global_position = hand.origin + along * 0.06
 		club.global_basis = Basis(axis.cross(along).normalized(), axis, along).orthonormalized()
 
