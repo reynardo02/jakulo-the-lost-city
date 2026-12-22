@@ -1145,7 +1145,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 2.2, 6.5, 9),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.6, 27.4, -155.5), Vector3(0.4, 27.5, -157), Vector3(-3, 28.8, -175), Vector3(-2, 28.8, -177)]
+"values": [Vector3(0.6, 27.4, -155.5), Vector3(0.4, 27.5, -157), Vector3(-7, 28.8, -176), Vector3(-6, 28.8, -177.5)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -1157,7 +1157,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0, 2.2, 6.5, 9),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Quaternion(-0.05206, 0.0285, 0.00149, 0.99824), Quaternion(-0.04568, 0.05356, 0.00245, 0.99752), Quaternion(-0.18026, -0.00952, -0.00174, 0.98357), Quaternion(-0.17572, -0.00569, -0.00102, 0.98442)]
+"values": [Quaternion(-0.05206, 0.0285, 0.00149, 0.99824), Quaternion(-0.04568, 0.05356, 0.00245, 0.99752), Quaternion(-0.18114, -0.02233, -0.00411, 0.98319), Quaternion(-0.17608, -0.01711, -0.00306, 0.98422)]
 }
 tracks/2/type = "method"
 tracks/2/imported = false

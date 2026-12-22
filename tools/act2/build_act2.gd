@@ -1512,8 +1512,9 @@ func _aussicht(root: Node) -> void:
 	_cutscene(root, "AussichtCutscene", 9.0, [
 		[0.0, Vector3(0.6, VISTA_Y + 2.4, -155.5), Vector3(0, VISTA_Y + 1.3, -166)],
 		[2.2, Vector3(0.4, VISTA_Y + 2.5, -157), Vector3(-1, VISTA_Y + 1.3, -170)],
-		[6.5, Vector3(-3, VISTA_Y + 3.8, -175), Vector3(0, VISTA_Y - 55.0, -330)],
-		[9.0, Vector3(-2, VISTA_Y + 3.8, -177), Vector3(0, VISTA_Y - 60.0, -350)]],
+		# links am Portal vorbei (Rahmen bis x -2,2), nicht durch den Torrahmen
+		[6.5, Vector3(-7, VISTA_Y + 3.8, -176), Vector3(0, VISTA_Y - 55.0, -330)],
+		[9.0, Vector3(-6, VISTA_Y + 3.8, -177.5), Vector3(0, VISTA_Y - 60.0, -350)]],
 		[[".", 3.6, "say", ["", "Tief unten im Tal liegt sie. Das ist die verlorene Stadt."]],
 		[".", 8.8, "clear_text", []]])
 	_city_silhouette(root)
