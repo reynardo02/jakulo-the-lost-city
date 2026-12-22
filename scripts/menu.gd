@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## Menü (Autoload "Menu"): Hauptmenü beim Spielstart und Pausenmenü im Spiel.
 ##
-## - Hauptmenü (scenes/main_menu.tscn ruft show_main_menu() auf): Spiel starten, Optionen,
-##   Steuerung, Beenden.
+## - Hauptmenü (scenes/main_menu.tscn ruft show_main_menu() auf): Weiterspielen und Level
+##   wählen (nur mit Spielstand, GameState.save_game), Neues Spiel, Optionen, Steuerung, Beenden.
 ## - Pausenmenü: Esc bzw. die Options-Taste am Controller ("pause"). Fortsetzen, Optionen,
 ##   Steuerung, am Checkpoint neu starten, Hauptmenü, Beenden. Das Spiel ist solange pausiert.
 ## - Optionen: Grafik Niedrig/Hoch, Musik- und Effektlautstärke, Vollbild (Autoload GameSettings).
@@ -29,6 +29,8 @@ var _rule: ColorRect
 var _title: Label
 var _pages := {}            # Name -> Control
 var _main_buttons: VBoxContainer
+var _level_list: VBoxContainer
+var _confirm_new: VBoxContainer
 var _quality_buttons := {}  # GameSettings.QUALITY_* -> Button
 var _quality_info: Label
 var _music_slider: HSlider
@@ -130,8 +132,26 @@ func _set_hud(visible_now: bool) -> void:
 func _start_game() -> void:
 	close()
 	_set_hud(true)
+	GameState.delete_save()
 	GameState.reset()
 	get_tree().change_scene_to_file(START_SCENE)
+
+
+## Neues Spiel: Mit Spielstand erst nachfragen, er wird überschrieben.
+func _new_game() -> void:
+	if GameState.has_save():
+		_show_page("confirm_new")
+	else:
+		_start_game()
+
+
+## Weiterspielen am letzten Checkpoint, oder `level_id` von vorn (Levelwahl).
+func _continue_game(level_id := "") -> void:
+	close()
+	_set_hud(true)
+	if not GameState.continue_game(level_id):
+		_set_hud(false)
+		show_main_menu()
 
 
 func _restart_checkpoint() -> void:
@@ -140,6 +160,7 @@ func _restart_checkpoint() -> void:
 
 
 func _to_main_menu() -> void:
+	GameState.save_game()
 	close()
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
@@ -151,6 +172,8 @@ func _notification(what: int) -> void:
 
 
 func _quit() -> void:
+	if mode == Mode.PAUSE:
+		GameState.save_game()
 	quit_game()
 
 
@@ -261,6 +284,29 @@ func _build() -> void:
 	text.text = Book.CONTROLS_TEXT
 	controls.add_child(text)
 	controls.add_child(_back_button())
+
+	# Levelwahl (wird beim Öffnen gefüllt)
+	_level_list = VBoxContainer.new()
+	_level_list.add_theme_constant_override("separation", 12)
+	column.add_child(_level_list)
+	_pages["levels"] = _level_list
+
+	# Neues Spiel trotz Spielstand?
+	_confirm_new = VBoxContainer.new()
+	_confirm_new.add_theme_constant_override("separation", 12)
+	column.add_child(_confirm_new)
+	_pages["confirm_new"] = _confirm_new
+	_confirm_new.add_child(_heading("Neues Spiel?"))
+	var warn := Label.new()
+	warn.text = "Dein Spielstand wird dabei gelöscht."
+	warn.add_theme_color_override("font_color", INK)
+	_confirm_new.add_child(warn)
+	# Zurück zuerst: Der Fokus landet darauf, ein versehentlicher Druck löscht nichts.
+	_confirm_new.add_child(_back_button())
+	var yes := Button.new()
+	yes.text = "Ja, neu anfangen"
+	yes.pressed.connect(_start_game)
+	_confirm_new.add_child(yes)
 	_sync_options()
 
 
@@ -270,8 +316,16 @@ func _fill_main_buttons() -> void:
 		child.queue_free()
 	var entries: Array = []
 	if mode == Mode.MAIN:
-		entries = [["Spiel starten", _start_game], ["Optionen", _show_page.bind("options")],
-			["Steuerung", _show_page.bind("controls")], ["Beenden", _quit]]
+		var summary := GameState.save_summary()
+		if not summary.is_empty():
+			entries.append(["Weiterspielen", _continue_game.bind("")])
+			if int(summary.unlocked) > 1:
+				entries.append(["Level wählen", _open_level_list])
+			entries.append(["Neues Spiel", _new_game])
+		else:
+			entries.append(["Spiel starten", _start_game])
+		entries.append_array([["Optionen", _show_page.bind("options")],
+			["Steuerung", _show_page.bind("controls")], ["Beenden", _quit]])
 	else:
 		entries = [["Fortsetzen", close], ["Optionen", _show_page.bind("options")],
 			["Steuerung", _show_page.bind("controls")],
@@ -282,6 +336,48 @@ func _fill_main_buttons() -> void:
 		b.text = entry[0]
 		b.pressed.connect(entry[1])
 		_main_buttons.add_child(b)
+	if mode == Mode.MAIN:
+		var summary := GameState.save_summary()
+		if not summary.is_empty() and str(summary.level) != "":
+			var info := Label.new()
+			info.text = "Spielstand: %s  ·  %d Münzen  ·  %d Juwelen" % [summary.level, summary.coins, summary.jewels]
+			info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			info.custom_minimum_size = Vector2(440, 0)
+			info.add_theme_font_size_override("font_size", 18)
+			info.add_theme_color_override("font_color", Color(INK, 0.75))
+			_main_buttons.add_child(info)
+
+
+## Levelwahl: alle schon erreichten Level mit fertiger Szene. Man startet das Level von vorn
+## und behält alles Gesammelte, so lassen sich mit neuen Items alte Verstecke öffnen.
+func _open_level_list() -> void:
+	for child in _level_list.get_children():
+		_level_list.remove_child(child)
+		child.queue_free()
+	_level_list.add_child(_heading("Level wählen"))
+	var hint := Label.new()
+	hint.text = "Startet das Level von vorn. Alles Gesammelte bleibt."
+	hint.add_theme_font_size_override("font_size", 18)
+	hint.add_theme_color_override("font_color", Color(INK, 0.75))
+	_level_list.add_child(hint)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(480, 420)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_level_list.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	var unlocked: Array = GameState.saved_unlocked_levels()
+	for level: Dictionary in GameState.LEVELS:
+		if str(level.scene) == "" or not (level.id in unlocked):
+			continue
+		var b := Button.new()
+		b.text = level.name
+		b.pressed.connect(_continue_game.bind(level.id))
+		list.add_child(b)
+	_level_list.add_child(_back_button())
+	_show_page("levels")
 
 
 func _show_page(page_name: String) -> void:

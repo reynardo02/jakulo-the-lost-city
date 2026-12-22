@@ -787,6 +787,7 @@ func set_checkpoint(id: String, spawn_position: Vector3) -> bool:
 	checkpoint_id = id
 	_checkpoint_position = spawn_position
 	checkpoint_changed.emit(id)
+	save_game()
 	return true
 
 
@@ -806,9 +807,10 @@ func get_respawn_position() -> Vector3:
 
 ## Checkpoint am Levelanfang: merkt sich, womit der Spieler das Level betreten hat.
 ## Läuft einmal pro Level, sobald es geladen ist (nach einem Tod oder Game Over nicht erneut).
-func _capture_level_start(level_id: String) -> void:
+func _capture_level_start(level_id: String, count_visit := true) -> void:
 	_level_start_id = level_id
-	level_visits[level_id] = int(level_visits.get(level_id, 0)) + 1
+	if count_visit:
+		level_visits[level_id] = int(level_visits.get(level_id, 0)) + 1
 	_level_start_coins = coins
 	_level_start_score = score
 	_level_start_state = {
@@ -819,6 +821,8 @@ func _capture_level_start(level_id: String) -> void:
 		"items": items.duplicate(true),
 		"flags": flags.duplicate(true),
 	}
+	if count_visit:
+		save_game()
 
 
 ## Game Over: zurück auf den Stand beim Betreten des aktuellen Levels. Leben voll,
@@ -850,6 +854,191 @@ func restore_level_start() -> bool:
 	_emit_torch()
 	_update_hud()
 	return true
+
+
+# ---------- Spielstand ----------
+
+## Datei des Spielstands. Gespeichert wird automatisch: beim Betreten eines Levels, an jedem
+## Checkpoint, nach einem Tod, beim Levelwechsel und beim Verlassen über das Menü.
+## "Weiterspielen" lädt das Level und setzt den Spieler an den letzten Checkpoint, wie nach
+## einem Tod: Münzen und Punkte gelten wie beim Betreten des Levels (die Münzen liegen dort
+## wieder), Items, Flags und Notizen wie beim Speichern.
+const SAVE_VERSION := 1
+var save_path := "user://savegame.json"
+## Werkzeug- und Testskripte (godot -s ...) laufen mit eigenem SceneTree-Skript: Dort wird nicht
+## gespeichert, damit ein Test nie den echten Spielstand überschreibt. Tests zum Spielstand
+## schalten es mit eigener save_path wieder ein.
+var saving_enabled := Engine.get_main_loop() == null or Engine.get_main_loop().get_script() == null
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(save_path)
+
+
+## Kurzinfo zum Spielstand fürs Menü: {"level": Name, "jewels": n, ...}, leer ohne Spielstand.
+func save_summary() -> Dictionary:
+	var data := _read_save()
+	if data.is_empty():
+		return {}
+	var index := level_index(str(data.get("level_id", "")))
+	var flags_saved: Dictionary = data.get("flags", {})
+	return {
+		"level": LEVELS[index].name if index >= 0 else "",
+		"coins": int(data.get("coins", 0)),
+		"jewels": flags_saved.keys().filter(func(k: Variant) -> bool: return str(k).begins_with("jewel_") and bool(flags_saved[k])).size(),
+		"unlocked": (data.get("unlocked_levels", []) as Array).size(),
+	}
+
+
+## Freigeschaltete Level laut Spielstand (für die Levelwahl im Hauptmenü).
+func saved_unlocked_levels() -> Array:
+	return _read_save().get("unlocked_levels", [])
+
+
+func save_game() -> bool:
+	if not saving_enabled or _level_start_id == "" or _level_start_state.is_empty():
+		return false
+	var index := level_index(_level_start_id)
+	if index < 0 or str(LEVELS[index].scene) == "":
+		return false
+	var data := {
+		"version": SAVE_VERSION,
+		"level_id": _level_start_id,
+		"checkpoint_id": checkpoint_id,
+		"checkpoint_position": [_checkpoint_position.x, _checkpoint_position.y, _checkpoint_position.z],
+		"lives": lives,
+		"max_lives": max_lives,
+		"has_bottle": has_bottle,
+		"bottle_charges": bottle_charges,
+		"skip_debug_bottle": _skip_debug_bottle,
+		"has_torch": has_torch,
+		"torch_on": torch_on,
+		"coins": _level_start_coins,
+		"score": _level_start_score,
+		"items": items,
+		"notes": notes,
+		"unread_notes": unread_notes,
+		"unlocked_levels": unlocked_levels,
+		"flags": flags,
+		"level_visits": level_visits,
+		"seen_hints": _seen_hints.keys(),
+		"level_start_state": _level_start_state,
+		"saved_at": Time.get_datetime_string_from_system(),
+	}
+	var file := FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
+	if file == null:
+		push_warning("Spielstand nicht gespeichert: %s" % error_string(FileAccess.get_open_error()))
+		return false
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	# Erst fertig schreiben, dann ersetzen: Ein Absturz beim Speichern lässt den alten Stand heil.
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(save_path + ".tmp"), ProjectSettings.globalize_path(save_path))
+	return true
+
+
+func delete_save() -> void:
+	if has_save():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+
+
+func _read_save() -> Dictionary:
+	if not has_save():
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if parsed is Dictionary and int((parsed as Dictionary).get("version", 0)) == SAVE_VERSION:
+		return parsed
+	push_warning("Spielstand %s ist unlesbar oder zu alt." % save_path)
+	return {}
+
+
+## Lädt den Spielstand und startet das gespeicherte Level am letzten Checkpoint.
+## `level_id` gesetzt: stattdessen dieses (schon freigeschaltete) Level von vorn, mit allem,
+## was man bisher gesammelt hat (Levelwahl im Hauptmenü).
+func continue_game(level_id: String = "") -> bool:
+	var data := _read_save()
+	if data.is_empty():
+		return false
+	_apply_save(data)
+	if level_id != "" and level_id != _level_start_id:
+		if not is_level_unlocked(level_id) or level_index(level_id) < 0:
+			return false
+		clear_checkpoint()
+		_level_start_id = ""   # das gewählte Level merkt sich beim Laden seinen Anfang
+		_level_start_state = {}
+		lives = max_lives
+		lives_changed.emit(lives)
+		_reload_behind_black(str(LEVELS[level_index(level_id)].scene))
+		return true
+	if lives <= 0:
+		lives = max_lives
+	_reload_behind_black(str(LEVELS[level_index(_level_start_id)].scene))
+	return true
+
+
+func _apply_save(data: Dictionary) -> void:
+	reset()
+	max_lives = int(data.get("max_lives", MAX_LIVES))
+	lives = clampi(int(data.get("lives", max_lives)), 1, max_lives)
+	has_bottle = bool(data.get("has_bottle", false))
+	bottle_charges = int(data.get("bottle_charges", 0))
+	_skip_debug_bottle = bool(data.get("skip_debug_bottle", false))
+	has_torch = bool(data.get("has_torch", false))
+	torch_on = bool(data.get("torch_on", false))
+	coins = int(data.get("coins", 0))
+	score = int(data.get("score", 0))
+	_level_start_coins = coins
+	_level_start_score = score
+	items = _int_values(data.get("items", {}))
+	for id: Variant in data.get("notes", []):
+		notes.append(str(id))
+	for id: Variant in data.get("unread_notes", []):
+		unread_notes.append(str(id))
+	unlocked_levels.clear()
+	for id: Variant in data.get("unlocked_levels", ["level_1"]):
+		unlocked_levels.append(str(id))
+	flags = (data.get("flags", {}) as Dictionary).duplicate(true)
+	level_visits = _int_values(data.get("level_visits", {}))
+	for key: Variant in data.get("seen_hints", []):
+		_seen_hints[str(key)] = true
+	_level_start_id = str(data.get("level_id", ""))
+	var start: Dictionary = (data.get("level_start_state", {}) as Dictionary).duplicate(true)
+	if not start.is_empty():
+		start.bottle_charges = int(start.get("bottle_charges", 0))
+		start.items = _int_values(start.get("items", {}))
+	_level_start_state = start
+	var cp: Array = data.get("checkpoint_position", [0, 0, 0])
+	if str(data.get("checkpoint_id", "")) != "" and cp.size() == 3:
+		set_checkpoint_silently(str(data.checkpoint_id), Vector3(cp[0], cp[1], cp[2]))
+	lives_changed.emit(lives)
+	coins_changed.emit(coins)
+	score_changed.emit(score)
+	items_changed.emit(items)
+	bottle_changed.emit(bottle_full)
+	_emit_torch()
+	_update_hud()
+
+
+## Checkpoint setzen, ohne gleich wieder zu speichern (beim Laden des Spielstands).
+func set_checkpoint_silently(id: String, spawn_position: Vector3) -> void:
+	checkpoint_id = id
+	_checkpoint_position = spawn_position
+	checkpoint_changed.emit(id)
+
+
+## JSON kennt nur Kommazahlen: Anzahlen wieder zu int machen.
+func _int_values(source: Variant) -> Dictionary:
+	var result := {}
+	if source is Dictionary:
+		for key: Variant in source:
+			result[str(key)] = int(source[key])
+	return result
+
+
+func _level_index_for_scene(scene_path: String) -> int:
+	for i in LEVELS.size():
+		if LEVELS[i].scene == scene_path:
+			return i
+	return -1
 
 
 # ---------- Schleichen und Entdeckung ----------
@@ -968,6 +1157,7 @@ func player_died(player: Node3D = null, delay: float = 0.5) -> void:
 
 	_show_message("")
 	_transitioning = false
+	save_game()
 
 
 # ---------- Levelwechsel ----------
@@ -1003,6 +1193,11 @@ func level_completed(player: Node3D = null, next_scene: String = "", delay: floa
 	if has_next:
 		_level_start_coins = coins
 		_level_start_score = score
+		# Spielstand gleich auf das neue Level: "Weiterspielen" beginnt dort, nicht im alten.
+		var next_index := _level_index_for_scene(next_scene)
+		if next_index >= 0:
+			_capture_level_start(LEVELS[next_index].id, false)
+			save_game()
 		_level_start_id = ""   # das nächste Level merkt sich beim Laden seinen Anfang
 		get_tree().change_scene_to_file(next_scene)
 	else:

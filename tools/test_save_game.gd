@@ -1,0 +1,138 @@
+extends SceneTree
+## Spielstand: speichern beim Betreten, am Checkpoint und beim Levelwechsel; Weiterspielen
+## am Checkpoint; Levelwahl startet ein altes Level von vorn und behält Items; Hauptmenü.
+## Run: godot --headless --path . --script res://tools/test_save_game.gd
+var failures := 0
+
+const LEVEL_2 := "res://scenes/level_2.tscn"
+const GREEN_PATH := "res://scenes/green_path.tscn"
+const MAIN_MENU := "res://scenes/main_menu.tscn"
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func check(ok: bool, label: String) -> void:
+	print(("PASS: " if ok else "FAIL: ") + label)
+	if not ok:
+		failures += 1
+
+
+func frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+
+func scene_path() -> String:
+	return current_scene.scene_file_path if current_scene else ""
+
+
+func menu_buttons(menu: Node) -> Array[String]:
+	var texts: Array[String] = []
+	for child in menu._main_buttons.get_children():
+		if child is Button:
+			texts.append((child as Button).text)
+	return texts
+
+
+func _run() -> void:
+	var state := root.get_node("GameState")
+	var menu := root.get_node("Menu")
+	check(not state.saving_enabled, "Testskripte speichern ohne Zutun nicht")
+	state.save_path = "user://test_savegame.json"
+	state.saving_enabled = true
+	state.delete_save()
+	state.reset()
+	check(not state.has_save(), "Kein Spielstand am Anfang")
+
+	# Hauptmenü ohne Spielstand: nur "Spiel starten".
+	change_scene_to_file(MAIN_MENU)
+	await frames(4)
+	var texts := menu_buttons(menu)
+	check("Spiel starten" in texts and not ("Weiterspielen" in texts), "Ohne Spielstand: Spiel starten (%s)" % [texts])
+	menu.close()
+
+	# Level 2 betreten: Stand wird gespeichert.
+	state.unlock_level("level_2")
+	state.coins = 7
+	state.score = 1200
+	change_scene_to_file(LEVEL_2)
+	await frames(8)
+	check(state._level_start_id == "level_2", "Level 2 als Levelanfang gemerkt")
+	check(state.has_save(), "Beim Betreten gespeichert")
+	var visits: int = state.level_visits.get("level_2", 0)
+
+	# Im Level: Item, Flag, Notiz, Münzen, Checkpoint.
+	state.add_item("shield")
+	state.set_flag("villager_freed")
+	state.unlock_note("monkey")
+	state.add_coin(3)
+	state.lives = 2
+	state.set_checkpoint("l2_mitte", Vector3(4, 1, -20))
+	check(state.save_summary().level == "Das Dorf im Dschungel", "Menüinfo nennt das Level")
+
+	# Spiel "neu starten": alles vergessen, dann Weiterspielen.
+	state.reset()
+	change_scene_to_file(MAIN_MENU)
+	await frames(4)
+	texts = menu_buttons(menu)
+	check("Weiterspielen" in texts and "Neues Spiel" in texts and "Level wählen" in texts,
+		"Mit Spielstand: Weiterspielen, Level wählen, Neues Spiel (%s)" % [texts])
+	menu._continue_game("")
+	await create_timer(0.3).timeout
+	await frames(8)
+	check(scene_path() == LEVEL_2, "Weiterspielen lädt Level 2 (%s)" % scene_path())
+	check(state.checkpoint_id == "l2_mitte", "Checkpoint wiederhergestellt")
+	var player := current_scene.find_child("Player", true, false) as Node3D
+	if player == null:
+		player = get_first_node_in_group("player") as Node3D
+	check(player != null and player.global_position.distance_to(Vector3(4, 1, -20)) < 1.5,
+		"Spieler steht am Checkpoint (%s)" % [player.global_position if player else "kein Spieler"])
+	check(state.has_item("shield") and state.has_flag("villager_freed") and state.has_note("monkey"),
+		"Items, Flags und Notizen geladen")
+	check(state.coins == 7 and state.score == 1200, "Münzen/Punkte wie beim Betreten (%d/%d)" % [state.coins, state.score])
+	check(state.lives == 2, "Leben geladen")
+	check(state.level_visits.get("level_2", 0) == visits, "Weiterspielen zählt keinen neuen Besuch")
+	check(state.is_level_unlocked("level_2"), "Freigeschaltete Level geladen")
+
+	# Game Over nach dem Laden: zurück an den Levelanfang mit dem gespeicherten Startstand.
+	state.add_item("dynamite")
+	state.lives = 1
+	state.player_died(null, 0.1)
+	await create_timer(2.6).timeout
+	await frames(8)
+	check(scene_path() == LEVEL_2 and not state.has_item("dynamite"), "Game Over nach dem Laden setzt auf den Levelanfang zurück")
+
+	# Levelwechsel: Der Spielstand zeigt gleich aufs neue Level.
+	state.level_completed(null, GREEN_PATH, 0.1)
+	await create_timer(0.3).timeout
+	await frames(8)
+	check(scene_path() == GREEN_PATH, "Grüner Pfad geladen")
+	var data: Dictionary = state._read_save()
+	check(data.get("level_id") == "green_path" and data.get("checkpoint_id") == "", "Spielstand zeigt auf den Grünen Pfad ohne Checkpoint")
+	check("green_path" in data.get("unlocked_levels", []), "Grüner Pfad freigeschaltet gespeichert")
+
+	# Levelwahl: Level 2 von vorn, mit allem Gesammelten.
+	state.add_item("gas_mask")
+	state.save_game()
+	state.reset()
+	menu._continue_game("level_2")
+	await create_timer(0.3).timeout
+	await frames(8)
+	check(scene_path() == LEVEL_2, "Levelwahl lädt Level 2")
+	check(not state.has_checkpoint(), "Levelwahl startet am Levelanfang")
+	check(state.has_item("gas_mask"), "Levelwahl behält Items")
+	check(state._level_start_id == "level_2", "Levelwahl merkt neuen Levelanfang")
+	check(state.lives == state.max_lives, "Levelwahl mit vollen Leben")
+	check(state._read_save().get("level_id") == "level_2", "Levelwahl speichert das gewählte Level")
+
+	# Neues Spiel löscht den Spielstand.
+	menu._start_game()
+	await frames(4)
+	check(not state.has_save(), "Neues Spiel löscht den Spielstand")
+
+	state.delete_save()
+	print("FAILURES: %d" % failures)
+	quit(1 if failures > 0 else 0)
