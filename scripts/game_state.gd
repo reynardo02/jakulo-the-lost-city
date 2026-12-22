@@ -918,7 +918,24 @@ func save_summary() -> Dictionary:
 		"coins": int(data.get("coins", 0)),
 		"jewels": JewelSpots.all_flags().filter(func(f: String) -> bool: return bool(flags_saved.get(f, false))).size(),
 		"unlocked": (data.get("unlocked_levels", []) as Array).size(),
+		"all_completed": all_levels_completed(data.get("unlocked_levels", [])),
 	}
+
+
+## true, wenn alle spielbaren Level (mit Szene) geschafft sind: Dann ist das Level nach dem
+## letzten spielbaren freigeschaltet (z. B. Level 7, das es noch nicht gibt). Erst dann gibt es
+## im Hauptmenü die Levelwahl. `unlocked` leer = aktueller Stand statt Spielstand.
+func all_levels_completed(unlocked: Array = []) -> bool:
+	var list: Array = unlocked if not unlocked.is_empty() else unlocked_levels
+	var last := -1
+	for i in LEVELS.size():
+		if str(LEVELS[i].scene) != "":
+			last = i
+	if last < 0:
+		return false
+	if last + 1 < LEVELS.size():
+		return LEVELS[last + 1].id in list
+	return has_flag("game_completed")
 
 
 ## Freigeschaltete Level laut Spielstand (für die Levelwahl im Hauptmenü).
@@ -1343,6 +1360,11 @@ func level_completed(player: Node3D = null, next_scene: String = "", delay: floa
 		var next_index := _level_index_for_scene(next_scene)
 		if next_index >= 0:
 			_capture_level_start(LEVELS[next_index].id, false)
+			save_game()
+		else:
+			# Abschluss ohne Folgelevel (z. B. Ende von Akt 2): freigeschaltetes Level sichern.
+			if index >= 0 and index + 1 >= LEVELS.size():
+				set_flag("game_completed")
 			save_game()
 		_level_start_id = ""   # das nächste Level merkt sich beim Laden seinen Anfang
 		get_tree().change_scene_to_file(next_scene)
