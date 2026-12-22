@@ -292,7 +292,7 @@ func _on_helper_area_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
 	(get_node(helper_area) as Area3D).body_entered.disconnect(_on_helper_area_entered)
-	GameState.flash_event("„Fremder! Hier oben – nimm die Liane!“\nDer Dorfbewohner aus dem Dorf hilft dir.", 4.0)
+	GameState.flash_event("„Fremder! Hier oben – nimm die Liane!“\n%s aus dem Dorf hilft dir." % Decisions.VILLAGER_NAME, 4.0)
 
 
 # ---------- Abschluss ----------
@@ -376,7 +376,7 @@ func villager_say(index: int) -> void:
 			echo.play()
 	var cutscene := get_node(end_cutscene)
 	if index >= 0 and index < lines.size():
-		cutscene.call("say", "Dorfbewohner", lines[index])
+		cutscene.call("say", Decisions.VILLAGER_NAME, lines[index])
 
 
 func _on_end_cutscene_finished() -> void:

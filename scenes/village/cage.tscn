@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/cage_interaction.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/village/cage.glb" id="2_cage"]
-[ext_resource type="PackedScene" path="res://assets/village/villager.glb" id="3_villager"]
+[ext_resource type="PackedScene" path="res://assets/village/villager_amaru.glb" id="3_villager"]
 
 [sub_resource type="BoxShape3D" id="Shape_Cage"]
 size = Vector3(2.5, 2.5, 2.5)

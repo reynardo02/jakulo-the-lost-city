@@ -38,10 +38,10 @@ tracks/2/keys = {
 "times": PackedFloat32Array(0.9, 4.8, 8.9),
 "transitions": PackedFloat32Array(1, 1, 1),
 "values": [{
-"args": ["Dorfbewohner", "Danke, Fremder! Das werde ich dir nicht vergessen."],
+"args": ["Amaru", "Danke, Fremder! Ich bin Amaru. Das werde ich dir nicht vergessen."],
 "method": &"say"
 }, {
-"args": ["Dorfbewohner", "Das Portal steht offen. Die Trinkflasche liegt auf dem Podest."],
+"args": ["Amaru", "Das Portal steht offen. Die Trinkflasche liegt auf dem Podest."],
 "method": &"say"
 }, {
 "args": [],

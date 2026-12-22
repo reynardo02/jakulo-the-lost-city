@@ -10,7 +10,8 @@
 [ext_resource type="Script" path="res://scripts/shaman.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/jungle_ambience.gd" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://assets/village/villager.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/village/villager_a.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/village/villager_b.glb" id="10b"]
 [ext_resource type="Texture2D" path="res://assets/terrain/materials/grass_albedo.png" id="11"]
 [ext_resource type="Shader" path="res://scripts/village_ground.gdshader" id="12"]
 
@@ -199,7 +200,7 @@ script = ExtResource("18")
 work_offset = Vector3(1, 0, -4)
 speed = 0.8
 
-[node name="Model" parent="Dorfleben/Gaertner" instance=ExtResource("10")]
+[node name="Model" parent="Dorfleben/Gaertner" instance=ExtResource("10b")]
 scale = Vector3(1.17, 1.12, 1.17)
 
 [node name="Kraeutersammler" type="Node3D" parent="Dorfleben"]

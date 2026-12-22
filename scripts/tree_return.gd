@@ -34,8 +34,6 @@ const HINTS := {
 	"Teil2_Baum/HinweisScheibe": "Ziel 2 von 2: die Zielscheibe am Stamm.\n%s halten, zielen, loslassen.",
 }
 const WATER := "Wasser"
-## Diesen Schützen lockt der befreite Dorfbewohner weg.
-const FRIEND_LURES := "WipfelSchuetze"
 
 @onready var archers: Node3D = $Bogenschuetzen
 
@@ -50,26 +48,13 @@ func _ready() -> void:
 			archer.set("water", archer.get_path_to(water))
 	if not GameState.has_item(SLING):
 		GameState.add_item(SLING)
-	_friend_helps()
 	for path in HINTS:
 		var hint := level.get_node_or_null(path)
 		if hint:
 			hint.set("hint", HINTS[path])
 	if GameState.checkpoint_id == "":
 		var text := "Zurück am großen Baum.\nDie feindlichen Dorfleute lauern jetzt mit Pfeil und Bogen!"
-		if Decisions.villager_freed():
-			text += "\nDer Dorfbewohner aus dem Käfig lockt den Schützen im Wipfel weg."
 		GameState.flash_message.call_deferred(text, 5.0)
-
-
-## Folge der Entscheidung in Level 2 (scripts/decisions.gd): Wer den Gefangenen befreit hat,
-## hat einen Freund. Er lockt den Schützen im Wipfel weg, der Weg nach oben ist leichter.
-func _friend_helps() -> void:
-	if not Decisions.villager_freed():
-		return
-	var top := archers.get_node_or_null(FRIEND_LURES)
-	if top:
-		top.queue_free()
 
 
 ## Sonniger Tag statt Regenwetter: eigener Himmel und eigenes Licht (Kopien, die Szene von

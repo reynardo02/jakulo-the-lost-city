@@ -121,11 +121,13 @@ func _run() -> void:
 	check(shaman.get("discount") == Decisions.FRIEND_DISCOUNT, "Schamane gibt Rabatt")
 	var life_price: int = shaman.get("life_price")
 	check(shaman.call("_price", life_price) == life_price - Decisions.FRIEND_DISCOUNT, "Lebenstrank kostet weniger")
+	check(life_price == 20 and int(shaman.get("bottle_price")) == 10, "Preise verdoppelt (Paul 22.12.)")
+	check(friend != null and String(friend.get_child(0).scene_file_path).ends_with("villager_amaru.glb"), "Amaru hat eigenes Modell")
 	check(String(village.call("_chief_greeting")).contains("aus dem Käfig geholt"), "Häuptling dankt")
 
 	tree = await _load("res://scenes/level_3_return.tscn")
 	await frames(2)
-	check(tree.get_node_or_null("Rueckkehr/Bogenschuetzen/WipfelSchuetze") == null, "Freund lockt den Schützen im Wipfel weg")
+	check(tree.get_node_or_null("Rueckkehr/Bogenschuetzen/WipfelSchuetze") != null, "Schütze im Wipfel bleibt auch mit Freund (Paul 22.12.)")
 
 	print("Fehler: %d" % failures)
 	quit(1 if failures > 0 else 0)

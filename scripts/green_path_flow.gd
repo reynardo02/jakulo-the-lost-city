@@ -164,7 +164,7 @@ func _villager_word() -> void:
 	GameState.set_flag(VILLAGER_WORD)
 	if Decisions.villager_freed():
 		GameState.add_coin(VILLAGER_THANKS_COINS)
-		_say("„Du hast unseren Mann aus dem Käfig geholt? Danke, Fremder. Hier, %d Münzen für unterwegs.“" % VILLAGER_THANKS_COINS)
+		_say("„Du hast %s aus dem Käfig geholt? Danke, Fremder. Hier, %d Münzen für unterwegs.“" % [Decisions.VILLAGER_NAME, VILLAGER_THANKS_COINS])
 	else:
 		_say("„Man erzählt, du hättest einen von uns im Käfig gelassen … Hilf mir trotzdem.“")
 
