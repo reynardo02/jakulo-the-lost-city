@@ -31,10 +31,9 @@ const LANTERN := preload("res://scenes/props/wall_lantern.tscn")
 const LEVER_BASE := preload("res://assets/temple/inside/lever_base.glb")
 const LEVER_ARM := preload("res://assets/temple/inside/lever_arm.glb")
 const GATE := preload("res://assets/temple/inside/meshy/gate.glb")
-const DIAL := preload("res://assets/temple/inside/dial.glb")
 const SERPENT := preload("res://assets/temple/inside/meshy/serpent.glb")
 const CRATE := preload("res://assets/props/crate.glb")
-const CHEST := preload("res://assets/props/field_chest.glb")
+const FlickerLight := preload("res://scripts/flicker_light.gd")
 const STONE := preload("res://assets/music/sounds/stone_hit.wav")
 const WHOOSH := preload("res://assets/music/sounds/stone_whoosh.wav")
 const CHIME := preload("res://assets/music/sounds/coin.wav")
@@ -966,6 +965,8 @@ func _build_cave() -> void:
 	prop("props/stalactites", Vector3(-3, 6.2, -5), 1.4)
 	prop("props/stalactites", Vector3(3.5, 6.2, -12), 1.2, 1.3)
 	prop("props/mine_cart", Vector3(-4.2, 0, 1.5), 1.3, 0.4)
+	# James' Lager neben der Gabelung (Meshy): Schlafrolle, Rucksack, kalte Feuerstelle.
+	prop("props/explorer_camp", Vector3(3.4, 0, -14.5), 0.95, -0.9)
 	for pos in [Vector3(-5.9, 2.6, -2), Vector3(5.9, 2.6, -9), Vector3(-5.9, 2.6, -16)]:
 		var lamp := LANTERN.instantiate() as Node3D
 		lamp.position = pos
@@ -1003,6 +1004,8 @@ func _build_corridor() -> void:
 				_wall(c.x, -c.z + side.y * 2.4)
 		if cell.y % 2 == 0:
 			light(c + Vector3(0, 3.2, 0), GOLD, 7, 1.6)
+		if cell.y % 3 == 1 and not cells.has(cell + Vector2i(-1, 0)):
+			prop("props/wall_chains", c + Vector3(-1.95, 1.3, 0), 1.5, PI / 2)
 	# Helle Platten: Auslöser der Fallen (gefolgt sind sie still, James warnt davor).
 	for d in [30.0, 38.0, 50.0, 58.0]:
 		var x := 0.0 if d < 44 else 4.0
@@ -1104,10 +1107,16 @@ func _build_chamber() -> void:
 		light(Vector3(side * (CHAMBER_HALF - 2.5), 4.0, -mid - 4), JADE, 8, 1.6)
 	# Über der Tür: ein großes Steinrad, das "seltsame" Herz der Kammer.
 	_panel(Vector3(0, 5.85, -CHAMBER_END)).scale.y = 0.28
-	var wheel := _model(DIAL, Vector3(0, 7.0, -CHAMBER_END + 0.7))
-	wheel.rotation.x = PI / 2
-	wheel.scale = Vector3.ONE * 1.6
-	_jade_mask(Vector3(0, 7.2, -CHAMBER_END + 0.62), 0.0, 1.2)
+	# Meshy-Zahnradwerke (assets/props/gear_wall.glb): über der Tür, neben ihr und an den Seiten.
+	prop("props/gear_wall", Vector3(0, 6.15, -CHAMBER_END + 0.55), 1.8)
+	for side in [-1, 1]:
+		prop("props/gear_wall", Vector3(side * 6.0, 0, -CHAMBER_END + 0.6), 4.4)
+		prop("props/gear_wall", Vector3(side * (CHAMBER_HALF - 0.05), 0.6, -mid + 4), 3.6, -side * PI / 2)
+		light(Vector3(side * 6.0, 4.6, -CHAMBER_END + 2.4), JADE, 6, 1.2)
+	# Feuerschalen in den Ecken der Kammer
+	for spot in [Vector3(-9.6, 0, -CHAMBER_START - 3), Vector3(9.6, 0, -CHAMBER_START - 3),
+			Vector3(-9.6, 0, -CHAMBER_END + 3), Vector3(9.6, 0, -CHAMBER_END + 3)]:
+		_brazier(spot, 1.25)
 	light(Vector3(0, 6, -CHAMBER_END + 3), JADE, 10, 2.0)
 	light(Vector3(0, 4, -CHAMBER_START - 4), GOLD, 9, 1.6)
 	# Tür zur Höhlenfabrik (öffnet, wenn Hebel und Platte gleichzeitig unten sind)
@@ -1149,15 +1158,64 @@ func _build_chamber() -> void:
 	crate.add_child(form)
 	prop("props/crate", Vector3.ZERO, 0.95, 0.0, crate)
 	# Truhe mit Zahlenschloss
-	chest = prop("props/field_chest", CHEST_POS, 0.8, -PI / 2)
-	_solid(CHEST_POS + Vector3(0, 0.4, 0), Vector3(0.7, 0.8, 0.9))
-	var lock := label_at(CHEST_POS + Vector3(-0.42, 0.45, 0), "◈")
-	lock.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	lock.rotation.y = -PI / 2
-	lock.modulate = Color("ffcf6a")
-	lock.font_size = 28
+	# Meshy-Truhe mit Zahlenschloss (ersetzt die alte Feldtruhe).
+	chest = prop("props/lock_chest", CHEST_POS, 0.95, -PI / 2)
+	_solid(CHEST_POS + Vector3(0, 0.47, 0), Vector3(0.95, 0.95, 1.25))
 	light(CHEST_POS + Vector3(-1.4, 2.4, 0), GOLD, 4, 1.4)
 	_build_cage()
+
+
+func _brazier(pos: Vector3, height: float) -> void:
+	prop("props/stone_brazier", pos, height, rng.randf() * TAU)
+	_solid(pos + Vector3.UP * height / 2, Vector3(1.0, height, 1.0))
+	var top := pos + Vector3.UP * (height - 0.05)
+	var flame := GPUParticles3D.new()
+	flame.position = top
+	flame.amount = 40
+	flame.lifetime = 0.7
+	var motion := ParticleProcessMaterial.new()
+	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	motion.emission_sphere_radius = 0.22
+	motion.direction = Vector3.UP
+	motion.spread = 12
+	motion.gravity = Vector3(0, 1.2, 0)
+	motion.initial_velocity_min = 0.5
+	motion.initial_velocity_max = 1.1
+	motion.scale_min = 0.6
+	motion.scale_max = 1.2
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.75, 0.3, 1.0))
+	fade.set_color(1, Color(0.9, 0.2, 0.02, 0.0))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	motion.color_ramp = ramp
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0, 1))
+	shrink.add_point(Vector2(1, 0.2))
+	var shrink_tex := CurveTexture.new()
+	shrink_tex.curve = shrink
+	motion.scale_curve = shrink_tex
+	flame.process_material = motion
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.32, 0.42)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.vertex_color_use_as_albedo = true
+	quad.material = mat
+	flame.draw_pass_1 = quad
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(flame)
+	var glow := OmniLight3D.new()
+	glow.set_script(FlickerLight)
+	glow.position = top + Vector3.UP * 0.4
+	glow.light_color = Color("ff9a48")
+	glow.omni_range = 9.0
+	glow.light_energy = 2.2
+	glow.shadow_enabled = true
+	add_child(glow)
 
 
 func _build_cage() -> void:
@@ -1237,19 +1295,10 @@ func _build_cage() -> void:
 	gap.shape = gap_box
 	gap.position = Vector3(half, 1.5, 0)
 	bars_body.add_child(gap)
-	# Stroh mit dem Knochen
-	var straw_mat := StandardMaterial3D.new()
-	straw_mat.albedo_color = Color(0.72, 0.6, 0.3)
-	straw_mat.roughness = 1.0
-	for i in 9:
-		var tuft_mesh := MeshInstance3D.new()
-		var heap := SphereMesh.new()
-		heap.radius = 0.35 + rng.randf() * 0.15
-		heap.height = 0.22
-		heap.material = straw_mat
-		tuft_mesh.mesh = heap
-		tuft_mesh.position = STRAW_POS + Vector3(rng.randf_range(-0.4, 0.4), 0.04, rng.randf_range(-0.4, 0.4))
-		add_child(tuft_mesh)
+	# Stroh mit den Knochen eines früheren Gefangenen (Meshy), darin der lose Knochen.
+	prop("props/bone_pile", STRAW_POS + Vector3(-0.1, 0, 0.1), 0.34, PI / 2)
+	for z in [-2.6, 2.6]:
+		prop("props/wall_chains", Vector3(-CHAMBER_HALF + 0.05, 0.9, CAGE_POS.z + z), 1.7, PI / 2)
 	bone_prop = MeshInstance3D.new()
 	var bone_mesh := CapsuleMesh.new()
 	bone_mesh.radius = 0.04
@@ -1258,7 +1307,7 @@ func _build_cage() -> void:
 	bone_mat.albedo_color = Color(0.9, 0.86, 0.74)
 	bone_mesh.material = bone_mat
 	(bone_prop as MeshInstance3D).mesh = bone_mesh
-	bone_prop.position = STRAW_POS + Vector3(0.35, 0.12, 0.3)
+	bone_prop.position = STRAW_POS + Vector3(0.75, 0.08, 0.45)
 	bone_prop.rotation = Vector3(PI / 2, 0.6, 0)
 	add_child(bone_prop)
 	bone_prop.visible = not GameState.has_flag("sk_bone_found")

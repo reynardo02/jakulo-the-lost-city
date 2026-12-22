@@ -718,3 +718,17 @@ Paul: Inneres des Tempels mit Meshy verschönern (Maya-Masken), alte Teile erset
   - `gate.glb` (5000): Vorschau `01a29ef0-c483-7522-af44-6635398972d6`, Refine `01a29ef3-3211-71aa-93a2-8f20b00c4b0f`. "Ancient Maya temple stone door ... large round sun god Kinich Ahau mask in the center ..."
   - `jade_mask.glb` (4000): Vorschau `01a29ef0-d0d5-7504-acdc-c32d78b851b9`, Refine `01a29ef3-3fbf-72af-af7a-9d7ae00d0a82`. "Ancient Maya jade mosaic funerary mask, green jade tiles, white shell eyes with obsidian pupils, ear spools ..."
 - Ersetzt: frieze.glb, guardian.glb, serpent.glb, sun_gate.glb (gelöscht). Rohdaten nicht im Repo.
+
+## 22.12.2026 · Die Schaltkammer · James-Animationen und Deko · 228 Credits
+
+Paul: echter Knüppelschlag für James statt Armhaltung, dazu neue Deko für die Schaltkammer, alte Teile ersetzen. Meshy CLI 0.4.0, Guthaben vorher 1670, danach 1442.
+
+- Animationen auf dem Prolog-Rig von James `01a29f60-4cab-747a-84ee-64149c964796`, je 3 Credits: 128 "Heavy Hammer Swing" → Swing `01a29f8a-7a51-71cc-ba94-54190f317dd5`, 14 "Run 2" → Run `01a29f8a-7e95-7714-8595-dead89f2b5d4`, 178 "Hit Reaction" → Hit `01a29f8a-8294-7741-8f6b-949de240c4aa`, 398 "Crouch Charge and Throw" → Throw `01a29f8a-8648-7599-a7bd-b25cac8e2f99`, 559 "Sneaky Walk" → Sneak `01a29f8a-8a26-7594-b94f-bd2d96967cfb`, 261 "Push and Walk Forward" → Push `01a29f8a-8e03-73b4-83f1-5a17e98322f1`. Mit `tools/act2/build_james_fight_anims.gd` (Hüfte am Platz) → `assets/prolog/james_fight_anims.res`, Bibliothek "kampf" in `scripts/act2/james_npc.gd`. james.glb bleibt unverändert.
+- Deko: Vorschau 20, Refine 10 (2k, PBR, von Paul freigegeben), Remesh 5 Credits. Texturen danach mit `tools/meshy/shrink_glb_textures.py ... 1024` verkleinert. Alle unter `assets/props/`, Front +z.
+  - `gear_wall.glb` (12 000 Dreiecke): Vorschau `01a29f8a-c845-70b5-a4dd-74edc8310aaa`, Refine `01a29f8f-fed4-7115-888b-20c99920dd3a`, Remesh `01a29f92-9c56-71e5-a445-08190b5b010c`. "Ancient stone and bronze wall mechanism, large interlocking cogwheels and gears set into a carved limestone frame, Mesoamerican jungle temple style ..."
+  - `stone_brazier.glb` (8000): `01a29f8a-d519-705b-a1fd-7b97d2918596`, `01a29f90-01f6-7678-908c-dbd090fb8ef7`, `01a29f92-9f5a-74db-949f-6b364b2266a3`. "Ancient carved stone fire brazier on a short pedestal, shallow bowl, jaguar head carvings ..."
+  - `bone_pile.glb` (10 000): `01a29f8a-e10a-7784-9d2c-a31faefc4db3`, `01a29f90-052b-7454-b179-11c8fc744f62`, `01a29f92-a27b-7737-8bd5-226ae5489a03`. "Pile of old human bones and a skull lying on straw, remains of a prisoner ..."
+  - `wall_chains.glb` (5000): `01a29f8a-ed43-74b6-b93b-397c6ce46b8b`, `01a29f90-0853-7709-8e18-84446a249b9a`, `01a29f92-a56a-77a4-8810-adc993df3cd5`. "Rusty iron chains with shackles hanging from an iron wall ring ..."
+  - `lock_chest.glb` (8000, ersetzt in der Schaltkammer field_chest): `01a29f8a-f80d-732d-a832-83efe7a9ed73`, `01a29f90-0b55-7710-847d-a0f6939e06a1`, `01a29f92-a85f-7433-aa8a-b205cf02f247`. "Heavy old wooden treasure chest bound with rusty iron bands, large iron combination padlock with three number dials ..."
+  - `explorer_camp.glb` (10 000): `01a29f8b-0598-7748-b825-75a36ccdac7c`, `01a29f90-0e8e-7056-8de3-a0a5427f6147`, `01a29f92-ab5a-72a0-adbb-def1bc259752`. "Abandoned explorer camp: rolled bedroll, leather backpack and a burnt-out campfire ring of stones, 1920s expedition gear ..."
+- Rohdaten nicht im Repo.
