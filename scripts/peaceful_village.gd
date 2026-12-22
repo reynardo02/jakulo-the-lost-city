@@ -183,9 +183,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		GameState.unlock_note("lost_city_story")
 	elif actor == friend:
 		await _talk(actor, [
-			["Dorfbewohner", "Fremder! Ohne dich säße ich immer noch in diesem Käfig."],
-			["Dorfbewohner", "Ich habe dem Schamanen von dir erzählt. Bei ihm zahlst du jetzt weniger."],
-			["Dorfbewohner", "Und wenn du zum großen Baum zurückgehst: Den Schützen im Wipfel locke ich für dich weg."],
+			[Decisions.VILLAGER_NAME, "Fremder! Ohne dich säße ich immer noch in diesem Käfig."],
+			[Decisions.VILLAGER_NAME, "Ich habe dem Schamanen von dir erzählt. Bei ihm zahlst du jetzt weniger."],
 		])
 	elif actor == $Prinzessin:
 		await _talk(actor, [
@@ -218,14 +217,14 @@ func _add_friend() -> void:
 	friend.position = FRIEND_SPOT
 	friend.rotation.y = deg_to_rad(-30)
 	add_child(friend)
-	var model := preload("res://assets/village/villager.glb").instantiate() as Node3D
+	var model := preload("res://assets/village/villager_amaru.glb").instantiate() as Node3D
 	friend.add_child(model)
 	for animator in model.find_children("*", "AnimationPlayer", true, false):
 		var anim := animator as AnimationPlayer
 		if anim.has_animation(&"Idle"):
 			anim.get_animation(&"Idle").loop_mode = Animation.LOOP_LINEAR
 			anim.play(&"Idle")
-	_label(friend, "Befreiter Dorfbewohner")
+	_label(friend, Decisions.VILLAGER_NAME)
 
 
 ## Gespräch wie in den anderen Leveln: kurze Cutscene mit Untertiteln (scripts/cutscene.gd),

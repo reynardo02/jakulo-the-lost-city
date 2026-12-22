@@ -1028,7 +1028,7 @@ func _ending() -> void:
 	portal.set("locked_hint", "Hier geht es nicht weiter – noch nicht.")
 	_box_body("HoehleVerschuettet", s, Vector3(0, 1.6, cave_z - 0.9), Vector3(4.2, 3.2, 1.2), _material(Color(0.26, 0.2, 0.12)))
 
-	var villager := _model("res://assets/village/villager.glb", s, "Dorfbewohner", Vector3(-2.8, 0, TZ - 6.5), 1.0, "height")
+	var villager := _model("res://assets/village/villager_amaru.glb", s, "Dorfbewohner", Vector3(-2.8, 0, TZ - 6.5), 1.0, "height")
 	villager.get_node("Model").scale = Vector3.ONE * 0.95
 	villager.get_node("Model").position = Vector3.ZERO
 	villager.rotation.y = atan2(2.8, -4.5)

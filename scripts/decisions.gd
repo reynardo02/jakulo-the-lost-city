@@ -13,8 +13,8 @@ class_name Decisions
 ## - Level 2: er öffnet das Portal und zeigt auf die Trinkflasche (die liegt in beiden Fällen da).
 ## - Grüner Pfad: die Prinzessin bedankt sich und schenkt drei Münzen.
 ## - Dorf: er steht dort und gibt einen Hinweis, der Häuptling dankt, der Schamane gibt Rabatt.
-## - Level 3: freundliche Abschiedszeilen. Rückkehr zum Baum: er warnt und lockt den
-##   Schützen im Wipfel weg.
+## - Level 3: freundliche Abschiedszeilen. (Den Schützen im Wipfel bei der Rückkehr zum Baum
+##   lockt er seit Pauls Wunsch vom 22.12. nicht mehr weg.)
 ## - Level 4: freundliche Begrüßung bei der Fackel.
 ## Ohne Befreiung sind die Zeilen kühler und die Hilfe fehlt, dafür gab es die Münzen der Truhe.
 ##
@@ -27,9 +27,13 @@ const L2_KEY_USED := "l2_key_used"
 const RIVAL_RESCUED := "rival_rescued"
 const RIVAL_ABANDONED := "rival_abandoned"
 
+## Name des Gefangenen aus Level 2 (Paul 22.12.: eigener Name, graue Haare, blaues Tuch,
+## Modell assets/village/villager_amaru.glb). Die anderen Dorfbewohner nutzen villager_a/b/c.
+const VILLAGER_NAME := "Amaru"
+
 const KEY_ITEM := "village_key"
 const CHEST_COINS := 20
-const FRIEND_DISCOUNT := 2
+const FRIEND_DISCOUNT := 4
 
 ## Flags, die als „geholfen“ zählen.
 const HELPED := [VILLAGER_FREED, RIVAL_RESCUED]

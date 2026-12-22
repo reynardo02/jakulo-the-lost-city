@@ -512,7 +512,7 @@ func _level_4() -> Node3D:
 	torch.set("attenuation", 0.5)
 	root.add_child(torch)
 	_player(root, Vector3(0, 0.2, 4))
-	_character(root, "Dorfbewohner", Vector3(2, 0, 2), "res://assets/village/villager.glb", Vector3(0, 180, 0), 1.7)
+	_character(root, "Dorfbewohner", Vector3(2, 0, 2), "res://assets/village/villager_amaru.glb", Vector3(0, 180, 0), 1.7)
 	# Begrüßung als Cutscene (Issue 12): Zeilen und Fackelübergabe in level_4_flow.gd
 	_cutscene(root, "Begruessung", 11.0, [
 		[0.0, Vector3(1, 1.7, 5.6), Vector3(1.9, 1.4, 2)],

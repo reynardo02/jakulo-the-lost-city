@@ -61,7 +61,7 @@ func villager_say(index: int) -> void:
 	]
 	var cutscene := get_node_or_null(greeting_cutscene)
 	if cutscene and index >= 0 and index < lines.size():
-		cutscene.call("say", "Dorfbewohner", lines[index])
+		cutscene.call("say", Decisions.VILLAGER_NAME, lines[index])
 
 
 func _on_greeting_finished() -> void:

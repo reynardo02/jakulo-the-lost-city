@@ -129,7 +129,7 @@ func _village() -> void:
 	var partner := preload("res://scripts/village_routine.gd").new()
 	partner.position = Vector3(-2.2,0,-215)
 	partner.work_offset = Vector3(-0.2,0,-2.0)
-	var model := preload("res://assets/village/villager.glb").instantiate()
+	var model := preload("res://assets/village/villager_c.glb").instantiate()
 	partner.add_child(model)
 	add_child(partner)
 	var talk := label_at(Vector3.ZERO,"")

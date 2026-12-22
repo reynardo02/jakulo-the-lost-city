@@ -44,7 +44,8 @@
 [ext_resource type="Script" path="res://scripts/jungle_ambience.gd" id="polish_ambience"]
 [ext_resource type="PackedScene" path="res://scenes/dressing/level_2.tscn" id="polish_dressing"]
 [ext_resource type="Script" path="res://scripts/village_routine.gd" id="polish_routine"]
-[ext_resource type="PackedScene" path="res://assets/village/villager.glb" id="polish_villager"]
+[ext_resource type="PackedScene" path="res://assets/village/villager_a.glb" id="polish_villager"]
+[ext_resource type="PackedScene" path="res://assets/village/villager_b.glb" id="polish_villager_b"]
 [ext_resource type="PackedScene" path="res://assets/props/barrel.glb" id="v_barrel"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/bottle_reward.tscn" id="v_bottle"]
 [ext_resource type="PackedScene" path="res://scenes/brunnen.tscn" id="v_brunnen"]
@@ -3221,7 +3222,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0, -215)
 script = ExtResource("polish_routine")
 work_offset = Vector3(0.3, 0, -2)
 
-[node name="Model" parent="Umgebung/Dorf/BewohnerAlltag1" unique_id=1101478137 instance=ExtResource("polish_villager")]
+[node name="Model" parent="Umgebung/Dorf/BewohnerAlltag1" unique_id=1101478137 instance=ExtResource("polish_villager_b")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 
 [node name="Affenschlucht" type="Node3D" parent="." unique_id=416534103]

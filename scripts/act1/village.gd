@@ -31,7 +31,9 @@ func _ready() -> void:
 		child.position = Vector3(4+i*1.2,0,11.0-i*4.6)
 		child.speed = 1.9+i*0.35
 		child.work_offset = Vector3(0,0,-4.6+i*9.2)
-		var model := preload("res://assets/village/villager.glb").instantiate() as Node3D
+		# Zwei Kinder in unterschiedlicher Kleidung (eingefärbte Varianten von villager.glb).
+		var model := (preload("res://assets/village/villager_c.glb") if i == 0 \
+			else preload("res://assets/village/villager_b.glb")).instantiate() as Node3D
 		model.scale *= 0.63
 		child.add_child(model)
 		add_child(child)
