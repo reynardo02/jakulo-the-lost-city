@@ -275,7 +275,8 @@ PHONES = {
     '_': ((500, 1500, 2500), 0.0, 0.0),   # breath pause
 }
 
-# Chant "WUU-ze BAA-ba, WUU-ze BAA-ba!": (sound, seconds, pitch factor)
+# Chant "WUU-ze BAA-ba, WUU-ze BAA-ba!": (sound, seconds, pitch factor), spoken CHANT_SPEED times faster
+CHANT_SPEED = 1.6
 CHANT = [('w', .06, 1.0), ('u', .30, 1.15), ('z', .10, 1.0), ('e', .13, .95), ('b', .06, 1.0),
          ('a', .30, 1.25), ('b', .06, 1.05), ('a', .18, 1.0), ('_', .14, 1.0),
          ('w', .06, 1.05), ('u', .30, 1.22), ('z', .10, 1.05), ('e', .13, 1.0), ('b', .06, 1.05),
@@ -292,7 +293,8 @@ def war_cry_effects():
     keys, bursts, t = [], [], 0.0
     for name, dur, pitch in CHANT:
         f, amp, fric = PHONES[name]
-        edge = min(.025, dur / 3)
+        dur /= CHANT_SPEED
+        edge = min(.018, dur / 3)
         keys.append((t + edge, f, pitch, amp, fric))
         keys.append((t + dur - edge, f, pitch, amp, fric))
         t += dur
@@ -341,8 +343,8 @@ def war_cry_effects():
             return out
         effect(name, length, sample, seed)
 
-    voice('war_cry', 150, 81)
-    voice('war_cry_2', 178, 83)
+    voice('war_cry', 230, 81)
+    voice('war_cry_2', 265, 83)
 
 
 def write(name, seconds, sample):
