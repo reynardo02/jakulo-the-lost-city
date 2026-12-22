@@ -17,6 +17,7 @@ signal flag_set(id: String)
 signal input_device_changed(gamepad: bool)
 
 const MAX_LIVES := 3
+const JewelSpots := preload("res://scripts/jewel_spots.gd")
 const DRINK_SOUND := preload("res://assets/music/sounds/land_water.wav")
 const DENY_SOUND := preload("res://assets/music/sounds/tap.wav")
 const FIRST_LEVEL := "res://scenes/level_1.tscn"
@@ -283,6 +284,14 @@ const NOTES := {
 		"title": "Die verlorene Stadt",
 		"text": "Der Schamane sagt, die Stadt im Tal hieß einmal anders. Ihre Leute trugen Münzen mit einem Auge darauf, wie die, die ich finde. Als das Eis kam, gingen sie hinunter, nicht hinauf. Wer die Tore öffnen will, braucht die Juwelen, die sie auf dem Weg versteckt haben.",
 	},
+	"jewel_gates": {
+		"title": "Die Juwelentore",
+		"text": "Sechs Juwelen, und alle tragen dasselbe eingeritzte Auge wie die Münzen. Halte ich zwei aneinander, summen sie leise. Der Häuptling sagt, die alten Bewohner hätten sie auf dem Weg zur Stadt versteckt, damit nur findet, wer genau hinsieht.",
+	},
+	"jewel_eye": {
+		"title": "Das Auge des Steinjaguars",
+		"text": "Alle Juwelen des Dschungels zusammen ergeben ein Auge, so groß wie meine Faust. Es glüht, sobald ich an den Steinjaguar denke. Vielleicht findet es die Stelle, an der das Gold durch seinen Panzer scheint.",
+	},
 	"lost_city_glimpse": {
 		"title": "Die Stadt",
 		"text": "Im Tal, hinter dem Nebel, stehen die Tore. Der Pass ist der letzte Weg von Akt 2. Hinunter führt noch kein Steg.",
@@ -322,6 +331,14 @@ var flags: Dictionary = {}           # einmalige Ereignisse, z. B. "book_read"
 ## Portal oder beim ersten Laden, nicht beim Neustart nach Tod oder Game Over. Level 3 zeigt
 ## den Weg zur Höhle erst ab dem zweiten Besuch.
 var level_visits: Dictionary = {}
+## Bestzeit pro Level in Sekunden (Level-ID -> Zeit), level_time = laufende Zeit im aktuellen
+## Level. Sie läuft, solange das Spiel nicht pausiert ist, auch über Tode hinweg, und beginnt
+## beim Betreten des Levels von vorn.
+var best_times: Dictionary = {}
+var level_time := 0.0
+## Schon vergebene Juwel-Belohnungen (IDs aus JEWEL_REWARDS und "level_full_<id>").
+## Bleiben auch nach Game Over, damit nichts doppelt vergeben wird.
+var jewel_rewards: Array[String] = []
 
 # Letzter Checkpoint im aktuellen Level ("" = keiner, Start am Levelanfang)
 var checkpoint_id: String = ""
@@ -424,6 +441,8 @@ func _ready() -> void:
 		_update_item_hud())
 	items_changed.connect(func(_items: Dictionary) -> void: _update_item_hud())
 	get_tree().node_added.connect(_on_node_added)
+	get_tree().scene_changed.connect(_on_scene_changed)
+	flag_set.connect(_on_flag_for_jewels)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -600,6 +619,9 @@ func reset() -> void:
 	unlocked_levels = ["level_1"]
 	flags.clear()
 	level_visits.clear()
+	best_times.clear()
+	level_time = 0.0
+	jewel_rewards.clear()
 	_level_start_coins = 0
 	_level_start_score = 0
 	_level_start_id = ""
@@ -661,9 +683,10 @@ func fill_bottle_potion() -> bool:
 
 ## Lebenstrank: höchstens 4 Leben, und gleich alle voll.
 func raise_max_lives() -> bool:
-	if max_lives >= MAX_LIVES_POTION:
+	var target := MAX_LIVES_POTION + (1 if "jewel_heart" in jewel_rewards else 0)
+	if max_lives >= target:
 		return false
-	max_lives = MAX_LIVES_POTION
+	max_lives = target
 	lives = max_lives
 	lives_changed.emit(lives)
 	_update_hud()
@@ -700,7 +723,7 @@ func use_item(id: String, amount: int = 1) -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "shaman_hint", "stone_jaguar"]
+	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
@@ -816,6 +839,7 @@ func get_respawn_position() -> Vector3:
 ## Läuft einmal pro Level, sobald es geladen ist (nach einem Tod oder Game Over nicht erneut).
 func _capture_level_start(level_id: String, count_visit := true) -> void:
 	_level_start_id = level_id
+	level_time = 0.0
 	if count_visit:
 		level_visits[level_id] = int(level_visits.get(level_id, 0)) + 1
 	_level_start_coins = coins
@@ -892,7 +916,7 @@ func save_summary() -> Dictionary:
 	return {
 		"level": LEVELS[index].name if index >= 0 else "",
 		"coins": int(data.get("coins", 0)),
-		"jewels": flags_saved.keys().filter(func(k: Variant) -> bool: return str(k).begins_with("jewel_") and bool(flags_saved[k])).size(),
+		"jewels": JewelSpots.all_flags().filter(func(f: String) -> bool: return bool(flags_saved.get(f, false))).size(),
 		"unlocked": (data.get("unlocked_levels", []) as Array).size(),
 	}
 
@@ -930,6 +954,9 @@ func save_game() -> bool:
 		"level_visits": level_visits,
 		"seen_hints": _seen_hints.keys(),
 		"level_start_state": _level_start_state,
+		"best_times": best_times,
+		"level_time": level_time,
+		"jewel_rewards": jewel_rewards,
 		"saved_at": Time.get_datetime_string_from_system(),
 	}
 	var file := FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
@@ -1007,6 +1034,12 @@ func _apply_save(data: Dictionary) -> void:
 	level_visits = _int_values(data.get("level_visits", {}))
 	for key: Variant in data.get("seen_hints", []):
 		_seen_hints[str(key)] = true
+	var saved_times: Dictionary = data.get("best_times", {})
+	for id: Variant in saved_times:
+		best_times[str(id)] = float(saved_times[id])
+	level_time = float(data.get("level_time", 0.0))
+	for id: Variant in data.get("jewel_rewards", []):
+		jewel_rewards.append(str(id))
 	_level_start_id = str(data.get("level_id", ""))
 	var start: Dictionary = (data.get("level_start_state", {}) as Dictionary).duplicate(true)
 	if not start.is_empty():
@@ -1046,6 +1079,111 @@ func _level_index_for_scene(scene_path: String) -> int:
 		if LEVELS[i].scene == scene_path:
 			return i
 	return -1
+
+
+# ---------- Juwelen und Bestzeiten ----------
+
+## Belohnungen für gefundene Juwelen (zählt alle Juwelen, Akt 1 und 2).
+const JEWEL_REWARDS := [
+	{"count": 6, "id": "jewel_note", "text": "Notiz „Die Juwelentore“"},
+	{"count": 12, "id": "jewel_heart", "text": "Ein Herz mehr (höchstens Leben +1)"},
+	{"count": 18, "id": "jewel_compass", "text": "Juwelenkompass: Das Buch verrät, wo die fehlenden Juwelen liegen"},
+	{"count": 24, "id": "jewel_eye", "text": "Das Auge des Steinjaguars (für das Finale) und 5000 Punkte"},
+]
+const LEVEL_FULL_SCORE := 500
+
+
+func _process(delta: float) -> void:
+	if not get_tree().paused and not _transitioning and _level_start_id != "":
+		level_time += delta
+
+
+func _on_scene_changed() -> void:
+	var index := current_level_index()
+	if index >= 0:
+		JewelSpots.spawn(get_tree().current_scene, LEVELS[index].id)
+
+
+## Anzahl gefundener Juwelen (alle Level).
+func jewel_count() -> int:
+	var count := 0
+	for f in JewelSpots.all_flags():
+		if has_flag(f):
+			count += 1
+	return count
+
+
+## [gefunden, gesamt] für ein Level.
+func level_jewels(level_id: String) -> Vector2i:
+	var list: Array = JewelSpots.LEVEL_JEWELS.get(level_id, [])
+	var found := 0
+	for f: String in list:
+		if has_flag(f):
+			found += 1
+	return Vector2i(found, list.size())
+
+
+func _on_flag_for_jewels(id: String) -> void:
+	if not id.begins_with("jewel_") or not has_flag(id) or not (id in JewelSpots.all_flags()):
+		return
+	var total := jewel_count()
+	var lines: Array[String] = ["Juwel %d" % total]
+	for level_id: String in JewelSpots.LEVEL_JEWELS:
+		if not (id in JewelSpots.LEVEL_JEWELS[level_id]):
+			continue
+		var n := level_jewels(level_id)
+		lines[0] = "Juwel %d / %d in diesem Level  ·  %d insgesamt" % [n.x, n.y, total]
+		var full_id := "level_full_" + level_id
+		if n.x == n.y and not (full_id in jewel_rewards):
+			jewel_rewards.append(full_id)
+			score += LEVEL_FULL_SCORE
+			score_changed.emit(score)
+			_update_hud()
+			lines.append("Alle Juwelen dieses Levels!  +%d Punkte" % LEVEL_FULL_SCORE)
+	for reward: Dictionary in JEWEL_REWARDS:
+		if total >= int(reward.count) and not (str(reward.id) in jewel_rewards):
+			jewel_rewards.append(str(reward.id))
+			_grant_jewel_reward(str(reward.id))
+			lines.append("%d Juwelen: %s" % [reward.count, reward.text])
+	flash_event("\n".join(lines), 4.0)
+	save_game()
+
+
+func _grant_jewel_reward(id: String) -> void:
+	match id:
+		"jewel_note":
+			unlock_note("jewel_gates")
+		"jewel_heart":
+			max_lives += 1
+			lives = max_lives
+			lives_changed.emit(lives)
+		"jewel_eye":
+			unlock_note("jewel_eye")
+			score += 5000
+			score_changed.emit(score)
+	_update_hud()
+
+
+## Merkt die Zeit des gerade geschafften Levels. Gibt eine Zeile für die Meldung zurück.
+func _record_level_time() -> String:
+	var index := current_level_index()
+	if index < 0:
+		return ""
+	var id: String = LEVELS[index].id
+	var best := float(best_times.get(id, INF))
+	var text := "\nZeit %s" % format_time(level_time)
+	if level_time < best:
+		best_times[id] = level_time
+		if best < INF:
+			text += "  ·  neue Bestzeit!"
+	else:
+		text += "  ·  Bestzeit %s" % format_time(best)
+	return text
+
+
+static func format_time(seconds: float) -> String:
+	var s := int(seconds)
+	return "%d:%02d" % [s / 60, s % 60]
 
 
 # ---------- Schleichen und Entdeckung ----------
@@ -1181,6 +1319,7 @@ func level_completed(player: Node3D = null, next_scene: String = "", delay: floa
 	score += LEVEL_SCORE
 	score_changed.emit(score)
 	_update_hud()
+	var time_text := _record_level_time()
 
 	var index := current_level_index()
 	if index >= 0 and index + 1 < LEVELS.size():
@@ -1191,9 +1330,9 @@ func level_completed(player: Node3D = null, next_scene: String = "", delay: floa
 
 	var has_next := next_scene != "" and ResourceLoader.exists(next_scene)
 	if not has_next or first_hint("level_complete"):
-		_show_message("Level geschafft!" if has_next else "Level geschafft!\nWeitere Level folgen …")
+		_show_message(("Level geschafft!" if has_next else "Level geschafft!\nWeitere Level folgen …") + time_text)
 	else:
-		_show_message("")
+		_show_message(time_text.strip_edges())
 	await get_tree().create_timer(delay).timeout
 
 	clear_checkpoint()
