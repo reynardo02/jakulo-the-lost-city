@@ -1,0 +1,72 @@
+class_name Decisions
+## Kleines Entscheidungs-System (Roadmap „Entscheidungen und Enden“).
+##
+## Jede Entscheidung liegt als Flag in _state().flags. Damit landet sie ohne eigenen Code im
+## Spielstand, und ein Game Over setzt sie wie alle Flags auf den Stand beim Betreten des Levels
+## zurück. Dieses Skript bündelt nur die Namen und liest sie aus.
+##
+## Level 2 – der gefangene Dorfbewohner (Pauls Akt-1-Plan): Im Dorf liegt ein Schlüssel. Er
+## öffnet entweder den Käfig („villager_freed“) oder die Truhe der Wachen („villager_left“).
+## In beiden Fällen ist danach das Portal offen („l2_key_used“).
+##
+## Folgen, wenn der Dorfbewohner befreit wurde:
+## - Level 2: er öffnet das Portal und zeigt auf die Trinkflasche (die liegt in beiden Fällen da).
+## - Grüner Pfad: die Prinzessin bedankt sich und schenkt drei Münzen.
+## - Dorf: er steht dort und gibt einen Hinweis, der Häuptling dankt, der Schamane gibt Rabatt.
+## - Level 3: freundliche Abschiedszeilen. Rückkehr zum Baum: er warnt und lockt den
+##   Schützen im Wipfel weg.
+## - Level 4: freundliche Begrüßung bei der Fackel.
+## Ohne Befreiung sind die Zeilen kühler und die Hilfe fehlt, dafür gab es die Münzen der Truhe.
+##
+## `trust()` zählt, wie oft der Spieler geholfen hat (Level 2, Kapitän in Level 5). Er ist für
+## die Enden in Akt 3 gedacht.
+
+const VILLAGER_FREED := "villager_freed"
+const VILLAGER_LEFT := "villager_left"
+const L2_KEY_USED := "l2_key_used"
+const RIVAL_RESCUED := "rival_rescued"
+const RIVAL_ABANDONED := "rival_abandoned"
+
+const KEY_ITEM := "village_key"
+const CHEST_COINS := 20
+const FRIEND_DISCOUNT := 2
+
+## Flags, die als „geholfen“ zählen.
+const HELPED := [VILLAGER_FREED, RIVAL_RESCUED]
+
+
+static func villager_freed() -> bool:
+	return _state().has_flag(VILLAGER_FREED)
+
+
+static func villager_left() -> bool:
+	return _state().has_flag(VILLAGER_LEFT)
+
+
+## true, sobald der Schlüssel in Level 2 benutzt ist, egal wofür.
+static func villager_decided() -> bool:
+	return _state().has_flag(L2_KEY_USED)
+
+
+## Merkt sich die Wahl in Level 2. Ein zweites Mal ändert nichts mehr.
+static func choose_villager(freed: bool) -> bool:
+	if villager_decided():
+		return false
+	_state().use_item(KEY_ITEM)
+	_state().set_flag(VILLAGER_FREED if freed else VILLAGER_LEFT)
+	_state().set_flag(L2_KEY_USED)
+	return true
+
+
+static func trust() -> int:
+	var n := 0
+	for flag in HELPED:
+		if _state().has_flag(flag):
+			n += 1
+	return n
+
+
+## GameState über den Baum holen statt über den Autoload-Namen: So lässt sich das Skript auch
+## aus Werkzeug-Skripten (extends SceneTree) laden, die vor den Autoloads kompiliert werden.
+static func _state() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node("GameState")

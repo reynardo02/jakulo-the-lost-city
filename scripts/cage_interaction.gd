@@ -1,15 +1,24 @@
 extends Node3D
 ## Käfig mit dem gefangenen Dorfbewohner (Begegnung in Level 2).
-## Steht der Spieler davor, erscheint ein Hinweis; mit "interact" wird der Gefangene befreit.
-## Er tritt dann aus dem Käfig (Marker FreedSpot) und läuft nach dem Gespräch in Deckung. Das Flag
-## "villager_freed" im GameState merkt sich die Begegnung – daran hängt das Portal.
+## Steht der Spieler davor, erscheint ein Hinweis. Der Käfig ist verschlossen: Erst mit dem
+## Schlüssel der Wachen (Item "village_key") fragt "interact", ob man ihn befreit. Derselbe
+## Schlüssel öffnet auch die Truhe der Wachen (guard_chest.gd), aber nur eins von beiden
+## (Entscheidung in Level 2, scripts/decisions.gd).
+## Befreit tritt er aus dem Käfig (Marker FreedSpot) und läuft nach dem Gespräch in Deckung.
+## Das Flag "villager_freed" merkt sich das, "l2_key_used" öffnet das Portal. Wurde die Truhe
+## gewählt, bleibt er im Käfig und spricht nur noch kühl mit dem Spieler.
 ##
 ## Ist `cutscene` gesetzt, läuft die Befreiung als Cutscene: Deren Zeitleiste ruft step_out()
 ## und complete() selbst auf. Ohne Cutscene passiert beides sofort, mit einer kurzen Meldung.
 
-@export var hint: String = "%s drücken, um den Gefangenen zu befreien"
 @export_multiline var freed_message: String = "„Danke, Fremder!\nDas Portal ist offen. Die Trinkflasche liegt auf dem Podest.“"
 @export var freed_flag: String = "villager_freed"
+@export var locked_hint: String = "Der Käfig ist verschlossen.\nDen Schlüssel haben die Wachen am Lagerfeuer."
+@export var key_hint: String = "%s: den Käfig aufschließen"   ## mit Schlüssel
+@export_multiline var left_lines: PackedStringArray = [
+	"„Die Truhe war dir also wichtiger. Geh nur, Fremder.“",
+	"„Ich komme hier auch ohne dich heraus.“",
+]
 @export var cutscene: NodePath   ## Knoten mit scripts/cutscene.gd, der die Befreiung zeigt (optional)
 
 @onready var _area: Area3D = $Area
@@ -19,6 +28,8 @@ extends Node3D
 var _player_near := false
 var _busy := false   # Cutscene läuft
 var _step_tween: Tween
+var _dialog: CanvasLayer
+var _left_line := 0
 
 
 func _ready() -> void:
@@ -37,7 +48,40 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _busy or not _player_near or GameState.has_flag(freed_flag) or not event.is_action_pressed("interact"):
 		return
+	if GameState.ui_just_closed():
+		return
 	get_viewport().set_input_as_handled()
+	if Decisions.villager_left():
+		GameState.flash_message("Gefangener: " + left_lines[_left_line % left_lines.size()], 3.0)
+		_left_line += 1
+		return
+	if not GameState.has_item(Decisions.KEY_ITEM):
+		GameState.flash_message(locked_hint, 2.5)
+		return
+	_ask()
+
+
+## Der Schlüssel passt nur einmal: Käfig oder Truhe.
+func _ask() -> void:
+	if _dialog == null:
+		_dialog = preload("res://scripts/choice_dialog.gd").new()
+		add_child(_dialog)
+	_busy = true
+	_dialog.ask("Den Gefangenen befreien?",
+		"Der Schlüssel der Wachen passt nur einmal. Öffnest du den Käfig, bleibt die Truhe der Wachen zu.",
+		"Befreien", "Noch nicht")
+	var yes: bool = await _dialog.chosen
+	_busy = false
+	if yes:
+		free_prisoner()
+	else:
+		_show_hint()
+
+
+## Befreit den Gefangenen (mit Cutscene, falls gesetzt).
+func free_prisoner() -> void:
+	if Decisions.villager_decided():
+		return
 	var scene := get_node_or_null(cutscene)
 	if scene and scene.has_method("play"):
 		_busy = true
@@ -60,9 +104,9 @@ func step_out() -> void:
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
-## Merkt sich die Begegnung: das Portal wird damit verfügbar.
+## Merkt sich die Entscheidung: das Portal wird damit verfügbar.
 func complete() -> void:
-	GameState.set_flag(freed_flag)
+	Decisions.choose_villager(true)
 
 
 ## Auch nach dem Überspringen muss alles im Endzustand sein.
@@ -85,8 +129,14 @@ func _on_cutscene_finished() -> void:
 
 
 func _show_hint() -> void:
-	if _player_near and not _busy and not GameState.has_flag(freed_flag):
-		GameState.show_message(hint % GameState.action_label("interact") if hint.contains("%s") else hint)
+	if not _player_near or _busy or GameState.has_flag(freed_flag):
+		return
+	if Decisions.villager_left():
+		GameState.show_message("%s: mit dem Gefangenen sprechen" % GameState.action_label("interact"))
+	elif GameState.has_item(Decisions.KEY_ITEM):
+		GameState.show_message(key_hint % GameState.action_label("interact"))
+	else:
+		GameState.show_message(locked_hint)
 
 
 func _on_body_entered(body: Node3D) -> void:

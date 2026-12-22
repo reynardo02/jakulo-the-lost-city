@@ -20,6 +20,8 @@ const QUEST := "gp_quest"
 const SHIELD := "gp_shield"
 const BUTTERFLY := "butterfly"
 const GOAL := 5
+const VILLAGER_WORD := "gp_villager_word"   # Prinzessin sprach über den Gefangenen aus Level 2
+const VILLAGER_THANKS_COINS := 3
 
 @onready var baro: Node3D = $Baro
 @onready var princess: Node3D = $Prinzessin
@@ -144,7 +146,7 @@ func _on_princess() -> void:
 	if not GameState.has_flag(QUEST):
 		GameState.set_flag(QUEST)
 		GameState.unlock_note("butterflies")
-		_talk_scene("PrinzessinAuftrag", Callable())
+		_talk_scene("PrinzessinAuftrag", _villager_word)
 	elif GameState.has_flag(SHIELD):
 		_say("„Der Schild hat meiner Mutter gehört. Pass gut auf dich auf, Fremder.“")
 	elif GameState.get_item_count(BUTTERFLY) >= GOAL:
@@ -152,6 +154,19 @@ func _on_princess() -> void:
 	else:
 		var left := GOAL - GameState.get_item_count(BUTTERFLY)
 		_say("„Noch %d blaue Falter. Und nicht rennen, sonst fliegen sie weg!“" % left)
+
+
+## Folge der Entscheidung in Level 2 (scripts/decisions.gd): Die Prinzessin hat gehört, was
+## mit dem Gefangenen aus ihrem Dorf passiert ist. Wer ihn befreit hat, bekommt drei Münzen.
+func _villager_word() -> void:
+	if GameState.has_flag(VILLAGER_WORD) or not Decisions.villager_decided():
+		return
+	GameState.set_flag(VILLAGER_WORD)
+	if Decisions.villager_freed():
+		GameState.add_coin(VILLAGER_THANKS_COINS)
+		_say("„Du hast unseren Mann aus dem Käfig geholt? Danke, Fremder. Hier, %d Münzen für unterwegs.“" % VILLAGER_THANKS_COINS)
+	else:
+		_say("„Man erzählt, du hättest einen von uns im Käfig gelassen … Hilf mir trotzdem.“")
 
 
 func _talk_scene(scene_name: String, done: Callable) -> void:

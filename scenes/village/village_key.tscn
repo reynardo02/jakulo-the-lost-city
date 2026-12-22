@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/item_pickup.gd" id="1_pickup"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_key"]
+size = Vector3(1.2, 1.4, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.86, 0.64, 0.25, 1)
+metallic = 0.85
+roughness = 0.32
+emission_enabled = true
+emission = Color(0.45, 0.3, 0.06, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="TorusMesh" id="Torus_bow"]
+material = SubResource("Mat_brass")
+inner_radius = 0.07
+outer_radius = 0.13
+rings = 24
+ring_segments = 10
+
+[sub_resource type="CylinderMesh" id="Cyl_shaft"]
+material = SubResource("Mat_brass")
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.36
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="Box_bit"]
+material = SubResource("Mat_brass")
+size = Vector3(0.1, 0.03, 0.035)
+
+[node name="SchluesselWachen" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_pickup")
+item_id = "village_key"
+message = "Der Schlüssel der Wachen!
+Er öffnet den Käfig – oder die Truhe. Aber nur eins von beiden."
+pickup_flag = "l2_key_taken"
+spin_speed = 1.6
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("BoxShape3D_key")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0.75, 0)
+
+[node name="Ring" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.27, 0)
+mesh = SubResource("Torus_bow")
+
+[node name="Schaft" type="MeshInstance3D" parent="Model"]
+mesh = SubResource("Cyl_shaft")
+
+[node name="Bart1" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.14, 0)
+mesh = SubResource("Box_bit")
+
+[node name="Bart2" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 1, 0.035, -0.07, 0)
+mesh = SubResource("Box_bit")
+
+[node name="Glanz" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+light_color = Color(1, 0.8, 0.45, 1)
+light_energy = 0.6
+omni_range = 1.6

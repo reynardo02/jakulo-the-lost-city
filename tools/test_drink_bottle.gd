@@ -319,8 +319,8 @@ func _check_level_2(level: Node) -> void:
 	check(reward != null and reward.is_in_group("bottle_reward"), "Pedestal bottle is the one-time reward")
 	if reward:
 		check(reward.global_position.distance_to(Vector3(0, 1.5, -228)) < 0.05, "Reward sits on the pedestal before the portal")
-		check(reward.required_flag == "villager_freed", "Reward appears after the villager is freed")
-		check(not reward.visible, "Reward stays hidden until the villager is freed")
+		check(reward.required_flag == "l2_key_used", "Reward appears once the key opened the cage or the chest")
+		check(not reward.visible, "Reward stays hidden until the key is used")
 	var state = root.get_node("GameState")
 	check(not state.has_bottle, "Loading level 2 does not grant the bottle")
 	var well := level.get_node_or_null("Umgebung/Dorf/Brunnen")

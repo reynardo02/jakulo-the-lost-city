@@ -15,6 +15,8 @@ signal bought(id: String)
 @export var title := "Der Schamane"
 @export var greeting := "Du kommst über den Pass? Dann brauchst du mehr als Pickel. Ich gebe dir, was ich habe, für Münzen der alten Stadt."
 @export var talk_radius := 2.8
+## Rabatt pro Angebot in Münzen (z. B. für Freunde des Dorfes, scripts/decisions.gd).
+@export var discount := 0
 
 const SHOP := preload("res://scripts/shop_dialog.gd")
 const BUY_SOUND := preload("res://assets/music/sounds/coin.wav")
@@ -92,7 +94,7 @@ func _offer_list() -> Array:
 		match id:
 			"spin_attack":
 				var owned := GameState.has_item(GameState.SPIN_ITEM)
-				list.append(_offer(id, "Pickel-Wirbel lernen", spin_price,
+				list.append(_offer(id, "Pickel-Wirbel lernen", _price(spin_price),
 					"Pickel-Taste halten und loslassen: eine Drehung mit beiden Pickeln. Zerschlägt Eiswichte.",
 					"Schon gelernt." if owned else ""))
 			"bottle_potion":
@@ -101,16 +103,20 @@ func _offer_list() -> Array:
 					reason = "Du hast keine Flasche."
 				elif GameState.bottle_charges >= GameState.BOTTLE_POTION_CHARGES:
 					reason = "Deine Flasche ist schon voll mit Trank."
-				list.append(_offer(id, "Flaschentrank", bottle_price,
+				list.append(_offer(id, "Flaschentrank", _price(bottle_price),
 					"Füllt deine Flasche mit 2 Schlucken. Jeder gibt ein Leben.", reason))
 			"life_potion":
-				list.append(_offer(id, "Lebenstrank", life_price,
+				list.append(_offer(id, "Lebenstrank", _price(life_price),
 					"Danach hast du bis zu %d Leben, und alle sind voll." % GameState.MAX_LIVES_POTION,
 					"Schon getrunken." if GameState.max_lives >= GameState.MAX_LIVES_POTION else ""))
 			"story":
 				list.append(_offer(id, "Geschichte der Stadt", 0,
 					"Er erzählt, was er über die verlorene Stadt weiß.", ""))
 	return list
+
+
+func _price(base: int) -> int:
+	return maxi(base - discount, 1) if base > 0 else 0
 
 
 func _offer(id: String, label: String, price: int, info: String, blocked: String) -> Dictionary:
@@ -138,18 +144,18 @@ func buy(id: String) -> bool:
 			return false
 	match id:
 		"spin_attack":
-			if not GameState.spend_coins(spin_price):
+			if not GameState.spend_coins(_price(spin_price)):
 				return false
 			GameState.grant_purchase(GameState.SPIN_ITEM)
 			GameState.unlock_note("spin_attack")
 			GameState.flash_message("Pickel-Wirbel gelernt: %s halten und loslassen." % GameState.action_label("ice_axe"), 2.5)
 		"bottle_potion":
-			if not GameState.spend_coins(bottle_price):
+			if not GameState.spend_coins(_price(bottle_price)):
 				return false
 			GameState.fill_bottle_potion()
 			GameState.flash_message("Die Flasche ist voll Trank: 2 Schlucke.", 2.0)
 		"life_potion":
-			if not GameState.spend_coins(life_price):
+			if not GameState.spend_coins(_price(life_price)):
 				return false
 			GameState.raise_max_lives()
 			GameState.flash_message("Du fühlst dich stärker: bis zu %d Leben." % GameState.max_lives, 2.0)
