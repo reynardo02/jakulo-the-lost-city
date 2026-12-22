@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://s1rb7aj22ejx"
-path="res://.godot/imported/pillar_Image_1.jpg-5088e89b6c5cd71a162dc4459183829a.ctex"
+uid="uid://dsmiw5ya8cuam"
+path="res://.godot/imported/wall_chains_0.jpg-317952372b91a6054fc66dbe249e9e92.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "98dfcb5f97b640087117b5b712d69bdb"
+"md5": "1bea3462e2e34097eb24aa1e985c29b9"
 }
 
 [deps]
 
-source_file="res://assets/temple/inside/meshy/pillar_Image_1.jpg"
-dest_files=["res://.godot/imported/pillar_Image_1.jpg-5088e89b6c5cd71a162dc4459183829a.ctex"]
+source_file="res://assets/props/wall_chains_0.jpg"
+dest_files=["res://.godot/imported/wall_chains_0.jpg-317952372b91a6054fc66dbe249e9e92.ctex"]
 
 [params]
 

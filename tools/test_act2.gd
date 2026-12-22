@@ -22,7 +22,7 @@ func _run() -> void:
 	await _test_push()
 	await _test_player_torch()
 	await _test_level("res://scenes/level_4.tscn", "res://scenes/level_5.tscn", ["l4_mund", "l4_tropf", "l4_untere", "l4_stollen"])
-	await _test_level("res://scenes/level_5.tscn", "res://scenes/level_6.tscn", ["l5_einfahrt", "l5_hoehle", "l5_labyrinth", "l5_tief"])
+	await _test_level("res://scenes/level_5.tscn", "res://scenes/switch_chamber.tscn", ["l5_einfahrt", "l5_hoehle", "l5_labyrinth", "l5_tief"])
 	await _test_level("res://scenes/level_6.tscn", "res://scenes/act2_end.tscn", ["l6_axt", "l6_wand1", "l6_grat", "l6_wand2", "l6_schamane", "l6_gletscher", "l6_eisfall"])
 	_test_level3_portal()
 	await _test_level5_maze()

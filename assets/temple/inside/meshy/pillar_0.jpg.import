@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3l0uuanfi725"
-path="res://.godot/imported/pillar_Image_2.jpg-fe218a3e10ce8673ac2ba72120c0f00d.ctex"
+uid="uid://u7vy83yogovv"
+path="res://.godot/imported/pillar_0.jpg-672e2408e1be4bbad467f1cb97ee0168.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "f4a46b3b0e3c7be9220d30a088298cfc"
+"md5": "f04bf065a37828cc614f5fe861ed9d90"
 }
 
 [deps]
 
-source_file="res://assets/temple/inside/meshy/pillar_Image_2.jpg"
-dest_files=["res://.godot/imported/pillar_Image_2.jpg-fe218a3e10ce8673ac2ba72120c0f00d.ctex"]
+source_file="res://assets/temple/inside/meshy/pillar_0.jpg"
+dest_files=["res://.godot/imported/pillar_0.jpg-672e2408e1be4bbad467f1cb97ee0168.ctex"]
 
 [params]
 

@@ -1,0 +1,227 @@
+extends SceneTree
+## Spielt die Schaltkammer auf beiden Wegen durch (Folgen und Allein gehen) und prüft Flags,
+## Ausrüstung, Käfig, Truhe, Kiste, Tür und Portal. Cutscenes werden übersprungen.
+## Aufruf: godot --headless --fixed-fps 60 --path . -s res://tools/test_switch_chamber.gd
+
+const SCENE := "res://scenes/switch_chamber.tscn"
+
+var failures := 0
+var state: Node
+var level: Node3D
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func check(ok: bool, label: String) -> void:
+	print(("PASS: " if ok else "FAIL: ") + label)
+	if not ok:
+		failures += 1
+
+
+func _run() -> void:
+	state = root.get_node("GameState")
+	check(state.level_index("switch_chamber") == state.level_index("level_5") + 1, "LEVELS: Schaltkammer nach Level 5")
+	check(state.level_index("level_6") == state.level_index("switch_chamber") + 1, "LEVELS: Level 6 nach der Schaltkammer")
+	var l5 := FileAccess.get_file_as_string("res://scenes/level_5.tscn")
+	check(l5.contains('next_scene = "res://scenes/switch_chamber.tscn"'), "Portal von Level 5 führt in die Schaltkammer")
+	for id in ["captain_log_2", "james_confession", "james_trail"]:
+		check(state.NOTES.has(id), "Notiz %s" % id)
+	await _follow_path()
+	await _refuse_path()
+	print("SWITCH CHAMBER TEST FAILURES: ", failures)
+	quit(1 if failures else 0)
+
+
+func _load() -> void:
+	if level:
+		level.queue_free()
+		await process_frame
+	level = (load(SCENE) as PackedScene).instantiate()
+	root.add_child(level)
+	current_scene = level
+	await _frames(5)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		if level and level.in_scene:
+			level.skipping = true
+		await physics_frame
+
+
+func _teleport(pos: Vector3) -> void:
+	var player: CharacterBody3D = level.player
+	player.global_position = pos + Vector3.UP * 0.1
+	player.velocity = Vector3.ZERO
+	player.reset_physics_interpolation()
+
+
+func _answer(yes: bool) -> void:
+	for i in 120:
+		for child in level.get_children():
+			if child is CanvasLayer and child.has_method("ask") and child.has_signal("chosen") and child.visible:
+				child.call("_pick", yes)
+				await _frames(3)
+				return
+		await _frames(1)
+	check(false, "Auswahl erscheint")
+
+
+func _wait_stage(name: String, max_frames := 900) -> bool:
+	for i in max_frames:
+		if level.stage == name:
+			return true
+		await _frames(1)
+	return false
+
+
+func _gear_items() -> void:
+	state.reset()
+	state.add_item("sling")
+	state.add_item("dynamite")
+	state.add_item("shield")
+	state.grant_torch(false)
+	state.grant_bottle()
+	state.coins = 41
+
+
+func _follow_path() -> void:
+	_gear_items()
+	await _load()
+	check(level.stage == "meet", "Start: James wartet")
+	_teleport(Vector3(0, 0, -11))
+	await _frames(10)
+	await _answer(true)
+	check(state.has_flag("james_followed"), "Folgen gesetzt")
+	check(level.stage == "lead", "James führt")
+	check(not level.traps.any(func(t: Node) -> bool: return t.active), "Fallen still, wenn man folgt")
+	# Hinter James herlaufen (Teleport an seine Fersen), bis er auf der Platte steht.
+	for i in 3000:
+		if level.route_index >= level.ROUTE.size():
+			break
+		var back: Vector3 = level.james.global_position - level.james.global_basis.z * 2.0
+		_teleport(back)
+		await _frames(1)
+	check(level.route_index >= level.ROUTE.size(), "James erreicht die Druckplatte")
+	_teleport(level.LEVER_POS + Vector3(1, 0, 1))
+	await _frames(3)
+	var spot = level._nearest_spot()
+	check(spot != null and spot.label.call() == "Hebel umlegen", "Hebel bietet sich an")
+	level._trap_scene()
+	check(await _wait_stage("cage", 1200), "Knüppel, dann Käfig")
+	check(state.has_flag("sk_captured"), "Flag sk_captured")
+	check(not state.has_item("dynamite") and not state.has_torch and not state.has_bottle, "Ausrüstung weg")
+	check(state.get_item_count("james_coin_bag") == 20 and state.coins == 21, "Folgen: James nimmt die Hälfte der Münzen")
+	check(state.has_note("james_confession"), "Geständnis im Buch")
+	check(_inside_cage(), "Spieler steht im Käfig")
+	await _escape()
+
+
+func _inside_cage() -> bool:
+	var p: Vector3 = level.player.global_position
+	return absf(p.x - level.CAGE_POS.x) < 1.5 and absf(p.z - level.CAGE_POS.z) < 1.5
+
+
+func _escape() -> void:
+	# Ohne Knochen bleibt das Gitter zu.
+	level._pry_bars()
+	check(not state.has_flag("sk_bars_open"), "Gitter ohne Knochen zu")
+	_teleport(level.CAGE_POS + Vector3(1.2, 0, 0))
+	for i in 90:
+		level.player.velocity = Vector3(4, 0, 0)
+		await _frames(1)
+	check(_inside_cage(), "Gitter hält den Spieler")
+	_teleport(level.STRAW_POS)
+	await _frames(2)
+	level._nearest_spot().action.call()
+	check(state.has_item("old_bone"), "Knochen gefunden")
+	_teleport(level.CAGE_POS + Vector3(0.9, 0, 0))
+	await _frames(2)
+	level._nearest_spot().action.call()
+	check(state.has_flag("sk_bars_open") and level.stage == "free", "Stangen aufgehebelt")
+	_teleport(level.CAGE_POS + Vector3(2.6, 0, 0))
+	await _frames(5)
+	check(not _inside_cage(), "Raus aus dem Käfig")
+	# Hebel ohne Ausrüstung: nichts.
+	_teleport(level.LEVER_POS + Vector3(1, 0, 1))
+	await _frames(2)
+	level._pull_lever()
+	check(level.lever_until < 0.0, "Hebel erst nach der Truhe")
+	# Truhe: falscher Code, dann richtiger.
+	_teleport(level.CHEST_POS + Vector3(-1.2, 0, 0))
+	await _frames(2)
+	level._open_chest()
+	await _frames(2)
+	var lock: CanvasLayer
+	for child in level.get_children():
+		if child.has_method("set_digit"):
+			lock = child
+	check(lock != null, "Zahlenschloss geht auf")
+	lock.call("_try")
+	check(lock.visible, "Falscher Code öffnet nicht")
+	for i in 3:
+		lock.call("set_digit", i, level.CODE[i])
+	lock.call("_try")
+	await _frames(3)
+	check(state.has_flag("sk_gear_back") and state.has_item("dynamite") and state.has_torch and state.has_bottle, "Ausrüstung zurück")
+	# Kiste auf die Platte, Hebel, durch die Tür.
+	_teleport(level.crate.global_position + Vector3(0, 0, 1.4))
+	await _frames(2)
+	level._pick_crate()
+	check(level.carrying, "Kiste getragen")
+	_teleport(level.PLATE_POS + Vector3(0, 0, 1.3))
+	level.player.visuals.global_rotation.y = PI
+	await _frames(3)
+	level._drop_crate()
+	check(level._plate_weighted(), "Kiste liegt auf der Platte")
+	_teleport(level.LEVER_POS + Vector3(1, 0, 1))
+	await _frames(2)
+	level._pull_lever()
+	await _frames(100)
+	check(level.door_open and level.gate.position.y > 8.0, "Tür offen")
+	_teleport(Vector3(0, 0, -level.CHAMBER_END - 7.5))
+	await _frames(5)
+	check(state.has_note("james_trail"), "Rote Feder gefunden")
+	await _frames(400)
+	check(not level.door_open and level.gate.position.y < 3.1, "Tür schließt nach dem Hebel")
+	var portal: Node = level.get_node("MagicPortal")
+	check(portal.next_scene == "res://scenes/level_6.tscn", "Portal führt vorerst zu Level 6")
+
+
+func _refuse_path() -> void:
+	_gear_items()
+	await _load()
+	_teleport(Vector3(0, 0, -11))
+	await _frames(10)
+	await _answer(false)
+	check(state.has_flag("james_refused"), "Allein gehen gesetzt")
+	check(level.traps.all(func(t: Node) -> bool: return t.active), "Fallen scharf, wenn man allein geht")
+	check(level.log_page.visible, "Logbuchseite liegt in der Nische")
+	_teleport(level.log_page.global_position * Vector3(1, 0, 1) + Vector3(-0.8, 0, 0))
+	await _frames(3)
+	check(state.has_note("captain_log_2"), "Zweite Logbuchhälfte im Buch")
+	var lives: int = state.lives
+	_teleport(Vector3(0, 0, -78))
+	check(await _wait_stage("fight", 600), "Hinterhalt: Kampf beginnt")
+	check(level.james.is_in_group("kick_target"), "James lässt sich treten")
+	# James schlägt ein paar Mal zu, das kostet kein Leben.
+	await _frames(240)
+	check(state.lives == lives, "Kampf kostet kein Leben")
+	for i in 3:
+		level.james.kick_hit(level.player.global_position)
+		await _frames(50)
+	check(state.has_flag("james_wounded"), "Treffer an James gemerkt")
+	check(await _wait_stage("cage", 1200), "Nach drei Treffern: Sand, Knüppel, Käfig")
+	check(state.get_item_count("james_coin_bag") == 0 and state.coins == 41, "Allein: Münzen bleiben")
+	check(not state.has_item("shield"), "Schild in der Truhe")
+	check(_inside_cage(), "Spieler im Käfig")
+	# Ohne Treffer endet der Kampf nach der Zeit (eigener Durchlauf).
+	_gear_items()
+	state.set_flag("james_refused")
+	await _load()
+	_teleport(Vector3(0, 0, -78))
+	check(await _wait_stage("fight", 600), "Zweiter Kampf beginnt")
+	check(await _wait_stage("cage", int(level.FIGHT_TIME * 60) + 1200), "Nach 40 s ohne Treffer: Käfig")
+	check(not state.has_flag("james_wounded"), "Ohne Treffer kein Verband")

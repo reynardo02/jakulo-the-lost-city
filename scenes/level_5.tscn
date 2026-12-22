@@ -1779,7 +1779,7 @@ wobble = 0.01
 [node name="MagicPortal" type="Node3D" parent="." unique_id=639930125 instance=ExtResource("27_y4cop")]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, -76)
 script = ExtResource("28_y5nxt")
-next_scene = "res://scenes/level_6.tscn"
+next_scene = "res://scenes/switch_chamber.tscn"
 
 [node name="Abgrund" type="Area3D" parent="." unique_id=967159147]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20, -40)

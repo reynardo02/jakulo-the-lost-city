@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/act2/switch_chamber.gd" id="1_flow"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="3_portal"]
+
+[sub_resource type="Environment" id="chamber"]
+background_mode = 1
+background_color = Color(0.012, 0.016, 0.022, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.56, 0.62, 1)
+ambient_light_energy = 0.32
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.07, 0.09, 0.1, 1)
+fog_density = 0.018
+
+[node name="SwitchChamber" type="Node3D"]
+script = ExtResource("1_flow")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("chamber")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector3(0, 0.2, 1)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="MagicPortal" parent="." instance=ExtResource("3_portal")]
+position = Vector3(0, 0, -116)
+next_scene = "res://scenes/level_6.tscn"
+required_flag = "sk_gear_back"
+locked_hint = "Ohne deine Ausrüstung gehst du nicht weiter."
