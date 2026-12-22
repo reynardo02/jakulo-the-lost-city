@@ -6,6 +6,7 @@ python tools/generate_foley.py --stones-only   # Schritte + Steinwurf der Affen
 python tools/generate_foley.py --bird-only     # nur Schneegeier (Schrei, Schneeball-Aufprall)
 python tools/generate_foley.py --wraith-only   # nur Eiswicht (Knurren beim Ausholen, Bodenschlag)
 python tools/generate_foley.py --jaguar-only   # nur Jaguar (Knurren vor dem Sprung, Fauchen im Sprung)
+python tools/generate_foley.py --cry-only      # nur Kampfschrei der Bogenschützen (Rückkehr zum Baum)
 """
 from pathlib import Path
 import math
@@ -263,6 +264,67 @@ def jaguar_effects():
     effect('jaguar_roar', .55, roar, 67)
 
 
+# Vowel formants (F1, F2, F3 in Hz) of a shouting male voice.
+VOWELS = {'u': (330, 800, 2300), 'a': (780, 1250, 2550), 'l': (380, 1100, 2600), 'o': (550, 900, 2450)}
+
+
+def war_cry_effects():
+    """Tribal archers (tree return): war cry when they spot the player, "Hu - AAAH - a-la-la-la!".
+
+    Formant voice: a bright glottal pulse train (pitch contour of a shout, jitter, vibrato) through
+    three parallel vowel resonances that glide between the vowels, plus breath noise.
+    Two voices (pitch, timing), so two archers don't sound alike.
+    """
+    def voice(name, base, seed, trill_hz):
+        # (time, vowel, pitch factor, loudness): keyframes, linearly interpolated
+        keys = [(0.00, 'u', .80, .0), (0.05, 'u', .90, .7), (0.16, 'u', 1.0, .6),
+                (0.24, 'a', 1.25, 1.0), (0.80, 'a', 1.45, 1.0), (0.95, 'a', 1.40, .9),
+                (1.55, 'a', 1.30, .8), (1.75, 'o', .95, .0)]
+
+        def at(t):
+            for (t0, v0, p0, a0), (t1, v1, p1, a1) in zip(keys, keys[1:]):
+                if t <= t1:
+                    k = (t - t0) / (t1 - t0)
+                    f = [x + (y - x) * k for x, y in zip(VOWELS[v0], VOWELS[v1])]
+                    return f, p0 + (p1 - p0) * k, a0 + (a1 - a0) * k
+            return list(VOWELS['o']), .95, 0.0
+
+        state = {'phase': 0.0, 'jit': 0.0, 'filters': None}
+        breath = Biquad('band', 1800, .6)
+        rng = random.Random(seed)
+
+        def sample(t, rng):
+            f, pitch, amp = at(t)
+            # ululation "a-la-la": from 0.95 s the tongue flicks, the vowel dips towards "l"
+            trill = 0.0
+            if t > .95:
+                trill = max(0.0, math.sin(math.tau * trill_hz * (t - .95))) ** 3
+                f = [x + (y - x) * trill for x, y in zip(f, VOWELS['l'])]
+                amp *= 1.0 - .55 * trill
+            if int(t * RATE) % 32 == 0:
+                state['jit'] = state['jit'] * .7 + rng.uniform(-1, 1) * .3
+                old = state['filters']
+                new = [Biquad('band', f[0], 5), Biquad('band', f[1], 7), Biquad('band', f[2], 9)]
+                if old:
+                    for o, n in zip(old, new):
+                        n.x1, n.x2, n.y1, n.y2 = o.x1, o.x2, o.y1, o.y2
+                state['filters'] = new
+            f0 = base * pitch * (1 + .025 * math.sin(math.tau * 5.5 * t) + .02 * state['jit'])
+            state['phase'] += math.tau * f0 / RATE
+            ph = state['phase']
+            # strained, bright source: harmonics up to ~5 kHz, slight roughness
+            src = sum(math.sin(ph * h) / h ** .85 for h in range(1, int(5000 / f0) + 1))
+            src *= 1 + .25 * math.sin(ph * .5)
+            src += rng.uniform(-1, 1) * .8
+            f1, f2, f3 = state['filters']
+            out = f1(src) * 1.0 + f2(src) * .75 + f3(src) * .35 + breath(rng.uniform(-1, 1)) * .25
+            return out * amp
+        effect(name, 1.8, sample, seed)
+
+    voice('war_cry', 150, 81, 7.5)
+    voice('war_cry_2', 175, 83, 8.5)
+
+
 def write(name, seconds, sample):
     rng = random.Random(731)
     data = bytearray()
@@ -286,6 +348,9 @@ if __name__ == "__main__":
     if '--jaguar-only' in sys.argv:
         jaguar_effects()
         sys.exit(0)
+    if '--cry-only' in sys.argv:
+        war_cry_effects()
+        sys.exit(0)
     for surface in ['earth', 'wood', 'stone', 'water']:
         for variant in range(3):
             foley(surface, variant)
@@ -298,5 +363,6 @@ if __name__ == "__main__":
     bird_effects()
     wraith_effects()
     jaguar_effects()
+    war_cry_effects()
     write("jungle_call", 1.4, lambda t, r: math.sin(math.tau*(1600*t+95*math.sin(t*18))) * max(0, math.sin(t*13))**8 * math.sin(math.pi*t/1.4)**2 * .14)
     write("water_flow", 4.0, lambda t, r: r.uniform(-1,1)*.18*(.75+.15*math.sin(t*3)+.1*math.sin(t*7)))
