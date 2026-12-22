@@ -6,15 +6,18 @@ uniform float radius;
 uniform vec2 edge_normal;
 uniform float alert : hint_range(0.0, 1.0) = 0.0;
 varying vec2 local_pos;
+varying float reach_left;
 
 void vertex() {
 	local_pos = VERTEX.xz;
+	// UV.x = Anteil bis zum Ende des Strahls, UV.y = Länge des Strahls (endet an Hindernissen)
+	reach_left = (1.0 - UV.x) * UV.y;
 }
 
 void fragment() {
 	float distance_to_guard = length(local_pos);
 	float side = dot(vec2(abs(local_pos.x), local_pos.y), edge_normal);
-	float edge = min(radius - distance_to_guard, side);
+	float edge = min(min(radius - distance_to_guard, reach_left), side);
 	float aa = max(fwidth(edge), 0.008);
 	float line = 1.0 - smoothstep(0.035, 0.075 + aa, edge);
 	float glow = 1.0 - smoothstep(0.0, 0.42, edge);

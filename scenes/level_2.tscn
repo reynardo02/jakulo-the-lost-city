@@ -3044,15 +3044,6 @@ transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, -2
 look_sweep = 60.0
 look_sweep_time = 7.0
 
-[node name="WachePatrouilleHinten" parent="Umgebung/Dorf/wachen" unique_id=2141836636 instance=ExtResource("v_guard")]
-transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 7, 0, -224)
-patrol_offset = Vector3(10, 0, 0)
-
-[node name="WacheRechts" parent="Umgebung/Dorf/wachen" unique_id=1740424793 instance=ExtResource("v_guard")]
-transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 14, 0, -219)
-view_distance = 11.5
-look_sweep = 30.0
-
 [node name="deko" type="Node" parent="Umgebung/Dorf" unique_id=2099307139]
 
 [node name="Baum1" parent="Umgebung/Dorf/deko" unique_id=1988632086 instance=ExtResource("v_tree_medium")]
