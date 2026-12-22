@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://assets/level3/jewel_t2.glb" id="21_sn22s"]
 [ext_resource type="Script" path="res://scripts/item_pickup.gd" id="22_tklk3"]
 [ext_resource type="Script" path="res://scripts/note_trigger.gd" id="23_ft7ql"]
+[ext_resource type="Script" path="res://scripts/captain_camp.gd" id="captain_camp"]
 [ext_resource type="PackedScene" path="res://scenes/props/stalactites.tscn" id="24_telcw"]
 [ext_resource type="Script" path="res://scripts/giant_scorpion.gd" id="26_cfsfs"]
 [ext_resource type="PackedScene" path="res://scenes/props/scorpion.tscn" id="27_tgy2a"]
@@ -1067,6 +1068,10 @@ glb_path = "res://assets/animals/scorpion.glb"
 model_scale = Vector3(0.3943, 0.3943, 0.3943)
 model_offset = Vector3(0, 0.2492, 0)
 extra_offsets = PackedVector3Array()
+
+[node name="KapitaensLager" type="Node3D" parent="." unique_id=1730041000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0, -44.6)
+script = ExtResource("captain_camp")
 
 [node name="Dunkelgang" type="StaticBody3D" parent="." unique_id=1828407444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -65)
