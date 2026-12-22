@@ -39,6 +39,12 @@ const ARROW_MODEL := "res://assets/traps/dart.glb"
 const ARROW_SCALE := 0.42
 const SHOT_SOUND := preload("res://assets/music/sounds/tap.wav")
 const BLOCK_SOUND := preload("res://assets/music/sounds/stone_hit.wav")
+## Kampfschrei beim Entdecken des Spielers (tools/generate_foley.py --cry-only), zwei Stimmen.
+const WAR_CRIES: Array[AudioStream] = [
+	preload("res://assets/music/sounds/war_cry.wav"),
+	preload("res://assets/music/sounds/war_cry_2.wav"),
+]
+const CRY_STAGGER := 0.35                  # schreien zwei gleichzeitig, setzt der zweite so viel später ein
 const FALL_LIMIT := 40.0                   # tiefer fällt er nicht, dann ist er weg
 ## Meshy-Modelle (docs/meshy-assets.md): Schütze mit Rig, Bogen, Animationen Shoot/Down/Idle
 ## (tools/level3/extract_archer_anims.gd). Der Bogen hängt an der linken Hand.
@@ -63,6 +69,8 @@ static var _arrow_scene: PackedScene
 const RETREAT_DIST := 3.2
 const RETREAT_SPEED := 0.9                 # m/s, gemächlich: Der Spieler holt ihn ein
 static var _hint_shown := false
+static var _cry_count := 0                 # wechselt die Stimme von Schütze zu Schütze
+static var _last_cry_ms := -100000
 
 var kick_reach := 0.4                      # kick_attack.gd: etwas mehr Reichweite (breite Figur)
 var is_defeated := false
@@ -74,6 +82,7 @@ var _drawing := false
 var _draw_left := 0.0
 var _arrows: Array[Dictionary] = []
 var _sound: AudioStreamPlayer3D
+var _cry: AudioStreamPlayer3D
 var _body: StaticBody3D
 var _model: Node3D
 var _anim: AnimationPlayer
@@ -107,6 +116,11 @@ func _ready() -> void:
 	_sound.unit_size = 6.0
 	_sound.position = MUZZLE
 	add_child(_sound)
+	_cry = AudioStreamPlayer3D.new()
+	_cry.unit_size = 14.0                  # ein Schrei trägt weit, auch oben aus dem Baum
+	_cry.max_db = 6.0
+	_cry.position = EYE
+	add_child(_cry)
 	_build_body()
 	_build_glow()
 	_prewarm()
@@ -233,6 +247,7 @@ func _physics_process(delta: float) -> void:
 	if sees:
 		if not _called:
 			_called = true
+			_war_cry()
 			_warn_neighbours()
 		_face_player(delta)
 		if not _hint_shown:
@@ -289,6 +304,23 @@ func _warn_neighbours() -> void:
 		fade.tween_property(callout,"modulate:a",0.0,0.35)
 		fade.tween_callback(callout.queue_free)
 		break
+
+
+## Entdeckt er den Spieler, stößt er einen Kampfschrei aus (einmal pro Schütze und Leben).
+## Schreien mehrere fast gleichzeitig, setzen sie versetzt ein, damit es ein Chor wird.
+func _war_cry() -> void:
+	_cry.stream = WAR_CRIES[_cry_count % WAR_CRIES.size()]
+	_cry_count += 1
+	_cry.pitch_scale = randf_range(0.94, 1.06)
+	var now := Time.get_ticks_msec()
+	var wait := maxf(0.0, CRY_STAGGER - (now - _last_cry_ms) / 1000.0)
+	_last_cry_ms = now + int(wait * 1000.0)
+	if wait <= 0.0:
+		_cry.play()
+		return
+	get_tree().create_timer(wait).timeout.connect(func() -> void:
+		if is_instance_valid(self) and not is_defeated:
+			_cry.play())
 
 
 func _retreat(delta: float) -> bool:
@@ -531,6 +563,7 @@ func flee() -> void:
 func _defeat(away: Vector3, message: String) -> void:
 	is_defeated = true
 	_drawing = false
+	_cry.stop()                            # ein Tritt bricht den Schrei ab
 	_set_warning(0.0)
 	remove_from_group("kick_target")
 	GameState.set_flag(defeated_flag())

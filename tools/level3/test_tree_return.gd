@@ -150,8 +150,15 @@ func _run() -> void:
 	# Ohne Schild trifft der Pfeil
 	var a1 := _archer(level, "SumpfSchuetze1")
 	_only(level, a1)
+	var cry := a1.get("_cry") as AudioStreamPlayer3D
+	check(not a1.get("_called") and not cry.playing, "Schütze schreit noch nicht, solange er den Spieler nicht sieht")
 	_place(Vector3(0, 0.2, -28), a1.global_position)
-	await frames(20)
+	var cried := false
+	for i in 40:
+		await physics_frame
+		cried = cried or cry.playing
+	check(a1.get("_called") and cried and String(cry.stream.resource_path).contains("war_cry"),
+		"Schütze stößt beim Entdecken einen Kampfschrei aus")
 	var lives_before: int = state.lives
 	for i in 400:
 		await physics_frame

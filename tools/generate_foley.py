@@ -6,6 +6,7 @@ python tools/generate_foley.py --stones-only   # Schritte + Steinwurf der Affen
 python tools/generate_foley.py --bird-only     # nur Schneegeier (Schrei, Schneeball-Aufprall)
 python tools/generate_foley.py --wraith-only   # nur Eiswicht (Knurren beim Ausholen, Bodenschlag)
 python tools/generate_foley.py --jaguar-only   # nur Jaguar (Knurren vor dem Sprung, Fauchen im Sprung)
+python tools/generate_foley.py --cry-only      # nur Kampfschrei der Bogenschützen (Rückkehr zum Baum)
 """
 from pathlib import Path
 import math
@@ -263,6 +264,89 @@ def jaguar_effects():
     effect('jaguar_roar', .55, roar, 67)
 
 
+# Sounds of a shouting male voice: formants F1, F2, F3 (Hz), voiced loudness, hiss (fricative).
+PHONES = {
+    'w': ((300, 700, 2200), .45, 0.0),
+    'u': ((320, 800, 2300), 1.0, 0.0),
+    'z': ((350, 1600, 2600), .35, .9),
+    'e': ((500, 1500, 2500), .75, 0.0),   # unstressed "e" (schwa)
+    'b': ((300, 900, 2300), .03, 0.0),    # lips closed, released with a burst
+    'a': ((780, 1250, 2550), 1.0, 0.0),
+    '_': ((500, 1500, 2500), 0.0, 0.0),   # breath pause
+}
+
+# Chant "WUU-ze BAA-ba, WUU-ze BAA-ba!": (sound, seconds, pitch factor), spoken CHANT_SPEED times faster
+CHANT_SPEED = 1.6
+CHANT = [('w', .06, 1.0), ('u', .30, 1.15), ('z', .10, 1.0), ('e', .13, .95), ('b', .06, 1.0),
+         ('a', .30, 1.25), ('b', .06, 1.05), ('a', .18, 1.0), ('_', .14, 1.0),
+         ('w', .06, 1.05), ('u', .30, 1.22), ('z', .10, 1.05), ('e', .13, 1.0), ('b', .06, 1.05),
+         ('a', .36, 1.35), ('b', .06, 1.1), ('a', .30, 1.0)]
+
+
+def war_cry_effects():
+    """Tribal archers (tree return): war cry when they spot the player, "Wuuze baaba, wuuze baaba!".
+
+    Formant voice: a bright glottal pulse train (pitch of a shout, jitter, vibrato) through
+    three parallel resonances that glide from sound to sound, hiss for the "z", a lip burst
+    after each "b". Two voices (pitch), so two archers don't sound alike.
+    """
+    keys, bursts, t = [], [], 0.0
+    for name, dur, pitch in CHANT:
+        f, amp, fric = PHONES[name]
+        dur /= CHANT_SPEED
+        edge = min(.018, dur / 3)
+        keys.append((t + edge, f, pitch, amp, fric))
+        keys.append((t + dur - edge, f, pitch, amp, fric))
+        t += dur
+        if name == 'b':
+            bursts.append(t)
+    keys.append((t + .08, PHONES['a'][0], .85, 0.0, 0.0))
+    length = t + .1
+
+    def at(t):
+        if t <= keys[0][0]:
+            return keys[0][1], keys[0][2], keys[0][3] * t / keys[0][0], 0.0
+        for (t0, f0, p0, a0, h0), (t1, f1, p1, a1, h1) in zip(keys, keys[1:]):
+            if t <= t1:
+                k = (t - t0) / (t1 - t0)
+                return [x + (y - x) * k for x, y in zip(f0, f1)], p0 + (p1 - p0) * k, a0 + (a1 - a0) * k, h0 + (h1 - h0) * k
+        return keys[-1][1], keys[-1][2], 0.0, 0.0
+
+    def voice(name, base, seed):
+        state = {'phase': 0.0, 'jit': 0.0, 'filters': None}
+        breath, hiss, pop = Biquad('band', 1800, .6), Biquad('band', 5200, 1.2), Biquad('low', 1500)
+
+        def sample(t, rng):
+            f, pitch, amp, fric = at(t)
+            if int(t * RATE) % 32 == 0:
+                state['jit'] = state['jit'] * .7 + rng.uniform(-1, 1) * .3
+                old = state['filters']
+                new = [Biquad('band', f[0], 5), Biquad('band', f[1], 7), Biquad('band', f[2], 9)]
+                if old:
+                    for o, n in zip(old, new):
+                        n.x1, n.x2, n.y1, n.y2 = o.x1, o.x2, o.y1, o.y2
+                state['filters'] = new
+            f0 = base * pitch * (1 + .02 * math.sin(math.tau * 5.5 * t) + .02 * state['jit'])
+            state['phase'] += math.tau * f0 / RATE
+            ph = state['phase']
+            # strained, bright source: harmonics up to ~5 kHz, slight roughness
+            src = sum(math.sin(ph * h) / h ** .85 for h in range(1, int(5000 / f0) + 1))
+            src *= 1 + .25 * math.sin(ph * .5)
+            src += rng.uniform(-1, 1) * .8
+            f1, f2, f3 = state['filters']
+            n = rng.uniform(-1, 1)
+            out = (f1(src) + f2(src) * .75 + f3(src) * .35 + breath(n) * .25) * amp
+            out += hiss(n) * fric * (.6 + .4 * math.sin(ph))   # voiced "z": hiss buzzes with the voice
+            for b in bursts:
+                if 0 <= t - b < .02:
+                    out += pop(n) * 2.5 * math.exp(-(t - b) / .004)
+            return out
+        effect(name, length, sample, seed)
+
+    voice('war_cry', 230, 81)
+    voice('war_cry_2', 265, 83)
+
+
 def write(name, seconds, sample):
     rng = random.Random(731)
     data = bytearray()
@@ -286,6 +370,9 @@ if __name__ == "__main__":
     if '--jaguar-only' in sys.argv:
         jaguar_effects()
         sys.exit(0)
+    if '--cry-only' in sys.argv:
+        war_cry_effects()
+        sys.exit(0)
     for surface in ['earth', 'wood', 'stone', 'water']:
         for variant in range(3):
             foley(surface, variant)
@@ -298,5 +385,6 @@ if __name__ == "__main__":
     bird_effects()
     wraith_effects()
     jaguar_effects()
+    war_cry_effects()
     write("jungle_call", 1.4, lambda t, r: math.sin(math.tau*(1600*t+95*math.sin(t*18))) * max(0, math.sin(t*13))**8 * math.sin(math.pi*t/1.4)**2 * .14)
     write("water_flow", 4.0, lambda t, r: r.uniform(-1,1)*.18*(.75+.15*math.sin(t*3)+.1*math.sin(t*7)))
