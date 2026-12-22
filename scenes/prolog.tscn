@@ -1,35 +1,36 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/prolog.gd" id="1_bbto1"]
-[ext_resource type="Shader" path="res://assets/prolog/sea.gdshader" id="2_nsy7v"]
-[ext_resource type="PackedScene" path="res://assets/prolog/ship.glb" id="3_o1fi7"]
-[ext_resource type="PackedScene" path="res://assets/character/Meshy_AI_Adventure_Scout_All_Animations(1).glb" id="4_5n5hn"]
-[ext_resource type="PackedScene" path="res://assets/prolog/map.glb" id="5_ipg0q"]
-[ext_resource type="PackedScene" path="res://assets/prolog/captain.glb" id="6_wbs17"]
-[ext_resource type="PackedScene" path="res://assets/prolog/sailors.glb" id="7_roka4"]
-[ext_resource type="PackedScene" path="res://assets/nature/rock_moss.glb" id="8_2rh76"]
-[ext_resource type="PackedScene" path="res://assets/prolog/wreck.glb" id="9_brtvd"]
-[ext_resource type="PackedScene" path="res://assets/props/crate.glb" id="10_fh02k"]
-[ext_resource type="PackedScene" path="res://assets/props/barrel.glb" id="11_qok3l"]
-[ext_resource type="PackedScene" path="res://assets/deco/driftwood.glb" id="12_debi3"]
-[ext_resource type="PackedScene" path="res://assets/nature/palm.glb" id="13_dashv"]
-[ext_resource type="PackedScene" path="res://assets/nature/tree_large.glb" id="14_gsher"]
-[ext_resource type="PackedScene" path="res://assets/nature/jungle/giant_tree.glb" id="15_241yx"]
-[ext_resource type="PackedScene" path="res://assets/nature/jungle/jungle_bush_dense.glb" id="16_ul0ve"]
-[ext_resource type="PackedScene" path="res://assets/nature/big_leaves.glb" id="17_hk7yj"]
-[ext_resource type="PackedScene" path="res://assets/nature/bush.glb" id="18_2n4rr"]
-[ext_resource type="PackedScene" path="res://assets/nature/jungle/monstera.glb" id="19_ymt0v"]
+[ext_resource type="Script" path="res://scripts/prolog.gd" id="1_nsy7v"]
+[ext_resource type="Shader" path="res://assets/prolog/sea.gdshader" id="2_o1fi7"]
+[ext_resource type="PackedScene" path="res://assets/prolog/ship.glb" id="3_5n5hn"]
+[ext_resource type="PackedScene" path="res://assets/character/Meshy_AI_Adventure_Scout_All_Animations(1).glb" id="4_ipg0q"]
+[ext_resource type="PackedScene" path="res://assets/prolog/map.glb" id="5_wbs17"]
+[ext_resource type="PackedScene" path="res://assets/prolog/captain_rigged.glb" id="6_roka4"]
+[ext_resource type="PackedScene" path="res://assets/prolog/james.glb" id="7_2rh76"]
+[ext_resource type="PackedScene" path="res://assets/prolog/sailors.glb" id="8_brtvd"]
+[ext_resource type="PackedScene" path="res://assets/nature/rock_moss.glb" id="9_fh02k"]
+[ext_resource type="PackedScene" path="res://assets/prolog/wreck.glb" id="10_qok3l"]
+[ext_resource type="PackedScene" path="res://assets/props/crate.glb" id="11_debi3"]
+[ext_resource type="PackedScene" path="res://assets/props/barrel.glb" id="12_dashv"]
+[ext_resource type="PackedScene" path="res://assets/deco/driftwood.glb" id="13_gsher"]
+[ext_resource type="PackedScene" path="res://assets/nature/palm.glb" id="14_241yx"]
+[ext_resource type="PackedScene" path="res://assets/nature/tree_large.glb" id="15_ul0ve"]
+[ext_resource type="PackedScene" path="res://assets/nature/jungle/giant_tree.glb" id="16_hk7yj"]
+[ext_resource type="PackedScene" path="res://assets/nature/jungle/jungle_bush_dense.glb" id="17_2n4rr"]
+[ext_resource type="PackedScene" path="res://assets/nature/big_leaves.glb" id="18_ymt0v"]
+[ext_resource type="PackedScene" path="res://assets/nature/bush.glb" id="19_brino"]
+[ext_resource type="PackedScene" path="res://assets/nature/jungle/monstera.glb" id="20_w1fym"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_brino"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_6bq4g"]
 sky_curve = 0.1
 sun_angle_max = 25.0
 
-[sub_resource type="Sky" id="Sky_w1fym"]
-sky_material = SubResource("ProceduralSkyMaterial_brino")
+[sub_resource type="Sky" id="Sky_3qicv"]
+sky_material = SubResource("ProceduralSkyMaterial_6bq4g")
 
-[sub_resource type="Environment" id="Environment_6bq4g"]
+[sub_resource type="Environment" id="Environment_pf8fa"]
 background_mode = 2
-sky = SubResource("Sky_w1fym")
+sky = SubResource("Sky_3qicv")
 ambient_light_source = 3
 ambient_light_energy = 0.9
 tonemap_mode = 2
@@ -38,33 +39,49 @@ glow_intensity = 0.5
 fog_enabled = true
 fog_density = 0.003
 fog_sky_affect = 0.4
+metadata/authored = {
+"sdfgi_enabled": false,
+"ssao_enabled": false,
+"ssil_enabled": false,
+"ssr_enabled": false,
+"volumetric_fog_enabled": false
+}
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3qicv"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e0453"]
 render_priority = 0
-shader = ExtResource("2_nsy7v")
+shader = ExtResource("2_o1fi7")
 shader_parameter/calm_color = null
 shader_parameter/storm_color = null
 shader_parameter/foam_color = null
 shader_parameter/wave_height = null
 shader_parameter/storm = null
 shader_parameter/offset = null
+shader_parameter/roughness = null
+shader_parameter/self_light = null
+shader_parameter/ripple_strength = null
+shader_parameter/ripple_scale = null
+shader_parameter/ripple_speed = null
+shader_parameter/depth_effects = null
 shader_parameter/shallow_color = Color(0.35, 0.75, 0.7, 1)
 shader_parameter/clarity = 3.0
+shader_parameter/refraction = null
 shader_parameter/shore_foam = 0.65
+shader_parameter/mud_pool = null
 shader_parameter/shore_foam_width = 0.3
+shader_parameter/bed_depth = null
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_pf8fa"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_sgprn"]
 size = Vector2(320, 320)
 subdivide_width = 127
 subdivide_depth = 127
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e0453"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_87gwa"]
 albedo_color = Color(0.84, 0.72, 0.52, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_sgprn"]
+[sub_resource type="BoxMesh" id="BoxMesh_hkgwf"]
 size = Vector3(90, 2, 80)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_87gwa"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_1c6q5"]
 emission_shape = 3
 emission_box_extents = Vector3(16, 1, 16)
 direction = Vector3(0.12, -1, 0)
@@ -73,17 +90,17 @@ initial_velocity_min = 22.0
 initial_velocity_max = 26.0
 gravity = Vector3(0, -6, 0)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hkgwf"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y3ad3"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.75, 0.8, 0.9, 0.35)
 
-[sub_resource type="BoxMesh" id="BoxMesh_1c6q5"]
-material = SubResource("StandardMaterial3D_hkgwf")
+[sub_resource type="BoxMesh" id="BoxMesh_o1e7f"]
+material = SubResource("StandardMaterial3D_y3ad3")
 size = Vector3(0.015, 0.7, 0.015)
 
-[sub_resource type="Animation" id="Animation_y3ad3"]
-length = 52.0
+[sub_resource type="Animation" id="Animation_21o5i"]
+length = 74.0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -91,10 +108,10 @@ tracks/0/path = NodePath("Camera:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 6, 6.02, 10, 10.02, 20, 20.02, 26.3, 26.32, 29.5, 29.52, 35, 35.02, 40, 45, 51, 52),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 6, 6.02, 9.2, 9.22, 12.4, 12.42, 15.6, 15.62, 18.8, 18.82, 22, 22.02, 25.2, 25.22, 28.4, 28.42, 32, 32.02, 42, 42.02, 48.3, 48.32, 51, 51.02, 52.4, 52.42, 54, 54.02, 57, 57.02, 62, 67, 73, 74),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-26, 5, 30), Vector3(-12, 4.5, 20), Vector3(0.29999995, 2.5, 2.4), Vector3(-0.4000001, 2.3, 1.7), Vector3(6, 9, 26), Vector3(-4, 7, 19), Vector3(-20, 10, 7), Vector3(-14, 8.5, 5), Vector3(-7, 3.5, 8.5), Vector3(-6.5, 3.1, 10), Vector3(-6.5, 4, 19), Vector3(-5.5, 5.5, 21), Vector3(1.6, 1.3, 3.6), Vector3(1.6, 1.3, 3.6), Vector3(0.6, 1.5, 3.4), Vector3(-3.4, 2.1, 0), Vector3(-3.4, 2.1, 0)]
+"values": [Vector3(-26, 5, 30), Vector3(-12, 4.5, 20), Vector3(-2.3000002, 2.4, 4.8), Vector3(-2.3000002, 2.3, 4.1), Vector3(-1.3000001, 2.05, 2.7), Vector3(-1.1500001, 2.05, 2.7), Vector3(-3.3000002, 2.05, 2.7), Vector3(-3.4500003, 2.05, 2.7), Vector3(-1.2, 2.05, 2.7), Vector3(-1.0500001, 2.05, 2.7), Vector3(-3.3000002, 2.05, 2.7), Vector3(-3.5000002, 2.05, 2.7), Vector3(-1.7000002, 2.2, 4.3), Vector3(-1.9000002, 2.1, 3.8), Vector3(-3.4, 2.05, 2.7), Vector3(-3.6000001, 2.05, 2.7), Vector3(-2.7999997, 4.55, 4.6), Vector3(-2.3999999, 4.85, 5.6), Vector3(6, 9, 26), Vector3(-4, 7, 19), Vector3(-20, 10, 7), Vector3(-14, 8.5, 5), Vector3(-7.4, 3.5, 9.3), Vector3(-6.9, 3.1, 10.8), Vector3(0.099999905, 2.2, 6.4), Vector3(-0.100000024, 2.4, 7), Vector3(-2.7999997, 4.95, 7), Vector3(-2.9999998, 4.55, 7.6), Vector3(-6.9, 4, 19.8), Vector3(-5.9, 5.5, 21.8), Vector3(1.6, 1.3, 3.6), Vector3(1.6, 1.3, 3.6), Vector3(0.6, 1.5, 3.4), Vector3(-3.4, 2.1, 0), Vector3(-3.4, 2.1, 0)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -103,10 +120,10 @@ tracks/1/path = NodePath("Camera:quaternion")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 6, 6.02, 10, 10.02, 20, 20.02, 26.3, 26.32, 29.5, 29.52, 35, 35.02, 40, 45, 51, 52),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 6, 6.02, 9.2, 9.22, 12.4, 12.42, 15.6, 15.62, 18.8, 18.82, 22, 22.02, 25.2, 25.22, 28.4, 28.42, 32, 32.02, 42, 42.02, 48.3, 48.32, 51, 51.02, 52.4, 52.42, 54, 54.02, 57, 57.02, 62, 67, 73, 74),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Quaternion(-0.011797702, -0.3494798, -0.004400936, 0.9368593), Quaternion(-0.010327955, -0.26691827, -0.0028606781, 0.9636596), Quaternion(-0.08508572, 0.41602018, 0.039133895, 0.90451986), Quaternion(-0.082462944, 0.42878103, 0.039340757, 0.8987764), Quaternion(-0.09189105, 0.11267156, 0.010465291, 0.9893188), Quaternion(-0.07616107, -0.103258036, -0.00793004, 0.9917028), Quaternion(-0.06031474, -0.6588252, -0.053124852, 0.74799013), Quaternion(-0.07064414, -0.65768784, -0.062165413, 0.7473898), Quaternion(-0.1291367, -0.29542625, -0.04033927, 0.9457377), Quaternion(-0.20181838, -0.30220014, -0.065628074, 0.92932093), Quaternion(-0.14257492, -0.17167519, -0.025118131, 0.97445834), Quaternion(-0.17717844, -0.111342855, -0.020178502, 0.97765195), Quaternion(-0.07771017, 0.24175628, 0.019427542, 0.96702516), Quaternion(-0.07771017, 0.24175628, 0.019427542, 0.96702516), Quaternion(-0.07426739, 0.15298419, 0.011530466, 0.9853666), Quaternion(-0.043937806, -0.70574033, -0.043937806, 0.7057404), Quaternion(-0.043937806, -0.70574033, -0.043937806, 0.7057404)]
+"values": [Quaternion(-0.011797702, -0.3494798, -0.004400936, 0.9368593), Quaternion(-0.010327955, -0.26691827, -0.0028606781, 0.9636596), Quaternion(-0.034314267, 0, 0, 0.9994111), Quaternion(-0.026487231, 0, 0, 0.99964917), Quaternion(0.009453169, 0.3428301, -0.0034501024, 0.9393436), Quaternion(0.00901441, 0.3636139, -0.0035188042, 0.9314995), Quaternion(0.01889778, -0.34277818, 0.0068970807, 0.93920094), Quaternion(0.018021267, -0.3635629, 0.007034662, 0.93136877), Quaternion(0.009158685, 0.35688528, -0.0034992087, 0.93409675), Quaternion(0.008732329, 0.37649944, -0.003549036, 0.9263689), Quaternion(0.01889778, -0.34277818, 0.0068970807, 0.93920094), Quaternion(0.017737286, -0.3700996, 0.0070678205, 0.9287958), Quaternion(-0.010520458, 0.084782496, 0.000895224, 0.99634355), Quaternion(0.004120959, 0.0662267, -0.0002735203, 0.99779606), Quaternion(0.018309493, -0.35683388, 0.0069954093, 0.9339622), Quaternion(0.017182725, -0.38261726, 0.0071173166, 0.9237197), Quaternion(-0.009358297, 0.23812251, 0.0022945325, 0.97118735), Quaternion(-0.038769066, 0.22957055, 0.009152136, 0.97247654), Quaternion(-0.09189105, 0.11267156, 0.010465291, 0.9893188), Quaternion(-0.07616107, -0.103258036, -0.00793004, 0.9917028), Quaternion(-0.06031474, -0.6588252, -0.053124852, 0.74799013), Quaternion(-0.07064414, -0.65768784, -0.062165413, 0.7473898), Quaternion(-0.1291367, -0.29542625, -0.04033927, 0.9457377), Quaternion(-0.20181838, -0.30220014, -0.065628074, 0.92932093), Quaternion(-0.04624979, 0.2191413, 0.010400015, 0.9745409), Quaternion(-0.21163934, 0.23669405, 0.052909836, 0.9467763), Quaternion(-0.100687094, 0.21338055, 0.0221146, 0.97151524), Quaternion(-0.24900407, 0.22210607, 0.058781892, 0.9408563), Quaternion(-0.14257492, -0.17167518, -0.025118131, 0.9744584), Quaternion(-0.17717846, -0.111342855, -0.020178504, 0.97765195), Quaternion(-0.07771017, 0.24175628, 0.019427542, 0.96702516), Quaternion(-0.07771017, 0.24175628, 0.019427542, 0.96702516), Quaternion(-0.07426739, 0.15298419, 0.011530466, 0.9853666), Quaternion(-0.043937806, -0.70574033, -0.043937806, 0.7057404), Quaternion(-0.043937806, -0.70574033, -0.043937806, 0.7057404)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -115,7 +132,7 @@ tracks/2/path = NodePath(".:storm")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 11, 20, 22.5, 35.9, 36),
+"times": PackedFloat32Array(0, 33, 42, 44.5, 57.9, 58),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
 "values": [0.0, 0.0, 0.65, 1.0, 1.0, 0.0]
@@ -127,7 +144,7 @@ tracks/3/path = NodePath(".:sea_volume")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 35, 37.2, 38.6, 40.5),
+"times": PackedFloat32Array(0, 57, 59.2, 60.6, 62.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
 "values": [1.0, 1.0, 0.0, 0.0, 0.4]
@@ -139,7 +156,7 @@ tracks/4/path = NodePath("Reef:position")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0, 19.98, 20, 26.5),
+"times": PackedFloat32Array(0, 41.98, 42, 48.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
 "values": [Vector3(150, 0, 0), Vector3(150, 0, 0), Vector3(30, 0, 0), Vector3(11, 0, 0)]
@@ -151,8 +168,8 @@ tracks/5/path = NodePath(".")
 tracks/5/interp = 1
 tracks/5/loop_wrap = true
 tracks/5/keys = {
-"times": PackedFloat32Array(0.2, 1.5, 7, 21, 24.2, 26.5, 27, 27.6, 30.2, 32.6, 33.5, 36, 38.6, 40, 41, 43, 45),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0.2, 1, 5, 6.5, 9.4, 12.6, 15.8, 19, 22.2, 25.4, 28.6, 31.8, 43, 46.2, 48.5, 49, 49.6, 51.15, 51.6, 51.9, 53, 54.6, 55.5, 58, 60.6, 62, 63, 65, 67),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "values": [{
 "args": [0.0, 2.0],
 "method": &"fade"
@@ -162,6 +179,33 @@ tracks/5/keys = {
 }, {
 "args": [""],
 "method": &"title"
+}, {
+"args": ["James", "„Riechst du das, Jakulo? Morgen früh sehen wir Land.“"],
+"method": &"say"
+}, {
+"args": ["Jakulo", "„Und irgendwo dahinter liegt El Dorado. Laut der Karte nur ein paar Tage durch den Dschungel.“"],
+"method": &"say"
+}, {
+"args": ["James", "„Eine ganze Stadt aus Gold! Tempel, Statuen, Juwelen so groß wie Fäuste …“"],
+"method": &"say"
+}, {
+"args": ["Jakulo", "„Das Gold ist mir fast egal. Denk an die Abenteuer, die da drüben auf uns warten!“"],
+"method": &"say"
+}, {
+"args": ["James", "„Wie früher, was? Du und ich, quer durch jeden Dschungel und jede Höhle.“"],
+"method": &"say"
+}, {
+"args": ["Jakulo", "„Ohne dich wäre ich nie so weit gekommen, alter Freund. Wir teilen alles, wie immer.“"],
+"method": &"say"
+}, {
+"args": ["James", "„Halbe-halbe. Auf El Dorado!“"],
+"method": &"say"
+}, {
+"args": ["Kapitän", "„Ihr zwei, genug geträumt! Da hinten braut sich etwas zusammen. Alle Mann an Deck!“"],
+"method": &"say"
+}, {
+"args": ["", ""],
+"method": &"say"
 }, {
 "args": [],
 "method": &"lightning"
@@ -177,6 +221,15 @@ tracks/5/keys = {
 }, {
 "args": [],
 "method": &"hero_overboard"
+}, {
+"args": ["James"],
+"method": &"jump_overboard"
+}, {
+"args": [],
+"method": &"lightning"
+}, {
+"args": ["Captain"],
+"method": &"jump_overboard"
 }, {
 "args": [],
 "method": &"lightning"
@@ -207,268 +260,275 @@ tracks/5/keys = {
 }]
 }
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_o1e7f"]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_tjpqw"]
 _data = {
-&"prolog": SubResource("Animation_y3ad3")
+&"prolog": SubResource("Animation_21o5i")
 }
 
-[node name="Prolog" type="Node3D" unique_id=1893181113]
-script = ExtResource("1_bbto1")
+[node name="Prolog" type="Node3D" unique_id=1069693494]
+script = ExtResource("1_nsy7v")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=408513056]
-environment = SubResource("Environment_6bq4g")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1887960246]
+environment = SubResource("Environment_pf8fa")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=496501723]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2117254819]
 transform = Transform3D(-0.8775825, 0.07638123, -0.47330204, 0, 0.98722726, 0.15931821, 0.4794256, 0.13981487, -0.86637336, 0, 0, 0)
 shadow_enabled = true
 directional_shadow_max_distance = 90.0
+metadata/authored_distance = 90.0
 
-[node name="Sea" type="MeshInstance3D" parent="." unique_id=1197180855]
-material_override = SubResource("ShaderMaterial_3qicv")
+[node name="Sea" type="MeshInstance3D" parent="." unique_id=2123836879]
+material_override = SubResource("ShaderMaterial_e0453")
 cast_shadow = 0
-mesh = SubResource("PlaneMesh_pf8fa")
+mesh = SubResource("PlaneMesh_sgprn")
 
-[node name="Ship" type="Node3D" parent="." unique_id=2007023434]
+[node name="Ship" type="Node3D" parent="." unique_id=1848452690]
 
-[node name="Model" type="Node3D" parent="Ship" unique_id=1988950442 instance=ExtResource("3_o1fi7")]
+[node name="Model" type="Node3D" parent="Ship" unique_id=1819715940 instance=ExtResource("3_5n5hn")]
 transform = Transform3D(-8.428199, 0, -7.3681656e-07, 0, 8.428199, 0, 7.3681656e-07, 0, -8.428199, 0, 6.5777507, 0)
 
-[node name="Hero" type="Node3D" parent="Ship" unique_id=1170748644 instance=ExtResource("4_5n5hn")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.5, 0.5, 0)
+[node name="Hero" type="Node3D" parent="Ship" unique_id=2077857503 instance=ExtResource("4_ipg0q")]
+transform = Transform3D(0.3428978, 0, 0.9393727, 0, 1, 0, -0.9393727, 0, 0.3428978, -2.9, 0.5, 0.8)
 
-[node name="Map" type="Node3D" parent="Ship/Hero" unique_id=1579772274 instance=ExtResource("5_ipg0q")]
+[node name="Map" type="Node3D" parent="Ship/Hero" unique_id=852669441 instance=ExtResource("5_wbs17")]
 transform = Transform3D(0.22, 0, 0, 0, 0.16826528, 0.14172788, 0, -0.14172788, 0.16826528, 0, 1.05, 0.34)
 
-[node name="Crew" type="Node3D" parent="Ship" unique_id=1632424145]
+[node name="Laterne" type="OmniLight3D" parent="Ship" unique_id=862171863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.2, 1.6)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 1.6
+omni_range = 9.0
 
-[node name="Captain" type="Node3D" parent="Ship/Crew" unique_id=103167429]
+[node name="Crew" type="Node3D" parent="Ship" unique_id=1393803563]
+
+[node name="Captain" type="Node3D" parent="Ship/Crew" unique_id=1392223666 instance=ExtResource("6_roka4")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.2, 2.95, 0)
 
-[node name="Model" type="Node3D" parent="Ship/Crew/Captain" unique_id=970699164 instance=ExtResource("6_wbs17")]
-transform = Transform3D(0.97401845, 0, 0, 0, 0.97401845, 0, 0, 0, 0.97401845, 0, 0.92626137, 0)
+[node name="James" type="Node3D" parent="Ship/Crew" unique_id=358740528 instance=ExtResource("7_2rh76")]
+transform = Transform3D(0.3428978, 0, -0.9393727, 0, 1, 0, 0.9393727, 0, 0.3428978, -1.7, 0.5, 0.8)
 
-[node name="Sailors" type="Node3D" parent="Ship/Crew" unique_id=731206767]
+[node name="Sailors" type="Node3D" parent="Ship/Crew" unique_id=15658224]
 transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, 3, 0.5, 0.1)
 
-[node name="Model" type="Node3D" parent="Ship/Crew/Sailors" unique_id=730337056 instance=ExtResource("7_roka4")]
+[node name="Model" type="Node3D" parent="Ship/Crew/Sailors" unique_id=1050841564 instance=ExtResource("8_brtvd")]
 transform = Transform3D(0.9468233, 0, 0, 0, 0.9468233, 0, 0, 0, 0.9468233, 0, 0.90069115, 0)
 
-[node name="Reef" type="Node3D" parent="." unique_id=2023749280]
+[node name="Reef" type="Node3D" parent="." unique_id=763872135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 0)
 
-[node name="Rock1" type="Node3D" parent="Reef" unique_id=98438029]
+[node name="Rock1" type="Node3D" parent="Reef" unique_id=1502873359]
 transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, 0, -1.2, -3)
 
-[node name="Model" type="Node3D" parent="Reef/Rock1" unique_id=239293075 instance=ExtResource("8_2rh76")]
+[node name="Model" type="Node3D" parent="Reef/Rock1" unique_id=176781605 instance=ExtResource("9_fh02k")]
 transform = Transform3D(2.490889, 0, 0, 0, 2.490889, 0, 0, 0, 2.490889, 0, 0.33459967, 0)
 
-[node name="Rock2" type="Node3D" parent="Reef" unique_id=140073770]
+[node name="Rock2" type="Node3D" parent="Reef" unique_id=349874088]
 transform = Transform3D(-0.029199546, 0, 0.9995736, 0, 1, 0, -0.9995736, 0, -0.029199546, 2.5, -1.5, 2.5)
 
-[node name="Model" type="Node3D" parent="Reef/Rock2" unique_id=1808209762 instance=ExtResource("8_2rh76")]
+[node name="Model" type="Node3D" parent="Reef/Rock2" unique_id=1322038243 instance=ExtResource("9_fh02k")]
 transform = Transform3D(2.0757406, 0, 0, 0, 2.0757406, 0, 0, 0, 2.0757406, 0, 0.278833, 0)
 
-[node name="Rock3" type="Node3D" parent="Reef" unique_id=1677626280]
+[node name="Rock3" type="Node3D" parent="Reef" unique_id=660169840]
 transform = Transform3D(-0.7373938, 0, 0.67546314, 0, 1, 0, -0.67546314, 0, -0.7373938, -2, -1, 6.5)
 
-[node name="Model" type="Node3D" parent="Reef/Rock3" unique_id=1131106081 instance=ExtResource("8_2rh76")]
+[node name="Model" type="Node3D" parent="Reef/Rock3" unique_id=388464119 instance=ExtResource("9_fh02k")]
 transform = Transform3D(1.6605926, 0, 0, 0, 1.6605926, 0, 0, 0, 1.6605926, 0, 0.22306642, 0)
 
-[node name="Rock4" type="Node3D" parent="Reef" unique_id=1019383836]
+[node name="Rock4" type="Node3D" parent="Reef" unique_id=385057157]
 transform = Transform3D(0.62161, 0, 0.7833269, 0, 1, 0, -0.7833269, 0, 0.62161, 4, -1.3, -7.5)
 
-[node name="Model" type="Node3D" parent="Reef/Rock4" unique_id=1928191981 instance=ExtResource("8_2rh76")]
+[node name="Model" type="Node3D" parent="Reef/Rock4" unique_id=1420554213 instance=ExtResource("9_fh02k")]
 transform = Transform3D(2.2833147, 0, 0, 0, 2.2833147, 0, 0, 0, 2.2833147, 0, 0.30671632, 0)
 
-[node name="Rock5" type="Node3D" parent="Reef" unique_id=399383473]
+[node name="Rock5" type="Node3D" parent="Reef" unique_id=539591245]
 transform = Transform3D(-0.6536436, 0, -0.7568025, 0, 1, 0, 0.7568025, 0, -0.6536436, 6, -1, 4)
 
-[node name="Model" type="Node3D" parent="Reef/Rock5" unique_id=886096966 instance=ExtResource("8_2rh76")]
+[node name="Model" type="Node3D" parent="Reef/Rock5" unique_id=1209615290 instance=ExtResource("9_fh02k")]
 transform = Transform3D(1.4530185, 0, 0, 0, 1.4530185, 0, 0, 0, 1.4530185, 0, 0.19518311, 0)
 
-[node name="Beach" type="Node3D" parent="." unique_id=970779820]
+[node name="Beach" type="Node3D" parent="." unique_id=1605933042]
 
-[node name="Sand" type="MeshInstance3D" parent="Beach" unique_id=266919462]
+[node name="Sand" type="MeshInstance3D" parent="Beach" unique_id=2079323525]
 transform = Transform3D(0.99755895, -0.06982913, 0, 0.06982913, 0.99755895, 0, 0, 0, 1, 20, 0.597553, 0)
-material_override = SubResource("StandardMaterial3D_e0453")
-mesh = SubResource("BoxMesh_sgprn")
+material_override = SubResource("StandardMaterial3D_87gwa")
+mesh = SubResource("BoxMesh_hkgwf")
 
-[node name="Hero" type="Node3D" parent="Beach" unique_id=589687246 instance=ExtResource("4_5n5hn")]
+[node name="Hero" type="Node3D" parent="Beach" unique_id=1928797702 instance=ExtResource("4_ipg0q")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.2, 0)
 
-[node name="Wreck" type="Node3D" parent="Beach" unique_id=844571375]
+[node name="Wreck" type="Node3D" parent="Beach" unique_id=747350162]
 transform = Transform3D(0.841092, -0.14528249, 0.5210156, 0.21753167, 0.97277623, -0.07991469, -0.49522135, 0.18055299, 0.8497979, -7, -1.7, -11)
 
-[node name="Model" type="Node3D" parent="Beach/Wreck" unique_id=866307176 instance=ExtResource("9_brtvd")]
+[node name="Model" type="Node3D" parent="Beach/Wreck" unique_id=2084007786 instance=ExtResource("10_qok3l")]
 transform = Transform3D(6.315005, 0, 0, 0, 6.315005, 0, 0, 0, 6.315005, 0, 4.1164675, 0)
 
-[node name="Wrackteile" type="Node3D" parent="Beach" unique_id=694174618]
+[node name="Wrackteile" type="Node3D" parent="Beach" unique_id=1372049581]
 
-[node name="Crate1" type="Node3D" parent="Beach/Wrackteile" unique_id=1751360174]
+[node name="Crate1" type="Node3D" parent="Beach/Wrackteile" unique_id=1819592357]
 transform = Transform3D(0.9164595, -0.09195267, 0.38941833, 0.09983342, 0.9950042, 0, -0.38747287, 0.038876966, 0.921061, -1.2, -0.034, -3.6)
 
-[node name="Model" type="Node3D" parent="Beach/Wrackteile/Crate1" unique_id=563996927 instance=ExtResource("10_fh02k")]
+[node name="Model" type="Node3D" parent="Beach/Wrackteile/Crate1" unique_id=584204689 instance=ExtResource("11_debi3")]
 transform = Transform3D(0.891089, 0, 0, 0, 0.891089, 0, 0, 0, 0.891089, 0, 4.564402e-09, 0)
 
-[node name="Crate2" type="Node3D" parent="Beach/Wrackteile" unique_id=2012913568]
+[node name="Crate2" type="Node3D" parent="Beach/Wrackteile" unique_id=176796020]
 transform = Transform3D(0.4535961, 0, 0.8912074, 0, 1, 0, -0.8912074, 0, 0.4535961, 4.5, 0.515, -4.8)
 
-[node name="Model" type="Node3D" parent="Beach/Wrackteile/Crate2" unique_id=1344944255 instance=ExtResource("10_fh02k")]
+[node name="Model" type="Node3D" parent="Beach/Wrackteile/Crate2" unique_id=747718942 instance=ExtResource("11_debi3")]
 transform = Transform3D(0.7920792, 0, 0, 0, 0.7920792, 0, 0, 0, 0.7920792, 0, 1.0992307e-17, 0)
 
-[node name="Barrel1" type="Node3D" parent="Beach/Wrackteile" unique_id=2041994039]
+[node name="Barrel1" type="Node3D" parent="Beach/Wrackteile" unique_id=1220060317]
 transform = Transform3D(-4.1759087e-08, -0.9553365, 0.29552022, 1, -4.371139e-08, 0, 1.29175985e-08, 0.29552022, 0.9553365, 2.2, 0.704, -2.4)
 
-[node name="Model" type="Node3D" parent="Beach/Wrackteile/Barrel1" unique_id=1094186609 instance=ExtResource("11_qok3l")]
+[node name="Model" type="Node3D" parent="Beach/Wrackteile/Barrel1" unique_id=621553206 instance=ExtResource("12_dashv")]
 transform = Transform3D(1.1111112, 0, 0, 0, 1.1111112, 0, 0, 0, 1.1111112, 0, 3.94746e-16, 0)
 
-[node name="Barrel2" type="Node3D" parent="Beach/Wrackteile" unique_id=1473565201]
+[node name="Barrel2" type="Node3D" parent="Beach/Wrackteile" unique_id=1690747550]
 transform = Transform3D(1, 0, 0, 0, 0.9800666, -0.19866933, 0, 0.19866933, 0.9800666, -4, -0.38, 5.5)
 
-[node name="Model" type="Node3D" parent="Beach/Wrackteile/Barrel2" unique_id=289374899 instance=ExtResource("11_qok3l")]
+[node name="Model" type="Node3D" parent="Beach/Wrackteile/Barrel2" unique_id=1758856623 instance=ExtResource("12_dashv")]
 transform = Transform3D(1.1111112, 0, 0, 0, 1.1111112, 0, 0, 0, 1.1111112, 0, 0, 0)
 
-[node name="Driftwood1" type="Node3D" parent="Beach/Wrackteile" unique_id=1191582854]
+[node name="Driftwood1" type="Node3D" parent="Beach/Wrackteile" unique_id=704236113]
 transform = Transform3D(0.7648422, 0, 0.64421767, 0, 1, 0, -0.64421767, 0, 0.7648422, -4.2, -0.094, 1.9)
 
-[node name="Model" type="Node3D" parent="Beach/Wrackteile/Driftwood1" unique_id=758417109 instance=ExtResource("12_debi3")]
+[node name="Model" type="Node3D" parent="Beach/Wrackteile/Driftwood1" unique_id=1995945416 instance=ExtResource("13_gsher")]
 transform = Transform3D(1.064248, 0, 0, 0, 1.064248, 0, 0, 0, 1.064248, 0, -0.021450173, 0)
 
-[node name="Driftwood2" type="Node3D" parent="Beach/Wrackteile" unique_id=1790729610]
+[node name="Driftwood2" type="Node3D" parent="Beach/Wrackteile" unique_id=130500446]
 transform = Transform3D(-0.58850116, 0, 0.80849636, 0, 1, 0, -0.80849636, 0, -0.58850116, 3.6, 0.452, 3.4)
 
-[node name="Model" type="Node3D" parent="Beach/Wrackteile/Driftwood2" unique_id=1961773581 instance=ExtResource("12_debi3")]
+[node name="Model" type="Node3D" parent="Beach/Wrackteile/Driftwood2" unique_id=1718959367 instance=ExtResource("13_gsher")]
 transform = Transform3D(0.9005175, 0, 0, 0, 0.9005175, 0, 0, 0, 0.9005175, 0, -0.018150147, 0)
 
-[node name="Driftwood3" type="Node3D" parent="Beach/Wrackteile" unique_id=1566760978]
+[node name="Driftwood3" type="Node3D" parent="Beach/Wrackteile" unique_id=432838542]
 transform = Transform3D(0.16996716, 0, 0.98544973, 0, 1, 0, -0.98544973, 0, 0.16996716, -5, -0.35, -5.5)
 
-[node name="Model" type="Node3D" parent="Beach/Wrackteile/Driftwood3" unique_id=1083499003 instance=ExtResource("12_debi3")]
+[node name="Model" type="Node3D" parent="Beach/Wrackteile/Driftwood3" unique_id=1528830239 instance=ExtResource("13_gsher")]
 transform = Transform3D(1.2279785, 0, 0, 0, 1.2279785, 0, 0, 0, 1.2279785, 0, -0.0247502, 0)
 
-[node name="Dschungel" type="Node3D" parent="Beach" unique_id=249182779]
+[node name="Dschungel" type="Node3D" parent="Beach" unique_id=1589553510]
 
-[node name="Palm1" type="Node3D" parent="Beach/Dschungel" unique_id=20780436]
+[node name="Palm1" type="Node3D" parent="Beach/Dschungel" unique_id=433052341]
 transform = Transform3D(0.94846636, -0.114365436, 0.29552022, 0.119712204, 0.99280864, 0, -0.293395, 0.035377376, 0.9553365, 10, 0.9, -8)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Palm1" unique_id=648048623 instance=ExtResource("13_dashv")]
-transform = Transform3D(1.2722937, 0, 0, 0, 1.2722937, 0, 0, 0, 1.2722937, 0, 0.0047742045, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Palm1" unique_id=971431163 instance=ExtResource("14_241yx")]
+transform = Transform3D(1.2722849, 0, 0, 0, 1.2722849, 0, 0, 0, 1.2722849, 0, 0.0048347064, 0)
 
-[node name="Palm2" type="Node3D" parent="Beach/Dschungel" unique_id=1254510335]
+[node name="Palm2" type="Node3D" parent="Beach/Dschungel" unique_id=1407562904]
 transform = Transform3D(-0.12884454, 0.099001296, 0.98671067, 0, 0.9950042, -0.09983342, -0.9916648, -0.012862992, -0.12820086, 13, 1.11, 5.5)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Palm2" unique_id=2141860 instance=ExtResource("13_dashv")]
-transform = Transform3D(1.4313303, 0, 0, 0, 1.4313303, 0, 0, 0, 1.4313303, 0, 0.0053709783, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Palm2" unique_id=816358861 instance=ExtResource("14_241yx")]
+transform = Transform3D(1.4313204, 0, 0, 0, 1.4313204, 0, 0, 0, 1.4313204, 0, 0.0054390253, 0)
 
-[node name="Palm3" type="Node3D" parent="Beach/Dschungel" unique_id=1592786625]
-transform = Transform3D(-0.9709582, 0, 0.23924923, 0, 1, 0, -0.23924923, 0, -0.9709582, 8, 0.76, 11)
+[node name="Palm3" type="Node3D" parent="Beach/Dschungel" unique_id=951992046]
+transform = Transform3D(-0.9709582, 0, 0.23924924, 0, 1, 0, -0.23924924, 0, -0.9709582, 8, 0.76, 11)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Palm3" unique_id=2097472388 instance=ExtResource("13_dashv")]
-transform = Transform3D(1.1132569, 0, 0, 0, 1.1132569, 0, 0, 0, 1.1132569, 0, 0.004177427, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Palm3" unique_id=1939474371 instance=ExtResource("14_241yx")]
+transform = Transform3D(1.1132493, 0, 0, 0, 1.1132493, 0, 0, 0, 1.1132493, 0, 0.0042303475, 0)
 
-[node name="Palm4" type="Node3D" parent="Beach/Dschungel" unique_id=216685231]
+[node name="Palm4" type="Node3D" parent="Beach/Dschungel" unique_id=1416194472]
 transform = Transform3D(-0.57482404, 0, -0.81827706, 0, 1, 0, 0.81827706, 0, -0.57482404, 16, 1.32, -15)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Palm4" unique_id=1878281201 instance=ExtResource("13_dashv")]
-transform = Transform3D(1.5108488, 0, 0, 0, 1.5108488, 0, 0, 0, 1.5108488, 0, 0.005669365, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Palm4" unique_id=1550159205 instance=ExtResource("14_241yx")]
+transform = Transform3D(1.5108383, 0, 0, 0, 1.5108383, 0, 0, 0, 1.5108383, 0, 0.0057411855, 0)
 
-[node name="Palm5" type="Node3D" parent="Beach/Dschungel" unique_id=367978244]
+[node name="Palm5" type="Node3D" parent="Beach/Dschungel" unique_id=407216499]
 transform = Transform3D(0.2836622, 0, -0.9589243, 0, 1, 0, 0.9589243, 0, 0.2836622, 18, 1.46, 14)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Palm5" unique_id=1622195237 instance=ExtResource("13_dashv")]
-transform = Transform3D(1.351812, 0, 0, 0, 1.351812, 0, 0, 0, 1.351812, 0, 0.00507259, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Palm5" unique_id=748020893 instance=ExtResource("14_241yx")]
+transform = Transform3D(1.3518027, 0, 0, 0, 1.3518027, 0, 0, 0, 1.3518027, 0, 0.0051368503, 0)
 
-[node name="Tree1" type="Node3D" parent="Beach/Dschungel" unique_id=1285044203]
+[node name="Tree1" type="Node3D" parent="Beach/Dschungel" unique_id=746033339]
 transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, 25, 1.95, -6)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Tree1" unique_id=613798807 instance=ExtResource("14_gsher")]
-transform = Transform3D(1.2903016, 0, 0, 0, 1.2903016, 0, 0, 0, 1.2903016, 0, 0, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Tree1" unique_id=1568238197 instance=ExtResource("15_ul0ve")]
+transform = Transform3D(1.2902969, 0, 0, 0, 1.2902969, 0, 0, 0, 1.2902969, 0, 0, 0)
 
-[node name="Tree2" type="Node3D" parent="Beach/Dschungel" unique_id=247219609]
+[node name="Tree2" type="Node3D" parent="Beach/Dschungel" unique_id=1770743978]
 transform = Transform3D(-0.41614684, 0, 0.9092974, 0, 1, 0, -0.9092974, 0, -0.41614684, 27, 2.09, 9)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Tree2" unique_id=80846901 instance=ExtResource("14_gsher")]
-transform = Transform3D(1.3895556, 0, 0, 0, 1.3895556, 0, 0, 0, 1.3895556, 0, 0, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Tree2" unique_id=1788157819 instance=ExtResource("15_ul0ve")]
+transform = Transform3D(1.3895506, 0, 0, 0, 1.3895506, 0, 0, 0, 1.3895506, 0, 0, 0)
 
-[node name="Tree3" type="Node3D" parent="Beach/Dschungel" unique_id=1923564157]
+[node name="Tree3" type="Node3D" parent="Beach/Dschungel" unique_id=1624145113]
 transform = Transform3D(-0.9874798, 0, -0.15774564, 0, 1, 0, 0.15774564, 0, -0.9874798, 24, 1.88, -20)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Tree3" unique_id=874036837 instance=ExtResource("14_gsher")]
-transform = Transform3D(1.1910477, 0, 0, 0, 1.1910477, 0, 0, 0, 1.1910477, 0, 0, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Tree3" unique_id=1426745193 instance=ExtResource("15_ul0ve")]
+transform = Transform3D(1.1910434, 0, 0, 0, 1.1910434, 0, 0, 0, 1.1910434, 0, 0, 0)
 
-[node name="GiantTree" type="Node3D" parent="Beach/Dschungel" unique_id=199559103]
+[node name="GiantTree" type="Node3D" parent="Beach/Dschungel" unique_id=1276656484]
 transform = Transform3D(0.5403023, 0, 0.84147096, 0, 1, 0, -0.84147096, 0, 0.5403023, 34, 2.58, 1)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/GiantTree" unique_id=1931555723 instance=ExtResource("15_241yx")]
-transform = Transform3D(1.233444, 0, 0, 0, 1.233444, 0, 0, 0, 1.233444, 0, 0.17259157, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/GiantTree" unique_id=542494182 instance=ExtResource("16_hk7yj")]
+transform = Transform3D(1.3678488, 0, 0, 0, 1.3678488, 0, 0, 0, 1.3678488, 0, 0.19136204, 0)
 
-[node name="Bush1" type="Node3D" parent="Beach/Dschungel" unique_id=129843310]
+[node name="Bush1" type="Node3D" parent="Beach/Dschungel" unique_id=412845040]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.6, 0.5)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush1" unique_id=1664046038 instance=ExtResource("16_ul0ve")]
-transform = Transform3D(2.4982316, 0, 0, 0, 2.4982316, 0, 0, 0, 2.4982316, 0, -0.025342051, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush1" unique_id=2106479236 instance=ExtResource("17_2n4rr")]
+transform = Transform3D(2.768166, 0, 0, 0, 2.768166, 0, 0, 0, 2.768166, 0, -0.02768166, 0)
 
-[node name="Bush2" type="Node3D" parent="Beach/Dschungel" unique_id=762899308]
+[node name="Bush2" type="Node3D" parent="Beach/Dschungel" unique_id=576495602]
 transform = Transform3D(0.3623577, 0, 0.9320391, 0, 1, 0, -0.9320391, 0, 0.3623577, 19, 1.53, -11)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush2" unique_id=687392980 instance=ExtResource("16_ul0ve")]
-transform = Transform3D(2.1859527, 0, 0, 0, 2.1859527, 0, 0, 0, 2.1859527, 0, -0.022174295, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush2" unique_id=502165855 instance=ExtResource("17_2n4rr")]
+transform = Transform3D(2.4221451, 0, 0, 0, 2.4221451, 0, 0, 0, 2.4221451, 0, -0.024221452, 0)
 
-[node name="Bush3" type="Node3D" parent="Beach/Dschungel" unique_id=377733229]
+[node name="Bush3" type="Node3D" parent="Beach/Dschungel" unique_id=1327344924]
 transform = Transform3D(-0.8011436, 0, 0.5984721, 0, 1, 0, -0.5984721, 0, -0.8011436, 21, 1.67, 12)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush3" unique_id=176614001 instance=ExtResource("16_ul0ve")]
-transform = Transform3D(2.4982316, 0, 0, 0, 2.4982316, 0, 0, 0, 2.4982316, 0, -0.025342051, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush3" unique_id=159029759 instance=ExtResource("17_2n4rr")]
+transform = Transform3D(2.768166, 0, 0, 0, 2.768166, 0, 0, 0, 2.768166, 0, -0.02768166, 0)
 
-[node name="Bush4" type="Node3D" parent="Beach/Dschungel" unique_id=319132172]
+[node name="Bush4" type="Node3D" parent="Beach/Dschungel" unique_id=744486669]
 transform = Transform3D(-0.8481, 0, -0.5298362, 0, 1, 0, 0.5298362, 0, -0.8481, 22, 1.74, -3.5)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush4" unique_id=2074935973 instance=ExtResource("16_ul0ve")]
-transform = Transform3D(2.1859527, 0, 0, 0, 2.1859527, 0, 0, 0, 2.1859527, 0, -0.022174295, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush4" unique_id=854768597 instance=ExtResource("17_2n4rr")]
+transform = Transform3D(2.4221451, 0, 0, 0, 2.4221451, 0, 0, 0, 2.4221451, 0, -0.024221452, 0)
 
-[node name="Leaves1" type="Node3D" parent="Beach/Dschungel" unique_id=1779077826]
+[node name="Leaves1" type="Node3D" parent="Beach/Dschungel" unique_id=1241669089]
 transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, 17, 1.39, 4)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Leaves1" unique_id=941582954 instance=ExtResource("17_hk7yj")]
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Leaves1" unique_id=1202885336 instance=ExtResource("18_ymt0v")]
 transform = Transform3D(1.3468443, 0, 0, 0, 1.3468443, 0, 0, 0, 1.3468443, 0, 0.01665689, 0)
 
-[node name="Leaves2" type="Node3D" parent="Beach/Dschungel" unique_id=1599433502]
+[node name="Leaves2" type="Node3D" parent="Beach/Dschungel" unique_id=119065201]
 transform = Transform3D(-0.50484604, 0, 0.8632094, 0, 1, 0, -0.8632094, 0, -0.50484604, 16.5, 1.355, -5)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Leaves2" unique_id=821622471 instance=ExtResource("17_hk7yj")]
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Leaves2" unique_id=1585963969 instance=ExtResource("18_ymt0v")]
 transform = Transform3D(1.2121599, 0, 0, 0, 1.2121599, 0, 0, 0, 1.2121599, 0, 0.014991201, 0)
 
-[node name="Bush5" type="Node3D" parent="Beach/Dschungel" unique_id=1732323941]
+[node name="Bush5" type="Node3D" parent="Beach/Dschungel" unique_id=1229052036]
 transform = Transform3D(0.5403023, 0, 0.84147096, 0, 1, 0, -0.84147096, 0, 0.5403023, 15, 1.25, -1)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush5" unique_id=1102882426 instance=ExtResource("18_2n4rr")]
-transform = Transform3D(1.2103236, 0, 0, 0, 1.2103236, 0, 0, 0, 1.2103236, 0, 0.12913626, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush5" unique_id=1692244040 instance=ExtResource("19_brino")]
+transform = Transform3D(1.2102875, 0, 0, 0, 1.2102875, 0, 0, 0, 1.2102875, 0, 0.12950076, 0)
 
-[node name="Bush6" type="Node3D" parent="Beach/Dschungel" unique_id=211760008]
+[node name="Bush6" type="Node3D" parent="Beach/Dschungel" unique_id=1309336451]
 transform = Transform3D(-0.6536436, 0, -0.7568025, 0, 1, 0, 0.7568025, 0, -0.6536436, 14, 1.18, 9)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush6" unique_id=363101215 instance=ExtResource("18_2n4rr")]
-transform = Transform3D(1.2103236, 0, 0, 0, 1.2103236, 0, 0, 0, 1.2103236, 0, 0.12913626, 0)
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Bush6" unique_id=1261231511 instance=ExtResource("19_brino")]
+transform = Transform3D(1.2102875, 0, 0, 0, 1.2102875, 0, 0, 0, 1.2102875, 0, 0.12950076, 0)
 
-[node name="Monstera" type="Node3D" parent="Beach/Dschungel" unique_id=1152749439]
+[node name="Monstera" type="Node3D" parent="Beach/Dschungel" unique_id=361046577]
 transform = Transform3D(0.6967067, 0, 0.7173561, 0, 1, 0, -0.7173561, 0, 0.6967067, 18, 1.46, 7.5)
 
-[node name="Model" type="Node3D" parent="Beach/Dschungel/Monstera" unique_id=1506117112 instance=ExtResource("19_ymt0v")]
+[node name="Model" type="Node3D" parent="Beach/Dschungel/Monstera" unique_id=417349076 instance=ExtResource("20_w1fym")]
 transform = Transform3D(1.53416, 0, 0, 0, 1.53416, 0, 0, 0, 1.53416, 0, 0.022522392, 0)
 
-[node name="Camera" type="Camera3D" parent="." unique_id=583496306]
+[node name="Camera" type="Camera3D" parent="." unique_id=1267433909]
 current = true
 fov = 55.0
 far = 400.0
 
-[node name="Rain" type="GPUParticles3D" parent="Camera" unique_id=1958852433]
+[node name="Rain" type="GPUParticles3D" parent="Camera" unique_id=1278115053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -6)
 emitting = false
 amount = 3000
 lifetime = 0.9
 visibility_aabb = AABB(-40, -40, -40, 80, 80, 80)
-process_material = SubResource("ParticleProcessMaterial_87gwa")
-draw_pass_1 = SubResource("BoxMesh_1c6q5")
+process_material = SubResource("ParticleProcessMaterial_1c6q5")
+draw_pass_1 = SubResource("BoxMesh_o1e7f")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=946492716]
-libraries/ = SubResource("AnimationLibrary_o1e7f")
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=902529480]
+libraries/ = SubResource("AnimationLibrary_tjpqw")

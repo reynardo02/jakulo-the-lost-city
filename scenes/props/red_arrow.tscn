@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ytdds"]
+albedo_color = Color(0.55, 0.38, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fe2j6"]
+material = SubResource("StandardMaterial3D_ytdds")
+top_radius = 0.0045
+bottom_radius = 0.0045
+height = 0.75
+radial_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j8wtt"]
+albedo_color = Color(0.25, 0.25, 0.27, 1)
+metallic = 0.8
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_24dvc"]
+material = SubResource("StandardMaterial3D_j8wtt")
+top_radius = 0.0
+bottom_radius = 0.014
+height = 0.06
+radial_segments = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vdp3o"]
+cull_mode = 2
+albedo_color = Color(0.8, 0.06, 0.05, 1)
+roughness = 0.8
+
+[sub_resource type="QuadMesh" id="QuadMesh_xujje"]
+material = SubResource("StandardMaterial3D_vdp3o")
+size = Vector2(0.035, 0.13)
+center_offset = Vector3(0.0215, 0, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_bykeh"]
+material = SubResource("StandardMaterial3D_vdp3o")
+size = Vector2(0.035, 0.13)
+center_offset = Vector3(0.0215, 0, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_4omhm"]
+material = SubResource("StandardMaterial3D_vdp3o")
+size = Vector2(0.035, 0.13)
+center_offset = Vector3(0.0215, 0, 0)
+
+[node name="RedArrow" type="Node3D" unique_id=628644413]
+
+[node name="Schaft" type="MeshInstance3D" parent="." unique_id=651946967]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0.425)
+mesh = SubResource("CylinderMesh_fe2j6")
+
+[node name="Spitze" type="MeshInstance3D" parent="." unique_id=1786890632]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0.03)
+mesh = SubResource("CylinderMesh_24dvc")
+
+[node name="Federhalter1" type="Node3D" parent="." unique_id=886303783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.71)
+
+[node name="Feder1" type="MeshInstance3D" parent="Federhalter1" unique_id=1419705604]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("QuadMesh_xujje")
+
+[node name="Federhalter2" type="Node3D" parent="." unique_id=681878073]
+transform = Transform3D(-0.50000006, -0.8660254, 0, 0.8660254, -0.50000006, 0, 0, 0, 1, 0, 0, 0.71)
+
+[node name="Feder2" type="MeshInstance3D" parent="Federhalter2" unique_id=254909942]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("QuadMesh_bykeh")
+
+[node name="Federhalter3" type="Node3D" parent="." unique_id=666445523]
+transform = Transform3D(-0.4999999, 0.86602545, 0, -0.86602545, -0.4999999, 0, 0, 0, 1, 0, 0, 0.71)
+
+[node name="Feder3" type="MeshInstance3D" parent="Federhalter3" unique_id=961669813]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("QuadMesh_4omhm")
