@@ -2,7 +2,7 @@ extends "res://scripts/act3/ruins_kit.gd"
 ## Level 7 „Die Tempelruinen“ (Anfang von Akt 3), nach dem Akt-3-Plan (Version 2). Spielrichtung -z.
 ##
 ## 1. Abstieg: Serpentinenpfad vom Schnee (y 28) in den Dschungel (y 0), eine Eiswand, James'
-##    leeres Lager mit Karte und schwarzem Panther (Kampf), Liane über den Bach. Gelände: level_7_valley.gd.
+##    Eisgolem auf der Schneequerung, leeres Lager mit Karte und schwarzem Panther (Kampf), Liane über den Bach. Gelände: level_7_valley.gd.
 ## 2. Außentor: James läuft vor Leo hindurch und lässt das Fallgitter fallen. Die Seilwinde hebt es
 ##    nur, solange man kurbelt (Benutzen halten). Der Sperrzahn hängt oben an der Mauer: mit der
 ##    Schlinge herunterschießen, aufheben, einsetzen, kurbeln. Amaru (befreit) oder ein fremder
@@ -36,6 +36,8 @@ const BatSwarm := preload("res://scripts/act3/bat_swarm.gd")
 const StoneBall := preload("res://scripts/act3/stone_ball.gd")
 const PlayerTorch := preload("res://scripts/player_torch.gd")
 const Panther := preload("res://scripts/act3/panther.gd")
+const IceGolem := preload("res://scripts/act3/ice_golem.gd")
+const ICE_SHADER := preload("res://assets/level6/ice.gdshader")
 const LavaPool := preload("res://scripts/act3/lava_pool.gd")
 const LavaGeyser := preload("res://scripts/act3/lava_geyser.gd")
 const LavaBoots := preload("res://scripts/lava_boots.gd")
@@ -79,6 +81,7 @@ const ISLAND := Vector3(2.6, -6.0, -291.0)
 const GLOW_HALF := 6.0
 const PIT_Z := Vector2(-328, -337)
 const WINCH2_POS := Vector3(5.2, 0, -325.4)
+const GOLEM_POS := Vector3(0, 0, -39.8)
 const ALTAR := Vector3(0, 0, -341.0)
 const ALTAR_HEIGHT := 1.4
 const STAIR_Z := Vector2(-358, -418)
@@ -89,7 +92,7 @@ const NICHE_HALF := 1.5
 const STAIR_HALF := 2.6
 const SIMS_Y := -22.6
 const END_Z := -426.0
-const ALTAR_FLAGS := ["l7_james_gate", "l7_gate_open", "l7_levers", "l7_panther", "l7_bridge", "temple_treasure_taken", "temple_treasure_left"]
+const ALTAR_FLAGS := ["l7_james_gate", "l7_gate_open", "l7_levers", "l7_golem", "l7_panther", "l7_bridge", "temple_treasure_taken", "temple_treasure_left"]
 
 var valley: Node3D
 var james: Node3D
@@ -113,6 +116,7 @@ var ceiling_drop := 0
 var treasure: Node3D
 var ball: Node3D
 var panther: Node3D
+var golem: CharacterBody3D
 var thicket: Node3D
 var boots_find: Node3D
 var pools: Array[Node3D] = []
@@ -550,6 +554,52 @@ func _wrong_lever() -> void:
 	_busy = false
 
 
+# ---------- Eisgolem auf dem Schneepfad ----------
+
+## Steckt in einer Eissäule mitten auf der langen Schneequerung und bricht heraus, wenn Leo kommt.
+func _build_golem() -> void:
+	if GameState.has_flag("l7_golem"):
+		return
+	var at := Vector3(GOLEM_POS.x, valley.height(GOLEM_POS.x, GOLEM_POS.z), GOLEM_POS.z)
+	var column := StaticBody3D.new()
+	column.name = "Eissaeule"
+	column.position = at + Vector3.DOWN * 0.3
+	add_child(column)
+	var size := Vector3(1.9, 4.0, 1.9)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position.y = size.y / 2
+	column.add_child(shape)
+	var ice := ShaderMaterial.new()
+	ice.shader = ICE_SHADER
+	ice.set_shader_parameter("deep_color", Color(0.12, 0.42, 0.68))
+	ice.set_shader_parameter("surface_color", Color(0.62, 0.86, 0.97))
+	ice.set_shader_parameter("glow", 0.18)
+	ice.set_shader_parameter("bump_strength", 0.35)
+	var block := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = ice
+	block.mesh = mesh
+	block.position.y = size.y / 2
+	column.add_child(block)
+	golem = IceGolem.new()
+	golem.name = "Eisgolem"
+	golem.column = NodePath("../Eissaeule")
+	golem.position = at + Vector3.UP * 0.1
+	var body := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.75
+	capsule.height = 2.8
+	body.shape = capsule
+	body.position.y = 1.4
+	golem.add_child(body)
+	add_child(golem)
+	golem.defeated.connect(func() -> void: GameState.set_flag("l7_golem"))
+
+
 # ---------- Panther am Lager ----------
 
 func _build_panther() -> void:
@@ -957,6 +1007,7 @@ func _build_descent() -> void:
 	vine.set("max_angle_deg", 60.0)
 	_hang_vine()
 	_build_panther()
+	_build_golem()
 	_coin(Vector3(29.0, valley.height(29, -26), -26))
 	_coin(Vector3(20.0, valley.height(20, -92), -92))
 

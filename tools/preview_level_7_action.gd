@@ -1,6 +1,6 @@
 extends SceneTree
 ## Nahaufnahmen aus Level 7: Liane, Pfeile, Lavaschuhe und die neuen Spieler-Animationen.
-## Aufruf: godot --path . --rendering-driver vulkan --fixed-fps 30 -s res://tools/preview_level_7_action.gd -- <Ordner> [liane|pfeil|schuhe|lauf|modelle|schlange]
+## Aufruf: godot --path . --rendering-driver vulkan --fixed-fps 30 -s res://tools/preview_level_7_action.gd -- <Ordner> [liane|pfeil|schuhe|lauf|modelle|schlange|golem]
 
 var level: Node3D
 var state: Node
@@ -37,6 +37,8 @@ func _run() -> void:
 		await _boots()
 	if part in ["", "modelle"]:
 		await _models()
+	if part in ["", "golem"]:
+		await _golem()
 	if part in ["", "schlange"]:
 		await _snake()
 	if part in ["", "lauf"]:
@@ -97,6 +99,29 @@ func _models() -> void:
 		_view(tree.position + Vector3(3.5, 2.6, 5.0), tree.position + Vector3(0, 2.0, 0))
 		await _frames(20)
 		await _shot("64_banane")
+
+
+func _golem() -> void:
+	var g: CharacterBody3D = level.golem
+	var at := g.global_position
+	_put(at + Vector3(15, 3.0, 3.0))
+	_view(at + Vector3(9, 4.0, 5.5), at + Vector3(0, 1.6, 0))
+	await _frames(15)
+	await _shot("70_golem_saeule")
+	_put(Vector3(at.x + 6, level.valley.height(at.x + 6, at.z + 1.0) + 0.1, at.z + 1.0))
+	_view(at + Vector3(4.5, 2.2, 7.5), at + Vector3(2.0, 1.3, 0.5))
+	await _frames(35)
+	await _shot("71_golem_wach")
+	for i in 300:
+		await _frames(1)
+		if g.state == g.State.WINDUP and g._timer < 0.35:
+			break
+	var p: Vector3 = g.global_position
+	_view(p + Vector3(3.5, 2.4, 6.0), p + Vector3(0.8, 1.2, 0))
+	await _shot("72_golem_schlag")
+	g.kick_hit(level.player.global_position)
+	await _frames(4)
+	await _shot("73_golem_treffer")
 
 
 func _snake() -> void:

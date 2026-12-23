@@ -73,6 +73,7 @@ enum State { DORMANT, EMERGING, CHASE, WINDUP, STRIKE, STUNNED, DEAD, THROW, HIT
 @export var throw_radius := 1.1
 @export var height := 2.0
 @export var note_id := "ice_wraith"
+@export var title := "Eiswicht"
 
 var state := State.DORMANT
 var health := 3
@@ -294,7 +295,7 @@ func emerge() -> void:
 	_sound.pitch_scale = 1.0
 	_sound.play()
 	if note_id != "" and GameState.unlock_note(note_id):
-		GameState.flash_message("Ein Eiswicht! Raus aus dem roten Ring, dann treten (%s)." % GameState.action_label("kick"), 2.8)
+		GameState.flash_message("Ein %s! Raus aus dem roten Ring, dann treten (%s)." % [title, GameState.action_label("kick")], 2.8)
 
 
 func _walk(dir: Vector3, delta: float) -> void:
@@ -354,7 +355,7 @@ func _strike(player: CharacterBody3D) -> void:
 	# Wer während des Ausholens aus dem Ring gegangen ist, wird verfehlt.
 	if to_player.length() <= strike_radius + 0.35 and dy < 2.0 and not _rolling(player) \
 			and not GameState.try_block(player, global_position):
-		GameState.hurt(player, "Der Eiswicht schlägt zu!")
+		GameState.hurt(player, "Der %s schlägt zu!" % title)
 		var push := player.global_position - global_position
 		push.y = 0.0
 		push = push.normalized() if push.length() > 0.05 else _forward()
@@ -416,7 +417,11 @@ func _break_shell() -> void:
 		_core.visible = true
 		_core.scale = Vector3.ONE * (0.6 + 0.6 * lost)
 		_core_light.light_energy = 1.0 + 2.5 * lost
-	GameState.flash_message("Der Panzer bricht!" if health > 1 else "Noch ein Treffer!", 1.2)
+	GameState.flash_message(_hit_text(), 1.2)
+
+
+func _hit_text() -> String:
+	return "Der Panzer bricht!" if health > 1 else "Noch ein Treffer!"
 
 
 func _die(push: Vector3) -> void:
@@ -469,7 +474,7 @@ func _shatter() -> void:
 	tween.chain().tween_callback(func() -> void: _model.visible = false)
 	_drop_coins()
 	defeated.emit()
-	GameState.flash_message("Eiswicht zerschlagen!", 1.4)
+	GameState.flash_message("%s zerschlagen!" % title, 1.4)
 	get_tree().create_timer(1.6).timeout.connect(queue_free)
 
 
@@ -684,7 +689,7 @@ func stun() -> void:
 	_cancel_throw()
 	_set_tint(Color(0.6, 0.75, 1.0))
 	_idle(0.2)
-	GameState.flash_message("Der Eiswicht ist betäubt, aber nicht besiegt.", 1.6)
+	GameState.flash_message("Der %s ist betäubt, aber nicht besiegt." % title, 1.6)
 
 
 # ---------- Optik ----------

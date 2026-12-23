@@ -1,6 +1,6 @@
 extends SceneTree
 ## Spielt Level 7 mit einer Laufhilfe durch (echte Eingaben, echte Physik) und prüft Rätsel,
-## Fallen, Entscheidungen und Neustart. Teile sind einzeln startbar: weg | fackel | panther | glut | tor | halle | nische |
+## Fallen, Entscheidungen und Neustart. Teile sind einzeln startbar: weg | golem | fackel | panther | glut | tor | halle | nische |
 ## gang | hebel | altar | treppe. Ohne Angabe: alles.
 ## Aufruf: godot --headless --fixed-fps 60 --path . -s res://tools/test_level_7.gd -- weg
 
@@ -24,7 +24,7 @@ func check(ok: bool, label: String) -> void:
 func _run() -> void:
 	state = root.get_node("GameState")
 	var parts := OS.get_cmdline_user_args()
-	var all := {"grund": _basics, "weg": _descent, "fackel": _torch, "panther": _panther, "glut": _embers, "tor": _gate, "halle": _hall, "nische": _alcove, "gang": _corridor, "hebel": _levers, "altar": _altar, "treppe": _stairs}
+	var all := {"grund": _basics, "weg": _descent, "golem": _golem, "fackel": _torch, "panther": _panther, "glut": _embers, "tor": _gate, "halle": _hall, "nische": _alcove, "gang": _corridor, "hebel": _levers, "altar": _altar, "treppe": _stairs}
 	for part: String in all:
 		if parts.is_empty() or part in parts:
 			await (all[part] as Callable).call()
@@ -179,6 +179,87 @@ func _torch() -> void:
 	await _frames(3)
 	check(state.is_torch_lit(), "Taste Fackel schaltet sie im Tempel ein")
 	check(level.get_node("SpielerFackel").get_node("Flame").visible, "Das Fackellicht brennt")
+
+
+func _golem() -> void:
+	# Vier echte Tritte
+	await _load()
+	var g: CharacterBody3D = level.golem
+	check(g != null and not g.is_awake(), "Eisgolem schläft in der Eissäule")
+	_teleport(level.GOLEM_POS + Vector3(16, level.valley.height(16, -36.9), 2.9))
+	await _frames(30)
+	check(not g.is_awake(), "Von weitem schläft er weiter")
+	_teleport(Vector3(8, level.valley.height(8, -38.4), -38.4))
+	await _frames(90)
+	check(g.is_awake(), "Er bricht heraus, wenn Leo kommt")
+	check(state.has_note("ice_golem"), "Notiz zum Eisgolem")
+	state.lives = 3
+	for i in 900:
+		await _frames(1)
+		if state.lives < 3:
+			break
+	check(state.lives == 2, "Wer stehen bleibt, wird getroffen")
+	var kicks := 0
+	for i in 5400:
+		await _frames(1)
+		if not is_instance_valid(g) or not g.is_awake():
+			break
+		state.lives = 3
+		var to := g.global_position - _at()
+		to.y = 0.0
+		if g.state in [g.State.WINDUP, g.State.THROW, g.State.HIT]:
+			# Weg aus dem Ring, auf dem Pfad entlang
+			_look(_at() + Vector3(signf(-to.x) * 5.0, 0, 0))
+			if to.length() < 3.4 or g.state == g.State.THROW:
+				Input.action_press("move_forward")
+			else:
+				Input.action_release("move_forward")
+		elif to.length() > 1.9:
+			_look(g.global_position)
+			Input.action_press("move_forward")
+		elif g.can_be_kicked():
+			Input.action_release("move_forward")
+			_look(g.global_position)
+			await _frames(4)
+			var before: int = g.health
+			_press("kick")
+			await _frames(35)
+			print("   Tritt: Abstand %.2f, Zustand %d, Kraft %d -> %d" % [to.length(), g.state, before, g.health])
+			if is_instance_valid(g) and g.health < before:
+				kicks += 1
+				if kicks < 4:
+					check(g.is_awake(), "Tritt %d reicht noch nicht" % kicks)
+	Input.action_release("move_forward")
+	check(kicks == 4, "Vier Tritte zerschlagen ihn (%d)" % kicks)
+	await _frames(120)
+	check(state.has_flag("l7_golem"), "Sieg ist gemerkt")
+	await _load([], true)
+	check(level.golem == null, "Nach dem Neuladen bleibt er weg")
+	# Drei echte Pickel-Wirbel
+	await _load()
+	state.grant_purchase("spin_attack")
+	g = level.golem
+	_teleport(Vector3(8, level.valley.height(8, -38.4), -38.4))
+	await _frames(90)
+	var spins := 0
+	var spin: Node = level.player.get_node("Wirbel")
+	for i in 5:
+		if not g.is_awake():
+			break
+		g.set_physics_process(false)
+		_teleport(g.global_position + Vector3(1.3, 0.1, 0))
+		state.lives = 3
+		await _frames(10)
+		var before: int = g.health
+		check(spin.start_spin(), "Wirbel %d startet" % (i + 1))
+		await _frames(50)
+		if g.health < before:
+			spins += 1
+		g.set_physics_process(true)
+		await _frames(100)
+		if not is_instance_valid(g):
+			break
+	check(spins == 3, "Drei Wirbel zerschlagen ihn (%d)" % spins)
 
 
 func _panther() -> void:

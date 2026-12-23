@@ -351,6 +351,10 @@ const NOTES := {
 		"title": "Feldpost · Vor der Glut",
 		"text": "Mara, der Stein unter mir ist warm wie ein Ofen. Die Alten haben hier Schuhe aus schwarzem Glas aufgehoben, mit denen sie über die Glut liefen. Ich habe sie angezogen und fest aufgestampft, da fingen die Sohlen an zu leuchten.\n\nDrei Atemzüge lang tragen sie, dann muss man wieder Stein unter den Füßen haben. Stehen bleiben darfst du nicht. Ich stelle sie zurück, falls du mir nachkommst, und nehme den langen Weg außen herum. Wenn du es dreimal kurz und zweimal lang klopfen hörst, bin ich schon auf der anderen Seite.\n\n— Jori",
 	},
+	"ice_golem": {
+		"title": "Der Eisgolem",
+		"text": "Größer und schneller als die Eiswichte am Pass. Auch er schläft in einer Eissäule, holt vor jedem Hieb aus und wirft mit Eiszapfen: raus aus dem roten Ring, dann ran. Erst vier Tritte oder drei Pickel-Wirbel zerschlagen ihn. Schlinge und Dynamit betäuben ihn nur kurz.",
+	},
 	"panther": {
 		"title": "Der schwarze Panther",
 		"text": "Er bewacht das verlassene Lager über dem Bach. Weicht man seinem Sprung mit einer Rolle aus, liegt er einen Moment am Boden. Nur dann trifft ihn ein Tritt. Nach dem dritten bricht er durchs Dickicht davon.",
