@@ -58,8 +58,4 @@ func _run() -> void:
 		await physics_frame
 	await _shot("c09_kiste_schieben_2")
 	Input.action_release("move_forward")
-	level.view.make_current()
-	level.view.global_position = level.JAMES_NOTE_POS + Vector3(-1.2, 1.5, 1.6)
-	level.view.look_at(level.JAMES_NOTE_POS)
-	await _shot("c10_james_zettel")
 	quit()

@@ -21,6 +21,7 @@ const GRIND := preload("res://assets/music/sounds/stone_hit.wav")
 
 var _player: Node3D
 var _flaps: Array[Node3D] = []
+var _plain: Array[MeshInstance3D] = []
 var _flap_body: StaticBody3D
 var _open := false
 var _busy := false
@@ -33,7 +34,7 @@ func _ready() -> void:
 	stone.albedo_color = Color(0.5, 0.43, 0.33)
 	stone.roughness = 0.9
 	var seam := StandardMaterial3D.new()
-	seam.albedo_color = Color(0.05, 0.04, 0.03)
+	seam.albedo_color = Color(0.16, 0.12, 0.08)
 	# Zwei Klappen, an den Längsseiten angeschlagen (Scharnier an der Wand).
 	for side in [-1, 1]:
 		var hinge := Node3D.new()
@@ -47,10 +48,11 @@ func _ready() -> void:
 		flap.position = Vector3(-side * (width / 4), -0.1, 0)
 		hinge.add_child(flap)
 		_flaps.append(hinge)
+		_plain.append(flap)
 	# Fugen: dunkle Linien um die Klappen und in der Mitte.
-	for line in [[Vector3(0, 0.004, 0), Vector3(0.05, 0.01, length)],
-			[Vector3(0, 0.004, length / 2), Vector3(width, 0.01, 0.05)],
-			[Vector3(0, 0.004, -length / 2), Vector3(width, 0.01, 0.05)]]:
+	for line in [[Vector3(0, 0.004, 0), Vector3(0.025, 0.01, length)],
+			[Vector3(0, 0.004, length / 2), Vector3(width, 0.01, 0.025)],
+			[Vector3(0, 0.004, -length / 2), Vector3(width, 0.01, 0.025)]]:
 		var mark := MeshInstance3D.new()
 		var box := BoxMesh.new()
 		box.size = line[1]
@@ -113,6 +115,15 @@ func _physics_process(_delta: float) -> void:
 		spring()
 	if _open and local.y < -2.5 and over:
 		_fallen()
+
+
+## Gibt jeder Klappe das Aussehen des Gangbodens: `dress` bekommt das Scharnier, die Mitte der
+## Klappe (lokal zum Scharnier) und ihre Größe und hängt dort ein Modell an.
+func dress_flaps(dress: Callable) -> void:
+	for i in _flaps.size():
+		var side := -1 if i == 0 else 1
+		dress.call(_flaps[i], Vector3(-side * width / 4, 0, 0), Vector2(width / 2 - 0.03, length - 0.04))
+		_plain[i].hide()
 
 
 ## Klappen öffnen (mit kurzer Warnung).

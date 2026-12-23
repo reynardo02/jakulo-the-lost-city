@@ -20,7 +20,8 @@ const BLOCK := preload("res://assets/music/sounds/stone_hit.wav")
 const GLOW := Color(1.0, 0.22, 0.05)
 
 var _player: Node3D
-var _slab: MeshInstance3D
+var _slab: Node3D
+var _plain_slab: MeshInstance3D
 var _armed := true
 var _darts: Array[Dictionary] = []
 var _holes: Array[OmniLight3D] = []
@@ -32,7 +33,10 @@ var fired := 0
 
 
 func _ready() -> void:
-	_slab = MeshInstance3D.new()
+	_slab = Node3D.new()
+	_slab.name = "Platte"
+	add_child(_slab)
+	_plain_slab = MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(plate_size, 0.05, plate_size)
 	var mat := StandardMaterial3D.new()
@@ -40,9 +44,9 @@ func _ready() -> void:
 	mat.emission_enabled = true
 	mat.emission = Color("2a2310")
 	mesh.material = mat
-	_slab.mesh = mesh
-	_slab.position.y = 0.025
-	add_child(_slab)
+	_plain_slab.mesh = mesh
+	_plain_slab.position.y = 0.025
+	_slab.add_child(_plain_slab)
 	var hole_mesh := CylinderMesh.new()
 	hole_mesh.top_radius = 0.07
 	hole_mesh.bottom_radius = 0.07
@@ -86,6 +90,13 @@ func _physics_process(delta: float) -> void:
 		trigger()
 
 
+## Eigenes Modell für die Platte: `dress` bekommt den Halter (sinkt beim Auslösen) und die
+## Kantenlänge. Die schlichte Platte verschwindet dann.
+func dress(dress_call: Callable) -> void:
+	dress_call.call(_slab, plate_size)
+	_plain_slab.hide()
+
+
 ## Klick, Platte sinkt, Löcher glühen auf, dann die Pfeile.
 func trigger() -> void:
 	if not _armed:
@@ -94,7 +105,7 @@ func trigger() -> void:
 	fired += 1
 	_hit_this_volley = false
 	_play(CLICK, Vector3.ZERO, 0.0)
-	_slab.position.y = -0.02
+	_slab.position.y = -0.045
 	for glow in _holes:
 		create_tween().tween_property(glow, "light_energy", 2.5, WARN)
 	await get_tree().create_timer(WARN, false).timeout
@@ -107,7 +118,7 @@ func trigger() -> void:
 	await get_tree().create_timer(REARM, false).timeout
 	if not is_inside_tree():
 		return
-	_slab.position.y = 0.025
+	_slab.position.y = 0.0
 	_armed = true
 
 
