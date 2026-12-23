@@ -964,6 +964,7 @@ func _pull_chain() -> void:
 
 func _read_scratches() -> void:
 	GameState.flash_event("In den Stein geritzt: vier Striche, zwei Striche, sieben Striche.\nDarunter ein kleines Schloss.", 5)
+	GameState.unlock_note("sk_numbers")
 
 
 func _pry_bars() -> void:

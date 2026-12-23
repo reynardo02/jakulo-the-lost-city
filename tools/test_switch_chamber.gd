@@ -235,6 +235,16 @@ func _escape() -> void:
 		level.player.velocity = Vector3(4, 0, 0)
 		await _frames(1)
 	check(_inside_cage(), "Gitter hält den Spieler")
+	# Zahlen an der Wand: lesen trägt sie ins Buch ein.
+	check(not state.has_note("sk_numbers"), "Zahlen stehen noch nicht im Buch")
+	_teleport(Vector3(level.SCRATCH_POS.x + 1.05, 0, level.SCRATCH_POS.z - 0.4))
+	await _frames(2)
+	var marks = level._nearest_spot()
+	check(marks != null and marks.action == level._read_scratches, "Kratzer ansehen angeboten")
+	level._read_scratches()
+	var digits := " – ".join(level.CODE.map(func(n: int) -> String: return str(n)))
+	check(state.has_note("sk_numbers") and digits in str(state.NOTES["sk_numbers"].text), "Zahlen %s stehen im Buch" % digits)
+	check(digits in root.get_node("Book")._notes_bbcode(true), "Eintrag steht im Kapitel Notizen")
 	# Falsche Spur 1: Die Rippe aus dem Knochenhaufen bricht am Gitter.
 	_teleport(level.STRAW_POS)
 	await _frames(2)

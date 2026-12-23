@@ -315,6 +315,10 @@ const NOTES := {
 		"title": "Logbuch, zweite Hälfte",
 		"text": "Die andere Hälfte der Seite, mit einem Pfeil an die Wand geheftet: „… Kurs war richtig, als ich mich schlafen legte. Am Morgen stand J. am Steuer, und die Nadel zeigte zwei Strich zu weit nach Westen. Er sagte, der Sturm habe sie verdreht. Ich glaube ihm nicht mehr.“",
 	},
+	"sk_numbers": {
+		"title": "Zahlen an der Käfigwand",
+		"text": "In der Schaltkammer hat jemand am Käfig Striche in die Wand geritzt: erst vier, dann zwei, dann sieben. Also [b]4 – 2 – 7[/b]. Darunter ein kleines Schloss. Das passt zum Zahlenschloss an der Truhe, in der meine Ausrüstung liegt.",
+	},
 	"james_confession": {
 		"title": "James",
 		"text": "James hat es mir ins Gesicht gesagt: Er hat das Schiff auf die Klippen gesteuert, und er hat den Kapitän erschossen. Aus Neid. Immer war ich der, den alle gefeiert haben, sagt er. Er hat mich im Käfig verrotten lassen wollen. Er ist mit meinem Werkzeug im Kopf weiter, Richtung Lost City.",
@@ -848,7 +852,7 @@ func return_gear() -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("log_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret"]
+	return id.begins_with("log_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
