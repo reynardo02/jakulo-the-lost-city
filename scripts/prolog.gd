@@ -16,7 +16,7 @@ extends Node3D
 ## Weltkoordinaten von Level 1 umgerechnet, so liegt der Held genau am Startpunkt und
 ## blickt am Ende in den Dschungelpfad.
 ##
-## Am Anfang unterhalten sich Jakulo und sein alter Freund James an Deck über El Dorado
+## Am Anfang unterhalten sich Leo Hunter und sein alter Freund James an Deck über El Dorado
 ## (Untertitel über say()). Beim Untergang springen James und der Kapitän über Bord
 ## (jump_overboard()). Beide sind geriggte Meshy-Modelle mit den Animationen Idle, Talk, Jump.
 

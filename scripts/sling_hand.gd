@@ -1,7 +1,7 @@
 extends Node3D
 ## Die Schleuder in der Hand des Spielers (gesteuert von scripts/sling.gd).
 ##
-## Beim Zielen hält Jakulo die Schleuder (assets/props/scout_sling.glb) in der rechten Faust mit
+## Beim Zielen hält Leo die Schleuder (assets/props/scout_sling.glb) in der rechten Faust mit
 ## ausgestrecktem Arm zum Ziel. Die linke Hand greift das Lederstück mit dem Stein und zieht das
 ## Gummiband bis an die Wange (Meshy "Archery Shot 1", gespiegelt: scripts/sling_pose.gd).
 ## Beim Loslassen schnellt das Lederstück nach vorn durch die Gabel, der Stein fliegt, die Arme

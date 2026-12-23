@@ -133,6 +133,19 @@ Münzen auf dem Hauptweg: acht, etwa alle 16 m, plus die zwei am Mund sind in de
 
 Das Geheimnis dieses Levels ist die Nische mit Juwel 1 und der Absatz mit Juwel 2. Der Schacht ist der vorgesehene Weg, kein Geheimweg. Eine Eiswand für den späteren Eispickel liegt hier bewusst nicht: ohne Rückkehr aus dem Buch wäre sie toter Inhalt (Frage 4).
 
+### Erweiterung hinter dem Stollenmund (Dezember 2026)
+
+Das Portal sitzt jetzt bei `(0, 0, −196)`. Gebaut wird der Teil von `tools/act2/extend_level_4.gd` (Szene, idempotent) und `tools/act2/build_cave_shells.gd` (Felsschale); die gemeinsamen Maße stehen in `tools/act2/level4_extension.gd`.
+
+| Abschnitt | z | Inhalt |
+| --- | --- | --- |
+| Lehmgang | −134 bis −140 | Tür in der alten Stirnwand, Checkpoint `l4_lehm`. |
+| Lehmhalle | −140 bis −162 | Treibsand von z −143 bis −159 (`scripts/quicksand.gd`): kurz darüber laufen geht, wer stehen bleibt oder zu lange im Sand ist, wird eingesogen. Sieben Steininseln als Weg, Notiz „Treibsand“, Checkpoint `l4_kluft`. |
+| Kluft | −162 bis −186 | Boden y −10 mit Kill-Zone. Sechs Felspfeiler und ein schwebender Stein (`floating_platform.gd`) als Sprungweg, Lücken höchstens 1,7 m. |
+| Portalkammer | −186 bis −200 | Checkpoint `l4_portal`, Portal nach Level 5. |
+
+Im Pflichtschacht (z −84) steht eine Holzleiter (`scripts/ladder.gd`): oben und unten BENUTZEN, Springen lässt los. Die Tropfstellen sind Tropfsteine mit Wassertropfen und unregelmäßigen Pfützen statt Kugeln und Rechtecken.
+
 ### Gegner und Figuren
 
 | Figur | Anzahl | Verhalten | Skript |

@@ -64,6 +64,7 @@
 [ext_resource type="PackedScene" path="res://scenes/dressing/level_1.tscn" id="polish_dressing"]
 [ext_resource type="Script" path="res://scripts/meshy_pit.gd" id="meshy_pit"]
 [ext_resource type="PackedScene" path="res://scenes/ledges/level_1_ledges.tscn" id="ledges_level_1"]
+[ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_prop"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bswci"]
 sky_top_color = Color(0.36, 0.56, 0.78, 1)
@@ -2155,3 +2156,7 @@ script = ExtResource("act1_detail")
 [node name="JaguarRevier" parent="Umgebung" instance=ExtResource("91_jaguar")]
 
 [node name="HoheVorspruenge" parent="Umgebung" instance=ExtResource("ledges_level_1")]
+
+[node name="Logbuch_beach" parent="." instance=ExtResource("field_prop")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 2.6, 0.5, -8)
+note_id = "log_beach"

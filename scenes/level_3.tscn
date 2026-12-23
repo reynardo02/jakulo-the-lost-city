@@ -5262,10 +5262,10 @@ quiet = true
 [node name="FloodDetails" type="Node3D" parent="." unique_id=614810462]
 script = ExtResource("62_h2na3")
 
-[node name="Feldpost_swamp" parent="." instance=ExtResource("field_prop")]
+[node name="Logbuch_swamp" parent="." instance=ExtResource("field_prop")]
 position = Vector3(2, 0, -53)
 rotation = Vector3(0, -0.62, 0)
-note_id = "letter_swamp"
+note_id = "log_swamp"
 
 [node name="Landschaft" type="Node3D" parent="."]
 script = ExtResource("act1_detail")

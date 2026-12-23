@@ -41,6 +41,17 @@ func _points() -> Array:
 		for x in [-4.5, 0.0, 4.5]:
 			pts.append(Vector3(x, 0.0, z))
 		z -= 3.0
+	# Erweiterung: Lehmgang, Lehmhalle (Treibsand), Kluft (über den Pfeilern), Portalkammer
+	z = -136.0
+	while z > -199.0:
+		var xs: Array = [0.0]
+		if z < -141.0 and z > -185.0:
+			xs = [-5.0, 0.0, 5.0]
+		elif z < -187.0:
+			xs = [-4.0, 0.0, 4.0]
+		for x in xs:
+			pts.append(Vector3(x, 0.0, z))
+		z -= 3.0
 	return pts
 
 

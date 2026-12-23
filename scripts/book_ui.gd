@@ -25,7 +25,7 @@ const ITEM_NAMES := {
 }
 
 const MISSION_TEXT := """[font_size=26][b]Die Lost City[/b][/font_size]
-Wer dieses Buch findet, ist weiter gekommen als die meisten. Tief im Dschungel, jenseits der Dörfer, unter den Höhlen und hinter den Tempeln, liegt die [b]verlorene Stadt[/b]. Seit Jahrhunderten hat sie niemand mehr betreten.
+Wer dieses Buch findet, ist weiter gekommen als die meisten. Tief im Dschungel, jenseits der Dörfer, unter den Höhlen und hinter den Tempeln, liegt [b]Jakulo[/b], die verlorene Stadt. Seit Jahrhunderten hat sie niemand mehr betreten.
 Das Portal in dieser Ruine öffnet den Weg. Jeder Abschnitt der Reise ist gefährlicher als der vorige.
 
 [font_size=22][b]Missionsziele[/b][/font_size]
@@ -186,7 +186,7 @@ func _notes_bbcode(journal: bool) -> String:
 		text += "[font_size=22][b]%s[/b][/font_size]%s\n%s\n\n" % [note.title, badge, note.text]
 	if text.is_empty():
 		if journal:
-			return "[i]Hier sammelst du Briefe und Spuren der vergessenen Stadt.[/i]"
+			return "[i]Hier sammelst du Logbuchblätter des Kapitäns und Spuren der vergessenen Stadt.[/i]"
 		return "[i]Hier erfährst du mehr über Tiere, Pflanzen und Ausrüstung, die du unterwegs entdeckst.[/i]"
 	return text
 

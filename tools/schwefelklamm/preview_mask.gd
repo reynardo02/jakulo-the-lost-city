@@ -1,5 +1,5 @@
 extends SceneTree
-## Bilder: Jakulo hebt im Schwefelgas die Gasmaske mit der linken Hand vors Gesicht.
+## Bilder: Leo hebt im Schwefelgas die Gasmaske mit der linken Hand vors Gesicht.
 ##   xvfb-run godot --path . --script res://tools/schwefelklamm/preview_mask.gd -- <ordner>
 ## Zeit wird in Physikschritten gemessen (Rendern ist langsam).
 

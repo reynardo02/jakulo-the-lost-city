@@ -31,6 +31,10 @@ const MODEL_FLAME_Y := 1.5
 const STICK_LENGTH := 1.2
 
 var _light: OmniLight3D
+## Schwaches Fülllicht an der Kamera. Die Fackel leuchtet vom Spieler aus nach vorn; Felsflächen,
+## die zur Kamera, aber von der Flamme weg zeigen, waren sonst völlig schwarz und wirkten wie
+## Löcher oder halb unsichtbare Wände (Level 5, Labyrinth).
+var _fill: OmniLight3D
 var _flame_time := 0.0
 var _player: Node3D
 const CARRIED := preload("res://scripts/carried_prop.gd")
@@ -53,6 +57,17 @@ func _ready() -> void:
 	_light.position.y = height
 	add_child(_light)
 	_light.visible = is_lit
+	_fill = OmniLight3D.new()
+	_fill.name = "KameraFuelllicht"
+	_fill.light_color = light_color
+	_fill.light_energy = 0.32
+	_fill.light_specular = 0.0
+	_fill.omni_range = 6.0
+	_fill.omni_attenuation = 1.2
+	_fill.shadow_enabled = false
+	_fill.top_level = true
+	add_child(_fill)
+	_fill.visible = is_lit
 	GameState.torch_changed.connect(_on_torch_changed)
 	_follow()
 	_update_hand()
@@ -72,6 +87,7 @@ func _process(delta: float) -> void:
 
 func _on_torch_changed(lit: bool) -> void:
 	_light.visible = lit
+	_fill.visible = lit
 	_update_hand()
 	lit_changed.emit(lit)
 
@@ -89,6 +105,9 @@ func _follow() -> void:
 			return
 		_update_hand()
 	global_position = _player.global_position
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		_fill.global_position = cam.global_position
 	if is_instance_valid(_hand_model) and _hand_model.visible:
 		_light.global_position = _hand_model.to_global(Vector3(0, MODEL_FLAME_Y, 0))
 	elif _sling_in_hands():

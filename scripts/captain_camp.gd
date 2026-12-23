@@ -13,8 +13,13 @@ extends Node3D
 @export var step_length := 0.62
 
 const CAMERA_LAYER := 1 << 9   ## wie cave_dressing.gd
-const FIRE := "res://assets/deco/campfire.glb"
-const CRATE := "res://assets/props/crate.glb"
+## Meshy-Modelle (docs/meshy-assets.md): Schlafrolle, Rucksack und Feuerring in einem Modell,
+## dazu die Expeditionskiste aus der Schaltkammer.
+const CAMP := "res://assets/props/explorer_camp.glb"
+const CAMP_SCALE := 1.3
+## Mitte des Feuerrings im Modell (Modellmeter, Ursprung in der Modellmitte, Boden bei y -0.526).
+const CAMP_RING := Vector3(0.28, -0.526, 0.38)
+const CRATE := "res://assets/props/crate_expedition.glb"
 const PRINT_COLOR := Color(0.03, 0.02, 0.012, 0.9)
 
 var _page: MeshInstance3D
@@ -23,7 +28,6 @@ var _t := 0.0
 
 func _ready() -> void:
 	_fire()
-	_bedroll()
 	_crate()
 	_page_and_note()
 	# erst wenn die Kollision des Levels steht: Abdrücke auf den Boden legen
@@ -42,19 +46,15 @@ func _process(delta: float) -> void:
 
 
 func _fire() -> void:
-	if ResourceLoader.exists(FIRE):
-		var fire := (load(FIRE) as PackedScene).instantiate() as Node3D
-		fire.name = "Feuerstelle"
-		fire.scale = Vector3.ONE * 0.75
-		add_child(fire)
-		# ausgegangen: keine Flammen, Holz verkohlt
-		for mi in fire.find_children("Flame*", "MeshInstance3D", true, false):
-			(mi as Node3D).visible = false
-		var charred := StandardMaterial3D.new()
-		charred.albedo_color = Color(0.07, 0.06, 0.05)
-		charred.roughness = 1.0
-		for mi in fire.find_children("wood*", "MeshInstance3D", true, false):
-			(mi as MeshInstance3D).material_override = charred
+	if ResourceLoader.exists(CAMP):
+		var camp := (load(CAMP) as PackedScene).instantiate() as Node3D
+		camp.name = "Lager"
+		camp.scale = Vector3.ONE * CAMP_SCALE
+		# Feuerring auf den Ursprung dieses Knotens, Modellboden auf den Höhlenboden
+		camp.position = -CAMP_RING * CAMP_SCALE
+		camp.rotation.y = deg_to_rad(-30)
+		camp.position = camp.position.rotated(Vector3.UP, camp.rotation.y)
+		add_child(camp)
 	# Glut statt Flammen: das Feuer ist gerade erst ausgegangen.
 	var glow := MeshInstance3D.new()
 	glow.name = "Glut"
@@ -117,42 +117,14 @@ func _fire() -> void:
 	add_child(smoke)
 
 
-func _bedroll() -> void:
-	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color(0.32, 0.26, 0.18)
-	cloth.roughness = 0.95
-	# ausgebreitete Decke, zerwühlt (leicht schräg), mit gerollter Kopfrolle
-	var blanket := MeshInstance3D.new()
-	blanket.name = "Decke"
-	var box := BoxMesh.new()
-	box.size = Vector3(0.8, 0.05, 1.8)
-	blanket.mesh = box
-	blanket.material_override = cloth
-	blanket.position = Vector3(-1.8, 0.03, 0.3)
-	blanket.rotation.y = deg_to_rad(12)
-	add_child(blanket)
-	var roll := MeshInstance3D.new()
-	roll.name = "Kopfrolle"
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.13
-	cyl.bottom_radius = 0.13
-	cyl.height = 0.75
-	roll.mesh = cyl
-	var dark := cloth.duplicate() as StandardMaterial3D
-	dark.albedo_color = Color(0.22, 0.2, 0.17)
-	roll.material_override = dark
-	roll.position = Vector3(-1.95, 0.13, -0.55)
-	roll.rotation = Vector3(0, deg_to_rad(12), PI / 2.0)
-	add_child(roll)
-
-
 func _crate() -> void:
 	if not ResourceLoader.exists(CRATE):
 		return
 	var crate := (load(CRATE) as PackedScene).instantiate() as Node3D
 	crate.name = "Kiste"
-	crate.scale = Vector3.ONE * 0.7
-	crate.position = Vector3(-2.2, 0, -1.5)
+	crate.scale = Vector3.ONE * 0.55
+	# Modellboden bei y -0.576 (Modellmeter)
+	crate.position = Vector3(-2.3, 0.576 * 0.55, -1.4)
 	crate.rotation.y = deg_to_rad(25)
 	add_child(crate)
 
