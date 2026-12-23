@@ -334,8 +334,12 @@ func _werk_checks() -> void:
 	check(level.interact_here() and state.has_flag("cf_bar_pulled"), "Eisenstange aus der Kurbel")
 	check(level.interact_here() and state.has_flag("cf_fix_sand"), "Schleuse zu")
 	_teleport(Vector3(20, UP + 0.4, -215))
+	await _frames(45)
+	check(level.sand_area.sink > 0.3, "Auch nach dem Schließen sinkt man im Becken ein (%.2f)" % level.sand_area.sink)
+	var last_crate: Vector2 = level.crate_path()[-1]
+	_teleport(Vector3(last_crate.x, UP + 0.8, last_crate.y))
 	await _frames(60)
-	check(level.sand_area.sink < 0.05, "Nach dem Schließen kein Treibsand mehr")
+	check(level.sand_area.sink < 0.05, "Auf den Kisten ist man sicher")
 	await _frames(220)
 	check(state.has_flag("cf_gate_open") and not level.gate.visible, "Haupttor offen")
 	# Aufzug
@@ -352,7 +356,8 @@ func _restore_checks() -> void:
 	await _load()
 	check(not level.gate.visible, "Tor bleibt nach Neuladen offen")
 	check(level.gear_wheel.visible, "Zahnrad dreht sich nach Neuladen")
-	check(not level.sand_area.monitoring, "Schleuse bleibt zu")
+	check(not level.sand_stream.emitting and not level.jam_bar.visible, "Schleuse bleibt zu")
+	check(level.sand_area.monitoring and level.sand_body.is_in_group("quicksand_floor"), "Das Becken bleibt auch nach Neuladen Treibsand")
 
 
 func _load() -> void:

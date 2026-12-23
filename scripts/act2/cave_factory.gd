@@ -241,7 +241,7 @@ func _restore() -> void:
 		valve_state = [true, false, true]
 		_update_valves(false)
 	if GameState.has_flag("cf_fix_sand"):
-		_drain_sand(true)
+		_stop_sand()
 	elif GameState.has_flag("cf_bar_pulled"):
 		jam_bar.hide()
 	if GameState.has_flag("cf_coin_bag") or GameState.get_item_count("james_coin_bag") <= 0:
@@ -654,26 +654,17 @@ func _pull_bar() -> void:
 
 func _close_sluice() -> void:
 	sound(CRANK_POS, STONE, 0.0)
-	_drain_sand(false)
-	_werk_fixed("cf_fix_sand", "Die Schleuse ist zu. Der Sand rieselt ab, die Sandschleuse läuft wieder.")
+	_stop_sand()
+	_werk_fixed("cf_fix_sand", "Die Schleuse ist zu. Die Sandschleuse läuft wieder. Das Becken bleibt tückisch.")
 
 
-func _drain_sand(instant: bool) -> void:
+## Schleuse zu: Es strömt nichts mehr nach, aber das Becken bleibt Treibsand (Paul, 23.12.: früher
+## wurde der Sand hier fest und man lief darüber). Zurück geht es wieder über die Kisten.
+func _stop_sand() -> void:
 	if jam_bar:
 		jam_bar.hide()
-	sand_area.monitoring = false
-	sand_area.set_deferred("monitoring", false)
-	sand_body.remove_from_group("quicksand_floor")
 	if sand_stream:
 		sand_stream.emitting = false
-	var mat := sand_mesh.material_override as ShaderMaterial
-	if instant:
-		sand_mesh.position.y = UP - 0.25
-		mat.set_shader_parameter("flow_speed", 0.0)
-		return
-	var t := create_tween()
-	t.tween_property(sand_mesh, "position:y", UP - 0.25, 2.5)
-	mat.set_shader_parameter("flow_speed", 0.0)
 
 
 func _ride_lift() -> void:
