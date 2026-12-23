@@ -798,3 +798,16 @@ Deko (Vorschau 20, Refine 10 mit 2k und PBR, von Paul freigegeben), unter `asset
 ## 23.12.2026 · Die Schaltkammer · James springt über die Falltüren · 3 Credits
 
 - Paul: Statt "Run and Jump" der normale Sprung. Meshy CLI 0.4.0, Animation auf dem Prolog-Rig von James `01a29f60-4cab-747a-84ee-64149c964796`: action 466 "Regular Jump" → Hop `01a2a49f-d285-7491-ac49-f956d5400bb4` (3 Credits, Guthaben vorher 615, danach 612). Mit `tools/act2/build_james_fight_anims.gd` in `assets/prolog/james_fight_anims.res` ergänzt. Die Abschnitte (in die Knie, Luft, abfedern) stehen in `HOP_PHASES` in `scripts/act2/switch_chamber.gd`.
+
+## 24.12.2026 · Level 7 · Vorschauen und Lavaschuh-Animationen · 149 Credits
+
+- Meshy CLI 0.4.0, text-to-3d preview, je 20 Credits (140). Noch nicht eingefärbt, noch nicht im Spiel, Freigabe von Paul steht aus:
+  - `winch`: Vorschau `01a2a520-c593-763d-aa82-8173733513fa`. "Ancient Mayan jungle temple rope winch, thick horizontal wooden drum wound with old rope, two sturdy carved wooden A-frame supports, crank handles on both ends, one big bronze toothed gear wheel on the side, weathered, realistic, game asset, isolated object"
+  - `eye_plate`: Vorschau `01a2a520-d749-7322-a227-9e9575616079`. "Flat square ancient temple floor pressure plate, thin carved stone slab with a large almond shaped eye relief filling the top, jade inlay in the eye, stepped Mayan border, worn edges, very flat, realistic, game asset, isolated object"
+  - `stone_ball`: Vorschau `01a2a520-ea90-7160-88d7-479a6075a626`. "Huge perfectly round ancient stone boulder ball, carved with worn Mayan glyph bands around it, cracks, chipped surface, moss in the grooves, sphere, realistic, game asset, isolated object"
+  - `snake`: Vorschau `01a2a520-fc32-77ce-a6d8-6f9b8d379705`. "Jungle temple viper snake, coiled body on the ground with raised neck and head ready to strike, open mouth with fangs, green and dark brown diamond scale pattern, realistic, game asset, isolated creature"
+  - `altar`: Vorschau `01a2a521-0de5-727a-8a5f-b33840f5e4cd`. "Ancient Mayan temple stone altar block, wide stepped base, flat empty table top, carved front with a large golden eye relief, glyph borders, weathered stone with gold inlays, realistic, game asset, isolated object"
+  - `banana_plant`: Vorschau `01a2a521-209f-75b9-bd5a-b494fcd8f011`. "Lush banana plant, thick layered green brown pseudostem, many long arching broad leaves with midribs and torn edges, hanging bunch of green yellow bananas and purple flower, realistic, game asset, isolated plant"
+  - `lava_boots`: Vorschau `01a2a521-3611-722d-b795-7e40a2c760d9`. "Pair of ancient magical boots standing side by side, dark volcanic stone plated leather, glowing orange lava cracks, thick obsidian soles, bronze Mayan buckles with eye symbol, realistic, game asset, isolated object"
+- Animationen auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`, je 3 Credits: action 255 "Angry Ground Stomp" `01a2a523-075c-70e7-87c3-f0db378208a2` → `lava_stomp.res`, 16 "RunFast" `01a2a523-0739-706c-8a43-70ecb9dd53c5` → `lava_run.res` (Schleife), 417 "Hop with Arms Raised" `01a2a523-0752-7298-af6a-8357a9455c62` → `burn_hop.res`. Mit `tools/ice_climb_anim/retarget.gd ... strip` übertragen, genutzt von `scripts/lava_boots.gd`.
+- Guthaben vorher 612, danach 463.

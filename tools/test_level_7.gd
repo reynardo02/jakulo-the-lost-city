@@ -1,6 +1,6 @@
 extends SceneTree
 ## Spielt Level 7 mit einer Laufhilfe durch (echte Eingaben, echte Physik) und prüft Rätsel,
-## Fallen, Entscheidungen und Neustart. Teile sind einzeln startbar: weg | tor | halle | nische |
+## Fallen, Entscheidungen und Neustart. Teile sind einzeln startbar: weg | fackel | panther | glut | tor | halle | nische |
 ## gang | hebel | altar | treppe. Ohne Angabe: alles.
 ## Aufruf: godot --headless --fixed-fps 60 --path . -s res://tools/test_level_7.gd -- weg
 
@@ -24,7 +24,7 @@ func check(ok: bool, label: String) -> void:
 func _run() -> void:
 	state = root.get_node("GameState")
 	var parts := OS.get_cmdline_user_args()
-	var all := {"grund": _basics, "weg": _descent, "tor": _gate, "halle": _hall, "nische": _alcove, "gang": _corridor, "hebel": _levers, "altar": _altar, "treppe": _stairs}
+	var all := {"grund": _basics, "weg": _descent, "fackel": _torch, "panther": _panther, "glut": _embers, "tor": _gate, "halle": _hall, "nische": _alcove, "gang": _corridor, "hebel": _levers, "altar": _altar, "treppe": _stairs}
 	for part: String in all:
 		if parts.is_empty() or part in parts:
 			await (all[part] as Callable).call()
@@ -145,7 +145,7 @@ func _basics() -> void:
 			coins += 1
 		elif node.scene_file_path.ends_with("/jewel.tscn"):
 			jewels += 1
-	check(coins == 4, "4 Münzen (%d)" % coins)
+	check(coins == 5, "5 Münzen (%d)" % coins)
 	check(jewels == 2, "2 Juwelen (%d)" % jewels)
 	# Der Augenweg hängt zusammen: jede Reihe schließt an die nächste an
 	var reach := []
@@ -165,8 +165,171 @@ func _basics() -> void:
 	check(not reach.is_empty(), "Der Augenweg führt bis zur letzten Reihe")
 
 
-func _descent() -> void:
+## Die Fackel lässt sich über die normale Taste schalten (Pauls Fund: „Hier ist es hell genug“).
+func _torch() -> void:
+	await _load(OPEN)
+	_teleport(Vector3(0, 0, -166))
+	await _frames(120)
+	check(not state.is_torch_lit(), "Fackel ist zuerst aus")
+	check(level._env.ambient_light_energy < 0.02, "Ohne Fackel ist es im Tempel dunkel (%.3f)" % level._env.ambient_light_energy)
+	var key := InputEventAction.new()
+	key.action = "torch"
+	key.pressed = true
+	Input.parse_input_event(key)
+	await _frames(3)
+	check(state.is_torch_lit(), "Taste Fackel schaltet sie im Tempel ein")
+	check(level.get_node("SpielerFackel").get_node("Flame").visible, "Das Fackellicht brennt")
+
+
+func _panther() -> void:
 	await _load()
+	var cat: Node3D = level.panther
+	check(cat != null, "Panther wartet am Lager")
+	_teleport(Vector3(0, 0.6, -110))
+	await _frames(5)
+	await _walk(Vector3(0, 0, -121), true, [], 60)
+	check(_at().z > -118.0, "Das Dickicht versperrt den Weg (z %.1f)" % _at().z)
+	state.lives = 3
+	_teleport(Vector3(3.0, 1.0, -106))
+	var hurt := false
+	for i in 900:
+		await _frames(1)
+		if state.lives < 3:
+			hurt = true
+			break
+	check(hurt, "Wer stehen bleibt, wird umgeworfen")
+	check(cat.hits == 0, "Noch kein Treffer")
+	state.lives = 3
+	# Kämpfen: beim roten Ring rollen, danach zutreten
+	var rolls := 0
+	for i in 5400:
+		await _frames(1)
+		if not is_instance_valid(cat) or cat.state == cat.State.LEAVE:
+			break
+		state.lives = 3
+		var to := cat.global_position - _at()
+		if cat.state == cat.State.CROUCH and cat._t > 0.55 and cat._t < 0.6:
+			_look(_at() + Vector3(-to.z, 0, to.x) * (1.0 if _at().x < 0 else -1.0))
+			Input.action_press("move_forward")
+			_press("dodge")
+			rolls += 1
+			await _frames(6)
+			Input.action_release("move_forward")
+		elif cat.can_be_kicked():
+			if to.length() > 2.2:
+				_look(cat.global_position)
+				Input.action_press("move_forward")
+			else:
+				Input.action_release("move_forward")
+				_press("kick")
+				await _frames(20)
+		else:
+			Input.action_release("move_forward")
+	Input.action_release("move_forward")
+	print("   Rollen %d, Treffer %d" % [rolls, cat.hits if is_instance_valid(cat) else 3])
+	check(state.has_flag("l7_panther"), "Drei Tritte vertreiben den Panther")
+	await _frames(90)
+	check(not is_instance_valid(level.thicket), "Das Dickicht ist offen")
+	await _load([], true)
+	check(level.panther == null and level.thicket == null, "Nach dem Neuladen bleibt er weg")
+
+
+## Zündet die Schuhe und rennt die Wegpunkte ab. true = angekommen.
+func _lava_run(points: Array) -> bool:
+	var boots: Node = level.player.get_node("Lavaschuhe")
+	for i in 200:
+		if boots.can_activate():
+			break
+		await _frames(1)
+	_press("lava_boots")
+	await _frames(2)
+	for to: Vector3 in points:
+		if not await _walk(to, true, [], 260):
+			return false
+	return true
+
+
+func _embers() -> void:
+	await _load(OPEN + ["l7_levers"])
+	var boots: Node = level.player.get_node("Lavaschuhe")
+	_teleport(Vector3(0, 0, -225))
+	await _frames(10)
+	check(state.checkpoint_id == "l7_glut", "Checkpoint in der Schuhkammer")
+	_press("lava_boots")
+	await _frames(4)
+	check(not boots.is_active(), "Ohne Schuhe passiert nichts")
+	await _walk(Vector3(-3.6, 0, -228.8), false, [], 300)
+	await _frames(5)
+	check(state.has_note("letter_embers") and state.is_journal_entry("letter_embers"), "Joris Feldpost steht bei den Notizen")
+	# Ohne Schuhe auf die Lava
+	_teleport(Vector3(3, 0, -234.4))
+	await _walk(Vector3(3, 0, -239), false, [], 90)
+	await _frames(100)
+	check(state.lives == 2 and _at().z > -236.0 and level.player.is_physics_processing(), "Ohne Schuhe: ein Leben, zurück auf den Stein (%s)" % _at())
+	state.lives = 3
+	_teleport(Vector3(0, 0, -227.9))
+	await _frames(5)
+	check(await _use("Lavaschuhe"), "Lavaschuhe nehmen")
+	check(state.has_item("lava_boots"), "Schuhe im Gepäck")
+	# R1 + Viereck am Controller
+	state.add_item("dynamite")
+	_teleport(Vector3(0, 0, -234.6))
+	await _frames(10)
+	for order in [[JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_X], [JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]]:
+		boots.left = 0.0
+		boots.cooling = 0.0
+		await _frames(30)
+		for pressed in [true, false]:
+			for button in order:
+				var pad := InputEventJoypadButton.new()
+				pad.button_index = button
+				pad.pressed = pressed
+				Input.parse_input_event(pad)
+				await _frames(4)
+		check(boots.is_active(), "R1 + Viereck zündet die Schuhe")
+		check(not level.player.get_node("Tritt").kicking and level.get_children().filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("dynamite.tscn")).is_empty(), "... ohne Tritt und ohne Dynamit")
+	check(level.player.playback.get_current_node() == "LavaStomp", "Leo stampft auf (%s)" % level.player.playback.get_current_node())
+	# Zu lange gewartet: Die Schuhe erlöschen
+	await _frames(260)
+	check(not boots.is_active(), "Nach %.1f s sind sie aus" % boots.DURATION)
+	state.lives = 3
+	_teleport(Vector3(0, 0, -234.8))
+	await _frames(5)
+	check(await _lava_run([Vector3(0, 0, -241)]), "Erste Ebene betreten")
+	check(boots.is_running() and level.player.playback.get_current_node() == "LavaRun", "Rennanimation auf der Lava (%s)" % level.player.playback.get_current_node())
+	check(await _walk(Vector3(0, 0, -252), true, [], 200), "Erste Ebene geschafft")
+	check(state.lives == 3 and state.checkpoint_id == "l7_glut2", "Unverletzt, Checkpoint 2 (%d)" % state.lives)
+	# Auf der Lava stehen bleiben: verbrannt
+	await _lava_run([Vector3(-4.6, 0, -259)])
+	await _frames(330)
+	check(state.lives == 2 and _at().z > -254.0 and _at().y > -0.5, "Stehen geblieben: verbrannt, zurück auf den Absatz (%s)" % _at())
+	state.lives = 3
+	_teleport(Vector3(-4.6, 0, -252.6))
+	await _frames(5)
+	check(await _lava_run([Vector3(-4.8, -3, -262), Vector3(-3, -3, -268), Vector3(-3, -3, -277)]), "Zweite Ebene geschafft (%s)" % _at())
+	check(state.lives == 3 and state.checkpoint_id == "l7_glut3", "Unverletzt, Checkpoint 3 (%d)" % state.lives)
+	_teleport(Vector3(2.6, -3, -277.8))
+	await _frames(5)
+	check(await _lava_run([Vector3(3.2, -6, -285), Vector3(2.6, -6, -291)]), "Insel auf der dritten Ebene (%s)" % _at())
+	check(_at().y > -6.1, "Die Insel ist aus Stein")
+	await _frames(300)
+	check(state.lives == 3, "Auf der Insel kann man ausruhen (%d)" % state.lives)
+	check(await _lava_run([Vector3(-3.6, -6, -295), Vector3(-3.6, -6, -304.4)]), "Dritte Ebene geschafft (%s)" % _at())
+	check(await _walk(Vector3(0, 0, -321), false, [], 600), "Die Treppe führt in die Altarkammer (%s)" % _at())
+	check(state.lives == 3 and state.checkpoint_id == "l7_altar", "Checkpoint Altar (%s)" % state.checkpoint_id)
+	# Feuersäule trifft
+	var geyser: Node3D = level.geysers[0]
+	_teleport(geyser.global_position)
+	boots.left = 60.0
+	for i in 300:
+		await _frames(1)
+		if geyser.hits > 0:
+			break
+	check(geyser.hits == 1 and state.lives == 2, "Feuersäule kostet ein Leben")
+
+
+func _descent() -> void:
+	await _load(["l7_panther"])
 	var wall: Node3D = level.ice_wall
 	for i in range(1, 7):
 		var p: Array = level.valley.PATH[i]
@@ -425,7 +588,7 @@ func _pull(id: String) -> bool:
 func _altar() -> void:
 	for take in [true, false]:
 		await _load(OPEN + ["l7_levers"])
-		_teleport(Vector3(0, 0, -226))
+		_teleport(Vector3(0, 0, -322))
 		await _frames(5)
 		var way := "nehmen" if take else "liegen lassen"
 		_teleport(level.WINCH2_POS + Vector3(0, 0, 1.2))
@@ -433,8 +596,8 @@ func _altar() -> void:
 		await _frames(330)
 		Input.action_release("interact")
 		check(state.has_flag("l7_bridge") and absf(level.bridge.position.y) < 0.01, "Steinbrücke ist oben (%s)" % way)
-		_teleport(Vector3(0, 0, -230.5))
-		check(await _walk(Vector3(0, 0, -243.2), false, [], 500), "Über die Brücke (%s)" % way)
+		_teleport(Vector3(0, 0, -326.5))
+		check(await _walk(Vector3(0, 0, -339.2), false, [], 500), "Über die Brücke (%s)" % way)
 		check(_label() == "Tempelschatz", "Altar bietet den Schatz an")
 		var coins: int = state.coins
 		level.interact_here()
@@ -446,7 +609,7 @@ func _altar() -> void:
 		check(_label() == "", "Nur einmal fragbar (%s)" % _label())
 		state.restore_level_start()
 		await _load([], true)
-		check(state.has_flag("temple_treasure_taken") == take and _at().z < -240, "Übersteht ein Game Over (%s, %s)" % [way, _at()])
+		check(state.has_flag("temple_treasure_taken") == take and _at().z < -336, "Übersteht ein Game Over (%s, %s)" % [way, _at()])
 		check(level.treasure.visible != take, "Schatz auf dem Altar passt zur Entscheidung")
 		check(state.coins == (coins + 15 if take else state.coins), "Schatzmünzen bleiben (%d)" % state.coins)
 
@@ -456,46 +619,46 @@ func _stairs() -> void:
 	# Sims mit dem Juwel: per Supersprung
 	await _load(done + ["l7_vista", "l7_ball_done"])
 	state.lives = 3
-	_teleport(Vector3(8.0, 0, -254.6))
+	_teleport(Vector3(8.0, 0, -350.6))
 	await _frames(20)
-	await _super(Vector3(7.8, 0, -252.4))
+	await _super(Vector3(7.8, 0, -348.4))
 	check(_at().y > 3.4, "Erster Sims (%s)" % _at())
-	await _super(Vector3(3.8, 0, -252.4))
+	await _super(Vector3(3.8, 0, -348.4))
 	await _frames(20)
 	check(state.has_flag("jewel_l7_2"), "Juwel an der Fassade (%s)" % _at())
 	# Ausblick und Kugel: wer losrennt und die Lücken springt, kommt unten an
 	await _load(done)
-	_teleport(Vector3(0, 0, -253.5))
-	await _walk(Vector3(0, 0, -258), false, [], 900)
+	_teleport(Vector3(0, 0, -349.5))
+	await _walk(Vector3(0, 0, -354), false, [], 900)
 	check(state.has_flag("l7_vista") and state.checkpoint_id == "l7_treppe", "Ausblick, Checkpoint davor")
 	var lives: int = state.lives
-	await _walk(Vector3(0, 0, -327), true, [-285.4, -306.4], 900)
+	await _walk(Vector3(0, 0, -423), true, [-381.4, -402.4], 900)
 	print("   unten: %s, Kugel %s" % [_at(), level.ball.global_position])
-	check(_at().z < -325.0 and state.lives == lives, "Vor der Kugel bis nach unten")
-	await _super(Vector3(-3.6, 0, -332.5))
+	check(_at().z < -421.0 and state.lives == lives, "Vor der Kugel bis nach unten")
+	await _super(Vector3(-3.6, 0, -428.5))
 	print("   Sims: %s" % _at())
 	check(_at().y > level.SIMS_Y - 0.2 and state.lives == lives, "Mit dem Supersprung auf den Sims")
 	await _frames(260)
 	check(state.has_flag("l7_ball_done"), "Kugel zerspringt")
 	# Nische: Kugel rollt vorbei
 	await _load(done + ["l7_vista"])
-	_teleport(Vector3(0, 0, -261))
-	await _walk(Vector3(0, 0, -270.8), true, [], 300)
-	await _walk(Vector3(3.9, 0, -270.8), true, [], 90)
+	_teleport(Vector3(0, 0, -357))
+	await _walk(Vector3(0, 0, -366.8), true, [], 300)
+	await _walk(Vector3(3.9, 0, -366.8), true, [], 90)
 	await _frames(700)
 	check(is_instance_valid(level) and state.lives == 3 and state.has_flag("l7_ball_done"), "In der Nische rollt die Kugel vorbei (%s)" % _at())
 	# Danach in Ruhe hinunter und über die Trümmer auf den Sims
-	await _walk(Vector3(0, 0, -271.5), false, [], 90)
-	await _walk(Vector3(0, 0, -326.0), false, [-285.6, -306.6], 1200)
-	await _walk(Vector3(-2.6, 0, -326.0), false, [], 200)
+	await _walk(Vector3(0, 0, -367.5), false, [], 90)
+	await _walk(Vector3(0, 0, -422.0), false, [-381.6, -402.6], 1200)
+	await _walk(Vector3(-2.6, 0, -422.0), false, [], 200)
 	Input.action_press("move_forward")
 	for i in 260:
-		var goal := Vector3(-2.6, 0, -327.6) if _at().y < -25.2 else (Vector3(-0.6, 0, -328.6) if _at().y < -24.2 else Vector3(-0.6, 0, -333))
+		var goal := Vector3(-2.6, 0, -423.6) if _at().y < -25.2 else (Vector3(-0.6, 0, -424.6) if _at().y < -24.2 else Vector3(-0.6, 0, -429))
 		_look(goal)
 		if i % 45 == 20:
 			_press("jump")
 		await _frames(1)
-		if _at().y > -22.8 and _at().z < -331.5:
+		if _at().y > -22.8 and _at().z < -427.5:
 			break
 	Input.action_release("move_forward")
 	check(_at().y > -22.8, "Ohne Supersprung über die Trümmer auf den Sims (%s)" % _at())
@@ -503,7 +666,7 @@ func _stairs() -> void:
 	check(state.checkpoint_id == "l7_sims", "Checkpoint auf dem Sims")
 	# Wer stehen bleibt, wird überrollt
 	await _load(done + ["l7_vista"])
-	_teleport(Vector3(0, -2.3, -267))
+	_teleport(Vector3(0, -2.3, -363))
 	await _frames(420)
 	check(state.lives == 2, "Wer stehen bleibt, verliert ein Leben (%d)" % state.lives)
 

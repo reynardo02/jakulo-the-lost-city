@@ -4,6 +4,7 @@ extends Node3D
 
 const SHOT := preload("res://assets/music/sounds/stone_whoosh.wav")
 const TOCK := preload("res://assets/music/sounds/tap.wav")
+const Arrow := preload("res://scripts/act3/arrow.gd")
 const SPEED := 13.0
 const HOLES := [Vector3(-0.5, 0.45, 0), Vector3(0.5, 0.45, 0), Vector3(0, 0.85, 0), Vector3(-0.5, 1.2, 0), Vector3(0.5, 1.2, 0)]
 
@@ -16,7 +17,6 @@ var _wait := 0.0
 var _volleys := 0
 var _darts: Array[MeshInstance3D] = []
 var _hit_lock := 0.0
-var _mesh := CylinderMesh.new()
 var _audio := AudioStreamPlayer3D.new()
 var _player: CharacterBody3D
 
@@ -35,16 +35,6 @@ func _ready() -> void:
 		node.position = at
 		node.rotation.x = PI / 2
 		add_child(node)
-	_mesh.top_radius = 0.0
-	_mesh.bottom_radius = 0.035
-	_mesh.height = 0.6
-	_mesh.radial_segments = 6
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.5, 0.36, 0.2)
-	wood.emission_enabled = true
-	wood.emission = Color(1.0, 0.25, 0.05)
-	wood.emission_energy_multiplier = 1.4
-	_mesh.material = wood
 	_audio.max_distance = 16.0
 	_audio.volume_db = -14.0
 	add_child(_audio)
@@ -72,7 +62,8 @@ func _volley() -> void:
 		_audio.play()
 	for at: Vector3 in HOLES:
 		var dart := MeshInstance3D.new()
-		dart.mesh = _mesh
+		dart.mesh = Arrow.mesh()
+		dart.add_child(Arrow.trail())
 		dart.rotation.x = PI / 2
 		dart.position = at + Vector3(0, 0, 0.05)
 		dart.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

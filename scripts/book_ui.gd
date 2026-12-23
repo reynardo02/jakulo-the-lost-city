@@ -25,6 +25,7 @@ const ITEM_NAMES := {
 	"mine_map": "Grubenkarte",
 	"ice_axe": "Eispickel",
 	"super_jump": "Supersprung",
+	"lava_boots": "Lavaschuhe",
 }
 
 const MISSION_TEXT := """[font_size=26][b]Die Lost City[/b][/font_size]
@@ -49,6 +50,7 @@ Schlinge: F oder linke Maustaste halten = zielen, loslassen = schießen
 Dynamit: G oder rechte Maustaste halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R drücken, jeder Druck ein Zug nach oben, Leertaste lässt los
 Tritt: C          Ausweichrolle: V (mit Bewegungstasten lenken)          Pickel-Wirbel: R halten und loslassen
+Lavaschuhe (aus dem Tempel in Level 7): H, dann schnell über die Lava
 Im Buch: A / D Kapitel wechseln, W / S oder Mausrad blättern, E schließen
 
 [font_size=22][b]PS5-Controller[/b][/font_size]
@@ -67,6 +69,7 @@ Schlinge: R2 halten = zielen, loslassen = schießen
 Dynamit: R1 halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R3 (rechten Stick drücken), jeder Druck ein Zug nach oben, Kreuz lässt los
 Tritt: Viereck kurz          Pickel-Wirbel: Viereck lang halten          Ausweichrolle: Kreis (mit linkem Stick lenken)
+Lavaschuhe (aus dem Tempel in Level 7): R1 + Viereck schnell zusammen drücken
 Im Buch: L1 / R1 Kapitel wechseln, linker oder rechter Stick oder Steuerkreuz blättern, Kreis schließen
 """
 

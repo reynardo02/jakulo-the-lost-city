@@ -17,25 +17,32 @@ const STANDS := [
 	["11_gang", Vector3(0, 0.2, -194), 0, -2, true],
 	["12_hebel", Vector3(0, 0.2, -210.5), 0, 2, true],
 	["13_zeichen", Vector3(2.0, 0.2, -213), -90, 2, true],
-	["14_altarkammer", Vector3(0, 0.2, -224), 0, -4, true],
-	["15_schatz", Vector3(0, 0.2, -242), 0, -6, true],
-	["16_ausblick", Vector3(0, 0.2, -258), 0, -10, false],
-	["17_treppe", Vector3(0, -6.4, -277), 0, -12, false],
-	["18_sims", Vector3(0, -25.8, -324), 0, 2, false],
-	["19_portal", Vector3(0, -22.4, -332), 0, 0, false],
-	["20_fassade", Vector3(3, 0.2, -260), 170, 8, false],
+	["40_schuhe", Vector3(0.6, 0.2, -224.4), 0, -8, true],
+	["41_lava1", Vector3(0, 0.2, -234.5), 0, -10, true],
+	["42_lava2", Vector3(0, 0.2, -253), 0, -20, true],
+	["43_lava3", Vector3(0, -2.8, -277.5), 0, -16, true],
+	["44_treppe_hoch", Vector3(0, -5.8, -304.8), 0, 4, true],
+	["45_halle_ohne", Vector3(0, 0.2, -165), 0, -14, false],
+	["14_altarkammer", Vector3(0, 0.2, -320), 0, -4, true],
+	["15_schatz", Vector3(0, 0.2, -338), 0, -6, true],
+	["16_ausblick", Vector3(0, 0.2, -354), 0, -10, false],
+	["17_treppe", Vector3(0, -6.4, -373), 0, -12, false],
+	["18_sims", Vector3(0, -25.8, -420), 0, 2, false],
+	["19_portal", Vector3(0, -22.4, -428), 0, 0, false],
+	["20_fassade", Vector3(3, 0.2, -356), 170, 8, false],
 ]
 ## Freie Kamera: [Name, Ort, Ziel]
 const VIEWS := [
+	["39_liane_seite", Vector3(9, 4.2, -116), Vector3(-0.5, 3.6, -124.5)],
 	["30_hang", Vector3(45, 45, 5), Vector3(0, 8, -70)],
 	["31_tempel", Vector3(34, 34, -130), Vector3(0, 0, -200)],
 	["32_tor_nah", Vector3(3, 2.2, -148), Vector3(1, 4, -160)],
-	["33_stadt", Vector3(0, 12, -262), Vector3(0, -12, -420)],
-	["34_treppe_seite", Vector3(24, 10, -290), Vector3(0, -12, -295)],
+	["33_stadt", Vector3(0, 12, -358), Vector3(0, -12, -516)],
+	["34_treppe_seite", Vector3(24, 10, -386), Vector3(0, -12, -391)],
 	["35_plattenfeld", Vector3(0, 7, -165), Vector3(0, 0, -176)],
 	["36_schlange", Vector3(-1.4, 1.2, -113.6), Vector3(-3.6, 0.5, -115.5)],
-	["37_kugel", Vector3(4.6, 2.2, -262), Vector3(0, 9, -250)],
-	["38_bruecke", Vector3(5, 3.4, -226), Vector3(0, -0.5, -240)],
+	["37_kugel", Vector3(4.6, 2.2, -358), Vector3(0, 9, -346)],
+	["38_bruecke", Vector3(5, 3.4, -322), Vector3(0, -0.5, -336)],
 ]
 
 var level: Node3D
@@ -57,6 +64,8 @@ func _run() -> void:
 	state.set_flag("l7_james_gate")
 	state.set_flag("l7_guard_talk")
 	state.set_flag("l7_vista")
+	if not "05" in only:
+		state.set_flag("l7_panther")
 	if not "37" in only:
 		state.set_flag("l7_ball_done")
 	state.set_flag("l7_bridge")
@@ -85,7 +94,7 @@ func _run() -> void:
 	for v: Array in VIEWS:
 		if not _wanted(v[0], only):
 			continue
-		level.player.global_position = Vector3(0, 0.2, -165) if v[0].begins_with("35") else (Vector3(-3.0, 0.4, -113.0) if v[0].begins_with("36") else Vector3(0, 0.2, -228 if v[0].begins_with("38") else -140))
+		level.player.global_position = Vector3(0, 0.2, -165) if v[0].begins_with("35") else (Vector3(-3.0, 0.4, -113.0) if v[0].begins_with("36") else Vector3(0, 0.2, -324 if v[0].begins_with("38") else -140))
 		cam.global_position = v[1]
 		cam.look_at(v[2])
 		cam.make_current()

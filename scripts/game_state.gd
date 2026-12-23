@@ -347,6 +347,14 @@ const NOTES := {
 		"title": "Das goldene Auge",
 		"text": "Unter dem Tempelschatz steht eine Inschrift, die nur liest, wer das Gold liegen lässt: »Das Auge in der Tiefe wärmt das Tal. Darum gingen wir hinunter und bauten ihm einen Wächter aus Stein. Nimmt es jemand fort, holt sich das Eis zurück, was es uns geliehen hat.«",
 	},
+	"letter_embers": {
+		"title": "Feldpost · Vor der Glut",
+		"text": "Mara, der Stein unter mir ist warm wie ein Ofen. Die Alten haben hier Schuhe aus schwarzem Glas aufgehoben, mit denen sie über die Glut liefen. Ich habe sie angezogen und fest aufgestampft, da fingen die Sohlen an zu leuchten.\n\nDrei Atemzüge lang tragen sie, dann muss man wieder Stein unter den Füßen haben. Stehen bleiben darfst du nicht. Ich stelle sie zurück, falls du mir nachkommst, und nehme den langen Weg außen herum. Wenn du es dreimal kurz und zweimal lang klopfen hörst, bin ich schon auf der anderen Seite.\n\n— Jori",
+	},
+	"panther": {
+		"title": "Der schwarze Panther",
+		"text": "Er bewacht das verlassene Lager über dem Bach. Weicht man seinem Sprung mit einer Rolle aus, liegt er einen Moment am Boden. Nur dann trifft ihn ein Tritt. Nach dem dritten bricht er durchs Dickicht davon.",
+	},
 	"snake": {
 		"title": "Tempelschlangen",
 		"text": "Sie liegen im hohen Gras und in alten Krügen. Erst zischen sie, dann zeigt ein roter Ring, wohin sie beißen: raus da oder wegrollen. Ein Treffer mit der Schlinge oder ein Tritt verscheucht sie. Ein Biss kostet ein Leben.",
@@ -451,6 +459,7 @@ const ACTION_LABELS := {
 	"dodge": ["V", "KREIS"],
 	"sprint": ["ALT", "L3"],
 	"gas_mask": ["M", "STEUERKREUZ OBEN"],
+	"lava_boots": ["H", "R1 + VIERECK"],
 }
 
 var _hud_label: Label
@@ -475,6 +484,8 @@ var _shield_box: HBoxContainer
 var _shield_label: Label
 var _mask_box: HBoxContainer
 var _mask_label: Label
+var _boots_box: HBoxContainer
+var _boots_label: Label
 var _flash_id := 0
 var _seen_hints: Dictionary = {}
 var _info_label: Label
@@ -730,6 +741,8 @@ const GAS_MASK_ITEM := "gas_mask"
 ## Supersprung, Belohnung der Schwefelklamm (Steintafel am Ende, scripts/super_jump_tablet.gd):
 ## geduckt springen = etwa 4 m hoch (scripts/super_jump.gd). Erreicht die hohen Vorsprünge in Level 1–3.
 const SUPER_JUMP_ITEM := "super_jump"
+## Lavaschuhe aus dem Tempel in Level 7 (scripts/lava_boots.gd): tragen kurz über Lava.
+const LAVA_BOOTS_ITEM := "lava_boots"
 const BLOCK_COS := 0.35   # etwa 70° zu jeder Seite
 
 ## Münzen aus einer Entscheidung (Tempelschatz, Level 7): Sie bleiben auch nach einem Tod, weil
@@ -871,7 +884,7 @@ func return_gear() -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("log_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret", "james_map", "golden_eye"]
+	return id.begins_with("log_") or id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret", "james_map", "golden_eye"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
@@ -882,7 +895,7 @@ func unlock_note(id: String) -> bool:
 	unread_notes.append(id)
 	note_unlocked.emit(id)
 	# Vor dem Fund des Buchs wird still mitgeschrieben - die Einträge stehen dann schon drin.
-	if has_flag("book_found") or id.begins_with("log_"):
+	if has_flag("book_found") or id.begins_with("log_") or id.begins_with("letter_"):
 		var section := "Notizen" if is_journal_entry(id) else "Wissen"
 		flash_message("%s · %s" % [section, NOTES[id].title])
 	return true
@@ -1757,6 +1770,17 @@ func _build_hud() -> void:
 	_shield_label = _shield_box.get_child(1) as Label
 	_mask_box = _item_box(layer, GasMaskIcon.new(), Color(0.7, 0.95, 0.6))
 	_mask_label = _mask_box.get_child(1) as Label
+	_boots_box = _item_box(layer, LavaBootsIcon.new(), Color(1.0, 0.62, 0.3))
+	_boots_label = _boots_box.get_child(1) as Label
+
+
+## Schwarzer Stiefel mit glühender Sohle (Lavaschuhe).
+class LavaBootsIcon extends Control:
+	func _draw() -> void:
+		draw_colored_polygon(PackedVector2Array([Vector2(6, 10), Vector2(15, 10), Vector2(15, 24),
+			Vector2(24, 28), Vector2(24, 33), Vector2(5, 33)]), Color(0.2, 0.17, 0.18))
+		draw_rect(Rect2(4, 33, 21, 4), Color(1.0, 0.45, 0.08))
+		draw_line(Vector2(7, 16), Vector2(14, 20), Color(1.0, 0.55, 0.12), 1.5)
 
 
 ## Lederne Gasmaske mit zwei Gläsern und Filter (Gasmasken-Anzeige).
@@ -1818,14 +1842,15 @@ func _update_hud() -> void:
 ## Schlinge, Dynamit und Eispickel: sichtbar, sobald man sie hat; rücken unter Flasche und
 ## Fackel nach oben. Schlinge und Dynamit hält man zum Zielen, den Pickel drückt man je Zug.
 func _update_item_hud() -> void:
-	if _sling_box == null or _dynamite_box == null or _ice_axe_box == null or _shield_box == null or _mask_box == null:
+	if _sling_box == null or _dynamite_box == null or _ice_axe_box == null or _shield_box == null or _mask_box == null or _boots_box == null:
 		return
 	var top := 142.0
 	for entry in [[_sling_box, _sling_label, "sling", "Schlinge", "halten"],
 			[_dynamite_box, _dynamite_label, "dynamite", "Dynamit", "halten"],
 			[_ice_axe_box, _ice_axe_label, "ice_axe", "Eispickel", "drücken"],
 			[_shield_box, _shield_label, SHIELD_ITEM, "Schild", "halten"],
-			[_mask_box, _mask_label, GAS_MASK_ITEM, "Gasmaske", "auf / ab"]]:
+			[_mask_box, _mask_label, GAS_MASK_ITEM, "Gasmaske", "auf / ab"],
+			[_boots_box, _boots_label, LAVA_BOOTS_ITEM, "Lavaschuhe", ""]]:
 		var box: HBoxContainer = entry[0]
 		box.visible = has_item(entry[2])
 		if not box.visible:
@@ -1857,6 +1882,7 @@ const LEVEL_GEAR := [
 	["dynamite", "level_5"],
 	["mine_map", "level_5"],
 	["ice_axe", "level_6"],
+	[LAVA_BOOTS_ITEM, "level_7"],
 ]
 ## Levels, in denen die nachgereichte Fackel gleich brennt (dunkel unter der Erde).
 const DARK_LEVELS := ["level_5", "switch_chamber"]

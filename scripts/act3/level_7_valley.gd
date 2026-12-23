@@ -102,12 +102,12 @@ func far_height(x: float, z: float) -> float:
 		h = height(clampf(x, -90, 90), z)
 	else:
 		# Der Hang fällt neben Tempel und Treppe bis zum Talboden der Stadt
-		h = lerpf(-3.0, CITY_Y, smoothstep(-235.0, -335.0, z))
+		h = lerpf(-3.0, CITY_Y, smoothstep(-331.0, -431.0, z))
 		if absf(x) < 17.0:
-			h = minf(h, -14.0) if z > -262.0 else minf(h, lerpf(-14.0, CITY_Y - 5.0, smoothstep(-262.0, -300.0, z)))
-		h += maxf(absf(x) - 40.0, 0.0) * 0.9 * (1.0 - smoothstep(-260.0, -330.0, z))
+			h = minf(h, -14.0) if z > -358.0 else minf(h, lerpf(-14.0, CITY_Y - 5.0, smoothstep(-358.0, -396.0, z)))
+		h += maxf(absf(x) - 40.0, 0.0) * 0.9 * (1.0 - smoothstep(-356.0, -426.0, z))
 	# Rand des Kessels rund um die Stadt
-	var ring := Vector2(x, z + 430.0).length() if z < -430.0 else absf(x)
+	var ring := Vector2(x, z + 526.0).length() if z < -526.0 else absf(x)
 	h += maxf(ring - 150.0, 0.0) * 0.85
 	return h + noise.get_noise_2d(x * 0.4, z * 0.4) * clampf(h - CITY_Y - 2.0, 0.0, 12.0) * (0.0 if absf(x) < 20.0 else 1.0)
 
@@ -145,9 +145,9 @@ func _build_near(mat: Material) -> void:
 func _build_far(mat: Material) -> void:
 	var step := 8.0
 	var x0 := -344.0
-	var z0 := -700.0
+	var z0 := -796.0
 	var nx := 87
-	var nz := 100
+	var nz := 112
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for j in nz:
@@ -240,7 +240,7 @@ func _spot(near: float, far: float, z_lo: float, z_hi: float) -> Vector2:
 
 
 func _plant() -> void:
-	var trees := ["nature/tree_large", "nature/palm", "nature/jungle/tree_fern", "nature/tree_medium", "nature/banana_plant", "nature/jungle/bamboo_cluster"]
+	var trees := ["nature/tree_large", "nature/palm", "nature/jungle/tree_fern", "nature/tree_medium", "nature/palm", "nature/jungle/bamboo_cluster"]
 	var bushes := ["nature/jungle/monstera", "nature/fern_large", "nature/jungle/heliconia", "nature/bush", "nature/jungle/elephant_ear", "nature/jungle/jungle_bush_dense", "nature/big_leaves", "nature/bromeliad"]
 	# Oben: Schneefelsen und Eisbäume, in der Mitte Fels, unten Dschungel
 	for i in 26:
