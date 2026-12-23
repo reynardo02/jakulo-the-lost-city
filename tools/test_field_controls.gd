@@ -60,15 +60,15 @@ func run() -> void:
 		gs.unlock_note("lost_city_story")
 		await key(KEY_B,true)
 		await key(KEY_B,false)
-		var knowledge: String = book._knowledge_text.text
-		var journal: String = book._notes_text.text
+		var knowledge: String = book.chapter_text(book.CH_KNOWLEDGE)
+		var journal: String = book.chapter_text(book.CH_NOTES)
 		check(knowledge.contains(gs.NOTES.lily_pad.title) and not journal.contains(gs.NOTES.lily_pad.title), "Seerosen nur im Wissen")
 		for id in [note_id, "lost_city_story"]:
 			check(journal.contains(gs.NOTES[id].title) and not knowledge.contains(gs.NOTES[id].title), "%s nur in Notizen" % id)
 		if n == 5:
-			book._tabs.current_tab = book._knowledge_text.get_index()
+			book.show_chapter(book.CH_KNOWLEDGE)
 			check(not gs.is_note_unread("lily_pad") and gs.is_note_unread(note_id), "Nur Wissen gelesen")
-			book._tabs.current_tab = book._notes_text.get_index()
+			book.show_chapter(book.CH_NOTES)
 			check(not gs.is_note_unread(note_id), "Notizen gelesen")
 		book.close()
 		if n==6:

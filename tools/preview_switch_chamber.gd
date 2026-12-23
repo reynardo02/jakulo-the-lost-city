@@ -105,7 +105,7 @@ func _run() -> void:
 		level.james.kick_hit(level.player.global_position)
 		await create_timer(0.7).timeout
 	await create_timer(0.5).timeout
-	await _shot("09_sand")
+	await _shot("09_vernichtender_schlag")
 	await create_timer(3.4).timeout
 	await _shot("10_kaefig_erwachen")
 	await create_timer(12.0).timeout

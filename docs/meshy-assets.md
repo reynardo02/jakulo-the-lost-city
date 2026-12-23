@@ -751,6 +751,10 @@ Paul: erste Kammer aus Stein statt Erde, Druckplatten unauffälliger, neue Kiste
 - `stone_wall.glb` (2048 px): `01a2a2e6-95de-763d-aeb7-1b4e6fe98601`, `01a2a2e9-846a-734b-acea-644ee0c6b30e`. "Rough hewn ancient stone wall segment, large irregular fitted limestone and granite blocks ..." Mauern der Vorkammer.
 - `stone_rubble.glb` (1024 px): `01a2a2e6-a0f5-7110-b7b5-28aee7404daf`, `01a2a2e9-8752-734d-a6c1-e69f1f8c4b23`. "Pile of broken carved limestone blocks and a fallen temple column fragment ..."
 
+## 23.12.2026 · Altes Buch (Menü) · 9 Credits
+
+Paul: Buch-Oberfläche wie ein richtiges altes Buch, Bild als Vorlage generieren. Text-to-Image `gpt-image-2`, 3:2, Task `01a2a385-2ff9-7612-a021-bc6079b1d503`, 9 Credits, Guthaben 1292 → 1283. "Top-down flat view of an antique open leather-bound explorer's journal lying perfectly flat ... two large completely blank aged parchment pages ... dark worn brown leather cover ... brass corner protectors ... stitched spine ... red silk ribbon bookmark ... pure black background ..." Schwarzer Rand transparent gemacht und beschnitten → `assets/ui/book/book_spread.png` (1508 × 982). Schriften EB Garamond und IM Fell English SC (SIL OFL, Lizenzen daneben).
+
 ## 23.12.2026 · Höhlenfabrik · Fabrik-Set · 420 Credits
 
 Paul: neues Level Höhlenfabrik mit einem Set aus Fabrikgegenständen und Maschinen in Meshy. Meshy CLI 0.4.0, Vorschau 20 (ai_model latest), Refine 10 (2k, PBR, Texture-Prompt "rusty weathered iron, dark riveted steel, brass and copper fittings, old paint chips, grime", von Paul freigegeben), Remesh 5 Credits je Modell. Guthaben 1283 → 863. Texturen mit `tools/meshy/shrink_glb_textures.py ... 1024` verkleinert. Alle unter `assets/props/factory/`, Front +z. Rohdaten nicht im Repo.
