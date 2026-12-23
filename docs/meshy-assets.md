@@ -750,3 +750,7 @@ Paul: erste Kammer aus Stein statt Erde, Druckplatten unauffälliger, neue Kiste
 - `pressure_plate.glb` (1024 px): `01a2a2e6-8b22-77fa-b0e9-9ddce9c3dac2`, `01a2a2e9-81a1-72c4-943a-deb939b84a71`. "Square ancient stone floor pressure plate, flat weathered limestone tile slightly sunken into the floor, very subtle thin carved border ..."
 - `stone_wall.glb` (2048 px): `01a2a2e6-95de-763d-aeb7-1b4e6fe98601`, `01a2a2e9-846a-734b-acea-644ee0c6b30e`. "Rough hewn ancient stone wall segment, large irregular fitted limestone and granite blocks ..." Mauern der Vorkammer.
 - `stone_rubble.glb` (1024 px): `01a2a2e6-a0f5-7110-b7b5-28aee7404daf`, `01a2a2e9-8752-734d-a6c1-e69f1f8c4b23`. "Pile of broken carved limestone blocks and a fallen temple column fragment ..."
+
+## 23.12.2026 · Altes Buch (Menü) · 9 Credits
+
+Paul: Buch-Oberfläche wie ein richtiges altes Buch, Bild als Vorlage generieren. Text-to-Image `gpt-image-2`, 3:2, Task `01a2a385-2ff9-7612-a021-bc6079b1d503`, 9 Credits, Guthaben 1292 → 1283. "Top-down flat view of an antique open leather-bound explorer's journal lying perfectly flat ... two large completely blank aged parchment pages ... dark worn brown leather cover ... brass corner protectors ... stitched spine ... red silk ribbon bookmark ... pure black background ..." Schwarzer Rand transparent gemacht und beschnitten → `assets/ui/book/book_spread.png` (1508 × 982). Schriften EB Garamond und IM Fell English SC (SIL OFL, Lizenzen daneben).
