@@ -221,29 +221,30 @@ func _secret_checks() -> void:
 	check(str(state.NOTES["mine_map"].text).contains("Drei Kerben"), "Grubenkarte nennt die Stelle")
 	var z: float = (level.SECRET_Z.x + level.SECRET_Z.y) / 2
 	var space := level.get_world_3d().direct_space_state
-	var ray := PhysicsRayQueryParameters3D.create(Vector3(17, 1, z), Vector3(24, 1, z), 1)
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(2, 1, z), Vector3(8.5, 1, z), 1)
 	check(not space.intersect_ray(ray).is_empty(), "Geheimgang ist zu")
-	_teleport(Vector3(16.9, 0.1, z))
+	_teleport(Vector3(level.SECRET_X - 1.1, 0.1, z))
 	await _frames(20)
 	level.player.get_node("Tritt").start_kick()
 	await _frames(90)
 	check(state.has_flag("cf_secret_open"), "Tritt schlägt die hohle Wand ein")
 	check(space.intersect_ray(ray).is_empty(), "Geheimgang ist offen")
-	# Wirklich hineinlaufen: zwischen Regal und Pfeiler hindurch in den Gang
-	_teleport(Vector3(16.9, 0.1, z))
+	# Wirklich hineinlaufen: neben der Werkbank in den Gang
+	_teleport(Vector3(level.SECRET_X - 1.1, 0.1, z))
 	(level.player.get_node("CameraPivot") as Node3D).global_rotation = Vector3(0, PI / 2, 0)
 	Input.action_press("move_forward")
 	await _frames(100)
 	Input.action_release("move_forward")
-	check(level.player.global_position.x > 21.0, "Spieler läuft in den Geheimgang (x %.1f)" % level.player.global_position.x)
-	# Zugang zur Wand aus der Halle
-	_teleport(Vector3(12.5, 0.1, z + 0.3))
+	check(level.player.global_position.x > 6.0, "Spieler läuft in den Geheimgang (x %.1f)" % level.player.global_position.x)
+	# Zugang zur Wand quer durch den Stollen
+	_teleport(Vector3(-2.2, 0.1, z + 0.3))
 	(level.player.get_node("CameraPivot") as Node3D).global_rotation = Vector3(0, PI / 2, 0)
 	Input.action_press("move_forward")
 	await _frames(70)
 	Input.action_release("move_forward")
-	check(level.player.global_position.x > 16.5, "Die Wandstelle ist aus der Halle erreichbar (x %.1f)" % level.player.global_position.x)
-	_teleport(Vector3(29.4, 0.2, -38))
+	check(level.player.global_position.x > 1.8, "Die Wandstelle ist aus dem Stollen erreichbar (x %.1f)" % level.player.global_position.x)
+	var room: AABB = level.SECRET_ROOM
+	_teleport(Vector3(room.get_center().x - 0.6, 0.2, room.get_center().z))
 	await _frames(20)
 	check(level.player.is_on_floor() and state.has_note("cf_secret"), "Kammer mit Notiz erreichbar")
 
