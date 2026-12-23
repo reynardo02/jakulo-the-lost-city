@@ -100,6 +100,12 @@ const LEVELS: Array[Dictionary] = [
 		"description": "Hinter der Mine wartet ein alter Freund. Er erinnert sich an nichts, kennt aber angeblich einen Weg. Folgst du ihm?",
 	},
 	{
+		"id": "cave_factory",
+		"name": "Die Höhlenfabrik",
+		"scene": "res://scenes/cave_factory.tscn",
+		"description": "Eine alte Fabrik tief im Berg: Förderbänder, Stampfer, Treibsand und Ketten über der Glut. James hat drei Werke sabotiert, erst dann öffnet sich das Haupttor.",
+	},
+	{
 		"id": "level_6",
 		"name": "Der Bergpass",
 		"scene": "res://scenes/level_6.tscn",
@@ -316,6 +322,14 @@ const NOTES := {
 	"james_trail": {
 		"title": "Rote Federn",
 		"text": "Hinter der Schaltkammer liegen Fußspuren im Staub und eine rote Feder, wie an seinen Pfeilen. James ist vorausgegangen, bergauf. Ich hole ihn ein.",
+	},
+	"cf_james": {
+		"title": "Kreide an der Wand",
+		"text": "In der Eingangshalle der Höhlenfabrik, frisch mit Kreide: »Leo, du bist ja doch rausgekommen. Die Maschinen hier unten hören jetzt auf mich. – J.« Er ist also hier durch. Und er rechnet damit, dass ich ihm folge.",
+	},
+	"cf_foreman": {
+		"title": "Werkbuch des Vorarbeiters",
+		"text": "Die Werkstatt unter dem Berg hat der Stadt gedient, solange das Schmelzwasser die Räder trieb. Drei Werke halten das große Tor: das Zahnradwerk, das Kesselhaus und die Sandschleuse. Steht eines still, bleibt das Tor zu, und der Aufzug zum Pass fährt nicht. Wer hier unten Durst hat, trinkt am Brunnen. Wer oben den falschen Gang nimmt, findet nur Schutt.",
 	},
 	"lost_city_glimpse": {
 		"title": "Die Stadt",
@@ -808,7 +822,7 @@ func return_gear() -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("log_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "james_confession", "james_trail"]
+	return id.begins_with("log_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "james_confession", "james_trail", "cf_james", "cf_foreman"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
