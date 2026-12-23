@@ -173,6 +173,8 @@ var sand_area: Area3D
 var sand_mesh: MeshInstance3D
 var sand_stream: GPUParticles3D
 var jam_bar: Node3D
+var sluice_wheel: Node3D
+var sluice_running := false
 var lift: AnimatableBody3D
 var lift_moving := false
 var lift_up := false
@@ -241,7 +243,7 @@ func _restore() -> void:
 		valve_state = [true, false, true]
 		_update_valves(false)
 	if GameState.has_flag("cf_fix_sand"):
-		_stop_sand()
+		_run_sluice()
 	elif GameState.has_flag("cf_bar_pulled"):
 		jam_bar.hide()
 	if GameState.has_flag("cf_coin_bag") or GameState.get_item_count("james_coin_bag") <= 0:
@@ -542,6 +544,8 @@ func _set_gear_running(on: bool) -> void:
 func _process(delta: float) -> void:
 	if gear_wheel and gear_wheel.visible:
 		gear_wheel.rotate_object_local(Vector3.FORWARD, delta * 1.4)
+	if sluice_running:
+		sluice_wheel.rotate_object_local(Vector3.FORWARD, delta * 1.4)
 	if gear_pickup and gear_pickup.visible:
 		gear_pickup.rotate_y(delta * 1.2)
 
@@ -652,19 +656,18 @@ func _pull_bar() -> void:
 	GameState.flash_event("Eine Eisenstange klemmte in der Kurbel. Jetzt lässt sie sich drehen.", 3.0)
 
 
-func _close_sluice() -> void:
+func _open_sluice() -> void:
 	sound(CRANK_POS, STONE, 0.0)
-	_stop_sand()
-	_werk_fixed("cf_fix_sand", "Die Schleuse ist zu. Die Sandschleuse läuft wieder. Das Becken bleibt tückisch.")
+	_run_sluice()
+	_werk_fixed("cf_fix_sand", "Das Rad dreht sich, der Sand strömt. Die Sandschleuse läuft wieder.")
 
 
-## Schleuse zu: Es strömt nichts mehr nach, aber das Becken bleibt Treibsand (Paul, 23.12.: früher
-## wurde der Sand hier fest und man lief darüber). Zurück geht es wieder über die Kisten.
-func _stop_sand() -> void:
-	if jam_bar:
-		jam_bar.hide()
-	if sand_stream:
-		sand_stream.emitting = false
+## Schleuse repariert: Das Rad dreht sich und der Sand strömt aus dem Silo. Vorher steht beides
+## still (Paul, 23.12.). Das Becken ist in beiden Fällen Treibsand, zurück geht es über die Kisten.
+func _run_sluice() -> void:
+	jam_bar.hide()
+	sand_stream.emitting = true
+	sluice_running = true
 
 
 func _ride_lift() -> void:
@@ -699,7 +702,7 @@ func _spots() -> Array[Spot]:
 		if not GameState.has_flag("cf_bar_pulled"):
 			list.append(_spot(CRANK_POS, 1.8, "Eisenstange herausziehen", _pull_bar))
 		else:
-			list.append(_spot(CRANK_POS, 1.8, "Schleuse zudrehen", _close_sluice))
+			list.append(_spot(CRANK_POS, 1.8, "Schleuse aufdrehen", _open_sluice))
 	if lift and not lift_moving and not lift_up and GameState.has_flag("cf_gate_open"):
 		list.append(_spot(lift.global_position + Vector3(1.4, 0, -2.0), 1.6, "Aufzug starten", _ride_lift))
 	return list
@@ -1872,8 +1875,9 @@ func _build_sand_area() -> void:
 	machine("sand_hopper", hopper, Vector3(4, 7.5, 4), 0, true)
 	_block(hopper + Vector3(-2, 0, -2), hopper + Vector3(2, 3.0, 2), null)
 	sand_stream = _sand_fall(hopper + Vector3(-1.8, 2.6, 2.2), 2.6)
-	var crank := _gear_mesh(0.45)
-	crank.position = CRANK_POS + Vector3(0, 1.2, -0.4)
+	sand_stream.emitting = false   # läuft erst nach der Reparatur (_run_sluice)
+	sluice_wheel = _gear_mesh(0.45)
+	sluice_wheel.position = CRANK_POS + Vector3(0, 1.2, -0.4)
 	_block(CRANK_POS + Vector3(-0.2, 0, -0.6), CRANK_POS + Vector3(0.2, 1.2, -0.2), _iron_mat)
 	jam_bar = MeshInstance3D.new()
 	var bar := CylinderMesh.new()

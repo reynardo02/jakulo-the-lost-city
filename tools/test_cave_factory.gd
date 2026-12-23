@@ -328,14 +328,19 @@ func _werk_checks() -> void:
 	await _frames(10)
 	level.interact_here()
 	check(state.has_flag("cf_fix_steam"), "Ventile richtig: Kesselhaus arbeitet")
-	# Sandschleuse
+	# Sandschleuse: steht still, bis sie repariert ist, danach dreht sich das Rad und der Sand strömt.
+	var wheel_before: Basis = level.sluice_wheel.basis
+	await _frames(10)
+	check(not level.sand_stream.emitting and level.sluice_wheel.basis.is_equal_approx(wheel_before), "Vor der Reparatur: kein Sandstrom, Rad steht")
 	_teleport(level.CRANK_POS + Vector3(0, 0.3, 0.6))
 	await _frames(10)
 	check(level.interact_here() and state.has_flag("cf_bar_pulled"), "Eisenstange aus der Kurbel")
-	check(level.interact_here() and state.has_flag("cf_fix_sand"), "Schleuse zu")
+	check(level.interact_here() and state.has_flag("cf_fix_sand"), "Schleuse aufgedreht")
+	await _frames(10)
+	check(level.sand_stream.emitting and not level.sluice_wheel.basis.is_equal_approx(wheel_before), "Nach der Reparatur: Sand strömt, Rad dreht sich")
 	_teleport(Vector3(20, UP + 0.4, -215))
 	await _frames(45)
-	check(level.sand_area.sink > 0.3, "Auch nach dem Schließen sinkt man im Becken ein (%.2f)" % level.sand_area.sink)
+	check(level.sand_area.sink > 0.3, "Auch nach der Reparatur sinkt man im Becken ein (%.2f)" % level.sand_area.sink)
 	var last_crate: Vector2 = level.crate_path()[-1]
 	_teleport(Vector3(last_crate.x, UP + 0.8, last_crate.y))
 	await _frames(60)
@@ -356,7 +361,7 @@ func _restore_checks() -> void:
 	await _load()
 	check(not level.gate.visible, "Tor bleibt nach Neuladen offen")
 	check(level.gear_wheel.visible, "Zahnrad dreht sich nach Neuladen")
-	check(not level.sand_stream.emitting and not level.jam_bar.visible, "Schleuse bleibt zu")
+	check(level.sand_stream.emitting and level.sluice_running and not level.jam_bar.visible, "Schleuse läuft auch nach Neuladen")
 	check(level.sand_area.monitoring and level.sand_body.is_in_group("quicksand_floor"), "Das Becken bleibt auch nach Neuladen Treibsand")
 
 
