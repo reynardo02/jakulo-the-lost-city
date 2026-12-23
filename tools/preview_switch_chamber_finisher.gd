@@ -25,4 +25,9 @@ func _run() -> void:
 	await _shot("f01_genug_gespielt")
 	await _wait_text("nicht …")
 	await _shot("f02_ausholen")
+	# Mitten im (langsamen) Schlag.
+	while level.text_label and str(level.text_label.text).contains("nicht …"):
+		await process_frame
+	await create_timer(0.8).timeout
+	await _shot("f03_schlag")
 	quit()

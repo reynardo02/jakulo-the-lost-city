@@ -132,6 +132,8 @@ var james_hit_lock := 0.0
 var james_body: StaticBody3D
 var james_push: Tween
 var swing_impact := 0.75
+## Im Kampf schlägt James schneller zu als in den Szenen.
+const FIGHT_SWING_SPEED := 1.35
 
 # Cutscene
 var in_scene := false
@@ -396,10 +398,10 @@ func _fight(delta: float) -> void:
 				james.global_position = _inside_chamber(james.global_position + step)
 			else:
 				james.play("Idle")
-				if james_timer > 0.35:
+				if james_timer > 0.2:
 					james_state = "windup"
 					james_timer = 0.0
-					swing_impact = _james_swing()
+					swing_impact = _james_swing(FIGHT_SWING_SPEED)
 		"windup":
 			# Bis kurz vor dem Einschlag dreht er sich noch mit, danach nicht mehr (ausweichen!).
 			if james_timer < swing_impact - 0.3:
@@ -409,17 +411,21 @@ func _fight(delta: float) -> void:
 				james_timer = 0.0
 				_james_swing_hits(to, dist)
 		"strike":
-			if james_timer > 0.45:
+			if james_timer > 0.35:
 				james_state = "recover"
 				james_timer = 0.0
-				james.pose(JamesNpc.POSE_REST, 0.4)
+				if james.anim:
+					james.anim.speed_scale = 1.0
+				james.pose(JamesNpc.POSE_REST, 0.3)
 				james.play("Idle", 0.35)
 		"recover":
-			if james_timer > 0.9:
+			if james_timer > 0.6:
 				james_state = "approach"
 				james_timer = 0.0
 		"stagger":
 			if james_timer > 1.0:
+				if james.anim:
+					james.anim.speed_scale = 1.0
 				james_state = "approach"
 				james_timer = 0.0
 	james_body.global_position = james.global_position + Vector3.UP * 0.9
@@ -429,18 +435,21 @@ func _fight(delta: float) -> void:
 
 ## Startet den Knüppelschlag und gibt zurück, wie lange es bis zum Einschlag dauert.
 ## Mit dem Meshy-Hammerschlag (Einschlag bei 1,45 s, Start ab 0,55 s), sonst mit der Armhaltung.
-func _james_swing() -> float:
+## speed > 1 macht den Schlag schneller (im Kampf).
+func _james_swing(speed := 1.0) -> float:
 	james.club.visible = true
 	if james.has_clip("Swing"):
 		james.pose(JamesNpc.POSE_REST, 0.0)
 		james.play_from("Swing", 0.55, 0.1)
-		get_tree().create_timer(0.7).timeout.connect(func() -> void: sound(james.global_position, WHOOSH, -4.0))
-		return 0.9
-	james.pose(JamesNpc.POSE_RAISED, 0.4)
-	get_tree().create_timer(0.6).timeout.connect(func() -> void:
-		james.pose(JamesNpc.POSE_STRUCK, 0.15)
+		if james.anim:
+			james.anim.speed_scale = speed
+		get_tree().create_timer(0.7 / speed).timeout.connect(func() -> void: sound(james.global_position, WHOOSH, -4.0))
+		return 0.9 / speed
+	james.pose(JamesNpc.POSE_RAISED, 0.4 / speed)
+	get_tree().create_timer(0.6 / speed).timeout.connect(func() -> void:
+		james.pose(JamesNpc.POSE_STRUCK, 0.15 / speed)
 		sound(james.global_position, WHOOSH, -4.0))
-	return 0.75
+	return 0.75 / speed
 
 
 func _james_swing_hits(to: Vector3, dist: float) -> void:
@@ -495,24 +504,40 @@ func _end_fight() -> void:
 	_cam(spot + Vector3(3.2, 1.8, 0.6), spot + Vector3(0, 1.2, -1.0))
 	# Er holt zum vernichtenden Schlag aus: Knüppel hoch, ein Moment Stillstand, dann der Schlag.
 	james.club.visible = true
+	if james.anim:
+		james.anim.speed_scale = 1.0
 	james.play("Idle", 0.1)
 	await _say("James", "„Genug gespielt, Leo.“", 1.8)
 	# Über Leos Schulter: James vor ihm, der Knüppel geht über den Kopf.
 	var toward := (james.global_position - spot).normalized()
 	var aside := toward.cross(Vector3.UP).normalized()
 	_cam(spot - toward * 2.0 + aside * 0.9 + Vector3.UP * 1.3, james.global_position + Vector3.UP * 1.7)
-	# Knüppel über den Kopf (Armhaltung), langsam, dann ein Moment Stillstand.
-	james.play("Idle", 0.1)
-	james.pose(JamesNpc.POSE_RAISED, 0.7)
+	# Knüppel langsam über den Kopf, ein Moment Stillstand, dann ein langsamer Schlag.
+	var clip: bool = james.has_clip("Swing") and james.anim != null
+	if clip:
+		james.pose(JamesNpc.POSE_REST, 0.0)
+		james.play_from("Swing", 0.0, 0.2)
+		james.anim.speed_scale = 0.7
+	else:
+		james.play("Idle", 0.1)
+		james.pose(JamesNpc.POSE_RAISED, 1.4)
 	sound(james.global_position, WHOOSH, -12.0)
-	await _wait(0.7)
+	await _wait(1.25)
+	if clip:
+		james.anim.speed_scale = 0.0
 	# Seitlich, damit man den erhobenen Knüppel sieht; die Kamera rückt näher.
 	_cam(spot + toward * 1.0 + aside * 3.0 + Vector3.UP * 1.2, spot + toward * 1.1 + Vector3.UP * 1.6)
 	_move(view, "global_position", spot + toward * 1.0 + aside * 2.3 + Vector3.UP * 1.1, 1.0)
-	await _say("Leo", "„James, nicht …!“", 1.1)
-	james.pose(JamesNpc.POSE_STRUCK, 0.12)
+	await _say("Leo", "„James, nicht …!“", 1.3)
+	# Der Schlag selbst langsam, damit man ihn sieht.
 	sound(james.global_position, WHOOSH, -2.0)
-	await _wait(0.14)
+	if clip:
+		james.anim.speed_scale = 0.45
+		await _wait(1.3)
+		james.anim.speed_scale = 1.0
+	else:
+		james.pose(JamesNpc.POSE_STRUCK, 0.55)
+		await _wait(0.6)
 	_flash_white()
 	await _knock_out()
 	await _cage_scene(false)
