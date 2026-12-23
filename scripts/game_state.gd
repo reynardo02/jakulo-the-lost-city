@@ -221,7 +221,7 @@ const NOTES := {
 	},
 	"cave": {
 		"title": "Die Höhlen",
-		"text": "Unter dem großen Baum liegt älteres Mauerwerk, derselbe Stein wie in der Ruine. Die verlorene Stadt steht auf dieser Unterwelt. Am Brunnen lässt sich die Trinkflasche wieder füllen.",
+		"text": "Unter dem großen Baum liegt älteres Mauerwerk, derselbe Stein wie in der Ruine. Die verlorene Stadt steht auf dieser Unterwelt. Am Brunnen lässt sich die Trinkflasche wieder füllen, und wer hineinspringt, kommt mit vollen Kräften heraus.",
 	},
 	"torch": {
 		"title": "Fackeln",

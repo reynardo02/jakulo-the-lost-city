@@ -335,9 +335,9 @@ func _inventory_bbcode() -> String:
 	text += "Leben: %d / %d\nMünzen: %d\nPunkte: %d\n" % [
 		GameState.lives, GameState.max_lives, GameState.coins, GameState.score]
 	if not GameState.has_bottle:
-		text += "Trinkflasche: noch nicht (Podest am Ende von Level 2)\n"
+		text += "Brunnen: hineinspringen füllt alle Leben auf\nTrinkflasche: noch nicht (Podest am Ende von Level 2)\n"
 	else:
-		text += "Trinkflasche: %s\nTrinken: %s    Am Brunnen auffüllen: %s\n" % [
+		text += "Trinkflasche: %s\nTrinken: %s    Am Brunnen auffüllen: %s\nIn den Brunnen springen: alle Leben voll\n" % [
 			"voll" if GameState.bottle_full else "leer",
 			GameState.action_label("use_item"), GameState.action_label("interact")]
 	if not GameState.has_torch:
