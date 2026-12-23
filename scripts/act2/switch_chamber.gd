@@ -27,6 +27,8 @@ const CodeLock := preload("res://scripts/act2/code_lock_dialog.gd")
 const CratePush := preload("res://scripts/act2/crate_push.gd")
 const ChoiceDialog := preload("res://scripts/choice_dialog.gd")
 const DartTrap := preload("res://scripts/dart_trap.gd")
+const PlateDartTrap := preload("res://scripts/act2/plate_dart_trap.gd")
+const TrapdoorPit := preload("res://scripts/act2/trapdoor_pit.gd")
 const CAVE_ROCK := preload("res://assets/cave/cave_rock.tres")
 const LANTERN := preload("res://scenes/props/wall_lantern.tscn")
 const LEVER_BASE := preload("res://assets/temple/inside/lever_base.glb")
@@ -51,6 +53,12 @@ const CORRIDOR := [
 	Vector2i(1, 10), Vector2i(1, 11), Vector2i(1, 12), Vector2i(1, 13), Vector2i(1, 14), Vector2i(1, 15),
 	Vector2i(0, 15), Vector2i(0, 16), Vector2i(0, 17),
 ]
+## Fallen im Gang, auf beiden Wegen scharf: Druckplatten (Pfeile aus der Wand) und Falltüren.
+## y der Platten = Seite, aus der die Pfeile kommen (-1 links, 1 rechts).
+const PLATE_TRAPS := [Vector3(0, -1, -26), Vector3(0, 1, -38.5), Vector3(4, -1, -46.5)]
+## Mitten der Falltür-Gruben (je mitten in einer Gangzelle, 2,6 m lang).
+const PITS := [Vector3(0, 0, -34), Vector3(4, 0, -58)]
+const PIT_LENGTH := 2.6
 const CHAMBER_START := 72.0
 const CHAMBER_END := 104.0
 const CHAMBER_HALF := 12.0
@@ -84,7 +92,7 @@ const ROUTE := [
 ]
 ## Was James unterwegs sagt (Index im Weg -> Satz).
 const ROUTE_LINES := {
-	1: "James: „Nicht auf die hellen Platten treten. Frag nicht, ich hab so ein Gefühl.“",
+	0: "James: „Nicht auf die hellen Platten treten. Und siehst du Fugen quer im Boden: drüberspringen, da ist es hohl.“",
 	3: "James: „Die Steinköpfe schießen nur, wenn man den Mechanismus weckt. Glaub ich.“",
 	5: "James: „Da vorn. Siehst du die Tür? Dahinter geht es weiter.“",
 }
@@ -110,6 +118,8 @@ var pusher: Node
 ## Folgt die Szenenkamera einem Knoten (Blick aus dem Käfig), sonst null.
 var cam_follow: Node3D
 var traps: Array[Node3D] = []
+var plate_traps: Array[Node3D] = []
+var pits: Array[Node3D] = []
 var log_page: Node3D
 var feather: Node3D
 var clock := 0.0
@@ -294,6 +304,14 @@ func _lead(delta: float) -> void:
 	james.play("Walk")
 	james.turn_toward(target, delta, 10.0)
 	james.global_position += to.normalized() * minf(JamesNpc.WALK_SPEED * delta, to.length())
+	# Über die Falltüren springt er (sie klappen nur unter dem Spieler weg).
+	var hop := 0.0
+	for pit: Vector3 in PITS:
+		var along := absf(james.global_position.z - pit.z)
+		var reach := PIT_LENGTH / 2 + 0.7
+		if absf(james.global_position.x - pit.x) < 1.5 and along < reach:
+			hop = cos(along / reach * PI / 2) * 0.8
+	james.global_position.y = hop
 
 
 func _alone(depth: float) -> void:
@@ -1128,7 +1146,19 @@ func _build_corridor() -> void:
 		cells[cell] = true
 	for cell: Vector2i in CORRIDOR:
 		var c := _cell_center(cell)
-		_floor(c.x, -c.z)
+		var pit_here := false
+		for pit: Vector3 in PITS:
+			if absf(pit.x - c.x) < 0.1 and absf(pit.z - c.z) < 0.1:
+				pit_here = true
+		if pit_here:
+			# Vor und hinter der Grube je ein Streifen Boden.
+			var strip := (4.0 - PIT_LENGTH) / 2
+			for side in [-1, 1]:
+				var z: float = c.z + side * (PIT_LENGTH / 2 + strip / 2)
+				_model(TILE, Vector3(c.x, 0, z)).scale.z = strip / 4
+				_solid(Vector3(c.x, -0.25, z), Vector3(4, 0.5, strip))
+		else:
+			_floor(c.x, -c.z)
 		# Decke über der Zelle selbst (früher immer bei x = 0: über dem Gangstück bei x = 4
 		# fehlte sie, man sah nach oben ins Leere).
 		_roof(-c.z, 4.4, 4.0, c.x)
@@ -1148,20 +1178,22 @@ func _build_corridor() -> void:
 			light(c + Vector3(0, 3.2, 0), GOLD, 7, 1.6)
 		if cell.y % 3 == 1 and not cells.has(cell + Vector2i(-1, 0)):
 			prop("props/wall_chains", c + Vector3(-1.95, 1.3, 0), 1.5, PI / 2)
-	# Helle Platten: Auslöser der Fallen (gefolgt sind sie still, James warnt davor).
-	for d in [30.0, 38.0, 50.0, 58.0]:
-		var x := 0.0 if d < 44 else 4.0
-		var slab := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(1.6, 0.04, 1.6)
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color("a8986c")
-		mat.emission_enabled = true
-		mat.emission = Color("2a2310")
-		mesh.material = mat
-		slab.mesh = mesh
-		slab.position = Vector3(x, 0.02, -d)
-		add_child(slab)
+	# Druckplatten: Pfeile aus der Wand quer über den Gang.
+	for spot: Vector3 in PLATE_TRAPS:
+		var plate_trap := PlateDartTrap.new()
+		plate_trap.position = Vector3(spot.x, 0, spot.z)
+		plate_trap.rotation.y = 0.0 if spot.y < 0 else PI
+		add_child(plate_trap)
+		plate_traps.append(plate_trap)
+	# Falltüren über tiefen Schächten.
+	for spot: Vector3 in PITS:
+		var pit := TrapdoorPit.new()
+		pit.position = spot
+		pit.width = 4.0
+		pit.length = PIT_LENGTH
+		pit.safe_spot = spot + Vector3(0, 0, PIT_LENGTH / 2 + 1.2)
+		add_child(pit)
+		pits.append(pit)
 	# Steinköpfe am Ende der beiden langen Gangstücke schießen dem Spieler entgegen.
 	for spot in [Vector3(0, 0, -43.5), Vector3(4, 0, -63.5)]:
 		var trap := DartTrap.new()
@@ -1572,7 +1604,8 @@ func _build_backstops() -> void:
 		plane.flip_faces = top
 		plane.material = _core_material()
 		sheet.mesh = plane
-		sheet.position = Vector3(0, 8.45 if top else -0.12, -58)
+		# Unten tiefer als die Schächte der Falltüren, sonst sähe man nicht in die Grube.
+		sheet.position = Vector3(0, 8.45 if top else -7.6, -58)
 		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(sheet)
 

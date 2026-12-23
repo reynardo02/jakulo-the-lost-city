@@ -28,10 +28,40 @@ func _run() -> void:
 	check(l5.contains('next_scene = "res://scenes/switch_chamber.tscn"'), "Portal von Level 5 führt in die Schaltkammer")
 	for id in ["captain_log_2", "james_confession", "james_trail", "prisoner_note", "james_code_note"]:
 		check(state.NOTES.has(id), "Notiz %s" % id)
+	await _trap_checks()
 	await _follow_path()
 	await _refuse_path()
 	print("SWITCH CHAMBER TEST FAILURES: ", failures)
 	quit(1 if failures else 0)
+
+
+## Druckplatte und Falltür lösen auf beiden Wegen aus und kosten je ein Leben.
+func _trap_checks() -> void:
+	for alone in [false, true]:
+		state.reset()
+		state.add_item("shield")
+		state.set_flag("james_refused" if alone else "james_followed")
+		await _load()
+		var path := "allein" if alone else "mit James"
+		# Die Steinköpfe (allein scharf) hier aus: Sie träfen sonst mit und lüden das Level neu.
+		level._set_traps(false)
+		var lives: int = state.lives
+		var plate: Node3D = level.plate_traps[0]
+		_teleport(plate.global_position)
+		await _frames(60)
+		check(plate.fired == 1, "Druckplatte löst aus (%s)" % path)
+		check(state.lives == lives - 1, "Pfeil aus der Wand kostet ein Leben (%s)" % path)
+		lives = state.lives
+		var pit: Node3D = level.pits[0]
+		_teleport(pit.global_position + Vector3(0.5, 0, 0))
+		await _frames(150)
+		check(pit.falls == 1, "Falltür öffnet, Spieler stürzt (%s)" % path)
+		check(state.lives == lives - 1, "Sturz kostet ein Leben (%s)" % path)
+		check(level.player.global_position.distance_to(pit.safe_spot) < 1.0, "Nach dem Sturz wieder vor der Grube (%s)" % path)
+		await _frames(260)
+		_teleport(pit.global_position + Vector3(0.5, 0, 0))
+		await _frames(5)
+		state.lives = 3
 
 
 func _load() -> void:
@@ -97,7 +127,10 @@ func _follow_path() -> void:
 	check(state.has_flag("james_followed"), "Folgen gesetzt")
 	check(level.stage == "lead", "James führt")
 	check(not level.traps.any(func(t: Node) -> bool: return t.active), "Fallen still, wenn man folgt")
-	# Hinter James herlaufen (Teleport an seine Fersen), bis er auf der Platte steht.
+	# Hinter James herlaufen (Teleport an seine Fersen), bis er auf der Platte steht. Die
+	# Gangfallen sind dabei aus (geprüft in _trap_checks), sonst landet der Teleport darauf.
+	for trap: Node in level.plate_traps + level.pits:
+		trap.set("active", false)
 	for i in 3000:
 		if level.route_index >= level.ROUTE.size():
 			break
