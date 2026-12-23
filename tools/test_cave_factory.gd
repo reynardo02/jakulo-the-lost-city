@@ -221,7 +221,7 @@ func _secret_checks() -> void:
 	check(str(state.NOTES["mine_map"].text).contains("Drei Kerben"), "Grubenkarte nennt die Stelle")
 	var z: float = (level.SECRET_Z.x + level.SECRET_Z.y) / 2
 	var space := level.get_world_3d().direct_space_state
-	var ray := PhysicsRayQueryParameters3D.create(Vector3(2, 1, z), Vector3(8.5, 1, z), 1)
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(level.SECRET_X - 1, 1, z), Vector3(level.SECRET_X + 5.5, 1, z), 1)
 	check(not space.intersect_ray(ray).is_empty(), "Geheimgang ist zu")
 	_teleport(Vector3(level.SECRET_X - 1.1, 0.1, z))
 	await _frames(20)
@@ -229,20 +229,20 @@ func _secret_checks() -> void:
 	await _frames(90)
 	check(state.has_flag("cf_secret_open"), "Tritt schlägt die hohle Wand ein")
 	check(space.intersect_ray(ray).is_empty(), "Geheimgang ist offen")
-	# Wirklich hineinlaufen: neben der Werkbank in den Gang
+	# Wirklich hineinlaufen: hinter der Werkbank in den Gang
 	_teleport(Vector3(level.SECRET_X - 1.1, 0.1, z))
 	(level.player.get_node("CameraPivot") as Node3D).global_rotation = Vector3(0, PI / 2, 0)
 	Input.action_press("move_forward")
 	await _frames(100)
 	Input.action_release("move_forward")
-	check(level.player.global_position.x > 6.0, "Spieler läuft in den Geheimgang (x %.1f)" % level.player.global_position.x)
-	# Zugang zur Wand quer durch den Stollen
-	_teleport(Vector3(-2.2, 0.1, z + 0.3))
+	check(level.player.global_position.x > level.SECRET_X + 3.0, "Spieler läuft in den Geheimgang (x %.1f)" % level.player.global_position.x)
+	# Zugang zur Wand aus der Halle, zwischen Werkbank und Pfeiler hindurch
+	_teleport(Vector3(11.5, 0.1, -16.8))
 	(level.player.get_node("CameraPivot") as Node3D).global_rotation = Vector3(0, PI / 2, 0)
 	Input.action_press("move_forward")
 	await _frames(70)
 	Input.action_release("move_forward")
-	check(level.player.global_position.x > 1.8, "Die Wandstelle ist aus dem Stollen erreichbar (x %.1f)" % level.player.global_position.x)
+	check(level.player.global_position.x > level.SECRET_X - 1.5, "Die Wandstelle ist aus der Halle erreichbar (x %.1f)" % level.player.global_position.x)
 	var room: AABB = level.SECRET_ROOM
 	_teleport(Vector3(room.get_center().x - 0.6, 0.2, room.get_center().z))
 	await _frames(20)

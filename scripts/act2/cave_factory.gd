@@ -23,7 +23,7 @@ extends "res://scripts/act1/temple_kit.gd"
 ## James läuft voraus und sabotiert vor den Augen des Spielers (Flags cf_james_*, je einmal):
 ## Hebel am Rastpodest (Band kehrt um), Hebel hinter dem Steg (Kranlasten schwingen), Pult im
 ## Aufzug (Tor fällt, Werke stehen, er fährt hinauf). Seine Zurufe ersetzen Tafeln und Kreide.
-## Geheimgang in der rechten Wand des Stollens am Start, Hinweis nur auf der Grubenkarte (Level 5).
+## Geheimgang in der rechten Wand der Eingangshalle unter dem Zahnrad, Hinweis nur auf der Grubenkarte (Level 5).
 ##
 ## Mauern, Gewölbe, Bögen und Geröll kommen aus Blender (tools/blender/cave_factory_shells.py),
 ## die Deko aus cave_factory_dressing.gd. Alles andere wird im Code gebaut (wie die Schaltkammer). Die Szene enthält nur Spieler, Umgebung und
@@ -92,12 +92,12 @@ const PENDULUM_PERIOD := 3.2
 const SAND_POOL := Rect2(6, -232, 42, 30)          # x, z (kleinstes z), Breite, Tiefe
 const SLUICE_DECK := Rect2(36, -232, 12, 6)
 const CRATE_COUNT := 13
-## Geheimgang rechts in der Wand des Stollens am Start, neben der Werkbank (Paul, 23.12.: vorher
-## in der Eingangshalle). x der Wand und z der Öffnung. Den Hinweis gibt nur die Grubenkarte.
-const SECRET_X := 3.0
-const SECRET_Z := Vector2(-4.6, -6.4)
+## Geheimgang in der rechten Wand der Eingangshalle, unter dem großen Zahnrad (Paul, 23.12.).
+## x der Wand und z der Öffnung. Den Hinweis gibt nur die Grubenkarte (Notiz "mine_map").
+const SECRET_X := HALL_X
+const SECRET_Z := Vector2(-13.9, -15.7)
 const SECRET_TOP := 2.6
-const SECRET_ROOM := AABB(Vector3(9, 0, -9.5), Vector3(8, 4, 8))
+const SECRET_ROOM := AABB(Vector3(24, 0, -18.8), Vector3(8, 4, 8))
 const DEAD_Z := Vector2(-210, -213.5)
 const LIFT_ROOM := Rect2(-4, -232, 8, 16)         # Aufzugsturm, Tor bei z -216
 const LIFT_CENTER_Z := -223.0
@@ -1100,7 +1100,7 @@ func _iron_tower(center: Vector3, half: float, bottom: float, top: float) -> voi
 # ---------- Bau: Stollen und Eingangshalle ----------
 
 func _build_entry() -> void:
-	_room(-3, SECRET_X, 2, HALL_Z.x, 0, 6, {"s": [[-3, 3, 0, 6]], "e": [[SECRET_Z.x, SECRET_Z.y, 0, SECRET_TOP]]})
+	_room(-3, 3, 2, HALL_Z.x, 0, 6, {"s": [[-3, 3, 0, 6]]})
 	_lantern(Vector3(-2.7, 2.4, -4), PI / 2)
 	_lantern(Vector3(2.7, 2.4, -9), -PI / 2)
 	light(Vector3(0, 3.5, -6), WARM, 9, 0.9)
@@ -1121,7 +1121,7 @@ func _build_hall() -> void:
 	_wall_z(z0 + 0.5, x0 - 1, x1 + 1, -1, HALL_TOP, [[-3, 3, 0, 6]])
 	_wall_z(z1 - 0.5, x0 - 1, x1 + 1, -1, HALL_TOP, [[-3, 3, UP, UP + 5]])
 	_wall_x(x0 - 0.5, z0, z1, -1, HALL_TOP)
-	_wall_x(x1 + 0.5, z0, z1, -1, HALL_TOP)
+	_wall_x(x1 + 0.5, z0, z1, -1, HALL_TOP, [[SECRET_Z.x, SECRET_Z.y, 0, SECRET_TOP]])
 	# Geländer um das Loch, an der Leiterseite offen
 	_block(Vector3(-14.1, 0, -22.1), Vector3(-10.9, 1.0, -21.9), _iron_mat)
 	_block(Vector3(-14.1, 0, -25), Vector3(-13.9, 1.0, -22), _iron_mat)
@@ -1155,7 +1155,7 @@ func _build_hall() -> void:
 	light(Vector3(0, UP + 3, -50), Color("ffd08a"), 8, 1.2)
 
 
-## Geheimgang hinter der rechten Wand des Stollens. Von außen nur drei Kerben im Stein, kein
+## Geheimgang hinter der rechten Hallenwand. Von außen nur drei Kerben im Stein, kein
 ## Prompt: Wer die Randnotiz auf der Grubenkarte kennt, tritt dagegen, und die Stelle bricht ein.
 func _build_secret() -> void:
 	var x := SECRET_X

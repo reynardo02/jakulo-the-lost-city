@@ -257,7 +257,7 @@ const NOTES := {
 	},
 	"mine_map": {
 		"title": "Die Grubenkarte",
-		"text": "Die Karte des Kapitäns von der alten Mine, voller Bleistiftstriche. Ein paar Stellen tief unten hat er eingekreist, dort, wo die Stollen auf etwas viel Älteres treffen. Am Rand steht: »Alte Fabrik, gleich im Stollen am Eingang, rechte Wand neben der Werkbank. Drei Kerben im Stein, dahinter klingt es hohl. Ein kräftiger Tritt müsste reichen.«",
+		"text": "Die Karte des Kapitäns von der alten Mine, voller Bleistiftstriche. Ein paar Stellen tief unten hat er eingekreist, dort, wo die Stollen auf etwas viel Älteres treffen. Am Rand steht: »Alte Fabrik, erste große Halle, rechte Wand, unter dem großen Zahnrad. Drei Kerben im Stein, dahinter klingt es hohl. Ein kräftiger Tritt müsste reichen.«",
 	},
 	"baro": {
 		"title": "Baro",
