@@ -123,6 +123,7 @@ var black: ColorRect
 
 func _ready() -> void:
 	rng.seed = 2212
+	camera_walls = true
 	# Direkt gestartet (F6) fehlt sonst, was man bis hierher hat.
 	if not GameState.has_item(GameState.SHIELD_ITEM) and GameState.stashed_gear.is_empty():
 		GameState.add_item(GameState.SHIELD_ITEM)
@@ -130,6 +131,7 @@ func _ready() -> void:
 	_build_corridor()
 	_build_chamber()
 	_build_exit()
+	_build_backstops()
 	prompt = label_at(Vector3.ZERO, "")
 	prompt.visibility_range_end = 0
 	view.name = "SzenenKamera"
@@ -244,8 +246,10 @@ func _lead(delta: float) -> void:
 		return
 	var target: Vector3 = ROUTE[route_index]
 	var gap := player.global_position.distance_to(james.global_position)
-	# Er wartet, wenn der Spieler zurückbleibt, und geht weiter, wenn er aufschließt.
-	if gap > 7.0 and route_index > 0:
+	# Er wartet, wenn der Spieler zurückbleibt, und geht weiter, wenn er aufschließt. Ist der
+	# Spieler vorausgelaufen, geht er weiter (früher wartete er dann ewig auf ihn).
+	var behind := -player.global_position.z < -james.global_position.z
+	if gap > 7.0 and route_index > 0 and behind:
 		james.play("Idle")
 		james.turn_toward(player.global_position, delta)
 		route_wait += delta
@@ -741,12 +745,20 @@ func _pull_lever() -> void:
 
 
 func _release_lever() -> void:
+	# Steht der Spieler unter dem Tor, wartet es, bis er durch ist (sonst schöbe es sich in ihn).
+	if door_open and _in_doorway(player.global_position):
+		lever_until = clock + 0.4
+		return
 	lever_until = -1.0
 	_tween_lever(false, 0.3)
 	sound(LEVER_POS, STONE, -6.0)
 	if door_open:
 		door_open = false
 		create_tween().tween_property(gate, "position:y", 3.0, DOOR_TIME)
+
+
+func _in_doorway(pos: Vector3) -> bool:
+	return absf(pos.x) < 2.6 and absf(pos.z + CHAMBER_END) < 1.4
 
 
 func _plate_weighted() -> bool:
@@ -989,7 +1001,9 @@ func _build_corridor() -> void:
 	for cell: Vector2i in CORRIDOR:
 		var c := _cell_center(cell)
 		_floor(c.x, -c.z)
-		_roof(-c.z, 4.4, 4.0)
+		# Decke über der Zelle selbst (früher immer bei x = 0: über dem Gangstück bei x = 4
+		# fehlte sie, man sah nach oben ins Leere).
+		_roof(-c.z, 4.4, 4.0, c.x)
 		for side: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var other := cell + side
 			if cells.has(other):
@@ -1094,10 +1108,14 @@ func _build_chamber() -> void:
 	for side in [-1, 1]:
 		for d in range(int(CHAMBER_START) + 2, int(CHAMBER_END), 4):
 			_wall(side * (CHAMBER_HALF + 0.4), d, PI / 2, posmod(d / 4, 3) == 1)
-		for x in range(2, int(CHAMBER_HALF), 4):
-			if x > 2:
-				_wall(side * x, CHAMBER_START)
+		# Stirnwände: in der Mitte je eine Öffnung, 4 m breit (x = -2 bis 2), vorn zum Gang,
+		# hinten die Tür. Neben der Öffnung je ein 2 m breites Wandstück (früher stand hinten
+		# eine durchgehende Wand hinter dem Tor, vorn klaffte neben dem Gang ein Spalt nach draußen).
+		for x in range(6, int(CHAMBER_HALF), 4):
+			_wall(side * x, CHAMBER_START)
 			_wall(side * x, CHAMBER_END)
+		_wall(side * 3, CHAMBER_START, 0.0, false, 2.0)
+		_wall(side * 3, CHAMBER_END, 0.0, false, 2.0)
 		# Säulen und Jadelichter
 		for d in [CHAMBER_START + 5, mid, CHAMBER_END - 6]:
 			_pillar(Vector3(side * 7.5, 0, -d))
@@ -1122,6 +1140,8 @@ func _build_chamber() -> void:
 	# Tür zur Höhlenfabrik (öffnet, wenn Hebel und Platte gleichzeitig unten sind)
 	gate = _solid(Vector3(0, 3, -CHAMBER_END), Vector3(4, 6, 0.7))
 	gate.name = "Tuer"
+	# Sturz über der Tür: fest für Kamera und Spieler, damit niemand über das offene Tor klettert.
+	_solid(Vector3(0, 7.0, -CHAMBER_END), Vector3(4, 2.0, 0.8))
 	_fitted(GATE, AABB(Vector3(-2, 0, -0.35), Vector3(4, 6, 0.9)), Vector3.DOWN * 3, 0, gate)
 	# Hebel (links der Tür)
 	_model(LEVER_BASE, LEVER_POS)
@@ -1331,6 +1351,21 @@ func _build_cage() -> void:
 	lock_mark.rotation.y = PI / 2
 	add_child(lock_mark)
 	light(CAGE_POS + Vector3(1.5, 3.2, 0.5), Color("ffc98a"), 6, 1.4)
+
+
+## Dunkle Flächen unter dem Boden und über der Decke, über das ganze Level: Fugen zwischen
+## Platten und Wänden zeigen dann Stein statt Leere.
+func _build_backstops() -> void:
+	for top in [false, true]:
+		var sheet := MeshInstance3D.new()
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(44, 140)
+		plane.flip_faces = top
+		plane.material = _core_material()
+		sheet.mesh = plane
+		sheet.position = Vector3(0, 8.45 if top else -0.12, -58)
+		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sheet)
 
 
 # ---------- Bau: hinter der Tür ----------
