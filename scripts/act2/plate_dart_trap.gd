@@ -8,6 +8,7 @@ extends Node3D
 @export var wall := 2.35          ## Abstand der Wand zur Gangmitte (m)
 @export var plate_size := 1.6
 @export var active := true
+@export var push := 3.0           ## Rückstoß beim Treffer (Fallenhalle in Level 7: klein, sonst landet man auf der nächsten Platte)
 
 const WARN := 0.45                ## Klick -> Schuss
 const REARM := 2.2
@@ -171,7 +172,7 @@ func _on_hit(d: Dictionary) -> void:
 	node.queue_free()
 	_darts.erase(d)
 	if _player.has_method("stagger"):
-		_player.call("stagger", global_transform.basis.x * 3.0, 0.3)
+		_player.call("stagger", global_transform.basis.x * push, 0.3)
 	GameState.hurt(_player, "Ein Pfeil aus der Wand!")
 
 

@@ -114,14 +114,14 @@ func _run() -> void:
 	check(data.get("level_id") == "green_path" and data.get("checkpoint_id") == "", "Spielstand zeigt auf den Grünen Pfad ohne Checkpoint")
 	check("green_path" in data.get("unlocked_levels", []), "Grüner Pfad freigeschaltet gespeichert")
 
-	# Levelwahl erst, wenn alle spielbaren Level geschafft sind (Level 7 freigeschaltet).
+	# Levelwahl erst, wenn alle spielbaren Level geschafft sind (Level 8 freigeschaltet).
 	state.add_item("gas_mask")
 	state.save_game()
 	check(not state.all_levels_completed(), "Noch nicht alle Level geschafft")
 	for level: Dictionary in state.LEVELS:
 		if str(level.scene) != "":
 			state.unlock_level(level.id)
-	state.unlock_level("level_7")
+	state.unlock_level("level_8")
 	state.save_game()
 	check(state.all_levels_completed(), "Alle spielbaren Level geschafft")
 	menu.show_main_menu()

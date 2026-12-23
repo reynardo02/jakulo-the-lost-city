@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/act2_end.gd" id="1_end"]
+
+[node name="Level7Ende" type="Node"]
+script = ExtResource("1_end")
+title_text = "Die Tempelruinen liegen hinter dir"
+body_text = "Vor dir öffnet sich Jakulo, die verlorene Stadt. James ist schon irgendwo in den Gassen.
+Level 8 folgt später."

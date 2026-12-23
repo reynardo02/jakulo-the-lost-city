@@ -51,6 +51,11 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
 - Neue Mechanik: **Rätsel mit Hebel und Seilwinde**. Ein Hebel öffnet ein Tor, die Winde hebt eine Plattform.
 - Rollende Stämme bzw. Steinkugeln auf der Tempeltreppe (Indiana-Jones-Moment).
 - Stachelfallen mit Timing, Druckplatten im Boden.
+- Stand 23.12.2026: Gebaut nach dem Akt-3-Plan, Version 2 (`scenes/level_7.tscn`, Ablauf `scripts/act3/level_7.gd`,
+  Gelände `level_7_valley.gd`, Bausteine in `scripts/act3/`). Test `tools/test_level_7.gd` (Teile: weg, tor, halle, nische,
+  gang, hebel, altar, treppe), Bilder `tools/preview_level_7.gd`. Winde, Augenplatten, Kugel, Schlangen und Altar sind im
+  Code gebaut. Das Portal führt bis Level 8 zum Zwischenende `scenes/level_7_end.tscn`.
+- Entscheidung: `temple_treasure_taken` oder `temple_treasure_left` (`scripts/decisions.gd`). Level 8 fragt das ab.
 
 ### **Level 8 – Die verlorene Stadt**
 

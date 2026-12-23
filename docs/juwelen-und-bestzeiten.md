@@ -1,7 +1,7 @@
 # Juwelen, Item-Tore und Bestzeiten (Akt 1)
 
 ## Juwelen
-- Jedes Akt-1-Level hat 3 Juwelen (24 insgesamt), Akt 2 hat je 2 (die schon vorhandenen).
+- Jedes Akt-1-Level hat 3 Juwelen (24 insgesamt), Akt 2 und Level 7 haben je 2.
 - Liste aller Juwelen und neuen Verstecke: `scripts/jewel_spots.gd` (`LEVEL_JEWELS`, `SPOTS`).
   GameState setzt die Verstecke beim Laden eines Levels ein (`scripts/secret_stash.gd`),
   die Level-Szenen bleiben unverändert. Juwel-Szene: `scenes/pickups/jewel.tscn`.

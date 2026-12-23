@@ -4,6 +4,9 @@ extends Node
 ## HOLD_TIME erreicht ist:
 ##   Dreieck: kurz "interact" (Benutzen), lang "torch" (Fackel an/aus)
 ##   Viereck: kurz "kick" (Treten), lang "spin" (Pickel-Wirbel)
+## Ausnahme: Steht der Spieler an etwas, das man mit Benutzen HALTEN bedient (Seilwinde, Akt 3),
+## bleibt "interact" gedrückt, solange Dreieck gedrückt ist, und die Fackel bleibt, wie sie ist.
+## So ein Knoten steht in der Gruppe "hold_interact" und sagt mit wants_hold() Bescheid.
 ## Die Aktionen kommen als InputEventAction in die normale Eingabe (Input.parse_input_event),
 ## die Spielskripte merken also keinen Unterschied zur Tastatur. Die beiden Tasten selbst
 ## stehen deshalb in keiner Aktion in project.godot. Autoload "PadButtons".
@@ -17,6 +20,8 @@ const BUTTONS := {
 
 var _held := {}   # Taste -> gehaltene Zeit; -1, wenn die lange Aktion schon ausgelöst wurde
 
+var _direct := false   # Dreieck hält gerade "interact" (Seilwinde)
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -28,7 +33,13 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var button := pad.button_index
-	if pad.pressed:
+	if pad.pressed and button == JOY_BUTTON_Y and _wants_hold():
+		_direct = true
+		_send("interact", true)
+	elif _direct and button == JOY_BUTTON_Y and not pad.pressed:
+		_direct = false
+		_send("interact", false)
+	elif pad.pressed:
 		_held[button] = 0.0
 	elif _held.has(button):
 		if float(_held[button]) >= 0.0:
@@ -49,13 +60,21 @@ func _process(delta: float) -> void:
 ## Drückt eine Aktion kurz (zwei Physik-Bilder lang, damit auch Abfragen in
 ## _physics_process mit is_action_just_pressed sie sehen).
 func fire(action: String) -> void:
-	var down := InputEventAction.new()
-	down.action = action
-	down.pressed = true
-	Input.parse_input_event(down)
+	_send(action, true)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	var up := InputEventAction.new()
-	up.action = action
-	up.pressed = false
-	Input.parse_input_event(up)
+	_send(action, false)
+
+
+func _send(action: String, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _wants_hold() -> bool:
+	for node in get_tree().get_nodes_in_group("hold_interact"):
+		if node.has_method("wants_hold") and node.wants_hold():
+			return true
+	return false

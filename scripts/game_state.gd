@@ -114,8 +114,8 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"id": "level_7",
 		"name": "Die Tempelruinen",
-		"scene": "",
-		"description": "Der Eingang zur Lost City, gesichert mit Fallen und Rätseln.",
+		"scene": "res://scenes/level_7.tscn",
+		"description": "Vom Schnee hinunter ins grüne Tal von Jakulo. Ein Fallgitter, eine Halle voller Druckplatten und eine Treppe, auf der man besser nicht stehen bleibt.",
 	},
 	{
 		"id": "level_8",
@@ -125,9 +125,9 @@ const LEVELS: Array[Dictionary] = [
 	},
 	{
 		"id": "level_9",
-		"name": "Das Finale",
+		"name": "Das Herz der Pyramide",
 		"scene": "",
-		"description": "Der Wächter der Stadt und die Entscheidung über das Artefakt.",
+		"description": "Der Steinjaguar, James und die Entscheidung über das goldene Auge.",
 	},
 ]
 
@@ -339,9 +339,21 @@ const NOTES := {
 		"title": "Werkbuch des Vorarbeiters",
 		"text": "Die Werkstatt unter dem Berg hat der Stadt gedient, solange das Schmelzwasser die Räder trieb. Drei Werke halten das große Tor: das Zahnradwerk, das Kesselhaus und die Sandschleuse. Steht eines still, bleibt das Tor zu, und der Aufzug zum Pass fährt nicht. Wer hier unten Durst hat, trinkt am Brunnen. Wer oben den falschen Gang nimmt, findet nur Schutt.",
 	},
+	"james_map": {
+		"title": "James' Karte",
+		"text": "In einem leeren Lager am Bach lag eine Karte in James' Handschrift. Die Pyramide in der Mitte von Jakulo hat er dreimal eingekreist und daneben geschrieben: »Das goldene Auge. Diesmal bin ich der Erste.« Die Glut war noch warm.",
+	},
+	"golden_eye": {
+		"title": "Das goldene Auge",
+		"text": "Unter dem Tempelschatz steht eine Inschrift, die nur liest, wer das Gold liegen lässt: »Das Auge in der Tiefe wärmt das Tal. Darum gingen wir hinunter und bauten ihm einen Wächter aus Stein. Nimmt es jemand fort, holt sich das Eis zurück, was es uns geliehen hat.«",
+	},
+	"snake": {
+		"title": "Tempelschlangen",
+		"text": "Sie liegen im hohen Gras und in alten Krügen. Erst zischen sie, dann zeigt ein roter Ring, wohin sie beißen: raus da oder wegrollen. Ein Treffer mit der Schlinge oder ein Tritt verscheucht sie. Ein Biss kostet ein Leben.",
+	},
 	"lost_city_glimpse": {
 		"title": "Die Stadt",
-		"text": "Im Tal, hinter dem Nebel, stehen die Tore. Der Pass ist der letzte Weg von Akt 2. Hinunter führt noch kein Steg.",
+		"text": "Im Tal, hinter dem Nebel, stehen die Tore. Vom Pass führt ein Serpentinenpfad hinunter.",
 	},
 }
 
@@ -720,6 +732,13 @@ const GAS_MASK_ITEM := "gas_mask"
 const SUPER_JUMP_ITEM := "super_jump"
 const BLOCK_COS := 0.35   # etwa 70° zu jeder Seite
 
+## Münzen aus einer Entscheidung (Tempelschatz, Level 7): Sie bleiben auch nach einem Tod, weil
+## man die Wahl nur einmal trifft.
+func add_kept_coins(amount: int) -> void:
+	_level_start_coins += amount
+	add_coin(amount)
+
+
 ## Bezahlt `price` Münzen. Gekauft ist gekauft: Auch nach einem Tod oder Game Over (beide
 ## setzen die Münzen auf den Levelanfang zurück) bleibt das Geld ausgegeben.
 func spend_coins(price: int) -> bool:
@@ -852,7 +871,7 @@ func return_gear() -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("log_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret"]
+	return id.begins_with("log_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret", "james_map", "golden_eye"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
@@ -1072,7 +1091,7 @@ func save_summary() -> Dictionary:
 
 
 ## true, wenn alle spielbaren Level (mit Szene) geschafft sind: Dann ist das Level nach dem
-## letzten spielbaren freigeschaltet (z. B. Level 7, das es noch nicht gibt). Erst dann gibt es
+## letzten spielbaren freigeschaltet (z. B. Level 8, das es noch nicht gibt). Erst dann gibt es
 ## im Hauptmenü die Levelwahl. `unlocked` leer = aktueller Stand statt Spielstand.
 func all_levels_completed(unlocked: Array = []) -> bool:
 	var list: Array = unlocked if not unlocked.is_empty() else unlocked_levels
@@ -1955,7 +1974,7 @@ func flash_event(text: String, duration: float = 2.0) -> void:
 
 ## In diesen Leveln stehen Hinweise und Zurufe unten, nicht in der Bildmitte (Paul, 23.12.).
 ## Game Over und "Level geschafft" bleiben groß in der Mitte.
-const BOTTOM_MESSAGE_LEVELS := ["switch_chamber", "cave_factory"]
+const BOTTOM_MESSAGE_LEVELS := ["switch_chamber", "cave_factory", "level_7"]
 
 
 func _place_message_label() -> void:
