@@ -173,7 +173,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			await _talk(actor, [
 				["Der Häuptling", _chief_greeting()],
-				["Der Häuptling", "Als die Lost City im Dschungel versank, blieb ein Wächter zurück: der Steinjaguar."],
+				["Der Häuptling", "Als Jakulo, die verlorene Stadt, im Dschungel versank, blieb ein Wächter zurück: der Steinjaguar."],
 				["Der Häuptling", "Man sagt, er erwacht, wenn jemand die Stadt betritt."],
 				["Der Häuptling", "Der Weg dorthin führt durch unseren Geheimgang hinter dem Laden. Er ist voller Giftnebel."],
 				["Der Häuptling", "Nimm diese Maske. Setz sie auf, bevor du hineingehst (%s)." % GameState.action_label("gas_mask")],

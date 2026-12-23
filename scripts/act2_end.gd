@@ -42,7 +42,7 @@ func _build() -> void:
 	title.add_theme_font_size_override("font_size", 42)
 	box.add_child(title)
 	var body := Label.new()
-	body.text = "Der Pass liegt hinter dir. Im Tal, hinter dem Nebel, steht die verlorene Stadt.\nLevel 7 folgt später."
+	body.text = "Der Pass liegt hinter dir. Im Tal, hinter dem Nebel, steht Jakulo, die verlorene Stadt.\nLevel 7 folgt später."
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(body)

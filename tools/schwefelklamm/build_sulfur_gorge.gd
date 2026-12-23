@@ -5,7 +5,7 @@ extends SceneTree
 ## Die Szene wird bei jedem Lauf komplett neu erzeugt.
 ##
 ## Eine enge Vulkanschlucht, überall grüner Giftnebel (Pauls Wunsch vom 20.12.). Die Gasmaske
-## des Häuptlings setzt man mit der Taste "gas_mask" auf; Jakulo hält sie dann mit der linken
+## des Häuptlings setzt man mit der Taste "gas_mask" auf; Leo hält sie dann mit der linken
 ## Hand vors Gesicht (scripts/gas_mask_hand.gd). Gegen Hitze, Steine und Säure hilft sie nicht:
 ## Hier muss man ausweichen. Der Weg führt nach -Z:
 ##   Eingang (z +8 .. -8): Nebel ab z = 2, Hinweis auf die Maske.

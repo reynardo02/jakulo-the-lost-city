@@ -180,28 +180,28 @@ tracks/5/keys = {
 "args": [""],
 "method": &"title"
 }, {
-"args": ["James", "„Riechst du das, Jakulo? Morgen früh sehen wir Land.“"],
+"args": ["James", "„Riechst du das, Leo? Morgen früh sehen wir Land.“"],
 "method": &"say"
 }, {
-"args": ["Jakulo", "„Und irgendwo dahinter liegt El Dorado. Laut der Karte nur ein paar Tage durch den Dschungel.“"],
+"args": ["Leo", "„Und irgendwo dahinter liegt El Dorado. Laut der Karte nur ein paar Tage durch den Dschungel.“"],
 "method": &"say"
 }, {
 "args": ["James", "„Eine ganze Stadt aus Gold! Tempel, Statuen, Juwelen so groß wie Fäuste …“"],
 "method": &"say"
 }, {
-"args": ["Jakulo", "„Das Gold ist mir fast egal. Denk an die Abenteuer, die da drüben auf uns warten!“"],
+"args": ["Leo", "„Das Gold ist mir fast egal. Denk an die Abenteuer, die da drüben auf uns warten!“"],
 "method": &"say"
 }, {
 "args": ["James", "„Wie früher, was? Du und ich, quer durch jeden Dschungel und jede Höhle.“"],
 "method": &"say"
 }, {
-"args": ["Jakulo", "„Ohne dich wäre ich nie so weit gekommen, alter Freund. Wir teilen alles, wie immer.“"],
+"args": ["Leo", "„Ohne dich wäre ich nie so weit gekommen, alter Freund. Wir teilen alles, wie immer.“"],
 "method": &"say"
 }, {
 "args": ["James", "„Halbe-halbe. Auf El Dorado!“"],
 "method": &"say"
 }, {
-"args": ["Kapitän", "„Ihr zwei, genug geträumt! Da hinten braut sich etwas zusammen. Alle Mann an Deck!“"],
+"args": ["Kapitän", "„Mr. Hunter, James, genug geträumt! Da hinten braut sich etwas zusammen. Alle Mann an Deck!“"],
 "method": &"say"
 }, {
 "args": ["", ""],

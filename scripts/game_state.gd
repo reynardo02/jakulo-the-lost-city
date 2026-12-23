@@ -135,7 +135,7 @@ const NOTES := {
 	# nirgends auf: Den erfährt der Spieler erst in der Schaltkammer.
 	"log_beach": {
 		"title": "Logbuch I · Letzte Wache",
-		"text": "Einundvierzigster Tag auf See. Kurs Südwest, die Karte nach El Dorado liegt verschlossen im Kartentisch. Seit wir die Küste aus den Augen verloren haben, ist die Mannschaft unruhig. Heute Nacht brannte Licht in meiner Kajüte, obwohl ich sie abgeschlossen hatte. Den Schlüssel trage ich jetzt an einer Kette um den Hals.",
+		"text": "Einundvierzigster Tag auf See. Kurs Südwest, die Karte nach El Dorado liegt verschlossen im Kartentisch. Seit wir die Küste aus den Augen verloren haben, ist die Mannschaft unruhig. Unser Passagier, Mr. Hunter, fragt jeden Abend nach der Karte und lacht über die Seeleute, die sich vor dem Dschungel fürchten. Heute Nacht brannte Licht in meiner Kajüte, obwohl ich sie abgeschlossen hatte. Den Schlüssel trage ich jetzt an einer Kette um den Hals.",
 	},
 	"log_village": {
 		"title": "Logbuch II · Das Dorf am Brunnen",
@@ -295,7 +295,7 @@ const NOTES := {
 	},
 	"lost_city_story": {
 		"title": "Die verlorene Stadt",
-		"text": "Der Schamane sagt, die Stadt im Tal hieß einmal anders. Ihre Leute trugen Münzen mit einem Auge darauf, wie die, die ich finde. Als das Eis kam, gingen sie hinunter, nicht hinauf. Wer die Tore öffnen will, braucht die Juwelen, die sie auf dem Weg versteckt haben.",
+		"text": "Der Schamane nennt die Stadt im Tal bei ihrem alten Namen: Jakulo. Ihre Leute trugen Münzen mit einem Auge darauf, wie die, die ich finde. Als das Eis kam, gingen sie hinunter, nicht hinauf. Wer die Tore öffnen will, braucht die Juwelen, die sie auf dem Weg versteckt haben.",
 	},
 	"jewel_gates": {
 		"title": "Die Juwelentore",
@@ -1752,9 +1752,30 @@ func _on_node_added(node: Node) -> void:
 	call_deferred("_consider_debug_bottle")
 
 
-## Level 3 und später direkt öffnen (Editor, ohne Portal): Flasche geben, damit der Rest
-## spielbar bleibt. Nach einem echten Levelabschluss ohne Fund bleibt sie weg.
-## Level 5 direkt öffnen: ebenso die Fackel aus Level 4.
+## Was man beim normalen Durchspielen ab einem Level dabeihat: [Item, Level, in dem man es
+## bekommt]. Startet man ein späteres Level direkt (Editor, F6), wird es nachgereicht.
+## Gekaufte Extras (Pickel-Wirbel beim Schamanen) und Rätselteile fehlen hier mit Absicht.
+const LEVEL_GEAR := [
+	["sling", "level_3"],
+	[SHIELD_ITEM, "green_path"],
+	[GAS_MASK_ITEM, "peaceful_village"],
+	[SUPER_JUMP_ITEM, "sulfur_gorge"],
+	["dynamite", "level_5"],
+	["mine_map", "level_5"],
+	["ice_axe", "level_6"],
+]
+## Levels, in denen die nachgereichte Fackel gleich brennt (dunkel unter der Erde).
+const DARK_LEVELS := ["level_5", "switch_chamber"]
+## Die Szene, für die die Ausrüstung schon nachgereicht wurde (einmal pro geladenem Level,
+## sonst kämen verbrauchte Items wie das Dynamit mitten im Level zurück).
+var _gear_scene_id := 0
+
+
+## Ein Level direkt öffnen (Editor F6, ohne Portal): das Buch und die Ausrüstung der Level
+## davor nachreichen, damit das Level so spielbar ist wie beim Durchspielen.
+## Flasche ab Level 3 (nach einem echten Levelabschluss ohne Fund bleibt sie weg), Buch nach
+## Level 1, Fackel nach Level 4, Items laut LEVEL_GEAR. Solange James die Ausrüstung in der
+## Schaltkammer weggesperrt hat, wird nichts nachgereicht.
 ## Merkt sich außerdem den Checkpoint am Levelanfang, wenn ein neues Level geladen ist.
 func _consider_debug_bottle() -> void:
 	var scene := get_tree().current_scene
@@ -1765,18 +1786,28 @@ func _consider_debug_bottle() -> void:
 		if LEVELS[i].scene == scene.scene_file_path:
 			index = i
 			break
-	if index >= 2 and not has_bottle and not _skip_debug_bottle:
-		grant_bottle()
-	if index >= 0 and LEVELS[index].id == "level_5" and not has_torch:
-		grant_torch()
-	# Nach dem Grünen Pfad direkt geöffnet (Editor): das Schild der Prinzessin nachreichen.
-	if index > level_index("green_path") and not has_item(SHIELD_ITEM):
-		add_item(SHIELD_ITEM)
-	# Nach dem Dorf direkt geöffnet: die Gasmaske des Häuptlings nachreichen.
-	if index > level_index("peaceful_village") and not has_item(GAS_MASK_ITEM):
-		add_item(GAS_MASK_ITEM)
+	if index >= 0 and scene.get_instance_id() != _gear_scene_id and stashed_gear.is_empty():
+		_gear_scene_id = scene.get_instance_id()
+		_grant_level_gear(index)
 	if index >= 0 and LEVELS[index].id != _level_start_id:
 		_capture_level_start(LEVELS[index].id)
+
+
+func _grant_level_gear(index: int) -> void:
+	var changed := false
+	if index > level_index("level_1") and not has_flag("book_found"):
+		set_flag("book_found")
+	if index >= 2 and not has_bottle and not _skip_debug_bottle:
+		grant_bottle()
+	if index > level_index("level_4") and not has_torch:
+		grant_torch(LEVELS[index].id in DARK_LEVELS)
+	for entry in LEVEL_GEAR:
+		if index > level_index(entry[1]) and not has_item(entry[0]):
+			items[entry[0]] = 1
+			changed = true
+	if changed:
+		items_changed.emit(items)
+		_update_item_hud()
 
 
 func _update_bottle_hud() -> void:
