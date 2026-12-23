@@ -26,7 +26,7 @@ func _run() -> void:
 	check(state.level_index("level_6") == state.level_index("switch_chamber") + 1, "LEVELS: Level 6 nach der Schaltkammer")
 	var l5 := FileAccess.get_file_as_string("res://scenes/level_5.tscn")
 	check(l5.contains('next_scene = "res://scenes/switch_chamber.tscn"'), "Portal von Level 5 führt in die Schaltkammer")
-	for id in ["captain_log_2", "james_confession", "james_trail"]:
+	for id in ["captain_log_2", "james_confession", "james_trail", "prisoner_note", "james_code_note"]:
 		check(state.NOTES.has(id), "Notiz %s" % id)
 	await _follow_path()
 	await _refuse_path()
@@ -146,10 +146,30 @@ func _escape() -> void:
 		level.player.velocity = Vector3(4, 0, 0)
 		await _frames(1)
 	check(_inside_cage(), "Gitter hält den Spieler")
+	# Falsche Spur 1: Die Rippe aus dem Knochenhaufen bricht am Gitter.
 	_teleport(level.STRAW_POS)
 	await _frames(2)
 	level._nearest_spot().action.call()
-	check(state.has_item("old_bone"), "Knochen gefunden")
+	check(state.has_item("brittle_rib"), "Rippe gefunden")
+	# Die Kette ist vorher nur fest verankert.
+	level._pull_chain()
+	check(level.chain_pulls == 0 and not state.has_item("iron_bolt"), "Kette erst nach der Rippe")
+	_teleport(level.CAGE_POS + Vector3(0.9, 0, 0))
+	await _frames(2)
+	level._nearest_spot().action.call()
+	check(not state.has_flag("sk_bars_open") and not state.has_item("brittle_rib") and state.has_flag("sk_rib_broken"), "Rippe bricht, Gitter bleibt zu")
+	# Falsche Spur 2: Zettel im Stroh mit dem alten Code.
+	_teleport(level.STRAW_BED)
+	await _frames(2)
+	level._nearest_spot().action.call()
+	check(state.has_note("prisoner_note"), "Zettel des Gefangenen gefunden")
+	# Die Kette dreimal reißen: Eisenbolzen.
+	_teleport(level.CHAIN_POS + Vector3(0.3, 0, 0.3))
+	await _frames(2)
+	for i in level.CHAIN_PULLS:
+		check(level._nearest_spot() != null and level._nearest_spot().action == level._pull_chain, "Kette erreichbar (%d)" % i)
+		level._nearest_spot().action.call()
+	check(state.has_item("iron_bolt"), "Eisenbolzen aus dem Boden gerissen")
 	_teleport(level.CAGE_POS + Vector3(0.9, 0, 0))
 	await _frames(2)
 	level._nearest_spot().action.call()
@@ -162,7 +182,8 @@ func _escape() -> void:
 	await _frames(2)
 	level._pull_lever()
 	check(level.lever_until < 0.0, "Hebel erst nach der Truhe")
-	# Truhe: falscher Code, dann richtiger.
+	# Truhe: der alte Code vom Zettel geht nicht mehr, James' Zettel hat den neuen (rückwärts).
+	check(level.james_note.visible, "James' Zettel liegt in der Kammer")
 	_teleport(level.CHEST_POS + Vector3(-1.2, 0, 0))
 	await _frames(2)
 	level._open_chest()
@@ -172,23 +193,67 @@ func _escape() -> void:
 		if child.has_method("set_digit"):
 			lock = child
 	check(lock != null, "Zahlenschloss geht auf")
+	for i in 3:
+		lock.call("set_digit", i, level.OLD_CODE[i])
 	lock.call("_try")
-	check(lock.visible, "Falscher Code öffnet nicht")
+	check(lock.visible and str(lock.get("_hint").text).contains("Zettel"), "Alter Code öffnet nicht, eigener Hinweis")
+	lock.call("_close", false)
+	await _frames(3)
+	_teleport(level.JAMES_NOTE_POS)
+	await _frames(2)
+	level._nearest_spot().action.call()
+	check(state.has_note("james_code_note") and not level.james_note.visible, "James' Zettel aufgehoben")
+	_teleport(level.CHEST_POS + Vector3(-1.2, 0, 0))
+	await _frames(2)
+	level._open_chest()
+	await _frames(2)
+	for child in level.get_children():
+		if child.has_method("set_digit"):
+			lock = child
 	for i in 3:
 		lock.call("set_digit", i, level.CODE[i])
 	lock.call("_try")
 	await _frames(3)
 	check(state.has_flag("sk_gear_back") and state.has_item("dynamite") and state.has_torch and state.has_bottle, "Ausrüstung zurück")
-	# Kiste auf die Platte, Hebel, durch die Tür.
-	_teleport(level.crate.global_position + Vector3(0, 0, 1.4))
+	# Kiste schieben (nicht tragen): erst nach -x bis über die Platte, dann nach -z darauf.
+	var crate: Node3D = level.crate
+	_teleport(crate.global_position + Vector3(1.3, 0, 0))
 	await _frames(2)
-	level._pick_crate()
-	check(level.carrying, "Kiste getragen")
-	_teleport(level.PLATE_POS + Vector3(0, 0, 1.3))
-	level.player.visuals.global_rotation.y = PI
-	await _frames(3)
-	level._drop_crate()
-	check(level._plate_weighted(), "Kiste liegt auf der Platte")
+	check(level._nearest_spot() != null and level._nearest_spot().action == level._grab_crate, "Kiste schieben angeboten")
+	level._grab_crate()
+	check(level.pusher.active, "Kiste gepackt")
+	var start_x: float = crate.global_position.x
+	for i in 400:
+		level.pusher.push(0.02)
+		if crate.global_position.x <= level.PLATE_POS.x + 0.01:
+			break
+		await physics_frame
+	check(absf(crate.global_position.x - level.PLATE_POS.x) < 0.05 and crate.global_position.x < start_x, "Kiste nach links geschoben (x = %.2f)" % crate.global_position.x)
+	var anim_state: String = level.player.playback.get_current_node()
+	check(anim_state in ["Schieben", "Schieben_Halten"], "Schiebeanimation läuft (%s)" % anim_state)
+	level._release_crate()
+	check(not level.pusher.active, "Kiste losgelassen")
+	_teleport(crate.global_position + Vector3(0, 0, 1.3))
+	await _frames(2)
+	level._grab_crate()
+	for i in 600:
+		if not level.pusher.active:
+			break
+		level.pusher.push(0.02)
+		await physics_frame
+	check(level._plate_weighted(), "Kiste auf die Platte geschoben")
+	# Kiste gegen die Wand: bleibt stehen.
+	var probe_from: Vector3 = crate.global_position
+	level._set_crate(Vector3(level.CHAMBER_HALF - 1.0, 0, -90))
+	_teleport(Vector3(level.CHAMBER_HALF - 2.3, 0, -90))
+	await _frames(2)
+	level._grab_crate()
+	for i in 60:
+		level.pusher.push(0.03)
+	check(crate.global_position.x < level.CHAMBER_HALF - 0.4, "Wand hält die Kiste auf (x = %.2f)" % crate.global_position.x)
+	level._release_crate()
+	level._set_crate(probe_from)
+	level._press_plate(true)
 	_teleport(level.LEVER_POS + Vector3(1, 0, 1))
 	await _frames(2)
 	level._pull_lever()

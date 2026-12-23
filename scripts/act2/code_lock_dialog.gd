@@ -15,6 +15,8 @@ var selected := 0
 var _labels: Array[Label] = []
 var _hint: Label
 var _open := false
+## Eigene Antworten auf bestimmte falsche Codes: {[3, 9, 1]: "Text"}.
+var wrong_hints := {}
 
 
 func _ready() -> void:
@@ -65,7 +67,7 @@ func _try() -> void:
 	if digits == code:
 		_close(true)
 	elif _hint:
-		_hint.text = "Das Schloss klemmt. Falsche Zahl."
+		_hint.text = str(wrong_hints.get(digits, "Das Schloss klemmt. Falsche Zahl."))
 
 
 func _close(opened: bool) -> void:

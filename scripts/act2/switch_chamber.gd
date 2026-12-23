@@ -24,6 +24,7 @@ extends "res://scripts/act1/temple_kit.gd"
 
 const JamesNpc := preload("res://scripts/act2/james_npc.gd")
 const CodeLock := preload("res://scripts/act2/code_lock_dialog.gd")
+const CratePush := preload("res://scripts/act2/crate_push.gd")
 const ChoiceDialog := preload("res://scripts/choice_dialog.gd")
 const DartTrap := preload("res://scripts/dart_trap.gd")
 const CAVE_ROCK := preload("res://assets/cave/cave_rock.tres")
@@ -65,6 +66,17 @@ const CRATE_START := Vector3(9.0, 0.0, -78.0)
 const CRATE_KICKED := Vector3(7.5, 0.0, -92.0)
 const STRAW_POS := Vector3(-11.0, 0, -85.0)
 const SCRATCH_POS := Vector3(-11.95, 1.35, -83.2)
+## Strohlager im Käfig (darunter der Zettel eines früheren Gefangenen: falscher Code).
+const STRAW_BED := Vector3(-9.4, 0, -82.95)
+## Fußkette, im Käfigboden verankert. Ihr Eisenbolzen hebelt das Gitter auf.
+const CHAIN_POS := Vector3(-10.9, 0, -82.9)
+const CHAIN_PULLS := 3
+## Den Zettel mit dem echten Code verliert James auf dem Weg zur Tür.
+const JAMES_NOTE_POS := Vector3(2.1, 0.02, -102.0)
+const OLD_CODE: Array[int] = [3, 9, 1]
+## Kamera der Aufwachszene: Kopf des Spielers im Käfig (liegend, dann sitzend).
+const WAKE_LYING := Vector3(-10.35, 0.38, -83.7)
+const WAKE_SITTING := Vector3(-10.25, 1.15, -83.75)
 ## Weg, den James beim Folgen geht (endet auf der Druckplatte).
 const ROUTE := [
 	Vector3(0, 0, -21), Vector3(0, 0, -42), Vector3(4, 0, -42), Vector3(4, 0, -62),
@@ -91,6 +103,12 @@ var chest: Node3D
 var bars_body: StaticBody3D
 var loose_bars: Array[Node3D] = []
 var bone_prop: Node3D
+var chain_bolt: Node3D
+var chain_pulls := 0
+var james_note: Node3D
+var pusher: Node
+## Folgt die Szenenkamera einem Knoten (Blick aus dem Käfig), sonst null.
+var cam_follow: Node3D
 var traps: Array[Node3D] = []
 var log_page: Node3D
 var feather: Node3D
@@ -100,7 +118,6 @@ var stage := "meet"   # meet, lead, alone, trap, fight, cage, free
 var route_index := 0
 var route_wait := 0.0
 var spoken := {}
-var carrying := false
 var lever_until := -1.0
 var door_open := false
 var fight_time := 0.0
@@ -140,6 +157,11 @@ func _ready() -> void:
 	james.name = "James"
 	add_child(james)
 	james.kicked.connect(james_kicked)
+	pusher = CratePush.new()
+	pusher.name = "KisteSchieben"
+	add_child(pusher)
+	pusher.setup(player, crate)
+	pusher.moved.connect(_crate_moved)
 	_restore_stage()
 
 
@@ -152,6 +174,7 @@ func _restore_stage() -> void:
 		_set_crate(CRATE_KICKED)
 		if GameState.has_flag("sk_bars_open"):
 			_open_bars(true)
+		james_note.visible = not GameState.has_note("james_code_note")
 		# Nach Tod oder Weiterspielen: im Käfig bzw. gleich davor weiter, nicht am Gang.
 		player.global_position = CAGE_POS + Vector3(0.6 if stage == "cage" else 2.8, 0.1, 0)
 		player.reset_physics_interpolation()
@@ -176,6 +199,10 @@ func _restore_stage() -> void:
 
 func _physics_process(delta: float) -> void:
 	clock += delta
+	if in_scene and cam_follow:
+		var look := cam_follow.global_position + Vector3.UP * 1.3
+		var want := view.global_transform.looking_at(look, Vector3.UP)
+		view.global_basis = view.global_basis.slerp(want.basis, minf(1.0, delta * 1.2)).orthonormalized()
 	if lever_until > 0.0 and clock >= lever_until:
 		_release_lever()
 	if in_scene or not player.is_physics_processing():
@@ -192,7 +219,6 @@ func _physics_process(delta: float) -> void:
 			_alone(depth)
 		"fight":
 			_fight(delta)
-	_update_crate()
 	_update_prompt()
 	if feather and feather.visible and player.global_position.distance_to(feather.global_position) < 1.6:
 		feather.hide()
@@ -482,6 +508,33 @@ func _knock_out() -> void:
 	await _wait(1.2)
 
 
+## Unschärfe der Szenenkamera (0 = scharf): benommen aufwachen.
+func _blur(amount: float, seconds: float) -> void:
+	if view.attributes == null:
+		var attrs := CameraAttributesPractical.new()
+		attrs.dof_blur_far_enabled = true
+		attrs.dof_blur_far_distance = 0.6
+		attrs.dof_blur_far_transition = 2.0
+		attrs.dof_blur_near_enabled = false
+		view.attributes = attrs
+	var attrs := view.attributes as CameraAttributesPractical
+	if amount <= 0.0 and (skipping or seconds <= 0.0):
+		view.attributes = null
+		return
+	var tween := create_tween()
+	tween.tween_property(attrs, "dof_blur_amount", amount, 0.0 if skipping else seconds)
+	if amount <= 0.0:
+		tween.tween_callback(func() -> void: view.attributes = null)
+
+
+## Kamera im Käfig (Kopf des Spielers), Blick folgt `target`.
+func _cage_view(pos: Vector3, target: Node3D) -> void:
+	view.global_position = pos
+	view.fov = 58.0
+	view.look_at(target.global_position + Vector3.UP * 1.3)
+	cam_follow = target
+
+
 func _cage_scene(followed: bool) -> void:
 	stage = "cage_scene"
 	# Hinter dem Schwarzbild: Spieler in den Käfig, Tür zu, James davor.
@@ -490,19 +543,40 @@ func _cage_scene(followed: bool) -> void:
 	gate.position.y = 3.0
 	door_open = false
 	_press_plate(false)
+	pusher.release()
 	james.club.visible = false
 	james.pose(JamesNpc.POSE_REST, 0.0)
 	player.global_position = CAGE_POS + Vector3(-0.4, 0.05, 0.3)
 	_face_player(CAGE_POS + Vector3(5, 0, 0))
 	player.reset_physics_interpolation()
+	# Die Szene ist aus den Augen des Spielers: seine Figur wäre der Kamera im Weg.
+	player.visuals.hide()
 	var outside := CAGE_POS + Vector3(2.9, 0, 0.4)
 	james.global_position = outside
 	james.face(CAGE_POS)
+	james.play("Idle")
 	_set_crate(CRATE_START)
-	_cam(CAGE_POS + Vector3(5.6, 2.1, 3.4), CAGE_POS + Vector3(0.6, 1.1, 0))
-	await _wait(0.6)
-	_fade(0.0, 1.2)
+	james_note.hide()
+	# Aufwachen: lange schwarz, dann blinzeln (hell, wieder dunkel), alles verschwommen,
+	# der Blick liegt schief auf dem Boden und richtet sich langsam auf.
+	_cage_view(WAKE_LYING, james)
+	view.rotate_object_local(Vector3.FORWARD, 0.45)
+	_blur(0.22, 0.0)
+	await _wait(2.4)
+	await _say("Du", "„…“", 1.6)
+	_fade(0.55, 1.4)
+	await _wait(1.6)
+	_fade(0.95, 0.7)
+	await _wait(1.0)
+	_fade(0.3, 1.6)
+	await _say("Du", "„Wo … bin ich?“", 2.0)
+	_fade(0.75, 0.6)
+	await _wait(0.8)
+	_fade(0.0, 2.4)
+	_blur(0.08, 3.0)
+	await _move(view, "global_position", WAKE_SITTING, 3.0 if not skipping else 0.0)
 	await _say("Du", "„Mein Kopf … James?“", 2.2)
+	_blur(0.0, 2.0)
 	james.play("Talk")
 	if followed:
 		await _say("James", "„Du hast mir vertraut. Wie immer.“", 2.4)
@@ -528,8 +602,10 @@ func _cage_scene(followed: bool) -> void:
 		await _say("James", "„Deine Ausrüstung kommt in die Truhe. Und die Münzen nehme ich als Lohn für die Führung.“", 3.6)
 	else:
 		await _say("James", "„Deine Ausrüstung kommt in die Truhe. Den Schlüssel? Gibt es nicht. Nur ein Zahlenschloss.“", 3.6)
+	await _say("James", "„Neuer Code, natürlich. Der alte stand ja schon an jeder Wand.“", 3.0)
 	# Er schiebt die Kiste auf die Platte, legt den Hebel um, tritt die Kiste weg und geht.
-	_cam(Vector3(1.0, 3.6, -86.0), Vector3(0, 1.0, -100.0))
+	# Alles vom Gitter aus gesehen: Der Spieler steht auf und schaut ihm nach.
+	_cage_view(CAGE_POS + Vector3(1.35, 1.62, 1.0), james)
 	james.play("Walk")
 	var push_from := CRATE_START + (CRATE_START - PLATE_POS).normalized() * 1.1
 	james.face(push_from)
@@ -545,6 +621,8 @@ func _cage_scene(followed: bool) -> void:
 	_tween_lever(true, 0.35)
 	sound(LEVER_POS, STONE)
 	await _move(gate, "position:y", 9.0, DOOR_TIME)
+	# Am Hebel steht er hinter der vorderen Säule: aus der hinteren Käfigecke sieht man ihn.
+	_cage_view(CAGE_POS + Vector3(-1.2, 1.62, -1.2), james)
 	james.play("Idle")
 	james.face(CAGE_POS)
 	await _say("James", "„Ich hoffe, du verrottest hier drin, alter Freund.“", 2.6)
@@ -553,17 +631,22 @@ func _cage_scene(followed: bool) -> void:
 	sound(PLATE_POS, WHOOSH, -2.0)
 	_move(crate, "global_position", CRATE_KICKED, 0.7)
 	_press_plate(false)
+	# Auf dem Weg zur Tür fällt ihm ein Zettel aus der Tasche (der neue Code).
+	james_note.show()
 	await _move(james, "global_position", Vector3(0, 0, -108), 1.6)
 	james.hide()
 	_tween_lever(false, 0.3)
 	await _move(gate, "position:y", 3.0, DOOR_TIME)
 	sound(gate.position, STONE, 0.0)
 	_set_crate(CRATE_KICKED)
+	cam_follow = null
+	_blur(0.0, 0.0)
+	player.visuals.show()
 	GameState.set_flag("sk_captured")
 	GameState.unlock_note("james_confession")
 	await _scene_end()
 	stage = "cage"
-	GameState.flash_event("Gefangen! Sieh dich im Käfig um. (%s)" % _interact_label(), 4)
+	GameState.flash_event("Gefangen! Sieh dich im Käfig genau um. (%s)" % _interact_label(), 4)
 
 
 func _open_bars(instant := false) -> void:
@@ -593,18 +676,24 @@ func _spots() -> Array[Spot]:
 	if stage == "lead" and route_index >= ROUTE.size():
 		list.append(_spot(LEVER_POS, 1.9, func() -> String: return "Hebel umlegen", _trap_scene))
 	if stage in ["cage", "free"]:
-		if not GameState.has_flag("sk_bone_found"):
-			list.append(_spot(STRAW_POS, 1.4, func() -> String: return "Stroh durchsuchen", _search_straw))
-		list.append(_spot(Vector3(SCRATCH_POS.x + 0.6, 0, SCRATCH_POS.z), 1.3, func() -> String: return "Kratzer ansehen", _read_scratches))
+		if not GameState.has_flag("sk_rib_found"):
+			list.append(_spot(STRAW_POS, 1.3, func() -> String: return "Knochen durchsuchen", _search_bones))
+		if not GameState.has_note("prisoner_note"):
+			list.append(_spot(STRAW_BED, 1.1, func() -> String: return "Stroh durchsuchen", _search_straw))
+		if not GameState.has_flag("sk_bolt_found"):
+			list.append(_spot(CHAIN_POS, 1.0, _chain_label, _pull_chain))
+		list.append(_spot(Vector3(SCRATCH_POS.x + 0.6, 0, SCRATCH_POS.z), 1.0, func() -> String: return "Kratzer ansehen", _read_scratches))
 		if not GameState.has_flag("sk_bars_open"):
-			list.append(_spot(CAGE_POS + Vector3(CAGE_SIZE / 2 - 0.5, 0, 0), 1.2, func() -> String: return "Lose Gitterstangen", _pry_bars))
+			list.append(_spot(CAGE_POS + Vector3(CAGE_SIZE / 2 - 0.5, 0, 0), 1.0, func() -> String: return "Lose Gitterstangen", _pry_bars))
 	if stage == "free":
 		if not GameState.has_flag("sk_gear_back"):
 			list.append(_spot(CHEST_POS, 1.8, func() -> String: return "Zahlenschloss", _open_chest))
-		if carrying:
-			list.append(_spot(player.global_position, 99.0, func() -> String: return "Kiste abstellen", _drop_crate))
+		if james_note.visible:
+			list.append(_spot(JAMES_NOTE_POS, 1.4, func() -> String: return "Zettel aufheben", _pick_james_note))
+		if pusher.active:
+			list.append(_spot(player.global_position, 99.0, func() -> String: return "Kiste loslassen", _release_crate))
 		else:
-			list.append(_spot(crate.global_position, 1.8, func() -> String: return "Kiste tragen", _pick_crate))
+			list.append(_spot(crate.global_position, 1.6, func() -> String: return "Kiste schieben", _grab_crate))
 			if lever_until < 0.0:
 				list.append(_spot(LEVER_POS, 1.9, func() -> String: return "Hebel umlegen", _pull_lever))
 	return list
@@ -638,7 +727,7 @@ func _update_prompt() -> void:
 		prompt.text = ""
 		return
 	prompt.text = "%s  %s" % [_interact_label(), spot.label.call()]
-	prompt.global_position = player.global_position + Vector3.UP * 2.3 if carrying else spot.pos + Vector3.UP * 1.9
+	prompt.global_position = player.global_position + Vector3.UP * 2.3 if pusher.active else spot.pos + Vector3.UP * 1.9
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -655,34 +744,73 @@ func _interact_label() -> String:
 	return key + " kurz" if GameState.using_gamepad else key
 
 
-func _search_straw() -> void:
-	GameState.set_flag("sk_bone_found")
-	GameState.add_item("old_bone")
+func _search_bones() -> void:
+	GameState.set_flag("sk_rib_found")
+	GameState.add_item("brittle_rib")
 	if bone_prop:
 		bone_prop.hide()
 	sound(STRAW_POS, CHIME, -8.0)
-	GameState.flash_event("Unter dem Stroh liegt ein alter Knochen, hart wie Stein.", 3)
+	GameState.flash_event("Zwischen den Knochen steckt eine lange Rippe. Taugt sie als Hebel?", 3)
+
+
+## Falscher Hinweis: der alte Code der Truhe, den James längst geändert hat.
+func _search_straw() -> void:
+	GameState.unlock_note("prisoner_note")
+	sound(STRAW_BED, CHIME, -8.0)
+	GameState.flash_event("Unter dem Stroh: ein zerknitterter Zettel. „Die Truhe: 3 – 9 – 1.“ (im Buch)", 4)
+
+
+func _chain_label() -> String:
+	return "An der Kette reißen" if GameState.has_flag("sk_rib_broken") else "Fußkette"
+
+
+func _pull_chain() -> void:
+	if not GameState.has_flag("sk_rib_broken"):
+		sound(CHAIN_POS, STONE, -12.0)
+		GameState.flash_message("Eine schwere Fußkette, mit einem Eisenbolzen im Boden verankert.", 3)
+		return
+	chain_pulls += 1
+	sound(CHAIN_POS, STONE, -4.0)
+	if chain_bolt:
+		var shake := create_tween()
+		shake.tween_property(chain_bolt, "rotation:z", 0.25 * chain_pulls, 0.08)
+		shake.tween_property(chain_bolt, "position:y", chain_bolt.position.y + 0.03, 0.08)
+	if chain_pulls < CHAIN_PULLS:
+		GameState.flash_message(["Der rostige Bolzen knirscht im Stein …", "Er gibt ein Stück nach. Noch einmal!"][chain_pulls - 1], 2)
+		return
+	GameState.set_flag("sk_bolt_found")
+	GameState.add_item("iron_bolt")
+	if chain_bolt:
+		chain_bolt.hide()
+	sound(CHAIN_POS, CHIME)
+	GameState.flash_event("Der Eisenbolzen reißt aus dem Boden. Der hält was aus!", 3)
 
 
 func _read_scratches() -> void:
-	GameState.flash_event("In den Stein geritzt: vier Striche, zwei Striche, sieben Striche.\nDarunter ein kleines Schloss.", 5)
+	GameState.flash_event("Striche in der Wand, immer fünf zusammen. Jemand hat hier Tage gezählt.\nSehr viele Tage.", 4)
 
 
 func _pry_bars() -> void:
-	if not GameState.has_item("old_bone"):
+	if GameState.has_item("iron_bolt"):
+		GameState.use_item("iron_bolt")
+		GameState.set_flag("sk_bars_open")
+		stage = "free"
+		sound(CAGE_POS, STONE)
+		_open_bars()
+		GameState.flash_event("Mit dem Eisenbolzen hebelst du die Stangen auseinander. Raus hier!", 3)
+	elif GameState.has_item("brittle_rib"):
+		GameState.use_item("brittle_rib")
+		GameState.set_flag("sk_rib_broken")
+		sound(CAGE_POS, WHOOSH, -4.0)
+		GameState.flash_event("Knack! Die Rippe bricht entzwei. Du brauchst etwas aus Eisen.", 4)
+	else:
 		GameState.flash_message("Zwei Stangen sitzen locker. Mit bloßen Händen bekommst du sie nicht auseinander.", 3)
-		return
-	GameState.use_item("old_bone")
-	GameState.set_flag("sk_bars_open")
-	stage = "free"
-	sound(CAGE_POS, STONE)
-	_open_bars()
-	GameState.flash_event("Mit dem Knochen hebelst du die Stangen auseinander. Raus hier!", 3)
 
 
 func _open_chest() -> void:
 	var lock := CodeLock.new()
 	add_child(lock)
+	lock.wrong_hints = {OLD_CODE: "Klick … nichts. Der Code vom Zettel stimmt nicht mehr."}
 	lock.ask(CODE)
 	var opened: bool = await lock.closed
 	lock.queue_free()
@@ -694,33 +822,33 @@ func _open_chest() -> void:
 	GameState.flash_event("Die Truhe springt auf. Deine Ausrüstung ist wieder da!", 3)
 
 
-func _pick_crate() -> void:
-	carrying = true
-	_press_plate(false)
-	(crate.get_node("Form") as CollisionShape3D).disabled = true
+func _pick_james_note() -> void:
+	james_note.hide()
+	GameState.unlock_note("james_code_note")
+	sound(JAMES_NOTE_POS, CHIME, -6.0)
+	GameState.flash_event("Ein Blatt aus James' Notizbuch: „Truhe, rückwärts: 7 – 2 – 4“ (im Buch)", 5)
 
 
-func _drop_crate() -> void:
-	var forward: Vector3 = player.get_visual_forward() if player.has_method("get_visual_forward") else Vector3.FORWARD
-	forward.y = 0.0
-	var spot := _inside_chamber(player.global_position + forward.normalized() * 1.2)
-	if Vector2(spot.x - PLATE_POS.x, spot.z - PLATE_POS.z).length() < 1.6:
-		spot = PLATE_POS
-	carrying = false
-	_set_crate(spot)
-	sound(spot, STONE, -6.0)
-	if spot == PLATE_POS:
+func _grab_crate() -> void:
+	if pusher.grab():
+		_press_plate(false)
+
+
+func _release_crate() -> void:
+	pusher.release()
+
+
+## Rutscht die geschobene Kiste nah an die Platte, rastet sie ein und drückt sie.
+func _crate_moved() -> void:
+	var off := Vector2(crate.global_position.x - PLATE_POS.x, crate.global_position.z - PLATE_POS.z)
+	if off.length() < 0.45:
+		pusher.release()
+		_set_crate(PLATE_POS)
 		_press_plate(true)
+		sound(PLATE_POS, STONE, -6.0)
 		GameState.flash_message("Die Platte senkt sich unter der Kiste.", 2)
-
-
-func _update_crate() -> void:
-	if not carrying:
-		return
-	var forward: Vector3 = player.get_visual_forward() if player.has_method("get_visual_forward") else Vector3.FORWARD
-	forward.y = 0.0
-	crate.global_position = player.global_position + forward.normalized() * 0.9 + Vector3.UP * 0.55
-	crate.global_rotation.y = player.visuals.global_rotation.y if "visuals" in player else 0.0
+	else:
+		_press_plate(false)
 
 
 func _set_crate(pos: Vector3) -> void:
@@ -762,7 +890,7 @@ func _in_doorway(pos: Vector3) -> bool:
 
 
 func _plate_weighted() -> bool:
-	if carrying:
+	if pusher.active:
 		return false
 	return Vector2(crate.global_position.x - PLATE_POS.x, crate.global_position.z - PLATE_POS.z).length() < 0.3
 
@@ -1330,10 +1458,10 @@ func _build_cage() -> void:
 	bone_prop.position = STRAW_POS + Vector3(0.75, 0.08, 0.45)
 	bone_prop.rotation = Vector3(PI / 2, 0.6, 0)
 	add_child(bone_prop)
-	bone_prop.visible = not GameState.has_flag("sk_bone_found")
-	# Kratzer in der Wand hinter dem Käfig: 4, 2, 7 Striche (Code der Truhe).
+	bone_prop.visible = not GameState.has_flag("sk_rib_found")
+	# Kratzer in der Wand hinter dem Käfig: gezählte Tage eines früheren Gefangenen.
 	var marks := Label3D.new()
-	marks.text = "| | | |     | |     | | | | | | |"
+	marks.text = "||||/  ||||/  ||||/  ||||/\n||||/  ||||/  ||||/  |||"
 	marks.font_size = 64
 	marks.pixel_size = 0.006
 	marks.modulate = Color(0.95, 0.9, 0.78, 0.85)
@@ -1342,7 +1470,7 @@ func _build_cage() -> void:
 	marks.rotation.y = PI / 2
 	add_child(marks)
 	var lock_mark := Label3D.new()
-	lock_mark.text = "⌂"
+	lock_mark.text = "✝"
 	lock_mark.font_size = 64
 	lock_mark.pixel_size = 0.006
 	lock_mark.modulate = marks.modulate
@@ -1351,6 +1479,87 @@ func _build_cage() -> void:
 	lock_mark.rotation.y = PI / 2
 	add_child(lock_mark)
 	light(CAGE_POS + Vector3(1.5, 3.2, 0.5), Color("ffc98a"), 6, 1.4)
+	_build_straw_bed()
+	_build_floor_chain(iron)
+	_build_james_note()
+
+
+## Strohlager in der Käfigecke: flache, schief übereinanderliegende Halmbündel.
+func _build_straw_bed() -> void:
+	var straw := StandardMaterial3D.new()
+	straw.albedo_color = Color(0.62, 0.5, 0.26)
+	straw.roughness = 1.0
+	for i in 9:
+		var bundle := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(rng.randf_range(0.5, 0.9), 0.07, rng.randf_range(0.12, 0.22))
+		mesh.material = straw
+		bundle.mesh = mesh
+		bundle.position = STRAW_BED + Vector3(rng.randf_range(-0.35, 0.35), 0.04 + 0.03 * (i % 3), rng.randf_range(-0.3, 0.3))
+		bundle.rotation = Vector3(0, rng.randf() * PI, rng.randf_range(-0.08, 0.08))
+		add_child(bundle)
+
+
+## Fußkette: Ring mit Eisenbolzen im Boden, ein paar Glieder, eine offene Schelle.
+func _build_floor_chain(iron: StandardMaterial3D) -> void:
+	chain_bolt = Node3D.new()
+	chain_bolt.position = CHAIN_POS
+	add_child(chain_bolt)
+	var plate_mesh := CylinderMesh.new()
+	plate_mesh.top_radius = 0.09
+	plate_mesh.bottom_radius = 0.11
+	plate_mesh.height = 0.05
+	plate_mesh.material = iron
+	var base := MeshInstance3D.new()
+	base.mesh = plate_mesh
+	base.position.y = 0.025
+	chain_bolt.add_child(base)
+	var link_mesh := TorusMesh.new()
+	link_mesh.inner_radius = 0.035
+	link_mesh.outer_radius = 0.06
+	link_mesh.rings = 12
+	link_mesh.ring_segments = 6
+	link_mesh.material = iron
+	for i in 6:
+		var link := MeshInstance3D.new()
+		link.mesh = link_mesh
+		link.position = Vector3(0.09 * (i + 1), 0.03, 0.05 * sin(i * 1.3))
+		link.rotation = Vector3(PI / 2 if i % 2 == 0 else 0.0, 0, PI / 2 if i % 2 == 0 else 0.0)
+		chain_bolt.add_child(link)
+	var cuff_mesh := TorusMesh.new()
+	cuff_mesh.inner_radius = 0.07
+	cuff_mesh.outer_radius = 0.1
+	cuff_mesh.material = iron
+	var cuff := MeshInstance3D.new()
+	cuff.mesh = cuff_mesh
+	cuff.position = Vector3(0.66, 0.02, 0.06)
+	chain_bolt.add_child(cuff)
+	chain_bolt.visible = not GameState.has_flag("sk_bolt_found")
+
+
+## James' Zettel mit dem neuen Code (liegt erst nach der Käfigszene da).
+func _build_james_note() -> void:
+	james_note = Node3D.new()
+	james_note.position = JAMES_NOTE_POS
+	add_child(james_note)
+	var sheet := MeshInstance3D.new()
+	var paper := QuadMesh.new()
+	paper.size = Vector2(0.3, 0.4)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.93, 0.88, 0.74)
+	mat.emission_enabled = true
+	mat.emission = Color(0.25, 0.22, 0.15)
+	paper.material = mat
+	sheet.mesh = paper
+	sheet.rotation = Vector3(-PI / 2, 0.5, 0)
+	james_note.add_child(sheet)
+	var glint := OmniLight3D.new()
+	glint.position.y = 0.5
+	glint.omni_range = 1.6
+	glint.light_energy = 0.7
+	glint.light_color = Color(1.0, 0.92, 0.75)
+	james_note.add_child(glint)
+	james_note.visible = false
 
 
 ## Dunkle Flächen unter dem Boden und über der Decke, über das ganze Level: Fugen zwischen

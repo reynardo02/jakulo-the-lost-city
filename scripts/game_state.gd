@@ -314,6 +314,14 @@ const NOTES := {
 		"title": "James",
 		"text": "James hat es mir ins Gesicht gesagt: Er hat das Schiff auf die Klippen gesteuert, und er hat den Kapitän erschossen. Aus Neid. Immer war ich der, den alle gefeiert haben, sagt er. Er hat mich im Käfig verrotten lassen wollen. Er ist mit meinem Werkzeug im Kopf weiter, Richtung Lost City.",
 	},
+	"prisoner_note": {
+		"title": "Zettel eines Gefangenen",
+		"text": "Zerknittert, unter dem Stroh im Käfig: „Wer das findet: Ich habe gesehen, wie die Wache die Truhe öffnete. 3 – 9 – 1. Hol dir, was dir gehört, und dann lauf.“",
+	},
+	"james_code_note": {
+		"title": "Ein Blatt von James",
+		"text": "Aus James' Notizbuch, in seiner engen Kartenschrift: „Truhe neu eingestellt, der alte Code stand ja an jeder Wand. Für mich, rückwärts: 7 – 2 – 4.“",
+	},
 	"james_trail": {
 		"title": "Rote Federn",
 		"text": "Hinter der Schaltkammer liegen Fußspuren im Staub und eine rote Feder, wie an seinen Pfeilen. James ist vorausgegangen, bergauf. Ich hole ihn ein.",
@@ -809,7 +817,7 @@ func return_gear() -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "james_confession", "james_trail"]
+	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "james_confession", "james_trail", "prisoner_note", "james_code_note"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
