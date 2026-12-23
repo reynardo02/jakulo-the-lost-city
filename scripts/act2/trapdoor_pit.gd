@@ -13,9 +13,14 @@ extends Node3D
 ## Wohin der Spieler nach dem Sturz kommt (Weltposition).
 @export var safe_spot := Vector3.ZERO
 
-const CRUMBLE := 0.3
-const OPEN_TIME := 0.25
-const RESET := 3.0
+## Kurzes Nachgeben, dann fallen die Klappen (Paul, 23.12.: schneller, damit man nicht einfach
+## drüberläuft). Rennen schafft man so nicht mehr, nur ein Sprung kommt über die Grube.
+const CRUMBLE := 0.09
+const OPEN_TIME := 0.42      ## Fall der Klappe bis an die Schachtwand, mit Nachfedern
+const RESET := 3.0           ## so lange bleibt die Grube offen, bevor sie sich wieder hebt
+const CLOSE_TIME := 1.1
+const FALL_DEPTH := 1.6      ## tiefer als das im Schacht = gestürzt
+const FALL_COOLDOWN := 0.6
 const ROCK := preload("res://assets/cave/cave_rock.tres")
 const GRIND := preload("res://assets/music/sounds/stone_hit.wav")
 
@@ -25,6 +30,10 @@ var _plain: Array[MeshInstance3D] = []
 var _flap_body: StaticBody3D
 var _open := false
 var _busy := false
+var _closing: Tween
+var _fall_lock := 0.0
+var _dust: CPUParticles3D
+var _pebbles: CPUParticles3D
 ## Für Tests: wie oft jemand abgestürzt ist.
 var falls := 0
 
@@ -70,6 +79,7 @@ func _ready() -> void:
 	_flap_body.add_child(shape)
 	add_child(_flap_body)
 	_build_shaft()
+	_build_debris()
 
 
 ## Schacht: Felswände ringsum, ganz unten Geröll. Fest, damit man nicht seitlich herausfällt.
@@ -103,17 +113,89 @@ func _build_shaft() -> void:
 		shaft.add_child(shape)
 
 
-func _physics_process(_delta: float) -> void:
+## Staub und kleine Steine, die beim Aufklappen in den Schacht rieseln.
+func _build_debris() -> void:
+	_dust = CPUParticles3D.new()
+	_dust.emitting = false
+	_dust.one_shot = true
+	_dust.amount = 40
+	_dust.lifetime = 1.4
+	_dust.explosiveness = 0.85
+	_dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_dust.emission_box_extents = Vector3(width / 2, 0.05, length / 2)
+	_dust.direction = Vector3.UP
+	_dust.spread = 60.0
+	_dust.initial_velocity_min = 0.4
+	_dust.initial_velocity_max = 1.4
+	_dust.gravity = Vector3(0, -0.6, 0)
+	_dust.damping_min = 1.0
+	_dust.damping_max = 2.0
+	_dust.scale_amount_min = 0.5
+	_dust.scale_amount_max = 1.2
+	var puff := QuadMesh.new()
+	puff.size = Vector2(0.8, 0.8)
+	var puff_mat := StandardMaterial3D.new()
+	puff_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puff_mat.vertex_color_use_as_albedo = true
+	puff_mat.vertex_color_is_srgb = true
+	# Weicher runder Fleck, sonst sieht man die Quadrate.
+	var spot := Gradient.new()
+	spot.set_color(0, Color.WHITE)
+	spot.set_color(1, Color(1, 1, 1, 0))
+	var soft := GradientTexture2D.new()
+	soft.gradient = spot
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(0.5, 0.0)
+	soft.width = 64
+	soft.height = 64
+	puff_mat.albedo_texture = soft
+	puff.material = puff_mat
+	_dust.mesh = puff
+	var fade := Gradient.new()
+	fade.set_color(0, Color(0.3, 0.21, 0.13, 0.22))
+	fade.set_color(1, Color(0.3, 0.21, 0.13, 0.0))
+	_dust.color_ramp = fade
+	add_child(_dust)
+	_pebbles = CPUParticles3D.new()
+	_pebbles.emitting = false
+	_pebbles.one_shot = true
+	_pebbles.amount = 18
+	_pebbles.lifetime = 1.1
+	_pebbles.explosiveness = 0.9
+	_pebbles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_pebbles.emission_box_extents = Vector3(width / 2 - 0.2, 0.02, length / 2 - 0.1)
+	_pebbles.direction = Vector3.DOWN
+	_pebbles.spread = 25.0
+	_pebbles.initial_velocity_min = 0.5
+	_pebbles.initial_velocity_max = 2.0
+	_pebbles.gravity = Vector3(0, -9.8, 0)
+	_pebbles.scale_amount_min = 0.5
+	_pebbles.scale_amount_max = 1.3
+	var stone := BoxMesh.new()
+	stone.size = Vector3(0.07, 0.05, 0.06)
+	stone.material = ROCK
+	_pebbles.mesh = stone
+	add_child(_pebbles)
+
+
+func _physics_process(delta: float) -> void:
+	_fall_lock = maxf(_fall_lock - delta, 0.0)
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player") as Node3D
 	if _player == null:
 		return
 	var local := to_local(_player.global_position)
-	var over := absf(local.x) < width / 2 and absf(local.z) < length / 2 - 0.1
+	var over := absf(local.x) < width / 2 and absf(local.z) < length / 2 - 0.05
 	if active and not _busy and not _open and over and absf(local.y) < 0.4 \
 			and (_player as CharacterBody3D).is_on_floor():
 		spring()
-	if _open and local.y < -2.5 and over:
+	# Im Schacht: immer zurückholen, auch wenn die Klappen gerade zugehen oder man kurz nach
+	# einem Sturz gleich wieder hineinfällt (früher blieb man dann unten gefangen).
+	var in_shaft := absf(local.x) < width / 2 + 0.6 and absf(local.z) < length / 2 + 0.6
+	if in_shaft and local.y < -FALL_DEPTH and _fall_lock <= 0.0:
 		_fallen()
 
 
@@ -126,52 +208,67 @@ func dress_flaps(dress: Callable) -> void:
 		_plain[i].hide()
 
 
-## Klappen öffnen (mit kurzer Warnung).
+## Klappen öffnen (mit sehr kurzer Warnung): Es knackt, die Platten sacken ein Stück ab, dann
+## fallen sie an ihren Scharnieren nach unten, schlagen gegen die Schachtwand und federn nach.
 func spring() -> void:
 	if _busy or _open:
 		return
 	_busy = true
-	_sound(-4.0)
+	if _closing:
+		_closing.kill()
+	_sound(-2.0)
 	var shake := create_tween()
-	for flap in _flaps:
-		shake.parallel().tween_property(flap, "position:y", -0.04, CRUMBLE)
+	for i in _flaps.size():
+		shake.parallel().tween_property(_flaps[i], "position:y", -0.05, CRUMBLE)
+		shake.parallel().tween_property(_flaps[i], "rotation:z", (-1 if i == 0 else 1) * 0.04, CRUMBLE)
 	await get_tree().create_timer(CRUMBLE, false).timeout
 	if not is_inside_tree():
 		return
 	_open = true
 	(_flap_body.get_child(0) as CollisionShape3D).disabled = true
+	_dust.restart()
+	_pebbles.restart()
 	for i in _flaps.size():
 		var side := -1 if i == 0 else 1
-		create_tween().tween_property(_flaps[i], "rotation:z", side * PI / 2 * 0.95, OPEN_TIME).set_trans(Tween.TRANS_QUAD)
+		var swing := create_tween()
+		swing.tween_property(_flaps[i], "rotation:z", side * PI / 2 * 0.97, OPEN_TIME) \
+				.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	get_tree().create_timer(OPEN_TIME * 0.45, false).timeout.connect(_sound.bind(-6.0))
 	_busy = false
-	# Ist der Spieler noch rechtzeitig weg (oder drübergesprungen), schließt sie sich wieder.
+	# Ist der Spieler rechtzeitig weg (oder drübergesprungen), hebt sie sich wieder.
 	await get_tree().create_timer(RESET + 1.0, false).timeout
 	if is_inside_tree() and _open and not _busy:
 		close()
 
 
 func _fallen() -> void:
-	if _busy:
-		return
-	_busy = true
+	_fall_lock = FALL_COOLDOWN
 	falls += 1
 	GameState.hurt(_player, "In die Tiefe gestürzt!")
 	_player.global_position = safe_spot + Vector3.UP * 0.1
 	(_player as CharacterBody3D).velocity = Vector3.ZERO
 	_player.reset_physics_interpolation()
+	if _busy:
+		return
+	_busy = true
 	await get_tree().create_timer(RESET, false).timeout
-	if is_inside_tree():
-		close()
 	_busy = false
+	if is_inside_tree() and _open:
+		close()
 
 
+## Die Klappen heben sich langsam wieder (Gegengewicht), erst dann ist der Boden wieder fest.
 func close() -> void:
-	_open = false
-	for flap in _flaps:
-		flap.rotation.z = 0.0
-		flap.position.y = 0.0
-	(_flap_body.get_child(0) as CollisionShape3D).disabled = false
+	if _closing:
+		_closing.kill()
 	_sound(-8.0)
+	_closing = create_tween().set_parallel()
+	for flap in _flaps:
+		_closing.tween_property(flap, "rotation:z", 0.0, CLOSE_TIME).set_trans(Tween.TRANS_SINE)
+		_closing.tween_property(flap, "position:y", 0.0, CLOSE_TIME)
+	_closing.chain().tween_callback(func() -> void:
+		_open = false
+		(_flap_body.get_child(0) as CollisionShape3D).disabled = false)
 
 
 func _sound(volume: float) -> void:

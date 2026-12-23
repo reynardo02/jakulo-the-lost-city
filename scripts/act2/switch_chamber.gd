@@ -11,7 +11,7 @@ extends "res://scripts/act1/temple_kit.gd"
 ##    gleichzeitig unten sind. Gefolgt: James steht auf der Platte, bittet den Spieler an den
 ##    Hebel und schlägt ihn dabei mit dem Knüppel nieder. Allein: James taucht auf, es kommt zum
 ##    Kampf, den man nicht gewinnen kann (40 s oder drei Treffer, kein Leben geht verloren),
-##    dann holt James zum vernichtenden Schlag aus und schlägt ihn mit dem Knüppel K.o.
+##    dann weicht James Leos nächstem Tritt aus und schlägt ihn sofort nieder, ohne Schnitt.
 ## 4. Käfig (beide Wege): James gesteht Schiffbruch und Kapitänsmord, aus Neid, sperrt die
 ##    Ausrüstung in die Truhe und geht durch die Tür. Ausbruch: Knochen im Stroh, damit die
 ##    losen Stangen aufhebeln; Code aus den Kratzern an der Wand für die Truhe; die Kiste auf
@@ -33,7 +33,9 @@ const LANTERN := preload("res://scenes/props/wall_lantern.tscn")
 const LEVER_BASE := preload("res://assets/temple/inside/lever_base.glb")
 const LEVER_ARM := preload("res://assets/temple/inside/lever_arm.glb")
 const GATE := preload("res://assets/temple/inside/meshy/gate.glb")
-const SERPENT := preload("res://assets/temple/inside/meshy/serpent.glb")
+## Pfeilfalle wie in Level 3 (Geheimer Pfad): Steinsockel mit Kopf (scenes/level3/rescue_paths.tscn).
+const DART_PEDESTAL := preload("res://assets/ruins/ruin_pedestal.glb")
+const DART_HEAD := preload("res://assets/ruins/statue_head.glb")
 const FlickerLight := preload("res://scripts/flicker_light.gd")
 const STONE := preload("res://assets/music/sounds/stone_hit.wav")
 const WHOOSH := preload("res://assets/music/sounds/stone_whoosh.wav")
@@ -80,16 +82,21 @@ const CHAIN_PULLS := 3
 ## Kamera der Aufwachszene: Kopf des Spielers im Käfig (liegend, dann sitzend).
 const WAKE_LYING := Vector3(-10.35, 0.38, -83.7)
 const WAKE_SITTING := Vector3(-10.25, 1.15, -83.75)
-## Weg, den James beim Folgen geht (endet auf der Druckplatte).
+## Weg, den James beim Folgen geht (endet auf der Druckplatte). Er geht seitlich an den
+## Druckplatten vorbei (PLATE_TRAPS, 1,6 m breit) und springt über die Falltüren, die den
+## ganzen Gang einnehmen (Paul, 23.12.: früher lief er mitten über die Platten).
 const ROUTE := [
-	Vector3(0, 0, -21), Vector3(0, 0, -42), Vector3(4, 0, -42), Vector3(4, 0, -62),
-	Vector3(0, 0, -62), Vector3(0, 0, -78), Vector3(3.5, 0, -96), Vector3(3.5, 0, -101),
+	Vector3(0, 0, -21), Vector3(1.4, 0, -24), Vector3(1.4, 0, -28), Vector3(0, 0, -30.5),
+	Vector3(0, 0, -36.6), Vector3(-1.4, 0, -37.4), Vector3(-1.4, 0, -40), Vector3(0, 0, -42),
+	Vector3(4, 0, -42), Vector3(5.4, 0, -45), Vector3(5.4, 0, -48), Vector3(4, 0, -50),
+	Vector3(4, 0, -62), Vector3(0, 0, -62), Vector3(0, 0, -78), Vector3(3.5, 0, -96),
+	Vector3(3.5, 0, -101),
 ]
 ## Was James unterwegs sagt (Index im Weg -> Satz).
 const ROUTE_LINES := {
 	0: "James: „Nicht auf die hellen Platten treten. Und siehst du Fugen quer im Boden: drüberspringen, da ist es hohl.“",
-	3: "James: „Die Steinköpfe schießen nur, wenn man den Mechanismus weckt. Glaub ich.“",
-	5: "James: „Da vorn. Siehst du die Tür? Dahinter geht es weiter.“",
+	12: "James: „Die Steinköpfe schießen nur, wenn man den Mechanismus weckt. Glaub ich.“",
+	14: "James: „Da vorn. Siehst du die Tür? Dahinter geht es weiter.“",
 }
 
 @onready var player: CharacterBody3D = $Player
@@ -132,8 +139,19 @@ var james_hit_lock := 0.0
 var james_body: StaticBody3D
 var james_push: Tween
 var swing_impact := 0.75
-## Im Kampf schlägt James schneller zu als in den Szenen.
-const FIGHT_SWING_SPEED := 1.35
+## Schlussphase des Kampfs (siehe _fight): James wartet auf Leos Angriff.
+var fight_final := false
+var final_time := 0.0
+## Der nächste Treffer von James beendet den Kampf.
+var final_strike := false
+var evading := false
+var fight_grate: StaticBody3D
+## Im Kampf schlägt James schneller zu als in den Szenen (Paul, 23.12.: noch schneller).
+const FIGHT_SWING_SPEED := 1.85
+## Pause nach einem Schlag, bevor er wieder angreift.
+const FIGHT_RECOVER := 0.32
+## Schlussphase: So lange wartet James auf Leos Angriff, dann greift er selbst an.
+const FINAL_WAIT := 4.5
 
 # Cutscene
 var in_scene := false
@@ -253,7 +271,8 @@ func _meet() -> void:
 	var follow: bool = await dialog.chosen
 	dialog.queue_free()
 	Decisions.choose_james(follow)
-	GameState.set_checkpoint("sk_gang", Vector3(0, 0.1, -10))
+	GameState.pin_checkpoint("sk_gang", Vector3(0, 0.1, -10),
+			[Decisions.JAMES_FOLLOWED, Decisions.JAMES_REFUSED])
 	if follow:
 		GameState.flash_message("James: „Gut. Bleib dicht hinter mir.“", 3)
 		stage = "lead"
@@ -295,7 +314,6 @@ func _lead(delta: float) -> void:
 			GameState.flash_message(ROUTE_LINES[route_index], 4)
 		route_index += 1
 		return
-	james.play("Walk")
 	james.turn_toward(target, delta, 10.0)
 	james.global_position += to.normalized() * minf(JamesNpc.WALK_SPEED * delta, to.length())
 	# Über die Falltüren springt er (sie klappen nur unter dem Spieler weg).
@@ -303,9 +321,10 @@ func _lead(delta: float) -> void:
 	for pit: Vector3 in PITS:
 		var along := absf(james.global_position.z - pit.z)
 		var reach := PIT_LENGTH / 2 + 0.7
-		if absf(james.global_position.x - pit.x) < 1.5 and along < reach:
+		if absf(james.global_position.x - pit.x) < 2.0 and along < reach:
 			hop = cos(along / reach * PI / 2) * 0.8
 	james.global_position.y = hop
+	james.play("Jump" if hop > 0.05 else "Walk", 0.12)
 
 
 func _alone(depth: float) -> void:
@@ -375,11 +394,44 @@ func _ambush() -> void:
 	stage = "fight"
 	fight_time = 0.0
 	fight_hits = 0
+	fight_final = false
+	final_strike = false
+	evading = false
 	james_state = "approach"
 	james_timer = 0.0
 	james.add_to_group("kick_target")
 	james_body = _solid(james.global_position + Vector3.UP * 0.9, Vector3(0.7, 1.8, 0.7))
+	_drop_fight_grate()
 	GameState.flash_event("Wehr dich! Treten: %s · Ausweichen: %s" % [GameState.action_label("kick"), GameState.action_label("dodge")], 4)
+
+
+## Fallgitter im Kammereingang, solange gekämpft wird. Sonst landet Leo durch James' Rückstöße
+## (oder auf der Flucht) im Gang, wohin James nicht folgt, und der Kampf endet nie.
+func _drop_fight_grate() -> void:
+	fight_grate = _solid(Vector3(0, 2.2, -CHAMBER_START - 0.6), Vector3(4.8, 4.4, 0.3))
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.2, 0.17, 0.15)
+	iron.metallic = 0.6
+	iron.roughness = 0.6
+	var bars := Node3D.new()
+	fight_grate.add_child(bars)
+	for i in 13:
+		_grate_bar(bars, Vector3(-2.28 + i * 0.38, 0, 0), Vector3(0.07, 4.4, 0.07), iron)
+	for y in [-1.6, -0.2, 1.2]:
+		_grate_bar(bars, Vector3(0, y, 0), Vector3(4.8, 0.09, 0.05), iron)
+	bars.position.y = 4.4
+	bars.create_tween().tween_property(bars, "position:y", 0.0, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	sound(fight_grate.position, STONE, 2.0)
+
+
+func _grate_bar(parent: Node3D, pos: Vector3, size: Vector3, mat: Material) -> void:
+	var bar := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = mat
+	bar.mesh = box
+	bar.position = pos
+	parent.add_child(bar)
 
 
 func _fight(delta: float) -> void:
@@ -398,7 +450,7 @@ func _fight(delta: float) -> void:
 				james.global_position = _inside_chamber(james.global_position + step)
 			else:
 				james.play("Idle")
-				if james_timer > 0.2:
+				if james_timer > 0.08:
 					james_state = "windup"
 					james_timer = 0.0
 					swing_impact = _james_swing(FIGHT_SWING_SPEED)
@@ -411,15 +463,19 @@ func _fight(delta: float) -> void:
 				james_timer = 0.0
 				_james_swing_hits(to, dist)
 		"strike":
-			if james_timer > 0.35:
+			if james_timer > 0.25:
 				james_state = "recover"
 				james_timer = 0.0
+				if evading:
+					# Gegenschlag ging daneben (Leo ist weggerollt): weiter wie vorher.
+					evading = false
+					james.add_to_group("kick_target")
 				if james.anim:
 					james.anim.speed_scale = 1.0
 				james.pose(JamesNpc.POSE_REST, 0.3)
 				james.play("Idle", 0.35)
 		"recover":
-			if james_timer > 0.6:
+			if james_timer > FIGHT_RECOVER:
 				james_state = "approach"
 				james_timer = 0.0
 		"stagger":
@@ -428,9 +484,23 @@ func _fight(delta: float) -> void:
 					james.anim.speed_scale = 1.0
 				james_state = "approach"
 				james_timer = 0.0
+	if stage != "fight":
+		return   # der Schlag eben war der letzte (_finisher_hit)
 	james_body.global_position = james.global_position + Vector3.UP * 0.9
-	if fight_hits >= FIGHT_HITS or fight_time >= FIGHT_TIME:
-		_end_fight()
+	# Schlussphase: nach zwei Treffern oder wenn die Zeit um ist. Leos nächstem Angriff weicht
+	# James aus und schlägt ihn nieder; greift Leo nicht an, holt James selbst aus.
+	if not fight_final and (fight_hits >= FIGHT_HITS - 1 or fight_time >= FIGHT_TIME):
+		fight_final = true
+		final_time = 0.0
+		GameState.flash_message("James: „Jetzt reicht's.“", 1.6)
+	if fight_final:
+		final_time += delta
+		var kick := player.get_node_or_null("Tritt")
+		if kick and kick.get("kicking") and dist < 3.4 and james_state != "stagger":
+			_james_evade()
+		elif final_time > FINAL_WAIT and james_state == "approach":
+			# Er wartet nicht länger: Der nächste Schlag, der sitzt, beendet den Kampf.
+			final_strike = true
 
 
 ## Startet den Knüppelschlag und gibt zurück, wie lange es bis zum Einschlag dauert.
@@ -455,11 +525,15 @@ func _james_swing(speed := 1.0) -> float:
 func _james_swing_hits(to: Vector3, dist: float) -> void:
 	var forward := james.global_basis.z
 	forward.y = 0.0
-	if dist > 2.6 or forward.normalized().dot(to.normalized()) < 0.3:
+	var reach := 3.2 if final_strike else 2.6
+	if dist > reach or forward.normalized().dot(to.normalized()) < 0.3:
 		return
 	if player.has_method("is_dodging") and player.is_dodging():
 		return
 	if GameState.try_block(player, james.global_position):
+		return
+	if final_strike:
+		_finisher_hit(to)
 		return
 	# Kein Leben weg: Der Kampf ist nicht zu gewinnen, aber man soll nicht glauben, man hätte versagt.
 	player.stagger(to.normalized() * 6.0, 0.45)
@@ -469,6 +543,9 @@ func _james_swing_hits(to: Vector3, dist: float) -> void:
 ## Tritt des Spielers (kick_attack.gd ruft das an allem in der Gruppe "kick_target" auf).
 func james_kicked(from: Vector3) -> void:
 	if stage != "fight" or james_hit_lock > 0.0:
+		return
+	if fight_final:
+		_james_evade()
 		return
 	james_hit_lock = 0.6
 	fight_hits += 1
@@ -487,60 +564,87 @@ func james_kicked(from: Vector3) -> void:
 	GameState.flash_message("Treffer! " + lines[mini(fight_hits - 1, lines.size() - 1)], 1.6)
 
 
-func _end_fight() -> void:
-	stage = "fight_end"
+## Leo tritt zu, James weicht seitlich aus (der Tritt geht ins Leere) und schlägt sofort zu.
+## Kein Schnitt in eine Zwischensequenz: alles passiert im Kampf, aus der Spielkamera.
+func _james_evade() -> void:
+	if stage != "fight" or evading:
+		return
+	evading = true
+	final_strike = true
+	james.remove_from_group("kick_target")
 	if james_push:
 		james_push.kill()
+	var to := player.global_position - james.global_position
+	to.y = 0.0
+	var side := to.normalized().cross(Vector3.UP)
+	if rng.randf() < 0.5:
+		side = -side
+	var dodge_to := _inside_chamber(james.global_position + side * 1.3 - to.normalized() * 0.3)
+	if james.anim:
+		james.anim.speed_scale = 1.0
+	james.pose(JamesNpc.POSE_REST, 0.08)
+	james.play("Run", 0.08)
+	sound(james.global_position, WHOOSH, -8.0)
+	james_push = create_tween()
+	james_push.tween_property(james, "global_position", dodge_to, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	GameState.flash_message("James weicht aus!", 1.0)
+	await james_push.finished
+	if stage != "fight":
+		return
+	# Gegenschlag in Leos offene Seite, solange der Tritt noch nachschwingt.
+	james.face(player.global_position)
+	james_state = "windup"
+	james_timer = 0.0
+	swing_impact = _james_swing(FIGHT_SWING_SPEED * 1.5)
+
+
+## Der Schlag, der Leo niederstreckt: Treffer, kurze Zeitlupe, er geht zu Boden, Weiß, Schwarz.
+func _finisher_hit(to: Vector3) -> void:
+	stage = "fight_end"
+	if fight_grate:
+		fight_grate.queue_free()
+		fight_grate = null
 	james.remove_from_group("kick_target")
 	if james_body:
 		james_body.queue_free()
 		james_body = null
-	await _scene_begin()
-	var spot := _inside_chamber(player.global_position)
-	player.global_position = spot + Vector3(0, 0.05, 0)
-	james.global_position = _inside_chamber(spot + Vector3(0, 0, -2.0))
-	james.face(player.global_position)
-	_face_player(james.global_position)
-	_cam(spot + Vector3(3.2, 1.8, 0.6), spot + Vector3(0, 1.2, -1.0))
-	# Er holt zum vernichtenden Schlag aus: Knüppel hoch, ein Moment Stillstand, dann der Schlag.
-	james.club.visible = true
+	sound(player.global_position, STONE, 2.0)
+	if player.has_method("knock_down"):
+		player.knock_down(to.normalized() * 4.0)
+	GameState.show_message("")
+	Engine.time_scale = 0.35
+	var overlay := CanvasLayer.new()
+	overlay.layer = 16
+	add_child(overlay)
+	var flash := ColorRect.new()
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash.color = Color(1, 1, 1, 0.0)
+	overlay.add_child(flash)
+	var fade := create_tween().set_ignore_time_scale()
+	fade.tween_property(flash, "color", Color(1, 1, 1, 0.8), 0.06)
+	fade.tween_property(flash, "color", Color(1, 1, 1, 0.0), 0.25)
+	await get_tree().create_timer(0.35, true, false, true).timeout
+	Engine.time_scale = 1.0
+	# Erst schwarz, wenn Leo wirklich am Boden liegt (knockdown.gd, FALL_TIME).
+	await get_tree().create_timer(1.15).timeout
+	fade = create_tween().set_ignore_time_scale()
+	fade.tween_property(flash, "color", Color(0, 0, 0, 1), 0.45)
+	await fade.finished
 	if james.anim:
 		james.anim.speed_scale = 1.0
-	james.play("Idle", 0.1)
-	await _say("James", "„Genug gespielt, Leo.“", 1.8)
-	# Über Leos Schulter: James vor ihm, der Knüppel geht über den Kopf.
-	var toward := (james.global_position - spot).normalized()
-	var aside := toward.cross(Vector3.UP).normalized()
-	_cam(spot - toward * 2.0 + aside * 0.9 + Vector3.UP * 1.3, james.global_position + Vector3.UP * 1.7)
-	# Knüppel langsam über den Kopf, ein Moment Stillstand, dann ein langsamer Schlag.
-	var clip: bool = james.has_clip("Swing") and james.anim != null
-	if clip:
-		james.pose(JamesNpc.POSE_REST, 0.0)
-		james.play_from("Swing", 0.0, 0.2)
-		james.anim.speed_scale = 0.7
-	else:
-		james.play("Idle", 0.1)
-		james.pose(JamesNpc.POSE_RAISED, 1.4)
-	sound(james.global_position, WHOOSH, -12.0)
-	await _wait(1.25)
-	if clip:
-		james.anim.speed_scale = 0.0
-	# Seitlich, damit man den erhobenen Knüppel sieht; die Kamera rückt näher.
-	_cam(spot + toward * 1.0 + aside * 3.0 + Vector3.UP * 1.2, spot + toward * 1.1 + Vector3.UP * 1.6)
-	_move(view, "global_position", spot + toward * 1.0 + aside * 2.3 + Vector3.UP * 1.1, 1.0)
-	await _say("Leo", "„James, nicht …!“", 1.3)
-	# Der Schlag selbst langsam, damit man ihn sieht.
-	sound(james.global_position, WHOOSH, -2.0)
-	if clip:
-		james.anim.speed_scale = 0.45
-		await _wait(1.3)
-		james.anim.speed_scale = 1.0
-	else:
-		james.pose(JamesNpc.POSE_STRUCK, 0.55)
-		await _wait(0.6)
-	_flash_white()
-	await _knock_out()
+	await _scene_begin()
+	black.color = Color(0, 0, 0, 1)
+	overlay.queue_free()
+	await _wait(1.0)
 	await _cage_scene(false)
+
+
+func _end_fight() -> void:
+	# Nur noch für Vorschau/Tests: beendet den Kampf sofort mit dem Gegenschlag.
+	fight_final = true
+	final_strike = true
+	_finisher_hit(player.global_position - james.global_position)
 
 
 # ---------- Käfig ----------
@@ -1203,17 +1307,19 @@ func _build_corridor() -> void:
 		pit.dress_flaps(func(hinge: Node3D, center: Vector3, size: Vector2) -> void:
 			var tile := _model(TILE, center, 0.0, hinge)
 			tile.scale = Vector3(size.x / 4.0, 1.0, size.y / 4.0))
-	# Steinköpfe am Ende der beiden langen Gangstücke schießen dem Spieler entgegen.
+	# Steinköpfe am Ende der beiden langen Gangstücke schießen dem Spieler entgegen. Gleiches
+	# Modell wie die Pfeilfallen in Level 3 (Sockel mit Kopf), Paul 23.12.
 	for spot in [Vector3(0, 0, -43.5), Vector3(4, 0, -63.5)]:
 		var trap := DartTrap.new()
 		trap.position = spot
 		trap.rotation.y = PI
-		trap.interval = 1.6
-		trap.range = 18.0
+		trap.interval = 1.3
+		trap.range = 20.0
 		trap.active = false
 		add_child(trap)
 		traps.append(trap)
-		_fitted(SERPENT, AABB(Vector3(-1.2, 0.5, -0.4), Vector3(2.4, 1.8, 1.4)), Vector3.ZERO, 0, trap, 0.0, true, true)
+		_dart_trap_model(trap)
+		_solid(spot + Vector3(0, 0.6, 0.2), Vector3(1.1, 1.2, 1.1))
 		light(spot + Vector3(0, 2.6, 1.2), Color("f38854"), 6, 1.2)
 	# Nische mit der zweiten Hälfte der Logbuchseite (nur, wenn man allein geht).
 	log_page = Node3D.new()
@@ -1233,6 +1339,24 @@ func _build_corridor() -> void:
 	log_page.add_child(paper)
 	log_page.add_child(_red_arrow(Vector3(0, 0.12, 0), -PI / 2))
 	light(Vector3(5.2, 2.0, -50), Color("ffd28a"), 3, 1.0)
+
+
+## Sockel und Kopf der Level-3-Pfeilfalle, Werte aus scenes/level3/rescue_paths.tscn.
+func _dart_trap_model(trap: Node3D) -> void:
+	var base := DART_PEDESTAL.instantiate() as Node3D
+	base.position = Vector3(0, 0.4527, 0.2)
+	base.scale = Vector3.ONE * 1.586
+	trap.add_child(base)
+	var head_pivot := Node3D.new()
+	head_pivot.position = Vector3(0, 0.85, 0.15)
+	head_pivot.rotation.y = PI
+	trap.add_child(head_pivot)
+	var head := DART_HEAD.instantiate() as Node3D
+	head.position = Vector3(-0.0395, 0, -0.0493)
+	head.scale = Vector3.ONE * 0.4693
+	head_pivot.add_child(head)
+	for body in trap.find_children("*", "StaticBody3D", true, false):
+		body.queue_free()
 
 
 func _red_arrow(pos: Vector3, yaw: float) -> Node3D:

@@ -41,6 +41,18 @@ func _run() -> void:
 	root.size = Vector2i(1152, 648)
 	var state := root.get_node("GameState")
 	var book := root.get_node("Book")
+	# Touchpad (20) und Create (4) schlagen das Buch im Level auf und wieder zu.
+	state.saving_enabled = false
+	state.set_flag("book_found")
+	change_scene_to_file("res://scenes/switch_chamber.tscn")
+	await _frames(20)
+	for button in [JOY_BUTTON_TOUCHPAD, JOY_BUTTON_BACK]:
+		for want in [true, false]:
+			_button(button, true)
+			await _frames(3)
+			_button(button, false)
+			await _frames(3)
+			_check(book.is_open == want, "Taste %d: Buch %s" % [button, "auf" if want else "zu"])
 	book.open(book.CH_CONTROLS)
 	await _frames(3)
 	_check(book.is_open and get_root().get_tree().paused, "Buch offen, Spiel pausiert")

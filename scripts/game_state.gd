@@ -257,7 +257,7 @@ const NOTES := {
 	},
 	"mine_map": {
 		"title": "Die Grubenkarte",
-		"text": "Die Karte des Kapitäns von der alten Mine, voller Bleistiftstriche. Ein paar Stellen tief unten hat er eingekreist, dort, wo die Stollen auf etwas viel Älteres treffen.",
+		"text": "Die Karte des Kapitäns von der alten Mine, voller Bleistiftstriche. Ein paar Stellen tief unten hat er eingekreist, dort, wo die Stollen auf etwas viel Älteres treffen. Am Rand steht: »Alte Fabrik, erste große Halle, rechte Wand. Drei Kerben im Stein, dahinter klingt es hohl. Ein kräftiger Tritt müsste reichen.«",
 	},
 	"baro": {
 		"title": "Baro",
@@ -324,8 +324,12 @@ const NOTES := {
 		"text": "Hinter der Schaltkammer liegen Fußspuren im Staub und eine rote Feder, wie an seinen Pfeilen. James ist vorausgegangen, bergauf. Ich hole ihn ein.",
 	},
 	"cf_james": {
-		"title": "Kreide an der Wand",
-		"text": "In der Eingangshalle der Höhlenfabrik, frisch mit Kreide: »Leo, du bist ja doch rausgekommen. Die Maschinen hier unten hören jetzt auf mich. – J.« Er ist also hier durch. Und er rechnet damit, dass ich ihm folge.",
+		"title": "James in der Fabrik",
+		"text": "James läuft vor mir her durch die Höhlenfabrik und legt unterwegs an jeder Maschine einen Hebel um. Was er mir dabei zuruft, klingt nach Spott, verrät aber oft, was er angestellt hat.",
+	},
+	"cf_secret": {
+		"title": "Die Kammer hinter der Wand",
+		"text": "Ein Zettel in der Handschrift des Kapitäns: »Die Fabrik ist jünger als der Berg. Diese Kammer war lange vorher da. Ich habe alles so gelassen, wie es lag.« Er war also schon hier, lange vor mir.",
 	},
 	"cf_foreman": {
 		"title": "Werkbuch des Vorarbeiters",
@@ -416,7 +420,7 @@ func ui_just_closed() -> bool:
 const ACTION_LABELS := {
 	"jump": ["LEERTASTE", "KREUZ"],
 	"interact": ["E", "DREIECK"],
-	"open_book": ["B", "TOUCHPAD"],
+	"open_book": ["B", "TOUCHPAD / CREATE"],
 	"close": ["E", "KREIS"],
 	"crouch": ["STRG", "L1 + R1"],
 	"block": ["X", "L1"],
@@ -508,6 +512,7 @@ func _input(event: InputEvent) -> void:
 	var gamepad := using_gamepad
 	if event is InputEventJoypadButton:
 		gamepad = true
+		_log_pad_button(event as InputEventJoypadButton)
 	elif event is InputEventJoypadMotion:
 		if absf((event as InputEventJoypadMotion).axis_value) < 0.5:
 			return   # Stick-Rauschen zählt nicht als Wechsel
@@ -517,6 +522,27 @@ func _input(event: InputEvent) -> void:
 	if gamepad != using_gamepad:
 		using_gamepad = gamepad
 		input_device_changed.emit(gamepad)
+
+
+## Debug-Ausgabe: welche Taste der Controller wirklich meldet. Das Touchpad kommt je nach
+## Treiber (SDL/HIDAPI, Steam Input, Bluetooth) nicht als Taste 20 an; dann steht hier,
+## was stattdessen ankommt. Fürs Buch gibt es darum zusätzlich Create (Taste 4).
+func _log_pad_button(pad: InputEventJoypadButton) -> void:
+	if not pad.pressed or not OS.is_debug_build():
+		return
+	if pad.button_index == JOY_BUTTON_TOUCHPAD or pad.button_index == JOY_BUTTON_BACK:
+		print("Controller: Buch-Taste %d (%s)" % [pad.button_index, Input.get_joy_name(pad.device)])
+	elif not InputMap.event_is_action(pad, "ui_accept") and _pad_actions(pad).is_empty() \
+			and pad.button_index != JOY_BUTTON_X and pad.button_index != JOY_BUTTON_Y:
+		print("Controller: Taste %d ohne Aktion (%s)" % [pad.button_index, Input.get_joy_name(pad.device)])
+
+
+func _pad_actions(pad: InputEventJoypadButton) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for action in InputMap.get_actions():
+		if InputMap.event_is_action(pad, action, true):
+			found.append(action)
+	return found
 
 
 ## Name der Taste für eine Aktion, passend zum zuletzt benutzten Eingabegerät.
@@ -822,7 +848,7 @@ func return_gear() -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("log_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "james_confession", "james_trail", "cf_james", "cf_foreman"]
+	return id.begins_with("log_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
@@ -920,6 +946,21 @@ func set_checkpoint(id: String, spawn_position: Vector3) -> bool:
 	return true
 
 
+## Checkpoint, der auch ein Game Over übersteht: Er und die genannten Flags (z. B. eine
+## Entscheidung) werden in den Levelanfang geschrieben. Schaltkammer: Die Wahl, ob man James
+## folgt, soll man nur einmal treffen müssen (Paul, 23.12.).
+func pin_checkpoint(id: String, spawn_position: Vector3, keep_flags: Array = []) -> void:
+	if not _level_start_state.is_empty():
+		var start_flags: Dictionary = _level_start_state.get("flags", {})
+		for flag: String in keep_flags:
+			if flags.has(flag):
+				start_flags[flag] = flags[flag]
+		_level_start_state.flags = start_flags
+		_level_start_state["pinned_checkpoint"] = [id, spawn_position.x, spawn_position.y, spawn_position.z]
+	if not set_checkpoint(id, spawn_position):
+		save_game()
+
+
 func clear_checkpoint() -> void:
 	checkpoint_id = ""
 	checkpoint_changed.emit("")
@@ -975,6 +1016,10 @@ func restore_level_start() -> bool:
 	stashed_gear = {}
 	flags = (start.flags as Dictionary).duplicate(true)
 	clear_checkpoint()
+	# Ein festgeschriebener Checkpoint (pin_checkpoint) gilt auch nach dem Game Over.
+	var pinned: Array = start.get("pinned_checkpoint", [])
+	if pinned.size() == 4:
+		set_checkpoint_silently(str(pinned[0]), Vector3(float(pinned[1]), float(pinned[2]), float(pinned[3])))
 	_detections.clear()
 	report_detection(self, 0.0)
 	lives_changed.emit(lives)
@@ -1892,8 +1937,32 @@ func flash_event(text: String, duration: float = 2.0) -> void:
 		show_message("")
 
 
+## In diesen Leveln stehen Hinweise und Zurufe unten, nicht in der Bildmitte (Paul, 23.12.).
+## Game Over und "Level geschafft" bleiben groß in der Mitte.
+const BOTTOM_MESSAGE_LEVELS := ["switch_chamber", "cave_factory"]
+
+
+func _place_message_label() -> void:
+	var index := current_level_index()
+	var bottom: bool = not _transitioning and index >= 0 and LEVELS[index].id in BOTTOM_MESSAGE_LEVELS
+	if bottom:
+		_message_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		_message_label.offset_top = -190
+		_message_label.offset_bottom = -72
+		_message_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		_message_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	else:
+		_message_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_message_label.offset_top = 0
+		_message_label.offset_bottom = 0
+		_message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_message_label.offset_left = 48
+	_message_label.offset_right = -48
+
+
 func _show_message(text: String) -> void:
 	if _message_label:
+		_place_message_label()
 		var long_message := text.length() > 28
 		_message_label.add_theme_font_size_override("font_size", (32 if long_message else 64) if _transitioning else 26)
 		_message_label.add_theme_constant_override("outline_size", (8 if long_message else 14) if _transitioning else 7)

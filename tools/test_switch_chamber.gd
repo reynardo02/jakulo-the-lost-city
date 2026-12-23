@@ -29,6 +29,7 @@ func _run() -> void:
 	for id in ["captain_log_2", "james_confession", "james_trail"]:
 		check(state.NOTES.has(id), "Notiz %s" % id)
 	await _trap_checks()
+	await _pinned_checks()
 	await _follow_path()
 	await _refuse_path()
 	print("SWITCH CHAMBER TEST FAILURES: ", failures)
@@ -58,10 +59,48 @@ func _trap_checks() -> void:
 		check(pit.falls == 1, "Falltür öffnet, Spieler stürzt (%s)" % path)
 		check(state.lives == lives - 1, "Sturz kostet ein Leben (%s)" % path)
 		check(level.player.global_position.distance_to(pit.safe_spot) < 1.0, "Nach dem Sturz wieder vor der Grube (%s)" % path)
-		await _frames(260)
-		_teleport(pit.global_position + Vector3(0.5, 0, 0))
-		await _frames(5)
 		state.lives = 3
+		# Gleich noch einmal hinein, solange die Klappen offen sind: früher blieb man unten gefangen.
+		_teleport(pit.global_position + Vector3(0.5, -0.5, 0))
+		await _frames(90)
+		check(pit.falls == 2 and level.player.global_position.y > -0.5, "Zweiter Sturz in die offene Grube holt ihn wieder heraus (%s)" % path)
+		state.lives = 3
+		await _frames(300)
+		check(not pit._open, "Klappen haben sich wieder geschlossen (%s)" % path)
+		# Im Sprint geradeaus über die Klappen: Man kommt nicht hinüber.
+		_teleport(pit.global_position + Vector3(0, 0, 3.0))
+		await _frames(10)
+		(level.player.get_node("CameraPivot") as Node3D).global_rotation = Vector3(0, PI, 0)
+		level.player.is_sprinting = true
+		Input.action_press("move_forward")
+		for n in 90:
+			await _frames(1)
+			if pit.falls == 3:
+				break
+		Input.action_release("move_forward")
+		check(pit.falls == 3, "Im Sprint kommt man nicht über die Falltür (%s)" % path)
+		state.lives = 3
+
+
+## Die Entscheidung gilt auch nach einem Game Over, James geht nicht über Platten.
+func _pinned_checks() -> void:
+	for spot: Vector3 in level.PLATE_TRAPS:
+		var near := INF
+		for i in level.ROUTE.size() - 1:
+			var a: Vector3 = level.ROUTE[i]
+			var b: Vector3 = level.ROUTE[i + 1]
+			for k in 21:
+				var p := a.lerp(b, k / 20.0)
+				near = minf(near, maxf(absf(p.x - spot.x), absf(p.z - spot.z)))
+		check(near > 1.0, "James geht an der Platte bei z %.1f vorbei (%.2f m)" % [spot.z, near])
+	state.reset()
+	await _load()
+	state._capture_level_start("switch_chamber", false)
+	state.set_flag("james_followed")
+	state.pin_checkpoint("sk_gang", Vector3(0, 0.1, -10), ["james_followed", "james_refused"])
+	check(state.restore_level_start(), "Game Over setzt auf den Levelanfang zurück")
+	check(state.has_flag("james_followed") and state.checkpoint_id == "sk_gang", "Entscheidung und Checkpoint überstehen das Game Over")
+	state.reset()
 
 
 func _load() -> void:
@@ -337,11 +376,16 @@ func _refuse_path() -> void:
 	# James schlägt ein paar Mal zu, das kostet kein Leben.
 	await _frames(240)
 	check(state.lives == lives, "Kampf kostet kein Leben")
-	for i in 3:
+	for i in 2:
 		level.james.kick_hit(level.player.global_position)
 		await _frames(50)
+	check(level.fight_final and level.fight_hits == 2, "Nach zwei Treffern beginnt die Schlussphase")
+	var before: Vector3 = level.james.global_position
+	level.james.kick_hit(level.player.global_position)
+	await _frames(16)
+	check(level.fight_hits == 2 and level.james.global_position.distance_to(before) > 0.8, "James weicht dem dritten Tritt aus")
 	check(state.has_flag("james_wounded"), "Treffer an James gemerkt")
-	check(await _wait_stage("cage", 1200), "Nach drei Treffern: Sand, Knüppel, Käfig")
+	check(await _wait_stage("cage", 1200), "Gegenschlag, dann Käfig")
 	check(state.get_item_count("james_coin_bag") == 0 and state.coins == 41, "Allein: Münzen bleiben")
 	check(not state.has_item("shield"), "Schild in der Truhe")
 	check(_inside_cage(), "Spieler im Käfig")

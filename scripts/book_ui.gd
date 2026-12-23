@@ -61,7 +61,7 @@ An der Liane klettern: linker Stick runter / hoch
 Sprinten: L3 (linken Stick drücken, bis man stehen bleibt)          Gasmaske auf/ab: Steuerkreuz oben
 Schleichen an/aus: L1 + R1 zusammen          Schild (sobald man es hat): L1 halten
 Trinken: L2          Fackel an/aus: Dreieck lang halten
-Benutzen (Hebel, Käfig, Brunnen, Wandfackel, Schamane): Dreieck kurz          Buch: Touchpad          Menü: Options
+Benutzen (Hebel, Käfig, Brunnen, Wandfackel, Schamane): Dreieck kurz          Buch: Touchpad oder Create          Menü: Options
 Im Menü: Kreuz wählt, Kreis zurück ins Spiel
 Schlinge: R2 halten = zielen, loslassen = schießen
 Dynamit: R1 halten = zielen, loslassen = werfen
@@ -151,6 +151,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			and GameState.has_flag("book_found") and not get_tree().paused:
 		# Erst nach dem Fund in der Ruine von Level 1 (scripts/book_interaction.gd)
 		open()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("open_book") and GameState.current_level_index() >= 0 \
+			and not get_tree().paused:
+		# Sonst wirkt die Taste kaputt, wenn man das Buch in einem neuen Spiel noch nicht hat.
+		GameState.flash_event("Das Buch habe ich noch nicht. Es muss in der Ruine in Level 1 liegen.", 2.5)
 		get_viewport().set_input_as_handled()
 
 
