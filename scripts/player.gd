@@ -109,6 +109,10 @@ func _ready() -> void:
 	setup_arm_ik()
 	_footsteps = preload("res://scripts/player_foley.gd").new()
 	add_child(_footsteps)
+	# Figur ausblenden, wenn die Kamera an einer Wand in den Kopf rutscht
+	var near_fade := preload("res://scripts/camera_near_fade.gd").new()
+	near_fade.name = "KameraNah"
+	add_child(near_fade)
 	# Pickel-Wirbel (erst nach dem Kauf beim Schamanen nutzbar)
 	var spin := preload("res://scripts/spin_attack.gd").new()
 	spin.name = "Wirbel"

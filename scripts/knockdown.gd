@@ -93,6 +93,10 @@ func knock_down(push: Vector3) -> bool:
 	var roll := _player.get_node_or_null("Rolle")
 	if roll != null and roll.rolling:
 		return false
+	# Ein laufender Tritt bricht ab, sonst überschreibt er gleich die Sturz-Animation.
+	var kick := _player.get_node_or_null("Tritt")
+	if kick != null and kick.kicking:
+		kick.finish_kick()
 	down = true
 	_rising = false
 	_t = 0.0

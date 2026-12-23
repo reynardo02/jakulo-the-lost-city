@@ -11,6 +11,7 @@ extends Node3D
 
 @export var length: float = 6.0                  # Seillänge (nur ohne eigenes Modell)
 @export var min_swing_speed: float = 7.0         # Mindest-Schwung beim Greifen (m/s)
+@export var max_swing_speed: float = INF          # Höchst-Schwung beim Greifen (m/s), begrenzt den Ausschlag
 @export var max_angle_deg: float = 80.0          # maximaler Ausschlag
 @export var damping_with_player: float = 0.0     # Dämpfung, während der Spieler hängt
 @export var damping_without_player: float = 1.5  # Dämpfung nach dem Loslassen (pendelt aus)
@@ -164,7 +165,7 @@ func attach(player_velocity: Vector3, hand_position: Vector3) -> void:
 		local_dir = local_dir.normalized()
 		swing_yaw = atan2(-local_dir.z, local_dir.x)
 
-	var speed := maxf(horizontal.length(), min_swing_speed)
+	var speed := clampf(horizontal.length(), min_swing_speed, max_swing_speed)
 	angular_velocity = speed / hold_distance
 
 ## Klettern: verschiebt den Haltepunkt entlang der Liane (positiv = nach unten).
