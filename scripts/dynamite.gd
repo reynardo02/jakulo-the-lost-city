@@ -521,6 +521,8 @@ func _update_markers(player: Node3D) -> void:
 				old.queue_free()
 			_markers.erase(target)
 	for target in wanted:
+		if target.has_method("hides_blast_marker") and target.hides_blast_marker():
+			continue
 		var existing = _markers.get(target)
 		var marker: Sprite3D = existing if is_instance_valid(existing) else null
 		if marker == null:

@@ -46,6 +46,7 @@ func _run() -> void:
 	await _lift_scene_checks()
 	await _werk_checks()
 	await _restore_checks()
+	await _secret_blast_checks()
 	print("CAVE FACTORY TEST FAILURES: ", failures)
 	quit(1 if failures else 0)
 
@@ -364,6 +365,41 @@ func _restore_checks() -> void:
 	check(level.gear_wheel.visible, "Zahnrad dreht sich nach Neuladen")
 	check(level.sand_stream.emitting and level.sluice_running and not level.jam_bar.visible, "Schleuse läuft auch nach Neuladen")
 	check(level.sand_area.monitoring and level.sand_body.is_in_group("quicksand_floor"), "Das Becken bleibt auch nach Neuladen Treibsand")
+
+
+## Der Geheimgang lässt sich auch mit einem echten Dynamitwurf aufsprengen.
+func _secret_blast_checks() -> void:
+	state.flags.erase("cf_secret_open")
+	state.add_item("dynamite")
+	await _load()
+	var dynamite: Node = root.get_node("Dynamite")
+	var z: float = (level.SECRET_Z.x + level.SECRET_Z.y) / 2
+	var space := level.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(level.SECRET_X - 1, 1, z), Vector3(level.SECRET_X + 5.5, 1, z), 1)
+	check(not space.intersect_ray(ray).is_empty(), "Geheimgang ist vor der Sprengung zu")
+	_teleport(Vector3(12.4, 0.1, -17.0))
+	await _frames(20)
+	var wall: Node3D = level.secret_door.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.has_method("blast"))[0]
+	check(not dynamite._markers.has(wall), "Kein Leuchtring verrät das Versteck")
+	var pivot := level.player.get_node("CameraPivot") as Node3D
+	Input.action_press("dynamite")
+	await _frames(20)
+	for i in 6:
+		var cam := root.get_camera_3d()
+		var to: Vector3 = (wall.get_blast_point() - cam.global_position).normalized()
+		var now := -cam.global_basis.z
+		pivot.rotation.y += wrapf(atan2(-to.x, -to.z) - atan2(-now.x, -now.z), -PI, PI)
+		(pivot.get_node("SpringArm3D") as Node3D).rotation.x += asin(to.y) - asin(now.y)
+		await _frames(4)
+	check(dynamite._aim_target == wall, "Fadenkreuz erfasst die hohle Wand")
+	var lives: int = state.lives
+	Input.action_release("dynamite")
+	await _frames(60)
+	check(not state.has_flag("cf_secret_open"), "Vor der Explosion bleibt die Wand stehen")
+	await _frames(120)
+	check(state.has_flag("cf_secret_open") and space.intersect_ray(ray).is_empty(), "Dynamit sprengt den Geheimgang auf")
+	check(state.lives == lives, "Der Wurf aus der Halle verletzt den Spieler nicht")
+	await _frames(240)   # Staub und Knall ausklingen lassen
 
 
 func _load() -> void:

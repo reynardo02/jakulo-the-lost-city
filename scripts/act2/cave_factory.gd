@@ -191,12 +191,31 @@ class Spot:
 
 
 
-## Hohle Stelle in der Wand: Ein Tritt (kick_attack.gd) schlägt sie ein.
+## Hohle Stelle in der Wand: Ein Tritt (kick_attack.gd) schlägt sie ein, Dynamit (dynamite.gd)
+## sprengt sie auf.
 class HollowWall extends Node3D:
 	signal broken(from: Vector3)
 
 	func kick_hit(from: Vector3) -> void:
 		broken.emit(from)
+
+	func blast() -> void:
+		broken.emit(global_position)
+
+	## Mitte der Kerben.
+	func get_blast_point() -> Vector3:
+		return global_position + Vector3.UP * 0.95
+
+	func get_blast_radius() -> float:
+		return 1.1
+
+	## Die Stange landet auf der Hallenseite am Fuß der Wand.
+	func get_landing_point(_from: Vector3) -> Vector3:
+		return global_position + Vector3(-0.5, -0.45, 0)
+
+	## Kein Leuchtring: Er würde das Versteck von weitem verraten.
+	func hides_blast_marker() -> bool:
+		return true
 
 
 func _ready() -> void:
@@ -1189,6 +1208,7 @@ func _build_secret() -> void:
 	var target := HollowWall.new()
 	target.position = Vector3(x - 0.1, 0.5, (za + zb) / 2)
 	target.add_to_group("kick_target")
+	target.add_to_group("blast_target")
 	target.broken.connect(func(_from: Vector3) -> void: _break_secret())
 	secret_door.add_child(target)
 	# Niedriger Gang, dahinter eine alte Kammer
