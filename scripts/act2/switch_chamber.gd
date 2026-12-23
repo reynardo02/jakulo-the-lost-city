@@ -11,7 +11,7 @@ extends "res://scripts/act1/temple_kit.gd"
 ##    gleichzeitig unten sind. Gefolgt: James steht auf der Platte, bittet den Spieler an den
 ##    Hebel und schlägt ihn dabei mit dem Knüppel nieder. Allein: James taucht auf, es kommt zum
 ##    Kampf, den man nicht gewinnen kann (40 s oder drei Treffer, kein Leben geht verloren),
-##    dann Sand in die Augen und der Knüppel.
+##    dann holt James zum vernichtenden Schlag aus und schlägt ihn mit dem Knüppel K.o.
 ## 4. Käfig (beide Wege): James gesteht Schiffbruch und Kapitänsmord, aus Neid, sperrt die
 ##    Ausrüstung in die Truhe und geht durch die Tür. Ausbruch: Knochen im Stroh, damit die
 ##    losen Stangen aufhebeln; Code aus den Kratzern an der Wand für die Truhe; die Kiste auf
@@ -493,22 +493,40 @@ func _end_fight() -> void:
 	james.face(player.global_position)
 	_face_player(james.global_position)
 	_cam(spot + Vector3(3.2, 1.8, 0.6), spot + Vector3(0, 1.2, -1.0))
-	if james.has_clip("Throw"):
-		# Er bückt sich, greift Sand und wirft (Meshy "Crouch Charge and Throw" ab 4,4 s).
-		james.club.visible = false
-		james.play_from("Throw", 4.4)
-		await _say("James", "„Fang!“", 1.3)
-	else:
-		james.pose(JamesNpc.POSE_THROW, 0.2)
-	_sand_burst(james.global_position + Vector3.UP * 1.4 + james.global_basis.z * 0.6, player.global_position + Vector3.UP * 1.6)
-	await _say("Leo", "„Aah! Meine Augen!“", 1.4)
+	# Er holt zum vernichtenden Schlag aus: Knüppel hoch, ein Moment Stillstand, dann der Schlag.
 	james.club.visible = true
-	await _wait(_james_swing())
+	james.play("Idle", 0.1)
+	await _say("James", "„Genug gespielt, Leo.“", 1.8)
+	# Über Leos Schulter: James vor ihm, der Knüppel geht über den Kopf.
+	var toward := (james.global_position - spot).normalized()
+	var aside := toward.cross(Vector3.UP).normalized()
+	_cam(spot - toward * 2.0 + aside * 0.9 + Vector3.UP * 1.3, james.global_position + Vector3.UP * 1.7)
+	# Knüppel über den Kopf (Armhaltung), langsam, dann ein Moment Stillstand.
+	james.play("Idle", 0.1)
+	james.pose(JamesNpc.POSE_RAISED, 0.7)
+	sound(james.global_position, WHOOSH, -12.0)
+	await _wait(0.7)
+	# Seitlich, damit man den erhobenen Knüppel sieht; die Kamera rückt näher.
+	_cam(spot + toward * 1.0 + aside * 3.0 + Vector3.UP * 1.2, spot + toward * 1.1 + Vector3.UP * 1.6)
+	_move(view, "global_position", spot + toward * 1.0 + aside * 2.3 + Vector3.UP * 1.1, 1.0)
+	await _say("Leo", "„James, nicht …!“", 1.1)
+	james.pose(JamesNpc.POSE_STRUCK, 0.12)
+	sound(james.global_position, WHOOSH, -2.0)
+	await _wait(0.14)
+	_flash_white()
 	await _knock_out()
 	await _cage_scene(false)
 
 
 # ---------- Käfig ----------
+
+## Kurzer weißer Blitz beim Treffer, vor dem Schwarz.
+func _flash_white() -> void:
+	if black == null:
+		return
+	black.color = Color(1, 1, 1, 0.85)
+	black.create_tween().tween_property(black, "color", Color(0, 0, 0, 1), 0.08)
+
 
 func _knock_out() -> void:
 	sound(player.global_position, STONE, 2.0)
@@ -1028,35 +1046,6 @@ func _cam(pos: Vector3, look: Vector3) -> void:
 func _fade(alpha: float, seconds: float) -> void:
 	if black:
 		create_tween().tween_property(black, "color:a", alpha, 0.0 if skipping else seconds)
-
-
-func _sand_burst(from: Vector3, to: Vector3) -> void:
-	var dust := GPUParticles3D.new()
-	dust.one_shot = true
-	dust.amount = 70
-	dust.lifetime = 0.9
-	dust.explosiveness = 0.85
-	var motion := ParticleProcessMaterial.new()
-	motion.direction = (to - from).normalized()
-	motion.spread = 18
-	motion.initial_velocity_min = 5.0
-	motion.initial_velocity_max = 8.0
-	motion.gravity = Vector3(0, -3, 0)
-	motion.scale_min = 0.5
-	motion.scale_max = 1.3
-	dust.process_material = motion
-	var grain := QuadMesh.new()
-	grain.size = Vector2(0.06, 0.06)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mat.albedo_color = Color(0.86, 0.72, 0.45)
-	grain.material = mat
-	dust.draw_pass_1 = grain
-	dust.position = from
-	add_child(dust)
-	dust.emitting = true
-	get_tree().create_timer(2.0).timeout.connect(dust.queue_free)
 
 
 # ---------- Bau: Höhle ----------
