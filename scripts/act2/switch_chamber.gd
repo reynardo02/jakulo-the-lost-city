@@ -139,19 +139,33 @@ var james_hit_lock := 0.0
 var james_body: StaticBody3D
 var james_push: Tween
 var swing_impact := 0.75
-## Schlussphase des Kampfs (siehe _fight): James wartet auf Leos Angriff.
+## Schlussphase: Leo hat James dreimal getroffen und steht starr da, bis James ihn niederschlägt.
 var fight_final := false
 var final_time := 0.0
 ## Der nächste Treffer von James beendet den Kampf.
 var final_strike := false
-var evading := false
 var fight_grate: StaticBody3D
 ## Im Kampf schlägt James schneller zu als in den Szenen (Paul, 23.12.: noch schneller).
 const FIGHT_SWING_SPEED := 1.85
 ## Pause nach einem Schlag, bevor er wieder angreift.
 const FIGHT_RECOVER := 0.32
-## Schlussphase: So lange wartet James auf Leos Angriff, dann greift er selbst an.
-const FINAL_WAIT := 4.5
+## Schlussphase: So schnell holt James zum letzten Schlag aus, damit man ihn kommen sieht.
+const FINAL_SWING_SPEED := 1.25
+## Sicherung: Kommt James nicht nah genug heran, schlägt er nach dieser Zeit trotzdem zu.
+const FINAL_LIMIT := 6.0
+## Sprung über die Falltüren (Meshy "Regular Jump", Clip "Hop"): Abschnitte als
+## [Clip von, Clip bis, Tempo der Animation, Weg in m].
+const HOP_PHASES := [
+	[0.12, 0.55, 1.6, 0.25],   # in die Knie
+	[0.55, 1.12, 0.78, 3.4],   # in der Luft, über das Loch
+	[1.12, 1.6, 1.5, 0.35],    # abfedern
+]
+## Absprung so weit vor der Mitte der Falltür (Loch: 1,3 m).
+const HOP_START := 1.95
+var hop_phase := -1
+var hop_time := 0.0
+var hop_dir := Vector3.ZERO
+var hopped := {}
 
 # Cutscene
 var in_scene := false
@@ -228,7 +242,9 @@ func _physics_process(delta: float) -> void:
 		view.global_basis = view.global_basis.slerp(want.basis, minf(1.0, delta * 1.2)).orthonormalized()
 	if lever_until > 0.0 and clock >= lever_until:
 		_release_lever()
-	if in_scene or not player.is_physics_processing():
+	# Am Kampfende steht Leo starr (_hold_leo), James muss trotzdem weitermachen.
+	var held := stage == "fight" and fight_final
+	if in_scene or (not player.is_physics_processing() and not held):
 		prompt.text = ""
 		return
 	var depth := -player.global_position.z
@@ -284,6 +300,9 @@ func _meet() -> void:
 
 
 func _lead(delta: float) -> void:
+	if hop_phase >= 0:
+		_james_hop(delta)
+		return
 	if route_index >= ROUTE.size():
 		# Er steht auf der Platte und wartet am Hebel auf den Spieler.
 		james.face(player.global_position)
@@ -317,14 +336,44 @@ func _lead(delta: float) -> void:
 	james.turn_toward(target, delta, 10.0)
 	james.global_position += to.normalized() * minf(JamesNpc.WALK_SPEED * delta, to.length())
 	# Über die Falltüren springt er (sie klappen nur unter dem Spieler weg).
-	var hop := 0.0
-	for pit: Vector3 in PITS:
-		var along := absf(james.global_position.z - pit.z)
-		var reach := PIT_LENGTH / 2 + 0.7
-		if absf(james.global_position.x - pit.x) < 2.0 and along < reach:
-			hop = cos(along / reach * PI / 2) * 0.8
-	james.global_position.y = hop
-	james.play("Jump" if hop > 0.05 else "Walk", 0.12)
+	for i in PITS.size():
+		var pit: Vector3 = PITS[i]
+		var ahead := james.global_position.z - pit.z
+		if not hopped.has(i) and absf(james.global_position.x - pit.x) < 2.0 and ahead > 0.0 and ahead <= HOP_START:
+			hopped[i] = true
+			hop_dir = Vector3(0, 0, -1)
+			_start_hop_phase(0)
+			return
+	james.play("Walk", 0.12)
+
+
+func _start_hop_phase(index: int) -> void:
+	hop_phase = index
+	hop_time = 0.0
+	if index >= HOP_PHASES.size():
+		hop_phase = -1
+		james.global_position.y = 0.0
+		if james.anim:
+			james.anim.speed_scale = 1.0
+		james.play("Walk", 0.2)
+		return
+	if index == 0:
+		james.play_from("Hop", HOP_PHASES[0][0], 0.12)
+	if james.anim:
+		james.anim.speed_scale = HOP_PHASES[index][2]
+
+
+## Ein Sprung: Die Figur hebt die Animation selbst, der Weg nach vorn und etwas Höhe kommen von hier.
+func _james_hop(delta: float) -> void:
+	var phase: Array = HOP_PHASES[hop_phase]
+	var length: float = (phase[1] - phase[0]) / phase[2]
+	var step := minf(delta, length - hop_time)
+	hop_time += step
+	james.turn_toward(james.global_position + hop_dir, delta, 14.0)
+	james.global_position += hop_dir * (phase[3] * step / length)
+	james.global_position.y = sin(hop_time / length * PI) * 0.3 if hop_phase == 1 else 0.0
+	if hop_time >= length - 0.0001:
+		_start_hop_phase(hop_phase + 1)
 
 
 func _alone(depth: float) -> void:
@@ -396,7 +445,7 @@ func _ambush() -> void:
 	fight_hits = 0
 	fight_final = false
 	final_strike = false
-	evading = false
+	final_time = 0.0
 	james_state = "approach"
 	james_timer = 0.0
 	james.add_to_group("kick_target")
@@ -444,16 +493,16 @@ func _fight(delta: float) -> void:
 	match james_state:
 		"approach":
 			james.turn_toward(player.global_position, delta, 8.0)
-			if dist > 1.9:
+			if dist > 1.9 and final_time < FINAL_LIMIT:
 				james.play("Run")
 				var step := to.normalized() * minf(JamesNpc.RUN_SPEED * delta, dist - 1.8)
 				james.global_position = _inside_chamber(james.global_position + step)
 			else:
 				james.play("Idle")
-				if james_timer > 0.08:
+				if james_timer > 0.08 or fight_final:
 					james_state = "windup"
 					james_timer = 0.0
-					swing_impact = _james_swing(FIGHT_SWING_SPEED)
+					swing_impact = _james_swing(FINAL_SWING_SPEED if fight_final else FIGHT_SWING_SPEED)
 		"windup":
 			# Bis kurz vor dem Einschlag dreht er sich noch mit, danach nicht mehr (ausweichen!).
 			if james_timer < swing_impact - 0.3:
@@ -466,10 +515,6 @@ func _fight(delta: float) -> void:
 			if james_timer > 0.25:
 				james_state = "recover"
 				james_timer = 0.0
-				if evading:
-					# Gegenschlag ging daneben (Leo ist weggerollt): weiter wie vorher.
-					evading = false
-					james.add_to_group("kick_target")
 				if james.anim:
 					james.anim.speed_scale = 1.0
 				james.pose(JamesNpc.POSE_REST, 0.3)
@@ -487,20 +532,33 @@ func _fight(delta: float) -> void:
 	if stage != "fight":
 		return   # der Schlag eben war der letzte (_finisher_hit)
 	james_body.global_position = james.global_position + Vector3.UP * 0.9
-	# Schlussphase: nach zwei Treffern oder wenn die Zeit um ist. Leos nächstem Angriff weicht
-	# James aus und schlägt ihn nieder; greift Leo nicht an, holt James selbst aus.
-	if not fight_final and (fight_hits >= FIGHT_HITS - 1 or fight_time >= FIGHT_TIME):
-		fight_final = true
-		final_time = 0.0
-		GameState.flash_message("James: „Jetzt reicht's.“", 1.6)
 	if fight_final:
 		final_time += delta
-		var kick := player.get_node_or_null("Tritt")
-		if kick and kick.get("kicking") and dist < 3.4 and james_state != "stagger":
-			_james_evade()
-		elif final_time > FINAL_WAIT and james_state == "approach":
-			# Er wartet nicht länger: Der nächste Schlag, der sitzt, beendet den Kampf.
-			final_strike = true
+		_hold_leo(delta)
+	elif fight_time >= FIGHT_TIME and not final_strike:
+		# Ohne drei Treffer: Der nächste Schlag, der sitzt, beendet den Kampf.
+		final_strike = true
+		GameState.flash_message("James: „Jetzt reicht's.“", 1.6)
+
+
+## Nach dem dritten Treffer: Leo steht starr da (keine Steuerung), sobald sein Tritt zu Ende ist.
+func _hold_leo(delta: float) -> void:
+	# Die Kamera schwenkt schräg hinter Leo, damit man James kommen und zuschlagen sieht.
+	var pivot := player.get_node("CameraPivot") as Node3D
+	var gap := james.global_position - player.global_position
+	var weight := 1.0 - exp(-4.0 * delta)
+	pivot.global_rotation.y = lerp_angle(pivot.global_rotation.y, atan2(gap.x, gap.z) + 0.6, weight)
+	var arm := pivot.get_node("SpringArm3D") as Node3D
+	arm.rotation.x = lerp_angle(arm.rotation.x, -0.2, weight)
+	player.stagger_left = maxf(player.stagger_left, 0.5)
+	var kick := player.get_node_or_null("Tritt")
+	if (kick and kick.get("kicking")) or not player.is_on_floor() or not player.is_physics_processing():
+		return
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(false)
+	player.reset_to_idle()
+	_face_player(james.global_position)
+
 
 
 ## Startet den Knüppelschlag und gibt zurück, wie lange es bis zum Einschlag dauert.
@@ -523,6 +581,9 @@ func _james_swing(speed := 1.0) -> float:
 
 
 func _james_swing_hits(to: Vector3, dist: float) -> void:
+	if fight_final:
+		_finisher_hit(to)   # Leo steht starr: Der Schlag sitzt immer.
+		return
 	var forward := james.global_basis.z
 	forward.y = 0.0
 	var reach := 3.2 if final_strike else 2.6
@@ -545,7 +606,6 @@ func james_kicked(from: Vector3) -> void:
 	if stage != "fight" or james_hit_lock > 0.0:
 		return
 	if fight_final:
-		_james_evade()
 		return
 	james_hit_lock = 0.6
 	fight_hits += 1
@@ -562,40 +622,11 @@ func james_kicked(from: Vector3) -> void:
 	james_timer = 0.0
 	var lines := ["James: „Na warte!“", "James: „Das wirst du bereuen!“", "James: „Genug gespielt!“"]
 	GameState.flash_message("Treffer! " + lines[mini(fight_hits - 1, lines.size() - 1)], 1.6)
-
-
-## Leo tritt zu, James weicht seitlich aus (der Tritt geht ins Leere) und schlägt sofort zu.
-## Kein Schnitt in eine Zwischensequenz: alles passiert im Kampf, aus der Spielkamera.
-func _james_evade() -> void:
-	if stage != "fight" or evading:
-		return
-	evading = true
-	final_strike = true
-	james.remove_from_group("kick_target")
-	if james_push:
-		james_push.kill()
-	var to := player.global_position - james.global_position
-	to.y = 0.0
-	var side := to.normalized().cross(Vector3.UP)
-	if rng.randf() < 0.5:
-		side = -side
-	var dodge_to := _inside_chamber(james.global_position + side * 1.3 - to.normalized() * 0.3)
-	if james.anim:
-		james.anim.speed_scale = 1.0
-	james.pose(JamesNpc.POSE_REST, 0.08)
-	james.play("Run", 0.08)
-	sound(james.global_position, WHOOSH, -8.0)
-	james_push = create_tween()
-	james_push.tween_property(james, "global_position", dodge_to, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	GameState.flash_message("James weicht aus!", 1.0)
-	await james_push.finished
-	if stage != "fight":
-		return
-	# Gegenschlag in Leos offene Seite, solange der Tritt noch nachschwingt.
-	james.face(player.global_position)
-	james_state = "windup"
-	james_timer = 0.0
-	swing_impact = _james_swing(FIGHT_SWING_SPEED * 1.5)
+	if fight_hits >= FIGHT_HITS:
+		# Dritter Treffer: Leo erstarrt, James fängt sich, kommt heran und schlägt ihn nieder.
+		fight_final = true
+		final_time = 0.0
+		james.remove_from_group("kick_target")
 
 
 ## Der Schlag, der Leo niederstreckt: Treffer, kurze Zeitlupe, er geht zu Boden, Weiß, Schwarz.
@@ -609,6 +640,8 @@ func _finisher_hit(to: Vector3) -> void:
 		james_body.queue_free()
 		james_body = null
 	sound(player.global_position, STONE, 2.0)
+	# Aus der Starre lösen, sonst kann er nicht umfallen.
+	player.set_physics_process(true)
 	if player.has_method("knock_down"):
 		player.knock_down(to.normalized() * 4.0)
 	GameState.show_message("")
@@ -643,7 +676,6 @@ func _finisher_hit(to: Vector3) -> void:
 func _end_fight() -> void:
 	# Nur noch für Vorschau/Tests: beendet den Kampf sofort mit dem Gegenschlag.
 	fight_final = true
-	final_strike = true
 	_finisher_hit(player.global_position - james.global_position)
 
 

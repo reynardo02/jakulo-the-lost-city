@@ -28,10 +28,16 @@ func _run() -> void:
 	check(l5.contains('next_scene = "res://scenes/switch_chamber.tscn"'), "Portal von Level 5 führt in die Schaltkammer")
 	for id in ["captain_log_2", "james_confession", "james_trail"]:
 		check(state.NOTES.has(id), "Notiz %s" % id)
-	await _trap_checks()
-	await _pinned_checks()
-	await _follow_path()
-	await _refuse_path()
+	# Einzelne Teile (parallel startbar): -- fallen | punkt | folgen | allein. Ohne Angabe: alles.
+	var parts := OS.get_cmdline_user_args()
+	if parts.is_empty() or "fallen" in parts:
+		await _trap_checks()
+	if parts.is_empty() or "punkt" in parts:
+		await _pinned_checks()
+	if parts.is_empty() or "folgen" in parts:
+		await _follow_path()
+	if parts.is_empty() or "allein" in parts:
+		await _refuse_path()
 	print("SWITCH CHAMBER TEST FAILURES: ", failures)
 	quit(1 if failures else 0)
 
@@ -84,6 +90,8 @@ func _trap_checks() -> void:
 
 ## Die Entscheidung gilt auch nach einem Game Over, James geht nicht über Platten.
 func _pinned_checks() -> void:
+	if level == null:
+		await _load()
 	for spot: Vector3 in level.PLATE_TRAPS:
 		var near := INF
 		for i in level.ROUTE.size() - 1:
@@ -170,13 +178,22 @@ func _follow_path() -> void:
 	# Gangfallen sind dabei aus (geprüft in _trap_checks), sonst landet der Teleport darauf.
 	for trap: Node in level.plate_traps + level.pits:
 		trap.set("active", false)
+	var over_pit := 0
+	var on_foot := 0
 	for i in 3000:
 		if level.route_index >= level.ROUTE.size():
 			break
+		for pit: Vector3 in level.PITS:
+			var off: Vector3 = level.james.global_position - pit
+			if absf(off.x) < 2.0 and absf(off.z) < level.PIT_LENGTH / 2:
+				over_pit += 1
+				if level.hop_phase != 1 or not str(level.james.anim.current_animation).ends_with("Hop"):
+					on_foot += 1
 		var back: Vector3 = level.james.global_position - level.james.global_basis.z * 2.0
 		_teleport(back)
 		await _frames(1)
 	check(level.route_index >= level.ROUTE.size(), "James erreicht die Druckplatte")
+	check(level.hopped.size() == 2 and over_pit > 20 and on_foot == 0, "James springt über beide Falltüren (%d Bilder darüber, %d davon nicht in der Luft)" % [over_pit, on_foot])
 	_teleport(level.LEVER_POS + Vector3(1, 0, 1))
 	await _frames(3)
 	var spot = level._nearest_spot()
@@ -379,13 +396,33 @@ func _refuse_path() -> void:
 	for i in 2:
 		level.james.kick_hit(level.player.global_position)
 		await _frames(50)
-	check(level.fight_final and level.fight_hits == 2, "Nach zwei Treffern beginnt die Schlussphase")
-	var before: Vector3 = level.james.global_position
+	check(not level.fight_final and level.fight_hits == 2, "Nach zwei Treffern geht der Kampf weiter")
+	# Dritter Treffer aus der Ferne: Leo erstarrt, James kommt heran und schlägt zu.
+	while level.james_state == "windup" or level.james_state == "strike":
+		await _frames(1)
+	level.james.global_position = Vector3(0, 0, -92)
+	level.player.global_position = Vector3(0, 0.05, -80)
 	level.james.kick_hit(level.player.global_position)
-	await _frames(16)
-	check(level.fight_hits == 2 and level.james.global_position.distance_to(before) > 0.8, "James weicht dem dritten Tritt aus")
+	check(level.fight_final and level.fight_hits == 3, "Der dritte Treffer sitzt")
+	await _frames(30)
+	var held: Vector3 = level.player.global_position
+	Input.action_press("move_forward")
+	Input.action_press("dodge")
+	await _frames(60)
+	Input.action_release("dodge")
+	Input.action_release("move_forward")
+	check(level.player.global_position.distance_to(held) < 0.05 and not level.player.is_physics_processing(), "Leo ist eingefroren")
+	var struck_at := 99.0
+	for i in 600:
+		if level.stage != "fight":
+			break
+		struck_at = level.james.global_position.distance_to(level.player.global_position)
+		await _frames(1)
+	check(level.stage == "fight_end" and struck_at < 2.2, "James kommt heran und schlägt aus der Nähe zu (%.1f m)" % struck_at)
+	await _frames(20)
+	check(level.player.is_knocked_down(), "Leo geht zu Boden")
 	check(state.has_flag("james_wounded"), "Treffer an James gemerkt")
-	check(await _wait_stage("cage", 1200), "Gegenschlag, dann Käfig")
+	check(await _wait_stage("cage", 1200), "Letzter Schlag, dann Käfig")
 	check(state.get_item_count("james_coin_bag") == 0 and state.coins == 41, "Allein: Münzen bleiben")
 	check(not state.has_item("shield"), "Schild in der Truhe")
 	check(_inside_cage(), "Spieler im Käfig")

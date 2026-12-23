@@ -794,3 +794,7 @@ Deko (Vorschau 20, Refine 10 mit 2k und PBR, von Paul freigegeben), unter `asset
 - `barrel_stack.glb`: Vorschau `01a2a3d3-9ba2-7510-aaa8-5d02738b8e8c`, Refine `01a2a3d6-600e-7278-8392-33888dee26a5`. "Group of old wooden barrels with iron hoops, one barrel lying down, two wooden crates and burlap sacks stacked together, abandoned underground factory inside a stone cave around 1900, weathered, realistic, game asset, isolated object"
 
 `factory_shells.glb` (Felsgewölbe, Mauern, Bögen, Geröll) ist kein Meshy-Modell, sondern kommt aus `tools/blender/cave_factory_shells.py`.
+
+## 23.12.2026 · Die Schaltkammer · James springt über die Falltüren · 3 Credits
+
+- Paul: Statt "Run and Jump" der normale Sprung. Meshy CLI 0.4.0, Animation auf dem Prolog-Rig von James `01a29f60-4cab-747a-84ee-64149c964796`: action 466 "Regular Jump" → Hop `01a2a49f-d285-7491-ac49-f956d5400bb4` (3 Credits, Guthaben vorher 615, danach 612). Mit `tools/act2/build_james_fight_anims.gd` in `assets/prolog/james_fight_anims.res` ergänzt. Die Abschnitte (in die Knie, Luft, abfedern) stehen in `HOP_PHASES` in `scripts/act2/switch_chamber.gd`.

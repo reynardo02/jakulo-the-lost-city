@@ -14,15 +14,28 @@ const SOURCES := {
 	"Throw": ["res://_tmp_anims/Throw.glb", "398 Crouch Charge and Throw", false, false],
 	"Sneak": ["res://_tmp_anims/Sneak.glb", "559 Sneaky Walk", true, true],
 	"Push": ["res://_tmp_anims/Push.glb", "261 Push and Walk Forward", true, true],
+	"Hop": ["res://_tmp_anims/Hop.glb", "466 Regular Jump", true, false],
 }
 const OUT := "res://assets/prolog/james_fight_anims.res"
 
 
 func _initialize() -> void:
+	# Clips, deren GLB gerade nicht da ist, bleiben, wie sie sind.
 	var lib := AnimationLibrary.new()
+	if ResourceLoader.exists(OUT):
+		lib = (load(OUT) as AnimationLibrary).duplicate(true)
+	# Anderer Ordner für die GLBs: -- <ordner> (muss nicht im Projekt liegen).
+	var args := OS.get_cmdline_user_args()
 	for clip: String in SOURCES:
 		var source: Array = SOURCES[clip]
-		var scene := (load(source[0]) as PackedScene).instantiate()
+		var path: String = source[0] if args.is_empty() else args[0].path_join(str(source[0]).get_file())
+		if not FileAccess.file_exists(path):
+			continue
+		var doc := GLTFDocument.new()
+		var gltf := GLTFState.new()
+		if doc.append_from_file(path, gltf) != OK:
+			continue
+		var scene := doc.generate_scene(gltf)
 		var player := scene.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 		var anim := (player.get_animation(player.get_animation_list()[0]) as Animation).duplicate(true) as Animation
 		for t in anim.get_track_count():
@@ -37,6 +50,8 @@ func _initialize() -> void:
 					pos = Vector3(pos.x - first.x, pos.y, pos.z - first.z)
 				anim.track_set_key_value(t, k, pos)
 		anim.loop_mode = Animation.LOOP_LINEAR if source[3] else Animation.LOOP_NONE
+		if lib.has_animation(clip):
+			lib.remove_animation(clip)
 		lib.add_animation(clip, anim)
 		print(clip, ": ", source[1], ", ", snappedf(anim.length, 0.01), " s")
 		scene.free()

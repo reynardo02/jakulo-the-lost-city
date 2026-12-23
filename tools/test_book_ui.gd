@@ -38,9 +38,18 @@ func _button(button: JoyButton, pressed: bool) -> void:
 
 
 func _run() -> void:
-	root.size = Vector2i(1152, 648)
 	var state := root.get_node("GameState")
 	var book := root.get_node("Book")
+	# Zuerst ohne Änderung der Fenstergröße öffnen, wie im Vollbild (root.size setzen löst
+	# "resized" aus und verdeckte den Fehler, dass das Buch 0 x 0 groß war).
+	await _frames(3)
+	book.open(0)
+	await _frames(3)
+	_check(book._book.size.x > 300.0 and book._book.size.y > 200.0, "Buch hat ohne Größenänderung des Fensters eine Größe: %s" % book._book.size)
+	_check(book._left_clip.size.y > 50.0, "Seite zeigt Text")
+	_check(book._footer.position.y > book._book.size.y, "Fußzeile unter dem Buch")
+	book.close()
+	root.size = Vector2i(1152, 648)
 	# Touchpad (20) und Create (4) schlagen das Buch im Level auf und wieder zu.
 	state.saving_enabled = false
 	state.set_flag("book_found")

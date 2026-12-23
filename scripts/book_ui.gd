@@ -192,6 +192,9 @@ func open(tab: int = -1) -> void:
 		return
 	is_open = true
 	_root.show()
+	# Im Vollbild ändert sich die Fenstergröße nie, "resized" kommt dann nicht: Ohne das hier
+	# bliebe das Buch 0 x 0 groß und man sähe nur den dunklen Hintergrund (Paul, 23.12.).
+	_layout_book()
 	_refresh()
 	show_chapter(tab if tab >= 0 else chapter, tab < 0)
 	_mouse_mode_before = Input.mouse_mode
