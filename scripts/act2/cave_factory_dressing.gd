@@ -83,7 +83,8 @@ func _entry_hall() -> void:
 	for z in [-19.5, -28.4, -39.5]:
 		for x in [-16.3, 16.3]:
 			put("factory/stone_pillar", Vector3(x, 0, z), 12.4, 0.0, 0.8)
-	put("factory/tool_shelf", Vector3(17.0, 0, -34.6), 3.4, -PI / 2)
+	# Mit Abstand zu den Kerben des Geheimgangs (z -37,3): Das Regal verdeckte sie von der Halle aus.
+	put("factory/tool_shelf", Vector3(17.0, 0, -31.8), 3.4, -PI / 2)
 	put("factory/barrel_stack", Vector3(15.6, 0, -43.0), 1.9, -0.7)
 	put("factory/barrel_stack", Vector3(-10.0, 0, -14.0), 1.7, 0.2)
 	put("factory/scrap_heap", Vector3(-15.6, 0, -49.3), 1.7, 0.5)

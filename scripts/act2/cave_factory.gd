@@ -1147,14 +1147,14 @@ func _build_hall() -> void:
 	_block(Vector3(-5.1, 0, -49.3), Vector3(-3.9, 1.8, -48.3), null)
 	_coin(CLIMB[2] + Vector3(0, 0.1, 0))
 	_coin(CLIMB[4] + Vector3(0, 0.1, 0))
-	for pos in [Vector3(-17.3, 3.0, -16), Vector3(17.3, 3.0, -31.5), Vector3(-17.3, 3.0, -48), Vector3(17.3, 3.0, -44)]:
+	for pos in [Vector3(-17.3, 3.0, -16), Vector3(17.3, 3.0, -35.2), Vector3(-17.3, 3.0, -48), Vector3(17.3, 3.0, -44)]:
 		_lantern(pos, PI / 2 if pos.x < 0 else -PI / 2)
 	light(Vector3(0, 9, -24), WARM, 22, 1.1)
 	light(Vector3(0, 9, -42), WARM, 20, 1.0)
 	light(Vector3(0, UP + 3, -50), Color("ffd08a"), 8, 1.2)
 
 
-## Geheimgang hinter der rechten Hallenwand. Von außen nur drei feine Kerben im Stein, kein
+## Geheimgang hinter der rechten Hallenwand. Von außen nur drei Kerben im Stein, kein
 ## Prompt: Wer die Randnotiz auf der Grubenkarte kennt, tritt dagegen, und die Stelle bricht ein.
 func _build_secret() -> void:
 	var x := HALL_X
@@ -1164,11 +1164,27 @@ func _build_secret() -> void:
 	secret_door.name = "HohleWand"
 	add_child(secret_door)
 	_block(Vector3(x, 0, zb), Vector3(x + 1.0, SECRET_TOP, za), _wall_mat, true, secret_door)
+	# Drei große Kerben mit hell ausgebrochenem Rand, dazu Splitter am Boden und Streiflicht
+	# (Paul, 23.12.: Die feinen Kerben waren nicht zu finden).
 	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.05, 0.04, 0.035)
+	dark.albedo_color = Color(0.03, 0.025, 0.02)
+	dark.roughness = 1.0
+	var chipped := StandardMaterial3D.new()
+	chipped.albedo_color = Color(0.66, 0.58, 0.45)
+	chipped.roughness = 1.0
+	var mid_z := (za + zb) / 2
 	for i in 3:
-		var z := (za + zb) / 2 + (i - 1) * 0.16
-		_block(Vector3(x - 0.012, 1.25, z - 0.018), Vector3(x + 0.01, 1.6, z + 0.018), dark, false, secret_door)
+		var notch := Node3D.new()
+		notch.position = Vector3(x, 1.45, mid_z + (i - 1) * 0.4)
+		notch.rotation.x = 0.16
+		secret_door.add_child(notch)
+		_block(Vector3(-0.02, -0.52, -0.1), Vector3(0.01, 0.52, 0.1), chipped, false, notch)
+		_block(Vector3(-0.03, -0.45, -0.05), Vector3(0.01, 0.45, 0.05), dark, false, notch)
+	for i in 7:
+		var chip := 0.05 + 0.03 * (i % 3)
+		var at := Vector3(x - 0.15 - 0.12 * (i % 4), 0, mid_z - 0.6 + i * 0.2)
+		_block(at, at + Vector3(chip, chip * 0.7, chip * 1.3), chipped, false, secret_door)
+	light(Vector3(x - 1.3, 2.7, mid_z), WARM, 4.5, 0.8)
 	var target := HollowWall.new()
 	target.position = Vector3(x - 0.1, 0.5, (za + zb) / 2)
 	target.add_to_group("kick_target")
