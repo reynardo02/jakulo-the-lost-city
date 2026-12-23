@@ -119,6 +119,19 @@ func _follow_path() -> void:
 	await _escape()
 
 
+## Strahlen in Hüfthöhe und Kopfhöhe von der Kammer durch die Türöffnung in den Gang dahinter.
+func _door_clear() -> bool:
+	var space: PhysicsDirectSpaceState3D = level.get_world_3d().direct_space_state
+	for x in [-1.2, 0.0, 1.2]:
+		for y in [0.6, 1.7]:
+			var query := PhysicsRayQueryParameters3D.create(Vector3(x, y, -level.CHAMBER_END + 3.0), Vector3(x, y, -level.CHAMBER_END - 5.0))
+			query.exclude = [level.player.get_rid()]
+			query.collision_mask = 1
+			if not space.intersect_ray(query).is_empty():
+				return false
+	return true
+
+
 func _inside_cage() -> bool:
 	var p: Vector3 = level.player.global_position
 	return absf(p.x - level.CAGE_POS.x) < 1.5 and absf(p.z - level.CAGE_POS.z) < 1.5
@@ -181,11 +194,33 @@ func _escape() -> void:
 	level._pull_lever()
 	await _frames(100)
 	check(level.door_open and level.gate.position.y > 8.0, "Tür offen")
+	check(_door_clear(), "Durch die offene Tür ist der Weg frei (kein Strahl trifft eine Wand)")
+	# Wirklich hindurchlaufen: Spieler vor der Tür, Vorwärts gedrückt, Kamera nach -z.
+	_teleport(Vector3(0, 0, -level.CHAMBER_END + 2.5))
+	level.player.get_node("CameraPivot").global_rotation = Vector3(0, PI, 0)
+	Input.action_press("move_forward")
+	for i in 150:
+		await physics_frame
+		if level.player.global_position.z < -level.CHAMBER_END - 3.0:
+			break
+	Input.action_release("move_forward")
+	check(level.player.global_position.z < -level.CHAMBER_END - 3.0, "Spieler läuft durch die Tür (z = %.1f)" % level.player.global_position.z)
 	_teleport(Vector3(0, 0, -level.CHAMBER_END - 7.5))
 	await _frames(5)
 	check(state.has_note("james_trail"), "Rote Feder gefunden")
 	await _frames(400)
 	check(not level.door_open and level.gate.position.y < 3.1, "Tür schließt nach dem Hebel")
+	check(not _door_clear(), "Geschlossene Tür versperrt den Weg")
+	# Steht man unter dem Tor, bleibt es offen, bis man durch ist.
+	level.door_open = true
+	level.gate.position.y = 9.0
+	_teleport(Vector3(0, 0, -level.CHAMBER_END))
+	level.lever_until = level.clock
+	await _frames(5)
+	check(level.door_open, "Tor schließt nicht auf dem Spieler")
+	_teleport(Vector3(0, 0, -level.CHAMBER_END - 4.0))
+	await _frames(120)
+	check(not level.door_open, "Tor schließt, sobald der Spieler durch ist")
 	var portal: Node = level.get_node("MagicPortal")
 	check(portal.next_scene == "res://scenes/level_6.tscn", "Portal führt vorerst zu Level 6")
 

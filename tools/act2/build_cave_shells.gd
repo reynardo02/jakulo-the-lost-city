@@ -20,6 +20,13 @@ var _prefix := "l4"
 ## Nur Level 4: Decke breiter als der Gang, Rampenboden breiter, Rampenwände tiefer
 ## (deckt die nach außen gewölbten Wände ab). Level 5/6 bleiben unverändert.
 var _ceil_pad := 0.0
+## Felsrelief (Level 4 und 5): Wände bekommen tiefe Wölbungen, Bänke und Risse, damit sie
+## nicht wie flache Platten wirken. 0 = altes, flaches Relief (Level 6).
+var _relief := 0.0
+## Stärke des Reliefs am aktuellen Gitterpunkt (0 an Rändern, wo andere Flächen anschließen).
+var _env := 0.0
+## Feineres Raster für Wände mit Relief, sonst sind Bänke und Risse nicht zu sehen.
+const RELIEF_STEP := 0.3
 
 
 func _initialize() -> void:
@@ -47,6 +54,7 @@ func _build() -> void:
 func _level_4() -> Node3D:
 	_prefix = "l4"
 	_ceil_pad = 0.45
+	_relief = 1.0
 	var root := _root("HoehlenFels", [
 		"Mund", "LehreVorne", "LehreHinten", "LehreLinks", "LehreRechts", "LehreWaende",
 		"Quelle", "Dunkelgang", "VorSchacht", "NachSchacht", "SchachtWaendeOben",
@@ -62,11 +70,11 @@ func _level_4() -> Node3D:
 	# Hallen ragen hinter ihre Stirnseiten in den Fels (ext), damit an den Ecken keine Fuge bleibt.
 	_tunnel(shells, "Mund", -3.0, 3.0, 8.0, -14.0, 0.0, 4.0, false, false, 9999.0, 9999.0, [], 0.6, 0.6)
 	_cap(shells, "MundAnfang", 8.0, -1, -3.0, 3.0, -0.4, 4.3, AABB(), 0.0)
-	_cap(shells, "MundBlend", -14.0, 1, -3.0, 3.0, -0.4, 4.3, _door(1.68, 0.0, 2.4), 0.0)
+	_cap(shells, "MundBlend", -14.0, 1, -3.0, 3.0, -0.4, 4.3, _door(1.68, 0.0, 2.4), 0.0, 1.5)
 	_tunnel(shells, "Lehre", -2.0, 2.0, -14.0, -36.0, 0.0, 3.4, false, false)
 	_tunnel(shells, "Quelle", -8.0, 8.0, -36.0, -52.0, 0.0, 6.0, false, false, 9999.0, 9999.0, [], 0.6, 0.6)
-	_cap(shells, "QuelleNord", -36.0, -1, -8.0, 8.0, -0.4, 6.3, _door(1.68, 0.0, 2.4), 0.0)
-	_cap(shells, "QuelleSued", -52.0, 1, -8.0, 8.0, -0.4, 6.3, _door(1.43, 0.0, 2.4), 0.0)
+	_cap(shells, "QuelleNord", -36.0, -1, -8.0, 8.0, -0.4, 6.3, _door(1.68, 0.0, 2.4), 0.0, 1.5)
+	_cap(shells, "QuelleSued", -52.0, 1, -8.0, 8.0, -0.4, 6.3, _door(1.43, 0.0, 2.4), 0.0, 1.5)
 	_tunnel(shells, "Dunkelgang", -1.75, 1.75, -52.0, -78.0, 0.0, 3.2, false, false, -63.0, -65.0)
 	# Pflichtschacht ist offen (Strahl bei z=-84 trifft nichts).
 	# Ein Stück über den Schacht hinweg, mit Loch im Boden: sonst klafften neben der
@@ -74,7 +82,7 @@ func _level_4() -> Node3D:
 	# der Boden ragt ein wenig über den Rand (sonst sah man neben den Schachtwänden hinab).
 	_tunnel(shells, "VorSchacht", -2.0, 2.0, -78.0, -90.0, 0.0, 3.4, false, false, 9999.0, 9999.0,
 		[_aabb(-0.8, -1.0, -84.8, 0.8, 1.0, -83.2)], 0.4, 0.0)
-	_cap(shells, "DunkelEnde", -78.0, -1, -2.0, 2.0, -0.4, 3.7, _door(1.43, 0.0, 2.4), 0.0)
+	_cap(shells, "DunkelEnde", -78.0, -1, -2.0, 2.0, -0.4, 3.7, _door(1.43, 0.0, 2.4), 0.0, 1.5)
 	_shaft(shells, "SchachtPflicht", 0.0, -84.0, 0.0, -6.0, 1.12, 3.2)
 	_rockfall(shells, "Geruell", _aabb(-2.1, 0.0, -89.8, 2.1, 3.35, -88.2))
 	# Boden läuft unter den Rampenanfang (unter der Rampenkante sah man sonst durch).
@@ -86,7 +94,7 @@ func _level_4() -> Node3D:
 	# Der Boden reicht unter die Rampenkante (sonst klaffte dort ein Spalt).
 	_tunnel(shells, "Stollenmund", -6.0, 6.0, -120.0, -134.0, 0.0, 6.5, false, false, 9999.0, 9999.0, [], 0.6, 0.6, 0.7)
 	# Stirnseite zur Rampe: sonst sah man neben der Rampenöffnung ins Schwarze.
-	_cap(shells, "StollenNord", -120.0, -1, -6.0, 6.0, -0.6, 6.8, _door(1.85, -0.6, 4.55))
+	_cap(shells, "StollenNord", -120.0, -1, -6.0, 6.0, -0.6, 6.8, _door(1.85, -0.6, 4.55), NAN, 1.0)
 	_cap(shells, "StollenEnde", -134.0, 1, -6.0, 6.0, -0.4, 6.8, AABB(), 0.0)
 	_puddles(root)
 	_drips(root, Vector3(0.2, 3.05, -64.0))
@@ -99,6 +107,7 @@ func _level_4() -> Node3D:
 func _level_5() -> Node3D:
 	_ceil_pad = 0.0
 	_prefix = "l5"
+	_relief = 1.0
 	var root := _root("MinenFels", [
 		"Einfahrt", "Kreuzung", "KreuzungStirn", "Labyrinth", "Portalhalle", "PortalhalleEnde",
 	])
@@ -106,10 +115,22 @@ func _level_5() -> Node3D:
 	shells.name = "Schalen"
 	root.add_child(shells)
 	_tunnel(shells, "Einfahrt", -2.5, 2.5, 8.0, -16.0, 0.0, 2.6, false, true)
+	# Anfang der Einfahrt: war offen, hinter dem Startpunkt sah man ins Leere und konnte
+	# rückwärts aus dem Level laufen. Stirnseite plus feste Rückwand.
+	_cap(shells, "EinfahrtAnfang", 8.0, -1, -2.5, 2.5, -0.4, 2.9, AABB(), 0.0)
+	var back := StaticBody3D.new()
+	back.name = "EinfahrtRueckwand"
+	back.position = Vector3(0, 1.4, 8.3)
+	var back_shape := CollisionShape3D.new()
+	var back_box := BoxShape3D.new()
+	back_box.size = Vector3(5.6, 3.2, 0.6)
+	back_shape.shape = back_box
+	back.add_child(back_shape)
+	root.add_child(back)
 	# Kapitänshöhle: Stirnseite zur Einfahrt mit Tür; die Rückwand ist der Nordrand des
 	# Labyrinths (dessen Felswände zeigen auch in die Höhle).
 	_tunnel(shells, "Kreuzung", -12.0, 6.0, -16.0, -30.0, 0.0, 3.0, false, false, 9999.0, 9999.0, [], 0.6, 0.4)
-	_cap(shells, "KreuzungStirn", -16.0, -1, -12.0, 6.0, -0.4, 3.3, _door(2.28, 0.0, 2.45), 0.0)
+	_cap(shells, "KreuzungStirn", -16.0, -1, -12.0, 6.0, -0.4, 3.3, _door(2.28, 0.0, 2.45), 0.0, 1.5)
 	_maze(shells)
 	# Portalhalle: hoch genug für das große Portal aus Level 1–3.
 	var maze = load("res://tools/act2/level5_maze.gd")
@@ -140,7 +161,27 @@ func _maze(parent: Node) -> void:
 	_add_mesh(parent, "LabyrinthBoden", st, CAVE_MAT, 46.0, false)
 	# Durchgehende Läufe statt einzelner Kanten: keine Fugen zwischen geraden Stücken.
 	# Die Blöcke sind etwas dünner als die Kollision (1.0 m) und wölben sich bis zu ihr.
-	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": 0.0, "ceil_y": ceiling, "amp": 0.6, "x0": west, "x1": east}
+	# Relief schwächer als in den Gängen: die Läufe stehen frei im Gang, einzelne Buckel ragen
+	# etwas über die Kollision (1.0 m dick) hinaus.
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": 0.0, "ceil_y": ceiling, "amp": 0.45, "x0": west, "x1": east, "relief": _relief * 0.4, "fade_u": 0.6}
+	# An Enden, Ecken und Abzweigen bleibt das Relief flach: dort stößt ein Lauf an die Seite
+	# eines anderen, und eine Wölbung ließe neben dem Stoß einen Schlitz offen.
+	# Knoten: Enden der Läufe und Pfosten, an denen Läufe beider Richtungen zusammenkommen.
+	var nodes: Array[Vector2] = []
+	var posts := {true: {}, false: {}}
+	for run in maze.rock_runs():
+		var a: Vector3 = run["from"]
+		var b: Vector3 = run["to"]
+		nodes.append(Vector2(a.x, a.z))
+		nodes.append(Vector2(b.x, b.z))
+		var count := int(round(a.distance_to(b) / p))
+		for k in count + 1:
+			var at := a.lerp(b, float(k) / float(maxi(count, 1)))
+			posts[run["along_x"]]["%.2f/%.2f" % [at.x, at.z]] = Vector2(at.x, at.z)
+	for key in posts[true]:
+		if posts[false].has(key):
+			nodes.append(posts[true][key])
+	_spec["nodes"] = nodes
 	st = _new_tool()
 	var half := 0.3
 	for run in maze.rock_runs():
@@ -149,7 +190,40 @@ func _maze(parent: Node) -> void:
 		var mn := Vector3(minf(a.x, b.x), -0.2, minf(a.z, b.z)) - Vector3(half, 0, half)
 		var mx := Vector3(maxf(a.x, b.x), ceiling + 0.2, maxf(a.z, b.z)) + Vector3(half, 0, half)
 		_rock_faces(st, AABB(mn, mx - mn), 0.25)
+	# Runde Felspfeiler an Enden, Ecken und Abzweigen: sonst endeten die Wände als glatte
+	# Scheiben mit scharfen Kanten.
+	if _relief > 0.0:
+		var done := {}
+		for node: Vector2 in nodes:
+			var key := "%.2f/%.2f" % [node.x, node.y]
+			if done.has(key):
+				continue
+			done[key] = true
+			_rock_post(st, node, -0.2, ceiling + 0.2, 0.62)
 	_add_mesh(parent, "LabyrinthWaende", st, CAVE_MAT, 46.0, false)
+
+
+## Unregelmäßiger, senkrechter Felspfeiler um (x, z): Radius schwankt mit Rauschen, waagerechte
+## Bänke wie bei den Wänden. Die Fläche zeigt nach außen.
+func _rock_post(st: SurfaceTool, at: Vector2, y0: float, y1: float, radius: float) -> void:
+	var segments := 18
+	var rows := maxi(2, int(round((y1 - y0) / RELIEF_STEP)))
+	var positions := PackedVector3Array()
+	var colors := PackedColorArray()
+	positions.resize((segments + 1) * (rows + 1))
+	colors.resize(positions.size())
+	for j in rows + 1:
+		var y := lerpf(y0, y1, float(j) / float(rows))
+		for i in segments + 1:
+			var angle := TAU * float(i % segments) / float(segments)
+			var dir := Vector3(cos(angle), 0.0, sin(angle))
+			var base := Vector3(at.x, y, at.y) + dir * radius
+			var band := y / 1.1 + _n(base * 0.45 + Vector3(5.0, 0.0, -9.0)) * 0.8
+			var r := radius + _n(base * 0.9 + Vector3(3.0, 0.0, 8.0)) * 0.16 - smoothstep(0.4, 0.75, band - floorf(band)) * 0.09
+			var idx := j * (segments + 1) + i
+			positions[idx] = Vector3(at.x, y, at.y) + dir * r
+			colors[idx] = _color(base, "wall")
+	_commit_grid(st, positions, colors, segments, rows, [])
 
 
 ## Vier Seitenflächen eines Felsblocks (oben deckt die Decke ab).
@@ -179,6 +253,7 @@ func _blast_plug() -> void:
 
 func _level_6() -> Node3D:
 	_prefix = "l6"
+	_relief = 0.0
 	var root := _root("PassFels", ["Windfels1"])
 	root.set("solid_shells", true)
 	var shells := Node3D.new()
@@ -431,6 +506,7 @@ func _tunnel(parent: Node, node_name: String, x0: float, x1: float, z_pos: float
 		"wet": wet, "timber": timber, "wet_hi": wet_hi, "wet_lo": wet_lo,
 		"floor_y": floor_y, "ceil_y": floor_y + ceiling - 0.12, "amp": 1.0,
 		"x0": x0 + 0.22, "x1": x1 - 0.22,
+		"relief": _relief, "fade_u": 1.2, "fade_v": 0.7, "z_ends": [minf(z_pos, z_neg), maxf(z_pos, z_neg)],
 	}
 	var st := _new_tool()
 	var ix0: float = _spec["x0"]
@@ -453,7 +529,7 @@ func _tunnel(parent: Node, node_name: String, x0: float, x1: float, z_pos: float
 	_grid(st, Vector3(ix1, y0 - 0.18, wz1), Vector3(0, 0, wz0 - wz1), Vector3(0, y1 - y0 + 0.36, 0), "wall", [], Vector3(1, 0, 0))
 	# U = +X, V = -Z, Normale -Y: die Decke zeigt zum Spieler. Etwas breiter als der Gang,
 	# damit sie über die nach außen gewölbten Wände reicht.
-	var pad := _ceil_pad
+	var pad := maxf(_ceil_pad, 0.35 if _relief > 0.0 else 0.0)
 	_grid(st, Vector3(ix0 - pad, y1, wz1), Vector3(ix1 - ix0 + 2.0 * pad, 0, 0), Vector3(0, 0, wz0 - wz1), "ceil", [], Vector3.DOWN)
 	_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
 
@@ -469,8 +545,11 @@ func _door(half: float, y_bottom: float, y_top: float) -> AABB:
 ## ein Loch im Raster wäre auf 0.5 m genau gerundet und ließe Fugen offen.
 ## sill_y: Boden der Halle. Darunter liegt ein schmaler Streifen über die Fuge zwischen den
 ## Böden der Halle und des Gangs (dort blieb ein feiner Schlitz).
-func _cap(parent: Node, node_name: String, z: float, facing: float, x0: float, x1: float, y0: float, y1: float, door: AABB, sill_y: float = NAN) -> void:
-	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": y0, "ceil_y": y1, "amp": 1.0, "x0": x0, "x1": x1}
+## reveal: Tiefe der Türlaibung (m). Dann bekommt die Tür Seiten- und Deckenflächen und
+## dahinter eine zweite Stirnseite zum Gang hin: die Wand wirkt so dick wie Fels, nicht wie
+## eine Platte mit Loch. 0 = keine Laibung (z. B. wenn dahinter ein Schacht liegt).
+func _cap(parent: Node, node_name: String, z: float, facing: float, x0: float, x1: float, y0: float, y1: float, door: AABB, sill_y: float = NAN, reveal: float = 0.0) -> void:
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": y0, "ceil_y": y1, "amp": 1.0, "x0": x0, "x1": x1, "relief": _relief * 0.8, "fade_u": 1.2, "y_band": [y0 + 0.5, y1 - 0.5]}
 	var st := _new_tool()
 	var ax0 := x0 - 0.5
 	var ax1 := x1 + 0.5
@@ -483,9 +562,35 @@ func _cap(parent: Node, node_name: String, z: float, facing: float, x0: float, x
 		_cap_panel(st, z, facing, ax0, dx0, y0, dy1 + 0.05)
 		_cap_panel(st, z, facing, dx1, ax1, y0, dy1 + 0.05)
 		_cap_panel(st, z, facing, ax0, ax1, dy1, y1)
+		if reveal > 0.0:
+			_door_reveal(st, z, facing, ax0, ax1, y0, y1, dx0, dx1, dy1, reveal)
 	if not is_nan(sill_y):
 		_grid(st, Vector3(ax0, sill_y - 0.1, z - 0.6), Vector3(ax1 - ax0, 0, 0), Vector3(0, 0, 1.2), "floor", [], Vector3.UP)
 	_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
+
+
+## Laibung einer Tür: links, rechts und oben je eine Felsfläche in die Öffnung hinein, und
+## in der Tiefe der Laibung eine zweite Stirnseite, die zum Gang hinter der Tür zeigt.
+func _door_reveal(st: SurfaceTool, z: float, facing: float, ax0: float, ax1: float, y0: float, y1: float,
+		dx0: float, dx1: float, dy1: float, depth: float) -> void:
+	var zb := z - facing * depth
+	var za := minf(z, zb) - 0.05
+	var zc := maxf(z, zb) + 0.05
+	var len := zc - za
+	var keep: float = _spec["relief"]
+	var keep_amp: float = _spec["amp"]
+	_spec["relief"] = 0.0
+	_spec["amp"] = 0.4
+	# Seiten zeigen in die Öffnung, die Decke nach unten.
+	_grid(st, Vector3(dx0, y0, za), Vector3(0, 0, len), Vector3(0, dy1 + 0.05 - y0, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(dx1, y0, zc), Vector3(0, 0, -len), Vector3(0, dy1 + 0.05 - y0, 0), "wall", [], Vector3(1, 0, 0))
+	_grid(st, Vector3(dx0 - 0.05, dy1, zc), Vector3(dx1 - dx0 + 0.1, 0, 0), Vector3(0, 0, -len), "wall", [], Vector3.UP)
+	# Rückseite zum Gang hin (zeigt entgegengesetzt zur Stirnseite).
+	_cap_panel(st, zb, -facing, ax0, dx0, y0, dy1 + 0.05)
+	_cap_panel(st, zb, -facing, dx1, ax1, y0, dy1 + 0.05)
+	_cap_panel(st, zb, -facing, ax0, ax1, dy1, y1)
+	_spec["relief"] = keep
+	_spec["amp"] = keep_amp
 
 
 func _cap_panel(st: SurfaceTool, z: float, facing: float, xa: float, xb: float, ya: float, yb: float) -> void:
@@ -607,7 +712,7 @@ func _ramp(parent: Node, node_name: String, x0: float, x1: float, z_low: float, 
 		var wpos := PackedVector3Array()
 		var wcol := PackedColorArray()
 		var rows := nv + 1
-		var wall_nv := maxi(2, _steps(ceil_low))
+		var wall_nv := maxi(2, _steps(ceil_low) * (2 if _relief > 0.0 else 1))
 		wpos.resize(rows * (wall_nv + 1))
 		wcol.resize(wpos.size())
 		for j in rows:
@@ -618,7 +723,12 @@ func _ramp(parent: Node, node_name: String, x0: float, x1: float, z_low: float, 
 			for k in wall_nv + 1:
 				var v := float(k) / float(wall_nv)
 				var base := Vector3(wall_x, lerpf(y, top, v), z)
-				var p := base + outward * (0.02 + 0.2 * (0.5 + 0.5 * _n(base)))
+				var depth := 0.02 + 0.2 * (0.5 + 0.5 * _n(base))
+				if _relief > 0.0:
+					var along_m := minf(t, 1.0 - t) * sqrt(run * run + rise * rise)
+					var env := smoothstep(0.0, 1.2, along_m) * smoothstep(0.0, 0.7, minf(v, 1.0 - v) * (top - y))
+					depth += env * _relief * _relief_depth(base)
+				var p := base + outward * depth
 				# U läuft die Steigung (j), V die Höhe (k).
 				var idx := k * rows + j
 				wpos[idx] = p
@@ -670,8 +780,15 @@ func _new_tool() -> SurfaceTool:
 
 func _grid(st: SurfaceTool, origin: Vector3, axis_u: Vector3, axis_v: Vector3, kind: String, holes: Array, outward: Vector3) -> void:
 	_outward = outward
-	var nu := _steps(axis_u.length())
-	var nv := _steps(axis_v.length())
+	var relief: float = _spec.get("relief", 0.0) if kind == "wall" else 0.0
+	var step := RELIEF_STEP if relief > 0.0 else STEP
+	var nu := maxi(1, int(round(axis_u.length() / step)))
+	var nv := maxi(1, int(round(axis_v.length() / step)))
+	var fade_u: float = _spec.get("fade_u", 1.0)
+	var fade_v: float = _spec.get("fade_v", 0.0)
+	var z_ends: Array = _spec.get("z_ends", [])
+	var nodes: Array = _spec.get("nodes", [])
+	var y_band: Array = _spec.get("y_band", [])
 	var cols := nu + 1
 	var positions := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -682,6 +799,26 @@ func _grid(st: SurfaceTool, origin: Vector3, axis_u: Vector3, axis_v: Vector3, k
 		for i in nu + 1:
 			var u := float(i) / float(nu)
 			var base: Vector3 = origin + axis_u * u + axis_v * v
+			_env = 0.0
+			if relief > 0.0:
+				# Zu den Rändern hin flach: dort schließen Decke, Boden, Stirnseiten und Nachbarwände
+				# an, und tiefe Wölbungen ließen Schlitze offen.
+				_env = smoothstep(0.0, fade_u, minf(u, 1.0 - u) * axis_u.length())
+				if fade_v > 0.0:
+					_env *= smoothstep(0.0, fade_v, minf(v, 1.0 - v) * axis_v.length())
+				# Stirnseiten: flach dort, wo Boden und Decke der Halle anstoßen (sonst klaffte über
+				# der zurückweichenden Wand ein Schlitz hinter dem Deckenrand).
+				if y_band.size() == 2:
+					_env *= smoothstep(0.0, 1.0, base.y - y_band[0]) * smoothstep(0.0, 1.0, y_band[1] - base.y)
+				if z_ends.size() == 2:
+					_env *= smoothstep(0.0, fade_u, minf(absf(base.z - z_ends[0]), absf(base.z - z_ends[1])))
+				if not nodes.is_empty() and _env > 0.0:
+					var near := INF
+					var flat := Vector2(base.x, base.z)
+					for node: Vector2 in nodes:
+						near = minf(near, flat.distance_squared_to(node))
+					_env *= smoothstep(0.6, 1.8, sqrt(near))
+				_env *= relief
 			var p := base + _displace(base, kind)
 			var idx := j * cols + i
 			positions[idx] = p
@@ -758,7 +895,19 @@ func _displace(base: Vector3, kind: String) -> Vector3:
 	var out_amp := (0.05 + (n * 0.5 + 0.5) * 0.34 + n2 * 0.06) * amp
 	out_amp += sin(base.y * 2.2) * 0.025 * amp
 	var inward := maxf(0.0, -n2) * 0.04
-	return along * (out_amp - inward)
+	return along * (out_amp - inward + _env * _relief_depth(base))
+
+
+## Tiefe des Felsreliefs (m, nach außen): breite Wölbungen, waagerechte Bänke wie Gesteins-
+## schichten und senkrechte Risse. Bis etwa 1,2 m.
+func _relief_depth(base: Vector3) -> float:
+	var big := _n(base * 0.5 + Vector3(31.0, 0.0, 17.0)) * 0.5 + 0.5
+	var mid := _n(base * 1.1 + Vector3(-13.0, 4.0, 2.0)) * 0.5 + 0.5
+	var band := base.y / 1.1 + _n(base * 0.45 + Vector3(5.0, 0.0, -9.0)) * 0.8
+	var ledge := smoothstep(0.4, 0.75, band - floorf(band))
+	var crack := 1.0 - absf(_n(Vector3(base.x * 1.3, base.y * 0.3, base.z * 1.3) + Vector3(-7.0, 3.0, 11.0)))
+	crack = pow(crack, 6.0)
+	return big * 0.5 + mid * 0.2 + ledge * 0.24 + crack * 0.26
 
 
 func _color(base: Vector3, kind: String) -> Color:
