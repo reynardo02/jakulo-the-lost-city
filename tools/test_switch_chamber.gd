@@ -26,7 +26,7 @@ func _run() -> void:
 	check(state.level_index("level_6") == state.level_index("switch_chamber") + 1, "LEVELS: Level 6 nach der Schaltkammer")
 	var l5 := FileAccess.get_file_as_string("res://scenes/level_5.tscn")
 	check(l5.contains('next_scene = "res://scenes/switch_chamber.tscn"'), "Portal von Level 5 führt in die Schaltkammer")
-	for id in ["captain_log_2", "james_confession", "james_trail", "prisoner_note", "james_code_note"]:
+	for id in ["captain_log_2", "james_confession", "james_trail"]:
 		check(state.NOTES.has(id), "Notiz %s" % id)
 	await _trap_checks()
 	await _follow_path()
@@ -191,11 +191,6 @@ func _escape() -> void:
 	await _frames(2)
 	level._nearest_spot().action.call()
 	check(not state.has_flag("sk_bars_open") and not state.has_item("brittle_rib") and state.has_flag("sk_rib_broken"), "Rippe bricht, Gitter bleibt zu")
-	# Falsche Spur 2: Zettel im Stroh mit dem alten Code.
-	_teleport(level.STRAW_BED)
-	await _frames(2)
-	level._nearest_spot().action.call()
-	check(state.has_note("prisoner_note"), "Zettel des Gefangenen gefunden")
 	# Die Kette dreimal reißen: Eisenbolzen.
 	_teleport(level.CHAIN_POS + Vector3(0.3, 0, 0.3))
 	await _frames(2)
@@ -215,8 +210,7 @@ func _escape() -> void:
 	await _frames(2)
 	level._pull_lever()
 	check(level.lever_until < 0.0, "Hebel erst nach der Truhe")
-	# Truhe: der alte Code vom Zettel geht nicht mehr, James' Zettel hat den neuen (rückwärts).
-	check(level.james_note.visible, "James' Zettel liegt in der Kammer")
+	# Truhe: falscher Code, dann der von der Wand.
 	_teleport(level.CHEST_POS + Vector3(-1.2, 0, 0))
 	await _frames(2)
 	level._open_chest()
@@ -226,23 +220,8 @@ func _escape() -> void:
 		if child.has_method("set_digit"):
 			lock = child
 	check(lock != null, "Zahlenschloss geht auf")
-	for i in 3:
-		lock.call("set_digit", i, level.OLD_CODE[i])
 	lock.call("_try")
-	check(lock.visible and str(lock.get("_hint").text).contains("Zettel"), "Alter Code öffnet nicht, eigener Hinweis")
-	lock.call("_close", false)
-	await _frames(3)
-	_teleport(level.JAMES_NOTE_POS)
-	await _frames(2)
-	level._nearest_spot().action.call()
-	check(state.has_note("james_code_note") and not level.james_note.visible, "James' Zettel aufgehoben")
-	_teleport(level.CHEST_POS + Vector3(-1.2, 0, 0))
-	await _frames(2)
-	level._open_chest()
-	await _frames(2)
-	for child in level.get_children():
-		if child.has_method("set_digit"):
-			lock = child
+	check(lock.visible, "Falscher Code öffnet nicht")
 	for i in 3:
 		lock.call("set_digit", i, level.CODE[i])
 	lock.call("_try")
@@ -264,8 +243,24 @@ func _escape() -> void:
 	check(absf(crate.global_position.x - level.PLATE_POS.x) < 0.05 and crate.global_position.x < start_x, "Kiste nach links geschoben (x = %.2f)" % crate.global_position.x)
 	var anim_state: String = level.player.playback.get_current_node()
 	check(anim_state in ["Schieben", "Schieben_Halten"], "Schiebeanimation läuft (%s)" % anim_state)
+	# Loslassen mit der Benutzen-Taste (Dreieck), obwohl die Spielerphysik beim Schieben steht.
+	var press := InputEventAction.new()
+	press.action = "interact"
+	press.pressed = true
+	level._unhandled_input(press)
+	check(not level.pusher.active, "Kiste mit Benutzen losgelassen")
+	# Von der anderen Seite packen und zurückschieben.
+	await _frames(20)
+	_teleport(crate.global_position + Vector3(-1.3, 0, 0))
+	await _frames(2)
+	level._grab_crate()
+	var back_x: float = crate.global_position.x
+	for i in 30:
+		level.pusher.push(0.02)
+	check(crate.global_position.x > back_x + 0.3, "Kiste von der anderen Seite zurückgeschoben")
+	for i in 30:
+		level.pusher.push(-0.02)
 	level._release_crate()
-	check(not level.pusher.active, "Kiste losgelassen")
 	_teleport(crate.global_position + Vector3(0, 0, 1.3))
 	await _frames(2)
 	level._grab_crate()

@@ -17,9 +17,8 @@ const LOOP_END := 5.37
 ## Die Originalanimation schiebt mit 0,6 m/s; hier geht es etwas schneller.
 const ANIM_SPEED := 1.5
 const PUSH_SPEED := 0.9
-## Abstand Kistenmitte -> Spieler (m): halbe Kiste plus etwas Luft für die Arme.
-const GAP := 0.95
-const CRATE_HALF := 0.475
+## Abstand Kistenkante -> Spielermitte (m): Luft für die Arme.
+const REACH := 0.47
 
 var player: CharacterBody3D
 var crate: StaticBody3D
@@ -105,7 +104,7 @@ func grab() -> bool:
 	axis = Vector3(signf(flat.x), 0, 0) if absf(flat.x) > absf(flat.z) else Vector3(0, 0, signf(flat.z))
 	if axis == Vector3.ZERO:
 		axis = Vector3.FORWARD
-	var spot := crate.global_position - axis * GAP
+	var spot := crate.global_position - axis * (_half().dot(axis.abs()) + REACH)
 	spot.y = player.global_position.y
 	player.global_position = spot
 	player.velocity = Vector3.ZERO
@@ -161,10 +160,19 @@ func push(step: float) -> void:
 	moved.emit()
 
 
+## Halbe Kistengröße aus ihrer Kollisionsform (CollisionShape3D "Form").
+func _half() -> Vector3:
+	var form := crate.get_node_or_null("Form") as CollisionShape3D
+	if form and form.shape is BoxShape3D:
+		return (form.shape as BoxShape3D).size / 2
+	return Vector3.ONE * 0.475
+
+
 func _free(crate_pos: Vector3, player_pos: Vector3) -> bool:
 	var space := crate.get_world_3d().direct_space_state
 	var box := BoxShape3D.new()
-	box.size = Vector3(CRATE_HALF * 2 - 0.06, 0.8, CRATE_HALF * 2 - 0.06)
+	var half := _half()
+	box.size = Vector3(half.x * 2 - 0.06, 0.8, half.z * 2 - 0.06)
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = box
 	query.transform = Transform3D(Basis(), crate_pos + Vector3.UP * 0.55)
