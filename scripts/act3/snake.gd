@@ -3,10 +3,14 @@ extends Node3D
 ## nahe, zischt sie und richtet sich auf. Ein roter Ring zeigt, wohin sie beißt; wer drin
 ## bleibt, verliert ein Leben (Rolle und Schild helfen). Ein Treffer mit der Schlinge, ein Tritt
 ## oder der Wirbel verscheucht sie: Sie schlängelt davon und kommt nicht wieder.
-## Der Körper ist ein Schlauch, der jedes Bild neu aus Stützpunkten gebaut wird.
+## Der Körper ist ein Meshy-Modell mit eigenem Shader (Kopf heben, Biss). Auf der Flucht ersetzt
+## es ein Schlauch, der jedes Bild neu aus Stützpunkten gebaut wird.
 
 const WarnRing := preload("res://scripts/act3/warn_ring.gd")
 const HISS := preload("res://assets/music/sounds/steam_hiss.wav")
+const MODEL := preload("res://assets/props/level7/temple_snake.glb")
+const SKIN := preload("res://assets/level7/snake.gdshader")
+const MODEL_SCALE := 0.9
 const ALERT := 4.2        ## m: ab hier richtet sie sich auf
 const REACH := 2.6        ## m: weiter beißt sie nicht
 const RING := 0.8
@@ -38,6 +42,8 @@ var _head := Node3D.new()
 var _tongue: MeshInstance3D
 var _sound := AudioStreamPlayer3D.new()
 var _yaw := 0.0
+var _model: Node3D
+var _skin: ShaderMaterial
 var _phase := 0.0
 
 
@@ -55,6 +61,7 @@ func _ready() -> void:
 	add_child(_body)
 	add_child(_head)
 	_build_head()
+	_build_model()
 	_sound.stream = HISS
 	_sound.volume_db = -6.0
 	_sound.pitch_scale = 1.5
@@ -63,6 +70,7 @@ func _ready() -> void:
 	if in_jar:
 		_build_jar()
 	_draw_body()
+	_pose_model()
 
 
 func can_be_hit() -> bool:
@@ -164,11 +172,13 @@ func _physics_process(delta: float) -> void:
 			_strike = 0.0
 			if time >= FLEE_TIME:
 				_set_state("gone")
+				_model.hide()
 				_body.hide()
 				_head.hide()
 				return
 	if dist < 30.0:
 		_draw_body()
+		_pose_model()
 
 
 func _turn(to: Vector3, delta: float) -> void:
@@ -280,13 +290,48 @@ func _draw_body() -> void:
 
 func _skin_color(ring: int, side: int) -> Color:
 	if side in [5, 6, 7]:
-		return Color(0.72, 0.66, 0.42)    # Bauch
+		return Color(0.72, 0.76, 0.5)    # Bauch
 	var band := ring % 4
-	if band == 0:
-		return Color(0.09, 0.07, 0.04)
-	if band == 2 and side in [1, 2, 3]:
-		return Color(0.62, 0.16, 0.07)    # rostrote Rauten auf dem Rücken
-	return Color(0.25, 0.32, 0.11)
+	if band == 0 or (band == 1 and side == 2):
+		return Color(0.16, 0.13, 0.09)    # dunkle Rauten auf dem Rücken, wie das Modell
+	return Color(0.42, 0.47, 0.25)
+
+
+## Liegend und beim Angriff zeigt sie das Meshy-Modell, der Schlauch dient nur der Flucht.
+func _build_model() -> void:
+	_model = MODEL.instantiate() as Node3D
+	_skin = ShaderMaterial.new()
+	_skin.shader = SKIN
+	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		var from := mesh.mesh.surface_get_material(0) as BaseMaterial3D
+		_skin.set_shader_parameter("albedo_tex", from.albedo_texture)
+		_skin.set_shader_parameter("normal_tex", from.normal_texture)
+		_skin.set_shader_parameter("orm_tex", from.roughness_texture)
+		mesh.material_override = _skin
+		mesh.extra_cull_margin = 3.0
+	_skin.set_shader_parameter("only_neck", in_jar)
+	_model.scale = Vector3.ONE * MODEL_SCALE
+	add_child(_model)
+
+
+func _pose_model() -> void:
+	var fleeing := state in ["flee", "gone"]
+	_model.visible = not fleeing and not (in_jar and _raise < 0.02)
+	_body.visible = _body.visible and fleeing
+	_head.visible = _head.visible and fleeing
+	if not _model.visible:
+		return
+	_model.rotation.y = _yaw
+	if in_jar:
+		# Nur Hals und Kopf, mittig aus der Öffnung
+		_model.position = _model.basis * Vector3(-0.03, 0, -0.1) + Vector3.UP * lerpf(0.0, 0.52, _raise)
+	_skin.set_shader_parameter("raise", 1.0 if in_jar else _raise)
+	_skin.set_shader_parameter("sway", sin(_phase * 2.6) * 0.05 * _raise)
+	var bite := Vector3.ZERO
+	if _strike > 0.0:
+		var head := Vector3(sin(_yaw) * 0.25, 0.75 + _model.position.y, cos(_yaw) * 0.25)
+		bite = _model.basis.inverse() * ((to_local(_target) + Vector3.UP * 0.35 - head) * _strike)
+	_skin.set_shader_parameter("strike", bite)
 
 
 func _build_head() -> void:

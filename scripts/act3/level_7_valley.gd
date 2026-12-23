@@ -240,7 +240,7 @@ func _spot(near: float, far: float, z_lo: float, z_hi: float) -> Vector2:
 
 
 func _plant() -> void:
-	var trees := ["nature/tree_large", "nature/palm", "nature/jungle/tree_fern", "nature/tree_medium", "nature/palm", "nature/jungle/bamboo_cluster"]
+	var trees := ["nature/tree_large", "nature/palm", "nature/jungle/tree_fern", "nature/tree_medium", "nature/jungle/banana_tree", "nature/jungle/bamboo_cluster"]
 	var bushes := ["nature/jungle/monstera", "nature/fern_large", "nature/jungle/heliconia", "nature/bush", "nature/jungle/elephant_ear", "nature/jungle/jungle_bush_dense", "nature/big_leaves", "nature/bromeliad"]
 	# Oben: Schneefelsen und Eisbäume, in der Mitte Fels, unten Dschungel
 	for i in 26:
@@ -258,7 +258,8 @@ func _plant() -> void:
 	for i in 64:
 		var p := _spot(2.2, 22.0, -160, -76)
 		if p != Vector2.INF:
-			_put(trees[i % trees.size()], p.x, p.y, rng.randf_range(5.5, 10.5), 0.2)
+			var tall := rng.randf_range(5.5, 10.5)
+			_put(trees[i % trees.size()], p.x, p.y, tall * (0.5 if i % trees.size() == 4 else 1.0), 0.2)
 	for i in 130:
 		var p := _spot(0.3, 10.0, -159, -72)
 		if p != Vector2.INF:

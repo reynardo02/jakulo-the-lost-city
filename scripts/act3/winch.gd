@@ -11,6 +11,9 @@ signal dropped
 const TICK := preload("res://assets/music/sounds/tap.wav")
 const CRASH := preload("res://assets/music/sounds/stone_hit.wav")
 
+const MODEL := preload("res://assets/props/level7/winch.glb")
+const MODEL_SCALE := 1.2
+
 @export var raise_time := 4.0
 @export var fall_time := 0.6
 @export var pawl := false
@@ -19,7 +22,7 @@ var progress := 0.0
 var cranking := false
 var player_near := false
 var done := false
-var _drum := Node3D.new()
+var _drum: Node3D
 var _pawl_mesh: Node3D
 var _tick := 0.0
 var _audio := AudioStreamPlayer3D.new()
@@ -27,47 +30,24 @@ var _audio := AudioStreamPlayer3D.new()
 
 func _ready() -> void:
 	add_to_group("hold_interact")
-	var wood := StandardMaterial3D.new()
-	wood.albedo_texture = preload("res://assets/cave/textures/wood_planks_diffuse_1k.jpg")
-	wood.normal_enabled = true
-	wood.normal_texture = preload("res://assets/cave/textures/wood_planks_nor_gl_1k.jpg")
-	wood.uv1_triplanar = true
-	wood.uv1_scale = Vector3.ONE * 0.8
-	wood.albedo_color = Color(0.72, 0.58, 0.44)
 	var iron := StandardMaterial3D.new()
 	iron.albedo_color = Color(0.28, 0.25, 0.22)
 	iron.metallic = 0.7
 	iron.roughness = 0.5
-	var rope := StandardMaterial3D.new()
-	rope.albedo_color = Color(0.62, 0.5, 0.32)
-	rope.roughness = 1.0
-	# Gestell: zwei Böcke, dazwischen die Trommel
-	for side in [-1, 1]:
-		for lean in [-1, 1]:
-			_box(self, Vector3(side * 0.62, 0.55, lean * 0.22), Vector3(0.14, 1.25, 0.14), wood, Vector3(-lean * 0.33, 0, 0))
-		_box(self, Vector3(side * 0.62, 0.08, 0), Vector3(0.18, 0.16, 1.1), wood)
-	_drum.position.y = 1.0
-	add_child(_drum)
-	_cylinder(_drum, Vector3.ZERO, 0.2, 1.1, wood)
-	for i in 7:
-		_cylinder(_drum, Vector3(-0.27 + i * 0.09, 0, 0), 0.245, 0.085, rope)
-	_cylinder(_drum, Vector3(0.44, 0, 0), 0.33, 0.07, iron)
-	for i in 14:   # Zähne des Sperrrads
-		var a := TAU * i / 14
-		_box(_drum, Vector3(0.44, sin(a) * 0.35, cos(a) * 0.35), Vector3(0.07, 0.07, 0.07), iron, Vector3(-a, 0, 0))
-	for side in [-1, 1]:   # Kurbeln an beiden Enden
-		_box(_drum, Vector3(side * 0.78, 0.2, 0), Vector3(0.06, 0.46, 0.08), iron)
-		_cylinder(_drum, Vector3(side * 0.92, 0.4, 0), 0.04, 0.26, wood)
-		_cylinder(_drum, Vector3(side * 0.7, 0, 0), 0.05, 0.22, iron)
+	# Meshy-Modell, in Gestell und Trommel getrennt (tools/blender/split_level7_props.py)
+	var model := MODEL.instantiate() as Node3D
+	model.scale = Vector3.ONE * MODEL_SCALE
+	add_child(model)
+	_drum = model.find_child("Trommel") as Node3D
 	_pawl_mesh = make_pawl(iron)
-	_pawl_mesh.position = Vector3(0.44, 1.42, 0.02)
+	_pawl_mesh.position = Vector3(0.81, 1.42, 0.02)
 	_pawl_mesh.rotation.x = 0.35
 	add_child(_pawl_mesh)
 	_pawl_mesh.visible = pawl
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(1.5, 1.2, 0.7)
+	box.size = Vector3(1.8, 1.2, 0.8)
 	shape.shape = box
 	shape.position.y = 0.6
 	body.add_child(shape)
@@ -142,26 +122,3 @@ func _physics_process(delta: float) -> void:
 		_audio.play()
 		dropped.emit()
 
-
-func _box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material, turn := Vector3.ZERO) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	_add(parent, mesh, pos, mat, turn)
-
-
-func _cylinder(parent: Node3D, pos: Vector3, radius: float, length: float, mat: Material) -> void:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = length
-	mesh.radial_segments = 20
-	_add(parent, mesh, pos, mat, Vector3(0, 0, PI / 2))
-
-
-func _add(parent: Node3D, mesh: Mesh, pos: Vector3, mat: Material, turn: Vector3) -> void:
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.material_override = mat
-	node.position = pos
-	node.rotation = turn
-	parent.add_child(node)

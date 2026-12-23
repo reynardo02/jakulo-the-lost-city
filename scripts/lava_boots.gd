@@ -13,7 +13,10 @@ const COOLDOWN := 1.2
 const RUN_SPEED := 8.4
 const LOW := 1.0      # ab hier flackern die Sohlen
 const BURN_TIME := 0.75
-const SHOE_SIZE := 1.12
+const SHOE_SIZE := 1.0
+const ANKLE := 0.155         ## Höhe des Knöchels über der Sohle
+const MODEL := preload("res://assets/props/level7/lava_boots.glb")
+const GLOW_MAP := preload("res://assets/props/level7/lava_boots_glow.jpg")
 const STATES := {
 	"LavaStomp": ["res://assets/character/anims/lava_stomp.res", 2.4, false],
 	"LavaRun": ["res://assets/character/anims/lava_run.res", 1.15, true],
@@ -38,7 +41,6 @@ var _audio := AudioStreamPlayer3D.new()
 
 
 func _ready() -> void:
-	process_priority = 100   # Schuhe erst nach der Animation an die Füße setzen
 	process_physics_priority = -5   # vor dem Spieler, damit Tempo und Animation im selben Bild stimmen
 	_audio.unit_size = 6.0
 	_player.add_child.call_deferred(_audio)
@@ -150,22 +152,17 @@ func _setup() -> void:
 	var sk: Array = _player.visuals.find_children("*", "Skeleton3D", true, false)
 	if sk.is_empty():
 		return
-	_glow_mat.albedo_color = Color(0.16, 0.08, 0.05)
-	_glow_mat.roughness = 0.5
-	_glow_mat.emission_enabled = true
-	_glow_mat.emission = Color(1.0, 0.36, 0.05)
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.09, 0.08, 0.09)
-	stone.roughness = 0.35
+	_glow_mat = make_skin()
 	_skeleton = sk[0]
 	for side in ["Left", "Right"]:
 		var slot := BoneAttachment3D.new()
 		slot.name = "Lavasohle" + side
 		slot.bone_name = "mixamorig_%sFoot" % side
 		_skeleton.add_child(slot)
-		# Folgt dem Fuß, bleibt aber in Metern (siehe _show)
-		var sole := make_boot(stone, _glow_mat)
-		sole.top_level = true
+		var sole := make_boot(side, _glow_mat)
+		# Dreht mit dem Fuß; in der Ruhepose des Skeletts zeigt der Schuh nach vorn
+		var rest := _skeleton.get_bone_global_rest(_skeleton.find_bone(slot.bone_name))
+		sole.basis = rest.basis.orthonormalized().inverse().scaled(Vector3.ONE * SHOE_SIZE)
 		sole.visible = false
 		slot.add_child(sole)
 		_soles.append(sole)
@@ -218,23 +215,31 @@ func _setup() -> void:
 
 
 ## Ein Schuh, Ursprung am Knöchel, Spitze nach +z. Auch für den Fund im Tempel.
-static func make_boot(stone: Material, glow: Material) -> Node3D:
+static func make_boot(side: String, glow: StandardMaterial3D) -> Node3D:
 	var boot := Node3D.new()
-	for part: Array in [
-			[Vector3(0, -0.075, 0.06), Vector3(0.13, 0.035, 0.31), glow],
-			[Vector3(0, -0.105, 0.06), Vector3(0.14, 0.03, 0.32), stone],
-			[Vector3(0, -0.03, 0.12), Vector3(0.115, 0.06, 0.17), stone],
-			[Vector3(0, 0.0, -0.01), Vector3(0.12, 0.13, 0.13), stone],
-			[Vector3(0, 0.075, -0.01), Vector3(0.135, 0.022, 0.145), glow],
-			[Vector3(0, 0.12, -0.01), Vector3(0.13, 0.07, 0.14), stone]]:
-		var mesh := BoxMesh.new()
-		mesh.size = part[1]
-		var node := MeshInstance3D.new()
-		node.mesh = mesh
-		node.material_override = part[2]
-		node.position = part[0]
-		boot.add_child(node)
+	var model := MODEL.instantiate() as Node3D
+	var mesh := model.find_child("Links" if side == "Left" else "Rechts") as MeshInstance3D
+	mesh.owner = null
+	mesh.get_parent().remove_child(mesh)
+	model.free()
+	mesh.material_override = glow
+	mesh.scale = Vector3(1.04, 0.72, 1.0)   # kürzerer Schaft, sonst kippt er beim Abrollen vom Bein weg
+	mesh.position = Vector3(0.025 if side == "Left" else -0.04, -ANKLE, 0.01)
+	boot.add_child(mesh)
 	return boot
+
+
+## Steinhaut der Schuhe. Die Lava-Risse leuchten über eine eigene Leuchtkarte.
+static func make_skin() -> StandardMaterial3D:
+	var model := MODEL.instantiate() as Node3D
+	var mesh := model.find_child("Links") as MeshInstance3D
+	var skin := mesh.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
+	model.free()
+	skin.emission_enabled = true
+	skin.emission = Color.BLACK
+	skin.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+	skin.emission_texture = GLOW_MAP
+	return skin
 
 
 func _show() -> void:
@@ -251,18 +256,8 @@ func _show() -> void:
 	_sparks.emitting = is_running()
 	_bar.visible = on
 	_bar.value = left
-	if not (on or cooling > 0.0):
-		for sole in _soles:
-			sole.hide()
-		return
-	var body := _skeleton.global_basis.orthonormalized()
 	for sole in _soles:
-		sole.show()
-		# Drehung des Fußes gegenüber der Ruhepose: In der Ruhepose zeigt der Schuh nach vorn
-		var slot := sole.get_parent() as BoneAttachment3D
-		var bone := _skeleton.find_bone(slot.bone_name)
-		var turn := _skeleton.get_bone_global_pose(bone).basis.orthonormalized() * _skeleton.get_bone_global_rest(bone).basis.orthonormalized().inverse()
-		sole.global_transform = Transform3D((body * turn).orthonormalized().scaled(Vector3.ONE * SHOE_SIZE), slot.global_position)
+		sole.visible = on or cooling > 0.0
 
 
 func _play(clip: AudioStream, pitch: float, volume: float) -> void:

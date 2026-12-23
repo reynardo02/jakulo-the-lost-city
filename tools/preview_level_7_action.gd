@@ -1,6 +1,6 @@
 extends SceneTree
 ## Nahaufnahmen aus Level 7: Liane, Pfeile, Lavaschuhe und die neuen Spieler-Animationen.
-## Aufruf: godot --path . --rendering-driver vulkan --fixed-fps 30 -s res://tools/preview_level_7_action.gd -- <Ordner> [liane|pfeil|schuhe|lauf]
+## Aufruf: godot --path . --rendering-driver vulkan --fixed-fps 30 -s res://tools/preview_level_7_action.gd -- <Ordner> [liane|pfeil|schuhe|lauf|modelle|schlange]
 
 var level: Node3D
 var state: Node
@@ -20,7 +20,7 @@ func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	state = root.get_node("GameState")
 	state.reset()
-	for flag in ["l7_james_gate", "l7_guard_talk", "l7_gate_open", "l7_levers", "l7_panther"]:
+	for flag in ["l7_james_gate", "l7_guard_talk", "l7_gate_open", "l7_levers", "l7_panther", "l7_vista"]:
 		state.set_flag(flag)
 	state.grant_torch(true)
 	level = (load("res://scenes/level_7.tscn") as PackedScene).instantiate()
@@ -35,6 +35,10 @@ func _run() -> void:
 		await _arrows()
 	if part in ["", "schuhe"]:
 		await _boots()
+	if part in ["", "modelle"]:
+		await _models()
+	if part in ["", "schlange"]:
+		await _snake()
 	if part in ["", "lauf"]:
 		await _run_lava()
 	quit()
@@ -71,6 +75,59 @@ func _arrows() -> void:
 	_view(Vector3(-8.2, 1.4, -186.0), Vector3(-10.0, 0.8, -187.6))
 	await _frames(40)
 	await _shot("53_pfeilwand")
+
+
+func _models() -> void:
+	for shot: Array in [
+			["60_winde", Vector3(3.2, 0.1, -154.5), Vector3(4.6, 1.8, -154.8), Vector3(6.6, 0.7, -157.6)],
+			["61_augenplatten", Vector3(0, 0.1, -167.6), Vector3(1.2, 2.2, -167.4), Vector3(0, 0, -171.0)],
+			["62_altar", Vector3(1.6, 0.1, -338.0), Vector3(-1.4, 2.1, -337.4), Vector3(0, 0.9, -341.0)],
+			["63_kugel", Vector3(3.0, 0.3, -352.0), Vector3(4.6, 9.6, -354.0), Vector3(0, 11.0, -345.5)]]:
+		_put(shot[1])
+		_view(shot[2], shot[3])
+		await _frames(25)
+		await _shot(shot[0])
+	var tree: Node3D
+	for node in level.valley.get_children():
+		if node.scene_file_path.ends_with("banana_tree.glb"):
+			if tree == null or absf(node.position.x) < absf(tree.position.x):
+				tree = node
+	if tree:
+		_put(Vector3(0, 0.2, -110))
+		_view(tree.position + Vector3(3.5, 2.6, 5.0), tree.position + Vector3(0, 2.0, 0))
+		await _frames(20)
+		await _shot("64_banane")
+
+
+func _snake() -> void:
+	for jar in [false, true]:
+		var snake: Node3D
+		for one in level.snakes:
+			if one.in_jar == jar:
+				snake = one
+				break
+		if snake == null:
+			continue
+		var at := snake.global_position
+		var id := "krug" if jar else "gras"
+		_put(at + Vector3(0, 0.2, 9.0))
+		_view(at + Vector3(1.9, 1.3, 1.9), at + Vector3(0, 0.45, 0.4))
+		await _frames(10)
+		await _shot("65_%s_0" % id)
+		_put(at + Vector3(0, 0.2, 2.3))
+		for i in 200:
+			await _frames(1)
+			if snake.state == "warn" and snake.time > 0.6:
+				break
+		await _shot("65_%s_1" % id)
+		for i in 60:
+			await _frames(1)
+			if snake.state == "strike" and snake.time > 0.06:
+				break
+		await _shot("65_%s_2" % id)
+		snake.flee()
+		await _frames(22)
+		await _shot("65_%s_3" % id)
 
 
 func _boots() -> void:

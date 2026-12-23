@@ -48,6 +48,8 @@ const BRUNNEN := preload("res://scenes/brunnen.tscn")
 const LEVER_BASE := preload("res://assets/temple/inside/lever_base.glb")
 const LEVER_ARM := preload("res://assets/temple/inside/lever_arm.glb")
 const PLATE := preload("res://assets/props/pressure_plate.glb")
+const EYE_PLATE := preload("res://assets/props/level7/eye_plate.glb")
+const EYE_GLOW := preload("res://assets/props/level7/eye_plate_glow.jpg")
 const STATUE := "temple/giant_statue"
 
 # ---------- Maße ----------
@@ -78,6 +80,7 @@ const GLOW_HALF := 6.0
 const PIT_Z := Vector2(-328, -337)
 const WINCH2_POS := Vector3(5.2, 0, -325.4)
 const ALTAR := Vector3(0, 0, -341.0)
+const ALTAR_HEIGHT := 1.4
 const STAIR_Z := Vector2(-358, -418)
 const CITY_Y := -26.0
 const GAPS := [Vector2(-382.5, -384.7), Vector2(-403.5, -405.7)]   # Bruchstellen der Treppe
@@ -130,6 +133,7 @@ var _floor_mat: ShaderMaterial
 var _rock_mat: ShaderMaterial
 var _iron_mat: ShaderMaterial
 var _gold_mat: StandardMaterial3D
+var _eye_mat: StandardMaterial3D
 var _jade_mat: StandardMaterial3D
 
 ## [ID, z, Position]. Sie zählen nur vorwärts.
@@ -616,16 +620,10 @@ func _build_embers() -> void:
 	boots_find.name = "Lavaschuhe"
 	boots_find.position = BOOTS_POS + Vector3(0, 1.09, 0)
 	add_child(boots_find)
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.09, 0.08, 0.09)
-	dark.roughness = 0.35
-	var ember := StandardMaterial3D.new()
-	ember.albedo_color = Color(0.3, 0.1, 0.03)
-	ember.emission_enabled = true
-	ember.emission = Color(1.0, 0.36, 0.05)
+	var ember := LavaBoots.make_skin()
 	ember.emission_energy_multiplier = 2.4
 	for side in [-1, 1]:
-		var shoe := LavaBoots.make_boot(dark, ember)
+		var shoe := LavaBoots.make_boot("Left" if side > 0 else "Right", ember)
 		shoe.position.x = side * 0.13
 		shoe.rotation.y = side * 0.12
 		boots_find.add_child(shoe)
@@ -886,6 +884,17 @@ func _brazier(pos: Vector3, lit := true) -> void:
 		coal.rings = 4
 		var a := TAU * i / 5
 		_mesh_part(self, coal, pos + Vector3(cos(a) * 0.16, 1.16, sin(a) * 0.16), ember)
+
+
+## Steinplatte mit Jadeauge, das im Dunkeln leuchtet.
+func _eye_skin(mesh: MeshInstance3D) -> StandardMaterial3D:
+	if _eye_mat == null:
+		_eye_mat = mesh.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
+		_eye_mat.emission_enabled = true
+		_eye_mat.emission = Color.BLACK
+		_eye_mat.emission_texture = EYE_GLOW
+		_eye_mat.emission_energy_multiplier = 1.0
+	return _eye_mat
 
 
 func _feather(pos: Vector3, yaw: float) -> void:
@@ -1151,8 +1160,9 @@ func _plate(row: int, col: int, kind: String) -> void:
 		var safe := Node3D.new()
 		safe.position = at
 		add_child(safe)
-		dress.call(safe, 2.3)
-		_symbol("auge", safe, Vector3(0, 0.045, 0), 1.5, _jade_mat, Vector3(-PI / 2, 0, 0))
+		var tile := _fitted(EYE_PLATE, AABB(Vector3(-1.15, -0.06, -1.15), Vector3(2.3, 0.11, 2.3)), Vector3.ZERO, 0.0, safe)
+		for mesh: MeshInstance3D in tile.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = _eye_skin(mesh)
 		return
 	var spent := [col, row] in SPENT and not Decisions.james_refused()
 	if kind == "D":
@@ -1354,12 +1364,11 @@ func _build_altar_room() -> void:
 	winch2.finished.connect(_bridge_up)
 	light(WINCH2_POS + Vector3(-0.6, 2.8, 0.8), GOLD, 4, 0.6)
 	# Altar mit dem Schatz
-	_block(ALTAR + Vector3(-1.7, 0, -1.0), ALTAR + Vector3(1.7, 0.3, 1.0), _floor_mat)
-	_block(ALTAR + Vector3(-1.2, 0.3, -0.65), ALTAR + Vector3(1.2, 1.1, 0.65), _wall_mat)
-	_symbol("auge", self, ALTAR + Vector3(0, 0.72, 0.68), 0.9, _gold_mat)
+	_fitted(preload("res://assets/props/level7/altar.glb"), AABB(Vector3(-1.3, 0, -0.85), Vector3(2.6, ALTAR_HEIGHT, 1.7)), ALTAR)
+	_solid(ALTAR + Vector3(0, ALTAR_HEIGHT / 2, 0), Vector3(2.5, ALTAR_HEIGHT, 1.6))
 	treasure = Node3D.new()
 	treasure.name = "Tempelschatz"
-	treasure.position = ALTAR + Vector3.UP * 1.1
+	treasure.position = ALTAR + Vector3.UP * (ALTAR_HEIGHT - 0.01)
 	add_child(treasure)
 	var disc := CylinderMesh.new()
 	disc.top_radius = 0.1
@@ -1426,8 +1435,7 @@ func _build_stairs() -> void:
 	ball.name = "Steinkugel"
 	add_child(ball)
 	ball.setup(PackedVector3Array([Vector3(0, 9.4, -345.2), Vector3(0, 9.2, -347.8), Vector3(0, 0.3, -350.6),
-		Vector3(0, 0.05, STAIR_Z.x), Vector3(0, CITY_Y + 0.15, STAIR_Z.y), Vector3(0, CITY_Y, END_Z + 2.2)]),
-		_stone("rock", 3.5, Vector3(1.0, 0.92, 0.78), 0.0, true))
+		Vector3(0, 0.05, STAIR_Z.x), Vector3(0, CITY_Y + 0.15, STAIR_Z.y), Vector3(0, CITY_Y, END_Z + 2.2)]))
 	ball.crashed.connect(_ball_crashed)
 	ball_rubble = Node3D.new()
 	ball_rubble.name = "Kugeltruemmer"

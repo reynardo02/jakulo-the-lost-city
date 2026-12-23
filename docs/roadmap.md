@@ -53,8 +53,8 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
 - Stachelfallen mit Timing, Druckplatten im Boden.
 - Stand 23.12.2026: Gebaut nach dem Akt-3-Plan, Version 2 (`scenes/level_7.tscn`, Ablauf `scripts/act3/level_7.gd`,
   Gelände `level_7_valley.gd`, Bausteine in `scripts/act3/`). Test `tools/test_level_7.gd` (Teile: weg, tor, halle, nische,
-  gang, hebel, altar, treppe), Bilder `tools/preview_level_7.gd`. Winde, Augenplatten, Kugel, Schlangen und Altar sind im
-  Code gebaut. Das Portal führt bis Level 8 zum Zwischenende `scenes/level_7_end.tscn`.
+  gang, hebel, altar, treppe), Bilder `tools/preview_level_7.gd`. Winde, Augenplatten, Kugel, Schlangen, Altar
+  und Lavaschuhe sind Meshy-Modelle (`assets/props/level7/`). Das Portal führt bis Level 8 zum Zwischenende `scenes/level_7_end.tscn`.
 - Stand 24.12.2026, zweite Runde: Schwarzer Panther am Lager (`panther.gd`), Ast und Liane aus Level 2 am Bach, Tempel
   fast schwarz mit Handfackel, neue Pfeile (`arrow.gd`). Hinter den Hebeln liegen die Glutkammern: Lavaschuhe
   (`scripts/lava_boots.gd`, Taste H oder R1 + Viereck), drei Lava-Ebenen (`lava_pool.gd`), Feuersäulen (`lava_geyser.gd`)
