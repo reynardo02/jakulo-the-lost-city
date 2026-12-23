@@ -1,6 +1,9 @@
 extends CanvasLayer
 ## Das alte Buch (Autoload "Book").
-## In spielbaren Levels mit B verfügbar. Der Ruinenfund bleibt ein eigenes Missionsziel. Seiten: Mission, Karte, Wissen, Notizen, Erfolge & Inventar.
+## In spielbaren Levels mit B verfügbar. Der Ruinenfund bleibt ein eigenes Missionsziel.
+## Kapitel: Mission, Karte, Wissen, Notizen, Erfolge & Inventar, Steuerung.
+## Das Buch liegt aufgeschlagen da: der Text fließt von der linken auf die rechte Seite,
+## Blättern schiebt ihn zeilenweise weiter (Stick, Steuerkreuz, W/S, Mausrad).
 ## Solange das Buch offen ist, ist das Spiel pausiert.
 
 signal opened
@@ -46,6 +49,7 @@ Schlinge: F oder linke Maustaste halten = zielen, loslassen = schießen
 Dynamit: G oder rechte Maustaste halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R drücken, jeder Druck ein Zug nach oben, Leertaste lässt los
 Tritt: C          Ausweichrolle: V (mit Bewegungstasten lenken)          Pickel-Wirbel: R halten und loslassen
+Im Buch: A / D Kapitel wechseln, W / S oder Mausrad blättern, E schließen
 
 [font_size=22][b]PS5-Controller[/b][/font_size]
 Laufen: linker Stick oder Steuerkreuz links/rechts/unten
@@ -63,22 +67,58 @@ Schlinge: R2 halten = zielen, loslassen = schießen
 Dynamit: R1 halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R3 (rechten Stick drücken), jeder Druck ein Zug nach oben, Kreuz lässt los
 Tritt: Viereck kurz          Pickel-Wirbel: Viereck lang halten          Ausweichrolle: Kreis (mit linkem Stick lenken)
-Im Buch: L1 / R1 blättern, Kreis schließen
+Im Buch: L1 / R1 Kapitel wechseln, linker oder rechter Stick oder Steuerkreuz blättern, Kreis schließen
 """
 
+
+const BOOK_TEXTURE := "res://assets/ui/book/book_spread.png"
+const FONT_BODY := preload("res://assets/ui/book/EBGaramond.ttf")
+const FONT_ITALIC := preload("res://assets/ui/book/EBGaramond-Italic.ttf")
+const FONT_TITLE := preload("res://assets/ui/book/IMFellEnglishSC.ttf")
+## Schreibflächen der beiden Seiten als Anteil der Buchtextur (x, y, Breite, Höhe).
+const LEFT_PAGE := Rect2(0.133, 0.075, 0.34, 0.755)
+const RIGHT_PAGE := Rect2(0.537, 0.075, 0.34, 0.755)
+## Seitenverhältnis des aufgeschlagenen Buchs (Breite / Höhe der Textur)
+const BOOK_ASPECT := 1.5356
+## Zeilen pro Sekunde beim Blättern mit vollem Stickausschlag
+const LINES_PER_SECOND := 12.0
+const HEADER_HEIGHT := 0.085
+
+enum { CH_MISSION, CH_MAP, CH_KNOWLEDGE, CH_NOTES, CH_INVENTORY, CH_CONTROLS }
+## Kapitel: Titel auf der Seite und kurzer Name auf dem Register
+const CHAPTERS := [
+	["Mission", "Mission"],
+	["Karte der Reise", "Karte"],
+	["Wissen", "Wissen"],
+	["Notizen", "Notizen"],
+	["Erfolge & Inventar", "Erfolge"],
+	["Steuerung", "Steuerung"],
+]
+
 var is_open := false
-## Kreis schließt das Buch, ohne eine Rolle auszulösen.
+var chapter := CH_MISSION
+## Erste Zeile der linken Seite im aktuellen Kapitel
+var first_line := 0
 
 var _root: Control
-var _tabs: TabContainer
-var _mission_goals: RichTextLabel
+var _book: Control
+var _book_image: TextureRect
+var _register: Register
+var _left_clip: Control
+var _right_clip: Control
+var _left_text: RichTextLabel
+var _right_text: RichTextLabel
+var _left_title: Label
+var _right_title: Label
+var _left_folio: Label
+var _right_folio: Label
+var _more_hint: Label
+var _map_page: Control
 var _map: MapView
-var _map_info: Label
-var _knowledge_text: RichTextLabel
-var _notes_text: RichTextLabel
-var _inventory_text: RichTextLabel
 var _close_button: Button
 var _footer: Label
+var _texts: Array[String] = []
+var _scroll_carry := 0.0
 var _mouse_mode_before := Input.MOUSE_MODE_CAPTURED
 
 
@@ -98,9 +138,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("move_left") or event.is_action_pressed("book_prev"):
-			_tabs.current_tab = wrapi(_tabs.current_tab - 1, 0, _tabs.get_tab_count())
+			show_chapter(wrapi(chapter - 1, 0, CHAPTERS.size()))
 		elif event.is_action_pressed("move_right") or event.is_action_pressed("book_next"):
-			_tabs.current_tab = wrapi(_tabs.current_tab + 1, 0, _tabs.get_tab_count())
+			show_chapter(wrapi(chapter + 1, 0, CHAPTERS.size()))
+		elif event is InputEventMouseButton and event.pressed:
+			var wheel := (event as InputEventMouseButton).button_index
+			if wheel == MOUSE_BUTTON_WHEEL_DOWN:
+				scroll_lines(3)
+			elif wheel == MOUSE_BUTTON_WHEEL_UP:
+				scroll_lines(-3)
 	elif event.is_action_pressed("open_book") and GameState.current_level_index() >= 0 \
 			and GameState.has_flag("book_found") and not get_tree().paused:
 		# Erst nach dem Fund in der Ruine von Level 1 (scripts/book_interaction.gd)
@@ -108,15 +154,41 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _process(delta: float) -> void:
+	if not is_open:
+		return
+	var amount := scroll_input()
+	if absf(amount) < 0.2:
+		_scroll_carry = 0.0
+		return
+	_scroll_carry += amount * LINES_PER_SECOND * delta
+	var lines := int(_scroll_carry)
+	if lines != 0:
+		_scroll_carry -= lines
+		scroll_lines(lines)
+
+
+## -1 nach oben, +1 nach unten: linker oder rechter Stick, Steuerkreuz, W/S und Pfeiltasten.
+## Steuerkreuz oben ist im Spiel die Gasmaske, im Buch blättert es zurück.
+func scroll_input() -> float:
+	var amount := Input.get_axis("move_forward", "move_backward")
+	var stick := Input.get_axis("camera_up", "camera_down")
+	if absf(stick) > absf(amount):
+		amount = stick
+	if Input.is_action_pressed("gas_mask") or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_UP):
+		amount = -1.0
+	elif Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN):
+		amount = 1.0
+	return amount
+
+
 func open(tab: int = -1) -> void:
 	if is_open:
 		return
 	is_open = true
-	_refresh()
-	if tab >= 0:
-		_tabs.current_tab = tab
 	_root.show()
-	_mark_page_read(_tabs.current_tab)
+	_refresh()
+	show_chapter(tab if tab >= 0 else chapter, tab < 0)
 	_mouse_mode_before = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
@@ -134,16 +206,81 @@ func close() -> void:
 	closed.emit()
 
 
+## Schlägt ein Kapitel auf. keep_line: an derselben Stelle weiterlesen (beim erneuten Öffnen).
+func show_chapter(index: int, keep_line := false) -> void:
+	if index != chapter or not keep_line:
+		first_line = 0
+	chapter = index
+	_scroll_carry = 0.0
+	_register.current = chapter
+	_register.queue_redraw()
+	var is_map := chapter == CH_MAP
+	_map_page.visible = is_map
+	_left_clip.visible = not is_map
+	_right_clip.visible = not is_map
+	_left_text.text = "" if is_map else _texts[chapter]
+	_right_text.text = _left_text.text
+	_left_title.text = CHAPTERS[chapter][0]
+	_right_title.text = _map_info_text() if is_map else "Leo Hunter"
+	_right_title.add_theme_font_size_override("font_size", 16 if is_map else 20)
+	_layout_pages()
+	if is_map:
+		_map.queue_redraw()
+	_mark_page_read(chapter)
+
+
+## Blättert um so viele Zeilen weiter (negativ: zurück).
+func scroll_lines(lines: int) -> void:
+	if chapter == CH_MAP:
+		return
+	var last := _last_first_line()
+	var target := clampi(first_line + lines, 0, last)
+	if target != first_line:
+		first_line = target
+		_layout_pages()
+
+
+## Text des Kapitels als BBCode (auch für Tests).
+func chapter_text(index: int) -> String:
+	return _texts[index]
+
+
 # ---------- Inhalt ----------
 
 func _refresh() -> void:
 	_update_key_hints()
-	_mission_goals.text = _goals_text()
+	_texts.assign(["", "", "", "", "", ""])
+	_texts[CH_MISSION] = _goals_text()
+	_texts[CH_KNOWLEDGE] = _notes_bbcode(false)
+	_texts[CH_NOTES] = _notes_bbcode(true)
+	_texts[CH_INVENTORY] = _inventory_bbcode()
+	_texts[CH_CONTROLS] = _controls_bbcode()
+	_register.unread = [false, false, _has_unread(false), _has_unread(true), false, false]
 	_map.queue_redraw()
-	_map_info.text = _map_info_text()
-	_knowledge_text.text = _notes_bbcode(false)
-	_notes_text.text = _notes_bbcode(true)
-	_inventory_text.text = _inventory_bbcode()
+
+
+## Steuerung für die schmalen Buchseiten: eine Angabe pro Zeile, das benutzte Gerät zuerst.
+func _controls_bbcode() -> String:
+	var spaced := RegEx.create_from_string(" {3,}")
+	var text := spaced.sub(CONTROLS_TEXT.strip_edges(), "\n", true)
+	var split := text.find("[font_size=22][b]PS5")
+	if GameState.using_gamepad and split > 0:
+		text = text.substr(split) + "\n\n" + text.substr(0, split)
+	return text
+
+
+func _has_unread(journal: bool) -> bool:
+	for id in GameState.notes:
+		if GameState.is_journal_entry(id) == journal and GameState.is_note_unread(id):
+			return true
+	return false
+
+
+func _mark_page_read(index: int) -> void:
+	if is_open and (index == CH_KNOWLEDGE or index == CH_NOTES):
+		GameState.mark_notes_read(index == CH_NOTES)
+		_register.unread[index] = false
+		_register.queue_redraw()
 
 
 func _goals_text() -> String:
@@ -164,16 +301,7 @@ func _map_info_text() -> String:
 	var current := GameState.current_level_index()
 	if current < 0:
 		return ""
-	var level: Dictionary = GameState.LEVELS[current]
-	return "Du bist hier: %s\n%s" % [level.name, level.description]
-
-
-func _mark_page_read(index: int) -> void:
-	if not is_open:
-		return
-	var page := _tabs.get_tab_control(index)
-	if page == _notes_text or page == _knowledge_text:
-		GameState.mark_notes_read(page == _notes_text)
+	return "Du bist hier: %s" % GameState.LEVELS[current].name
 
 
 func _notes_bbcode(journal: bool) -> String:
@@ -268,177 +396,374 @@ func _build() -> void:
 	add_child(_root)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.55)
+	dim.color = Color(0.03, 0.02, 0.01, 0.72)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(dim)
 
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(center)
+	_book = Control.new()
+	_root.add_child(_book)
 
-	var book := PanelContainer.new()
-	book.custom_minimum_size = Vector2(900, 560)
-	center.add_child(book)
+	# Register (Lesezeichen-Reiter) stecken hinter dem Buch und schauen oben heraus.
+	_register = Register.new()
+	_register.selected.connect(func(i: int) -> void: show_chapter(i))
+	_book.add_child(_register)
 
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
-	book.add_child(vbox)
+	_book_image = TextureRect.new()
+	_book_image.texture = load(BOOK_TEXTURE)
+	_book_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_book_image.stretch_mode = TextureRect.STRETCH_SCALE
+	_book_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_book.add_child(_book_image)
 
-	var header := HBoxContainer.new()
-	vbox.add_child(header)
-	var title := Label.new()
-	title.text = "Das alte Buch"
-	title.add_theme_font_size_override("font_size", 30)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
+	_left_title = _make_title(30)
+	_right_title = _make_title(20)
+	_right_title.modulate = Color(1, 1, 1, 0.55)
+	_left_clip = _make_clip()
+	_right_clip = _make_clip()
+	_left_text = _make_page_text(_left_clip)
+	_right_text = _make_page_text(_right_clip)
+	_left_folio = _make_folio()
+	_right_folio = _make_folio()
+
+	_map_page = Control.new()
+	_map_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_book.add_child(_map_page)
+	_map = MapView.new()
+	_map_page.add_child(_map)
+
 	_close_button = Button.new()
 	_close_button.focus_mode = Control.FOCUS_NONE
+	_close_button.flat = true
 	_close_button.pressed.connect(close)
-	header.add_child(_close_button)
-
-	_tabs = TabContainer.new()
-	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_tabs.focus_mode = Control.FOCUS_NONE
-	vbox.add_child(_tabs)
-
-	_mission_goals = _add_text_page("Mission")
-
-	var map_page := VBoxContainer.new()
-	map_page.name = "Karte"
-	_tabs.add_child(map_page)
-	_map = MapView.new()
-	_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	map_page.add_child(_map)
-	_map_info = Label.new()
-	_map_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	map_page.add_child(_map_info)
-
-	_knowledge_text = _add_text_page("Wissen")
-	_notes_text = _add_text_page("Notizen")
-	_inventory_text = _add_text_page("Erfolge & Inventar")
-	_add_text_page("Steuerung").text = CONTROLS_TEXT
-	_tabs.tab_changed.connect(_mark_page_read)
+	_book.add_child(_close_button)
 
 	_footer = Label.new()
-	_footer.add_theme_color_override("font_color", INK_FADED)
 	_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(_footer)
+	_footer.add_theme_color_override("font_color", Color(0.95, 0.88, 0.72, 0.85))
+	_footer.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_footer.add_theme_font_size_override("font_size", 18)
+	_root.add_child(_footer)
+
+	_texts.assign(["", "", "", "", "", ""])
+	_root.resized.connect(_layout_book)
 	_update_key_hints()
 	GameState.input_device_changed.connect(func(_gamepad: bool) -> void: _update_key_hints())
 
 
+func _make_title(font_size: int) -> Label:
+	var label := Label.new()
+	label.add_theme_font_override("font", FONT_TITLE)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.clip_text = true
+	_book.add_child(label)
+	return label
+
+
+func _make_clip() -> Control:
+	var clip := Control.new()
+	clip.clip_contents = true
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_book.add_child(clip)
+	return clip
+
+
+func _make_page_text(clip: Control) -> RichTextLabel:
+	var label := RichTextLabel.new()
+	label.bbcode_enabled = true
+	label.fit_content = true
+	label.scroll_active = false
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip.add_child(label)
+	return label
+
+
+func _make_folio() -> Label:
+	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", FONT_ITALIC)
+	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_color", INK_FADED)
+	_book.add_child(label)
+	return label
+
+
 ## Beschriftungen passend zum zuletzt benutzten Eingabegerät (Tastatur oder Controller).
 func _update_key_hints() -> void:
-	_close_button.text = "Schließen (%s)" % GameState.action_label("close")
-	_footer.text = "%s: Seite wechseln     %s: Buch öffnen und schließen" % [
-		GameState.action_label("pages"), GameState.action_label("open_book")]
+	_close_button.text = "✕"
+	_close_button.tooltip_text = "Schließen (%s)" % GameState.action_label("close")
+	var scroll := "linker Stick" if GameState.using_gamepad else "W / S, Mausrad"
+	_footer.text = "%s: Kapitel     %s: blättern     %s: schließen" % [
+		GameState.action_label("pages"), scroll, GameState.action_label("close")]
 
 
-func _add_text_page(page_name: String) -> RichTextLabel:
-	var label := RichTextLabel.new()
-	label.name = page_name
-	label.bbcode_enabled = true
-	label.fit_content = false
-	label.scroll_active = true
-	_tabs.add_child(label)
-	return label
+## Buch mittig auf den Bildschirm legen, so groß wie es passt.
+func _layout_book() -> void:
+	var view := _root.size
+	var width := minf(view.x * 0.94, (view.y - 90.0) * BOOK_ASPECT)
+	var size := Vector2(width, width / BOOK_ASPECT)
+	_book.size = size
+	_book.position = Vector2((view.x - size.x) * 0.5, maxf(40.0, (view.y - size.y) * 0.5 + 8.0))
+	_book_image.size = size
+	_register.position = Vector2(0, -size.y * 0.075)
+	_register.size = Vector2(size.x, size.y * 0.12)
+	_register.overlap = size.y * 0.045
+	_close_button.position = Vector2(size.x * 0.95, -size.y * 0.08)
+	_close_button.add_theme_font_size_override("font_size", int(size.y * 0.045))
+	_footer.position = Vector2(0, _book.position.y + size.y + 4.0)
+	_footer.size = Vector2(view.x, 30)
+	_layout_pages()
+
+
+func _page_rect(page: Rect2) -> Rect2:
+	return Rect2(page.position * _book.size, page.size * _book.size)
+
+
+## Verteilt den Text des Kapitels ab first_line auf die linke und rechte Seite.
+func _layout_pages() -> void:
+	if _book.size.x <= 0.0:
+		return
+	var left := _page_rect(LEFT_PAGE)
+	var right := _page_rect(RIGHT_PAGE)
+	var header := _book.size.y * HEADER_HEIGHT
+	var folio := _book.size.y * 0.05
+	_left_title.position = left.position
+	_left_title.size = Vector2(left.size.x, header)
+	_right_title.position = right.position
+	_right_title.size = Vector2(right.size.x, header)
+	_left_folio.position = Vector2(left.position.x, left.end.y - folio)
+	_left_folio.size = Vector2(left.size.x, folio)
+	_right_folio.position = Vector2(right.position.x, right.end.y - folio)
+	_right_folio.size = Vector2(right.size.x, folio)
+
+	_map_page.position = Vector2.ZERO
+	_map_page.size = _book.size
+	_map.position = Vector2.ZERO
+	_map.size = _book.size
+	var map_height := left.size.y - header - folio * 0.5
+	_map.pages = [Rect2(left.position + Vector2(0, header), Vector2(left.size.x, map_height)),
+		Rect2(right.position + Vector2(0, header), Vector2(right.size.x, map_height))]
+	_map.queue_redraw()
+	if chapter == CH_MAP:
+		_left_folio.text = ""
+		_right_folio.text = ""
+		return
+
+	var page_height := _text_height()
+	for label: RichTextLabel in [_left_text, _right_text]:
+		label.size = Vector2(left.size.x, 0)
+		label.custom_minimum_size.x = left.size.x
+	_left_clip.position = left.position + Vector2(0, header)
+	_right_clip.position = right.position + Vector2(0, header)
+	var total := _left_text.get_line_count()
+	first_line = clampi(first_line, 0, _last_first_line(page_height))
+	var mid := _fill(first_line, page_height)
+	var end := _fill(mid, page_height)
+	_left_clip.size = Vector2(left.size.x, _offset(mid) - _offset(first_line))
+	_right_clip.size = Vector2(right.size.x, _offset(end) - _offset(mid))
+	_left_text.position.y = -_offset(first_line)
+	_right_text.position.y = -_offset(mid)
+	_left_folio.text = "▲ zurückblättern" if first_line > 0 else "❦"
+	_right_folio.text = "weiterblättern ▼" if end < total else "❦"
+
+
+## Platz für Text auf einer Seite (ohne Kopfzeile und Seitenfuß)
+func _text_height() -> float:
+	return _book.size.y * (LEFT_PAGE.size.y - HEADER_HEIGHT - 0.05)
+
+
+## Vertikale Lage einer Zeile; hinter der letzten Zeile die ganze Texthöhe.
+func _offset(line: int) -> float:
+	if line >= _left_text.get_line_count():
+		return float(_left_text.get_content_height())
+	return _left_text.get_line_offset(line)
+
+
+## Erste Zeile, die nicht mehr auf eine Seite ab Zeile start passt.
+func _fill(start: int, page_height: float) -> int:
+	var total := _left_text.get_line_count()
+	var line := start
+	while line < total and _offset(line + 1) - _offset(start) <= page_height:
+		line += 1
+	if line == start and start < total:
+		line += 1  # Eine einzelne zu hohe Zeile trotzdem zeigen
+	return line
+
+
+## Weiter als bis hier muss man nicht blättern: dann steht das Ende auf der rechten Seite.
+func _last_first_line(page_height := _text_height()) -> int:
+	var total := _left_text.get_line_count()
+	var start := 0
+	while start < total and _fill(_fill(start, page_height), page_height) < total:
+		start += 1
+	return start
 
 
 func _make_theme() -> Theme:
 	var theme := Theme.new()
-	theme.default_font_size = 19
-
-	var paper := StyleBoxFlat.new()
-	paper.bg_color = PAPER
-	paper.border_color = Color(0.45, 0.27, 0.12)
-	paper.set_border_width_all(10)
-	paper.set_corner_radius_all(12)
-	paper.set_content_margin_all(22)
-	theme.set_stylebox("panel", "PanelContainer", paper)
-
-	var page := StyleBoxFlat.new()
-	page.bg_color = PAPER
-	page.border_color = PAPER_DARK
-	page.set_border_width_all(2)
-	page.set_content_margin_all(18)
-	theme.set_stylebox("panel", "TabContainer", page)
-
-	var tab_selected := StyleBoxFlat.new()
-	tab_selected.bg_color = PAPER
-	tab_selected.border_color = PAPER_DARK
-	tab_selected.set_border_width_all(2)
-	tab_selected.border_width_bottom = 0
-	tab_selected.set_corner_radius_all(6)
-	tab_selected.set_content_margin_all(10)
-	var tab_unselected := tab_selected.duplicate() as StyleBoxFlat
-	tab_unselected.bg_color = PAPER_DARK
-	theme.set_stylebox("tab_selected", "TabContainer", tab_selected)
-	theme.set_stylebox("tab_unselected", "TabContainer", tab_unselected)
-	theme.set_stylebox("tab_hovered", "TabContainer", tab_unselected)
-	theme.set_color("font_selected_color", "TabContainer", INK)
-	theme.set_color("font_unselected_color", "TabContainer", INK_FADED)
-	theme.set_color("font_hovered_color", "TabContainer", INK)
-
-	var button := StyleBoxFlat.new()
-	button.bg_color = PAPER_DARK
-	button.set_corner_radius_all(6)
-	button.set_content_margin_all(8)
-	theme.set_stylebox("normal", "Button", button)
-	theme.set_stylebox("hover", "Button", button)
-	theme.set_stylebox("pressed", "Button", button)
-	theme.set_color("font_color", "Button", INK)
-	theme.set_color("font_hover_color", "Button", INK)
-
+	var body := FontVariation.new()
+	body.base_font = FONT_BODY
+	body.fallbacks = [ThemeDB.fallback_font]
+	var bold := FontVariation.new()
+	bold.base_font = FONT_BODY
+	bold.fallbacks = [ThemeDB.fallback_font]
+	bold.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 650}
+	var italic := FontVariation.new()
+	italic.base_font = FONT_ITALIC
+	italic.fallbacks = [ThemeDB.fallback_font]
+	theme.default_font = body
+	theme.default_font_size = 20
+	theme.set_font("normal_font", "RichTextLabel", body)
+	theme.set_font("bold_font", "RichTextLabel", bold)
+	theme.set_font("italics_font", "RichTextLabel", italic)
+	theme.set_font("bold_italics_font", "RichTextLabel", italic)
+	theme.set_constant("line_separation", "RichTextLabel", 1)
 	theme.set_color("font_color", "Label", INK)
 	theme.set_color("default_color", "RichTextLabel", INK)
+	var empty := StyleBoxEmpty.new()
+	for state in ["normal", "hover", "pressed", "focus"]:
+		theme.set_stylebox(state, "Button", empty)
+	theme.set_color("font_color", "Button", Color(0.95, 0.88, 0.72))
+	theme.set_color("font_hover_color", "Button", Color(1, 0.8, 0.4))
 	return theme
 
 
-## Karte der Reise: ein gewundener Pfad mit einer Station pro Level.
+## Stoff-Reiter oben am Buch, einer pro Kapitel. Der aufgeschlagene steht weiter heraus.
+class Register extends Control:
+	signal selected(index: int)
+	const COLORS := [
+		Color(0.55, 0.16, 0.12), Color(0.2, 0.36, 0.22), Color(0.16, 0.26, 0.42),
+		Color(0.45, 0.3, 0.1), Color(0.38, 0.18, 0.36), Color(0.28, 0.24, 0.2),
+	]
+	var current := 0
+	var overlap := 30.0
+	var unread: Array = []
+
+	func _tab_rect(i: int) -> Rect2:
+		var count := CHAPTERS.size()
+		var span := size.x * 0.7
+		var w := span / count - 6.0
+		var x := size.x * 0.15 + i * span / count + 3.0
+		var lift := size.y * 0.22 if i == current else 0.0
+		return Rect2(x, size.y * 0.22 - lift, w, size.y * 0.78 + lift)
+
+	func _draw() -> void:
+		var font := FONT_TITLE
+		var font_size := int(size.y * 0.24)
+		for i in CHAPTERS.size():
+			var r := _tab_rect(i)
+			var color: Color = COLORS[i]
+			if i != current:
+				color = color.darkened(0.35)
+			var radius := r.size.y * 0.22
+			var box := StyleBoxFlat.new()
+			box.bg_color = color
+			box.set_corner_radius_all(int(radius))
+			box.corner_radius_bottom_left = 0
+			box.corner_radius_bottom_right = 0
+			box.border_color = color.darkened(0.45)
+			box.set_border_width_all(2)
+			box.shadow_color = Color(0, 0, 0, 0.35)
+			box.shadow_size = 4
+			draw_style_box(box, r)
+			# Feiner Glanz oben wie bei Leinen
+			draw_line(r.position + Vector2(radius * 0.6, 3), Vector2(r.end.x - radius * 0.6, r.position.y + 3),
+				Color(1, 1, 1, 0.18), 2.0)
+			var text: String = CHAPTERS[i][1]
+			var text_color := Color(0.98, 0.9, 0.7) if i == current else Color(0.9, 0.82, 0.66, 0.75)
+			draw_string(font, Vector2(r.position.x, r.position.y + r.size.y * 0.42 + font_size * 0.35), text,
+				HORIZONTAL_ALIGNMENT_CENTER, r.size.x, font_size, text_color)
+			if i < unread.size() and unread[i]:
+				draw_circle(Vector2(r.end.x - 9, r.position.y + 9), 5.0, GOLD)
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed \
+				and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			for i in CHAPTERS.size():
+				var r := _tab_rect(i)
+				r.size.y -= overlap
+				if r.has_point(event.position):
+					selected.emit(i)
+					accept_event()
+					return
+
+
+## Karte der Reise: auf jeder Seite ein gewundener Pfad, eine Station pro Level mit Namen daneben.
 class MapView extends Control:
+	## Die beiden Seiten in lokalen Koordinaten
+	var pages: Array[Rect2] = []
+
 	func _draw() -> void:
 		var levels := GameState.LEVELS
+		if pages.size() < 2 or levels.is_empty():
+			return
 		var current := GameState.current_level_index()
-		var font := get_theme_default_font()
+		var per_page := ceili(levels.size() / 2.0)
+		var row := pages[0].size.y / per_page
+		var radius := minf(row * 0.36, 18.0)
+		var font_size := int(clampf(row * 0.36, 12.0, 22.0))
 		var points: Array[Vector2] = []
 		for i in levels.size():
-			var t := float(i) / maxf(levels.size() - 1, 1)
-			var x := lerpf(70.0, size.x - 70.0, t)
-			var y := size.y * (0.4 if i % 2 == 0 else 0.65)
-			points.append(Vector2(x, y))
+			var page := pages[i / per_page]
+			var k := i % per_page
+			var x := page.position.x + page.size.x * (0.1 if k % 2 == 0 else 0.2)
+			points.append(Vector2(x, page.position.y + row * (k + 0.5)))
 
-		# Pfad gestrichelt, bis zum letzten freigeschalteten Level durchgezogen
+		# Pfad gestrichelt, bis zum letzten freigeschalteten Level durchgezogen.
 		for i in points.size() - 1:
+			var a := points[i]
+			var b := points[i + 1]
 			var unlocked := GameState.is_level_unlocked(levels[i + 1].id)
-			if unlocked:
-				draw_line(points[i], points[i + 1], INK, 4.0, true)
-			else:
-				draw_dashed_line(points[i], points[i + 1], INK_FADED, 3.0, 12.0)
+			var segments := [PackedVector2Array([a, b])]
+			if (i + 1) % per_page == 0:
+				# Über den Falz: unten links hinaus, oben rechts wieder herein
+				var below := a.y + row * 0.45
+				var above := b.y - row * 0.45
+				segments = [PackedVector2Array([a, Vector2(a.x, below), Vector2(pages[0].end.x, below)]),
+					PackedVector2Array([Vector2(pages[1].position.x - 10.0, above), Vector2(b.x, above), b])]
+			for segment_part: PackedVector2Array in segments:
+				_draw_path(segment_part, unlocked)
+		_draw_stations(points, per_page, radius, font_size, current)
 
+	func _draw_path(segment: PackedVector2Array, unlocked: bool) -> void:
+		for j in segment.size() - 1:
+			if unlocked:
+				draw_line(segment[j], segment[j + 1], INK, 3.0, true)
+			else:
+				draw_dashed_line(segment[j], segment[j + 1], INK_FADED, 2.0, 8.0)
+
+	func _draw_stations(points: Array[Vector2], per_page: int, radius: float, font_size: int, current: int) -> void:
+		var levels := GameState.LEVELS
+		var font := get_theme_default_font()
 		for i in points.size():
 			var unlocked := GameState.is_level_unlocked(levels[i].id)
 			var p := points[i]
 			if i == current:
-				draw_circle(p, 30.0, GOLD, false, 4.0, true)
-			draw_circle(p, 20.0, GOLD if unlocked else PAPER_DARK)
-			draw_circle(p, 20.0, INK, false, 2.0, true)
+				draw_circle(p, radius + 6.0, Color(GOLD, 0.35))
+				draw_circle(p, radius + 6.0, GOLD, false, 2.5, true)
+			draw_circle(p, radius, GOLD if unlocked else PAPER)
+			draw_circle(p, radius, INK, false, 1.5, true)
 			var number := str(i + 1)
-			var num_size := font.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
-			draw_string(font, p + Vector2(-num_size.x / 2.0, 8.0), number,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 22, INK)
+			var num_size := font.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+			draw_string(font, p + Vector2(-num_size.x / 2.0, font_size * 0.35), number,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, INK)
 
-			# Juwelen dieses Levels als kleine Rauten unter dem Kreis
+			var label: String = levels[i].name if unlocked else "???"
+			var text_x := p.x + radius + 12.0
+			var page := pages[i / per_page]
+			var width := page.end.x - text_x
+			draw_string(font, Vector2(text_x, p.y + font_size * 0.35), label, HORIZONTAL_ALIGNMENT_LEFT,
+				width, font_size, INK if unlocked else INK_FADED)
+			# Juwelen dieses Levels als kleine Rauten hinter dem Namen
 			var n := GameState.level_jewels(levels[i].id)
 			if unlocked and n.y > 0:
+				var name_width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, width, font_size).x
 				for j in n.y:
-					var c := p + Vector2((j - (n.y - 1) * 0.5) * 11.0, 30.0)
+					var c := Vector2(text_x + name_width + 12.0 + j * 11.0, p.y)
 					var diamond := PackedVector2Array([c + Vector2(0, -5), c + Vector2(4, 0), c + Vector2(0, 5), c + Vector2(-4, 0)])
 					if j < n.x:
 						draw_colored_polygon(diamond, Color(0.75, 0.18, 0.22))
 					else:
 						diamond.append(diamond[0])
 						draw_polyline(diamond, INK_FADED, 1.0, true)
-			var label: String = levels[i].name if unlocked else "???"
-			var label_y := -44.0 if i % 2 == 0 else 58.0
-			draw_string(font, p + Vector2(-90.0, label_y), label, HORIZONTAL_ALIGNMENT_CENTER,
-				180.0, 18, INK if unlocked else INK_FADED)
