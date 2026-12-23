@@ -18,6 +18,7 @@ const LEVEL_JEWELS := {
 	"sulfur_gorge": ["jewel_sg_1", "jewel_sg_2", "jewel_sg_3"],
 	"level_4": ["jewel_l4_1", "jewel_l4_2"],
 	"level_5": ["jewel_l5_1", "jewel_l5_2"],
+	"cave_factory": ["jewel_cf_1", "jewel_cf_2"],
 	"level_6": ["jewel_l6_2", "jewel_l6_3"],
 }
 

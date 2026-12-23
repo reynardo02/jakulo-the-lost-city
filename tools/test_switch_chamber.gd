@@ -23,7 +23,7 @@ func check(ok: bool, label: String) -> void:
 func _run() -> void:
 	state = root.get_node("GameState")
 	check(state.level_index("switch_chamber") == state.level_index("level_5") + 1, "LEVELS: Schaltkammer nach Level 5")
-	check(state.level_index("level_6") == state.level_index("switch_chamber") + 1, "LEVELS: Level 6 nach der Schaltkammer")
+	check(state.level_index("cave_factory") == state.level_index("switch_chamber") + 1, "LEVELS: Höhlenfabrik nach der Schaltkammer")
 	var l5 := FileAccess.get_file_as_string("res://scenes/level_5.tscn")
 	check(l5.contains('next_scene = "res://scenes/switch_chamber.tscn"'), "Portal von Level 5 führt in die Schaltkammer")
 	for id in ["captain_log_2", "james_confession", "james_trail"]:
@@ -315,7 +315,7 @@ func _escape() -> void:
 	await _frames(120)
 	check(not level.door_open, "Tor schließt, sobald der Spieler durch ist")
 	var portal: Node = level.get_node("MagicPortal")
-	check(portal.next_scene == "res://scenes/level_6.tscn", "Portal führt vorerst zu Level 6")
+	check(portal.next_scene == "res://scenes/cave_factory.tscn", "Portal führt in die Höhlenfabrik")
 
 
 func _refuse_path() -> void:

@@ -28,6 +28,6 @@ rotation = Vector3(0, 3.141593, 0)
 
 [node name="MagicPortal" parent="." instance=ExtResource("3_portal")]
 position = Vector3(0, 0, -116)
-next_scene = "res://scenes/level_6.tscn"
+next_scene = "res://scenes/cave_factory.tscn"
 required_flag = "sk_gear_back"
 locked_hint = "Ohne deine Ausrüstung gehst du nicht weiter."

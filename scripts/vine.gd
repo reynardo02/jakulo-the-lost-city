@@ -63,6 +63,9 @@ func _ready() -> void:
 
 	# Greifbereich: Kapsel entlang des ganzen Seils
 	grab_area = Area3D.new()
+	# Der Spieler liegt auf Ebene 2 (seit PR 32), mit Maske 1 fand die Liane ihn nicht mehr.
+	grab_area.collision_layer = 0
+	grab_area.collision_mask = 1 | 2
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = grab_radius
