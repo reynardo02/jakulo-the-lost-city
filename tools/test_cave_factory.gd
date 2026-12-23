@@ -38,6 +38,7 @@ func _run() -> void:
 	await _walk_checks()
 	await _belt_checks()
 	await _stamp_checks()
+	await _pendulum_checks()
 	await _sand_checks()
 	await _werk_checks()
 	await _restore_checks()
@@ -58,12 +59,38 @@ func _walk_checks() -> void:
 		var gap := Vector2(step.x - prev.x, step.z - prev.z).length() - 2.6
 		check(step.y - prev.y <= 1.05 and gap < 2.2, "Gerüststufe bei %s erreichbar" % step)
 		prev = step
-	_teleport(Vector3(-12.5, -6.8, -27))
+	_teleport(Vector3(-12.5, -6.8, -21.5))
 	await _frames(30)
-	check(level.player.global_position.y < -6.5 and level.player.is_on_floor(), "Brunnenraum unter der Halle")
-	_teleport(Vector3(-16.0, -6.8, -22.5))
+	check(absf(level.player.global_position.y + 7.0) < 0.3 and level.player.is_on_floor(), "Zwischenboden unter der Halle (erste Leiter)")
+	_teleport(Vector3(-12.5, -13.8, -27))
+	await _frames(30)
+	check(level.player.global_position.y < -13.5 and level.player.is_on_floor(), "Brunnenraum eine Etage tiefer")
+	check(state.lives == 3, "Brunnenraum ist keine Todeszone")
+	_teleport(Vector3(-17.5, -13.8, -22.4))
 	await _frames(10)
 	check(state.has_note("cf_foreman"), "Notiz des Vorarbeiters im Brunnenraum")
+	var ladders := level.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.get_script() == level.Ladder)
+	check(ladders.size() >= 3, "Drei Leitern (zweimal hinab zum Brunnen, Förderhalle)")
+	var hall: Vector2 = level.BIG_Z
+	check(level.BOILER.z < hall.x and level.BOILER.z > hall.y and level.GEAR_MACHINE.z < hall.x and level.SAND_POOL.end.y <= hall.x, "Alle Werke stehen in der großen Halle")
+
+
+## Kranlasten über dem Steg schwingen und kosten ein Leben.
+func _pendulum_checks() -> void:
+	var a0: float = level.pendulum_angle(0, 0.0)
+	var a1: float = level.pendulum_angle(0, level.PENDULUM_PERIOD / 4.0)
+	check(absf(a1 - a0) > 0.4, "Kranlast schwingt")
+	state.lives = 3
+	# Zeitpunkt suchen, an dem die erste Last durch die Mitte geht
+	level.clock = 0.0
+	while absf(level.pendulum_angle(0, level.clock)) > 0.05:
+		level.clock += 0.02
+	level.clock -= 0.25
+	level._stamp_hit_lock = 0.0
+	_teleport(Vector3(0, UP + 0.3, level.PENDULUMS[0][0]))
+	await _frames(40)
+	check(state.lives == 2, "Kranlast kostet ein Leben")
+	await _frames(80)
 
 
 func _belt_checks() -> void:
@@ -130,7 +157,7 @@ func _werk_checks() -> void:
 	await _frames(10)
 	check(level.interact_here() and state.has_flag("cf_bar_pulled"), "Eisenstange aus der Kurbel")
 	check(level.interact_here() and state.has_flag("cf_fix_sand"), "Schleuse zu")
-	_teleport(Vector3(10, UP + 0.4, -200))
+	_teleport(Vector3(20, UP + 0.4, -215))
 	await _frames(60)
 	check(level.sand_area.sink < 0.05, "Nach dem Schließen kein Treibsand mehr")
 	await _frames(220)

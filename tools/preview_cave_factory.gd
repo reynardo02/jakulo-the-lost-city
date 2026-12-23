@@ -11,27 +11,29 @@ const SPOTS := [
 	["01_stollen", Vector3(0, 0, -8), 0.0, -0.08],
 	["02_eingangshalle", Vector3(7, 0, -15), 0.25, -0.02],
 	["03_geruest", Vector3(13, 0, -26), 0.55, 0.05],
-	["04_brunnenraum", Vector3(-10.2, -7, -24), 0.8, -0.12],
-	["05_foerderband", Vector3(0, 6, -54.5), 0.0, -0.2],
+	["04_zwischenboden", Vector3(-9.5, -7, -21), 0.8, -0.2],
+	["04b_brunnenraum", Vector3(-8, -14, -21.5), 0.6, -0.08],
+	["05_foerderband", Vector3(0, 6, -54.5), PI, -0.2],
 	["06_treibsand", Vector3(-2.5, 0, -58), 0.35, 0.0],
-	["07_schlucht", Vector3(0, 6, -105), 0.0, -0.12],
-	["08_verteilerhalle", Vector3(0, 6, -150), 0.0, 0.02],
-	["09_zahnradwerk", Vector3(-28, 6, -164), 1.3, 0.1],
-	["10_kesselhaus", Vector3(28, 6, -162), -PI / 2, -0.05],
-	["11_sandschleuse", Vector3(11.5, 6, -191), 0.05, -0.15],
-	["12_sackgasse", Vector3(-11.5, 6, -181), 0.0, -0.05],
+	["07_schlucht", Vector3(0, 6, -105), PI, -0.12],
+	["08_steg_kranlasten", Vector3(0, 6, -143), PI, 0.05],
+	["09_zahnradwerk", Vector3(-26, 6, -178), 1.3, 0.1],
+	["10_kesselhaus", Vector3(24, 6, -172), -PI / 2 - 0.3, -0.05],
+	["11_sandschleuse", Vector3(6, 6, -198), PI + 0.6, -0.15],
+	["12_haupttor", Vector3(0, 6, -205), PI, 0.0],
 ]
 
 
 const VIEWS := [
 	["20_halle_ueberblick", Vector3(14, 12, -13), Vector3(-2, 2, -40)],
-	["21_brunnenraum", Vector3(-9, -2.5, -21), Vector3(-15, -7, -29)],
-	["22_foerderhalle", Vector3(8, 14, -54), Vector3(0, 4, -85)],
-	["23_schlucht", Vector3(8, 13, -104), Vector3(0, 6, -128)],
-	["24_verteiler", Vector3(12, 15, -147), Vector3(0, 6, -170)],
-	["25_zahnradwerk", Vector3(-27.5, 16, -150.5), Vector3(-40, 8, -165)],
-	["26_kesselhaus", Vector3(27.5, 12, -151), Vector3(40, 6, -164)],
-	["27_sandschleuse", Vector3(5, 13, -191), Vector3(16, 6, -204)],
+	["21_brunnenraum", Vector3(-7, -9.5, -21), Vector3(-16, -14, -31)],
+	["22_riesenhalle", Vector3(40, 28, -56), Vector3(-5, 4, -150)],
+	["23_schlucht", Vector3(25, 18, -100), Vector3(0, 6, -145)],
+	["24_maschinenboden", Vector3(0, 26, -150), Vector3(0, 4, -210)],
+	["25_zahnradwerk", Vector3(-25, 18, -166), Vector3(-42, 9, -180)],
+	["26_kesselhaus", Vector3(24, 13, -168), Vector3(42, 5, -182)],
+	["27_sandschleuse", Vector3(4, 16, -196), Vector3(26, 5, -220)],
+	["28_halle_rueckblick", Vector3(-40, 26, -225), Vector3(10, 2, -90)],
 ]
 
 
@@ -94,8 +96,8 @@ func _run() -> void:
 		for flag in ["cf_fix_gears", "cf_fix_steam", "cf_fix_sand"]:
 			state.set_flag(flag)
 		level._update_gate(true)
-		await _stand(Vector3(0, 6, -170), 0.0, 0.05)
+		await _stand(Vector3(0, 6, -208), PI, 0.05)
 		await _shot("13_tor_offen")
-		await _stand(Vector3(0, 18, -189), 0.0, -0.05)
+		await _stand(Vector3(0, 18, -230), PI, -0.05)
 		await _shot("14_pass_portal")
 	quit()

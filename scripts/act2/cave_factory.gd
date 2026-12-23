@@ -4,17 +4,21 @@ extends "res://scripts/act1/temple_kit.gd"
 ## Klettern, ein Förderband, Treibsand, Ketten zum Schwingen, Gänge mit Maschinen, die James
 ## sabotiert hat. Wer die Aufgaben löst und den richtigen Weg findet, kommt zu Level 6.
 ##
-## Ablauf (Spielrichtung -z):
+## Ablauf (Spielrichtung -z), Umbau nach Pauls Wunsch: alle Maschinen stehen in EINER großen Halle
+## (96 × 180 m, 32 m hoch), der Brunnenraum liegt eine Etage tiefer:
 ## 1. Stollen und Eingangshalle (Boden y 0). James steht kurz oben auf der Galerie und geht.
-##    Ein Bodenloch mit Leiter führt hinunter in den Brunnenraum: Trinkbrunnen, Smaragd, Notiz.
-##    Danach wieder hinauf. Weiter geht es über Stahlgerüste hinauf zur Galerie (y 6).
-## 2. Förderhalle: zwei Förderbänder laufen dem Spieler entgegen, darüber Stampfer im Takt.
-##    Wer hinunterfällt, landet im Treibsand und rettet sich über Steine zur Leiter am Anfang.
-## 3. Schlucht: drei Kranketten über der Glut, man schwingt sich wie an Lianen hinüber.
-## 4. Verteilerhalle mit dem Haupttor und vier Gängen. Drei Werke halten das Tor, alle drei hat
-##    James sabotiert: Zahnradwerk (Zahnrad liegt oben, Klettern), Kesselhaus (Ventile verstellt,
-##    Dampfstöße), Sandschleuse (Treibsand, Kurbel blockiert). Der vierte Gang ist eine Sackgasse.
-## 5. Hinter dem Haupttor der Lastenaufzug hinauf zum Pass, dort das Portal zu Level 6.
+##    Bodenloch, Leiter hinab zum Zwischenboden (y -7), zweite Leiter hinab in den Brunnenraum
+##    (y -14): Trinkbrunnen, Smaragd, Notiz. Danach wieder hinauf, über Stahlgerüste zur Galerie (y 6).
+## 2. Große Halle, vorderer Teil: zwei Förderbänder laufen dem Spieler entgegen, darüber Stampfer.
+##    Darunter Treibsand über die ganze Hallenbreite, Steine führen zurück zur Leiter.
+## 3. Glutgrube quer durch die Halle: drei Kranketten zum Schwingen, danach ein schmaler Steg mit
+##    zwei schwingenden Kranlasten.
+## 4. Maschinenboden: drei von James sabotierte Werke halten das Haupttor des Aufzugsturms:
+##    Zahnradwerk (links, Zahnrad liegt oben, Klettern), Kesselhaus (rechts, Ventile, Dampfstöße),
+##    Sandschleuse (hinten rechts, Treibsand mit Trittkisten, Kurbel blockiert). Der Gang „Lager“
+##    durch die linke Wand ist eine Sackgasse.
+## 5. Aufzugsturm hinter dem Haupttor fährt 12 m hinauf, oben ein Gang durch die Hallenwand zum
+##    Portal nach Level 6.
 ##
 ## Alles wird im Code gebaut (wie die Schaltkammer). Die Szene enthält nur Spieler, Umgebung und
 ## Portal. Maschinen sind Meshy-Modelle aus assets/props/factory/ (fehlt eins, steht ein Kasten).
@@ -37,51 +41,59 @@ const CHIME := preload("res://assets/music/sounds/coin.wav")
 const FACTORY := "res://assets/props/factory/%s.glb"
 
 # ---------- Maße ----------
-const UP := 6.0                 # Höhe von Förderband, Schlucht, Verteilerhalle
+const UP := 6.0                 # Höhe von Förderband, Grube und Maschinenboden
 const HALL_Z := Vector2(-12, -52)
 const HALL_X := 18.0
 const HALL_TOP := 16.0
-const HOLE := Rect2(-14, -25, 3, 3)       # x, z (Ecke mit kleinstem z), Breite, Tiefe
-const WELL_ROOM := AABB(Vector3(-18, -7, -32), Vector3(10, 6, 12))
+const MID_ROOM := AABB(Vector3(-16, -7, -32), Vector3(8, 6, 12))      # Zwischenboden
+const HOLE_2 := Rect2(-14, -30, 3, 3)                                  # x, z, Breite, Tiefe
+const WELL_ROOM := AABB(Vector3(-21, -14, -35), Vector3(16, 6, 16))   # Brunnenraum, eine Etage tiefer
 const CLIMB := [Vector3(9, 1, -30), Vector3(9, 2, -33.3), Vector3(8.5, 3, -36.6), Vector3(7, 4, -39.9), Vector3(4.8, 5, -43.0)]
-const BELT_HALL_Z := Vector2(-52, -146)
-const BELT_HALF := 10.0
+# Die große Maschinenhalle: alles Weitere liegt darin.
+const BIG_X := 48.0
+const BIG_Z := Vector2(-52, -232)
+const BIG_TOP := 32.0
 const SAND_Z := Vector2(-59, -102)
 const BELTS := [[-56.0, -76.0, 2.8], [-80.0, -102.0, 3.3]]   # z0, z1, Tempo (m/s, Richtung +z)
 const STAMPS := [[-64.0, 0.0], [-71.0, 1.5], [-87.0, 0.6], [-95.0, 2.1]]   # z, Phase (s)
 const STAMP_PERIOD := 3.0
 const STEPPING := [-61.0, -64.5, -68.0, -71.5, -75.0, -78.5, -82.0, -85.5, -89.0, -92.5, -96.0, -99.5]
-const CHASM_Z := Vector2(-108, -140.5)
+const CHASM_Z := Vector2(-108, -160)
 const CHAINS := [-112.0, -124.5, -136.5]
 const ISLANDS := [Vector2(-116.5, -120.5), Vector2(-128.5, -132.5)]
+const LANDING_Z := Vector2(-140.5, -145)
+const CATWALK_HALF := 1.2
 const CHAIN_TOP := 14.5
-const HUB_Z := Vector2(-146, -178)
-const HUB_X := 16.0
-const HUB_TOP := 20.0
-const GEAR_ROOM := Rect2(-46, -174, 20, 24)
-const BOILER_ROOM := Rect2(26, -174, 20, 24)
-const SAND_ROOM := Rect2(4, -212, 22, 22)
-const DEAD_END := Rect2(-13, -198, 3, 20)
-const LIFT_ROOM := Rect2(-4, -190, 8, 12)
+const PENDULUMS := [[-149.5, 0.0], [-155.0, 2.2]]   # z, Phase
+const PENDULUM_TOP := 20.0
+const PENDULUM_LEN := 11.5
+const PENDULUM_SWING := 0.62
+const PENDULUM_PERIOD := 4.2
+const SAND_POOL := Rect2(6, -232, 42, 30)          # x, z (kleinstes z), Breite, Tiefe
+const SLUICE_DECK := Rect2(36, -232, 12, 6)
+const CRATE_COUNT := 13
+const DEAD_Z := Vector2(-210, -213.5)
+const LIFT_ROOM := Rect2(-4, -232, 8, 16)         # Aufzugsturm, Tor bei z -216
+const LIFT_CENTER_Z := -223.0
 const LIFT_RISE := 12.0
 const LIFT_TIME := 7.0
-const TOP_Z := Vector2(-190, -206)
+const TOP_Z := Vector2(-233, -248)
 
-const GEAR_ROUTE := [Vector3(-30, 7, -170), Vector3(-33, 8, -172), Vector3(-36.5, 9, -171)]
-const GEAR_MOVER := Vector3(-40, 10, -169)
+const GEAR_MACHINE := Vector3(-45.5, UP, -180)
+const GEAR_ROUTE := [Vector3(-30, 7, -188), Vector3(-33, 8, -190), Vector3(-36.5, 9, -189)]
+const GEAR_MOVER := Vector3(-40, 10, -187)
 const GEAR_MOVER_TRAVEL := Vector3(0, 0, 10)
-const GEAR_ROUTE_2 := [Vector3(-40.5, 11, -156), Vector3(-38.5, 12.2, -152.4)]
-const GEAR_SHELF := AABB(Vector3(-46, 12.4, -154), Vector3(5.5, 1.0, 4))
-const GEAR_SPOT := Vector3(-43.6, 13.4, -151.8)
-const GEAR_MACHINE := Vector3(-43.5, UP, -162)
+const GEAR_ROUTE_2 := [Vector3(-40.5, 11, -174), Vector3(-38.5, 12.2, -170.4)]
+const GEAR_SHELF := AABB(Vector3(-48, 12.4, -172), Vector3(7.5, 1.0, 4))
+const GEAR_SPOT := Vector3(-44.6, 13.4, -169.8)
+const BOILER := Vector3(44.5, UP, -180)
 const VALVES := [
-	{"name": "GRÜN", "color": Color(0.2, 0.75, 0.3), "pos": Vector3(35.5, UP, -155), "want": true},
-	{"name": "ROT", "color": Color(0.85, 0.15, 0.12), "pos": Vector3(35.5, UP, -162), "want": false},
-	{"name": "BLAU", "color": Color(0.2, 0.4, 0.95), "pos": Vector3(35.5, UP, -169), "want": true},
+	{"name": "GRÜN", "color": Color(0.2, 0.75, 0.3), "pos": Vector3(37.5, UP, -173), "want": true},
+	{"name": "ROT", "color": Color(0.85, 0.15, 0.12), "pos": Vector3(37.5, UP, -180), "want": false},
+	{"name": "BLAU", "color": Color(0.2, 0.4, 0.95), "pos": Vector3(37.5, UP, -187), "want": true},
 ]
-const VENTS := [[Vector3(29.5, UP, -158.5), 0.0], [Vector3(29.5, UP, -165.5), 2.0], [Vector3(32.5, UP, -162), 1.0]]
-const CRATES := [Vector2(11.5, -195), Vector2(14.2, -197.4), Vector2(12.2, -200.4), Vector2(15.0, -203.0), Vector2(17.8, -205.2)]
-const CRANK_POS := Vector3(18.6, UP, -209.3)
+const VENTS := [[Vector3(31.5, UP, -176.5), 0.0], [Vector3(31.5, UP, -183.5), 2.0], [Vector3(34.5, UP, -180), 1.0], [Vector3(28.5, UP, -180), 3.0]]
+const CRANK_POS := Vector3(38.6, UP + 0.3, -229.8)
 
 const IRON := Color(0.5, 0.42, 0.35)
 const RUST := Color(0.45, 0.25, 0.13)
@@ -100,6 +112,7 @@ var prompt: Label3D
 var james: Node3D
 var clock := 0.0
 var stamps: Array[Node3D] = []
+var pendulums: Array[Node3D] = []
 var _stamp_hit_lock := 0.0
 var _push_left := 0.0
 var _push_dir := Vector3.ZERO
@@ -136,12 +149,14 @@ func _ready() -> void:
 	_build_entry()
 	_build_hall()
 	_build_well_room()
-	_build_belt_hall()
+	_build_big_hall()
+	_build_belt_zone()
 	_build_chasm()
+	_build_pendulums()
 	_build_hub()
-	_build_gear_room()
-	_build_boiler_room()
-	_build_sand_room()
+	_build_gear_area()
+	_build_boiler_area()
+	_build_sand_area()
 	_build_dead_end()
 	_build_lift()
 	_boost_lights()
@@ -179,6 +194,7 @@ func _physics_process(delta: float) -> void:
 	clock += delta
 	_stamp_hit_lock = maxf(0.0, _stamp_hit_lock - delta)
 	_update_stamps()
+	_update_pendulums()
 	if _push_left > 0.0:
 		_push_left -= delta
 		player.add_push(_push_dir)
@@ -197,11 +213,13 @@ func _check_progress() -> void:
 	if p.y > UP - 0.5:
 		if p.z < -103.0 and p.z > -108.0:
 			GameState.set_checkpoint("cf_band", Vector3(0, UP + 0.1, -105))
-		elif p.z < -147.0 and p.z > -152.0 and absf(p.x) < 6.0:
-			GameState.set_checkpoint("cf_verteiler", Vector3(0, UP + 0.1, -149))
-	if p.y > UP + LIFT_RISE - 0.5 and p.z < -191.0:
-		GameState.set_checkpoint("cf_pass", Vector3(0, UP + LIFT_RISE + 0.1, -193))
-	if p.y < -12.0:
+		elif p.z < -140.5 and p.z > -145.0 and absf(p.x) < 4.0:
+			GameState.set_checkpoint("cf_steg", Vector3(0, UP + 0.1, -142.5))
+		elif p.z < -161.0 and p.z > -166.0 and absf(p.x) < 6.0:
+			GameState.set_checkpoint("cf_verteiler", Vector3(0, UP + 0.1, -163))
+	if p.y > UP + LIFT_RISE - 0.5 and p.z < BIG_Z.y - 1.0:
+		GameState.set_checkpoint("cf_pass", Vector3(0, UP + LIFT_RISE + 0.1, BIG_Z.y - 3))
+	if p.y < -12.0 and p.z < -100.0:
 		GameState.player_died(player)
 
 
@@ -501,7 +519,8 @@ func _boost_lights() -> void:
 		lamp.omni_range *= 1.25
 		if lamp.position.y > 7.0 and lamp.omni_range > 15.0:
 			_lamp_mesh(lamp.position + Vector3.UP * 0.4, Color(1.0, 0.72, 0.4), 0.3)
-			_block(lamp.position + Vector3(-0.03, 0.6, -0.03), lamp.position + Vector3(0.03, 6.0, 0.03), _iron_mat, false)
+			var rod_top := 6.0 if lamp.position.y < UP + 12 else BIG_TOP - lamp.position.y
+			_block(lamp.position + Vector3(-0.03, 0.6, -0.03), lamp.position + Vector3(0.03, rod_top, 0.03), _iron_mat, false)
 
 
 func _build_materials() -> void:
@@ -826,52 +845,98 @@ func _build_hall() -> void:
 
 
 func _build_well_room() -> void:
+	# Erste Leiter: vom Hallenboden hinunter auf den Zwischenboden (y -7).
+	var mid := MID_ROOM
+	_block(Vector3(mid.position.x, mid.position.y - 1, mid.position.z), Vector3(mid.end.x, mid.position.y, HOLE_2.position.y), _floor_mat)
+	_block(Vector3(mid.position.x, mid.position.y - 1, HOLE_2.end.y), Vector3(mid.end.x, mid.position.y, mid.end.z), _floor_mat)
+	_block(Vector3(mid.position.x, mid.position.y - 1, HOLE_2.position.y), Vector3(HOLE_2.position.x, mid.position.y, HOLE_2.end.y), _floor_mat)
+	_block(Vector3(HOLE_2.end.x, mid.position.y - 1, HOLE_2.position.y), Vector3(mid.end.x, mid.position.y, HOLE_2.end.y), _floor_mat)
+	_wall_z(mid.end.z + 0.5, mid.position.x - 1, mid.end.x + 1, mid.position.y - 1, -1)
+	_wall_z(mid.position.z - 0.5, mid.position.x - 1, mid.end.x + 1, mid.position.y - 1, -1)
+	_wall_x(mid.position.x - 0.5, mid.end.z, mid.position.z, mid.position.y - 1, -1)
+	_wall_x(mid.end.x + 0.5, mid.end.z, mid.position.z, mid.position.y - 1, -1)
+	_ladder(Vector3(-12.5, mid.position.y, -24.75), -mid.position.y, PI)
+	# Geländer um das zweite Loch, an der Leiterseite (z -30) offen
+	var h2 := HOLE_2
+	_block(Vector3(h2.position.x - 0.1, mid.position.y, h2.end.y - 0.1), Vector3(h2.end.x + 0.1, mid.position.y + 1.0, h2.end.y + 0.1), _iron_mat)
+	_block(Vector3(h2.position.x - 0.1, mid.position.y, h2.position.y), Vector3(h2.position.x + 0.1, mid.position.y + 1.0, h2.end.y), _iron_mat)
+	_block(Vector3(h2.end.x - 0.1, mid.position.y, h2.position.y), Vector3(h2.end.x + 0.1, mid.position.y + 1.0, h2.end.y), _iron_mat)
+	_sign(Vector3(h2.get_center().x, mid.position.y + 1.6, h2.end.y + 0.15), 0, "Brunnen ↓", 40)
+	machine("pipe_wall", Vector3(mid.end.x - 0.6, mid.position.y, -24), Vector3(4, 5.5, 1.0), -PI / 2)
+	_coin(Vector3(-15, mid.position.y, -21.5))
+	_lantern(Vector3(mid.position.x + 0.3, mid.position.y + 2.3, -25), PI / 2)
+	light(Vector3(-12, mid.position.y + 4, -26), WARM, 8, 0.8)
+	# Zweite Leiter: vom Zwischenboden in den Brunnenraum (y -14).
 	var r := WELL_ROOM
 	var x0 := r.position.x
 	var x1 := r.end.x
 	var z_lo := r.position.z
 	var z_hi := r.end.z
 	_block(Vector3(x0, r.position.y - 1, z_lo), Vector3(x1, r.position.y, z_hi), _floor_mat)
-	_wall_z(z_hi + 0.5, x0 - 1, x1 + 1, r.position.y - 1, -1)
-	_wall_z(z_lo - 0.5, x0 - 1, x1 + 1, r.position.y - 1, -1)
-	_wall_x(x0 - 0.5, z_hi, z_lo, r.position.y - 1, -1)
-	_wall_x(x1 + 0.5, z_hi, z_lo, r.position.y - 1, -1)
-	# Leiter am Rand des Lochs (Rückseite bei z -25), oben steigt man auf den Hallenboden aus.
-	_ladder(Vector3(-12.5, r.position.y, -24.75), -r.position.y, PI)
+	_wall_z(z_hi + 0.5, x0 - 1, x1 + 1, r.position.y - 1, mid.position.y - 1)
+	_wall_z(z_lo - 0.5, x0 - 1, x1 + 1, r.position.y - 1, mid.position.y - 1)
+	_wall_x(x0 - 0.5, z_hi, z_lo, r.position.y - 1, mid.position.y - 1)
+	_wall_x(x1 + 0.5, z_hi, z_lo, r.position.y - 1, mid.position.y - 1)
+	_block(Vector3(x0 - 1, mid.position.y - 1, z_lo - 1), Vector3(x1 + 1, mid.position.y - 0.99, z_hi + 1), null, false)
+	# Decke außerhalb des Zwischenbodens
+	_block(Vector3(mid.end.x, mid.position.y - 1, z_lo - 1), Vector3(x1 + 1, mid.position.y, z_hi + 1), ROCK_MAT)
+	_block(Vector3(x0 - 1, mid.position.y - 1, z_lo - 1), Vector3(mid.position.x, mid.position.y, z_hi + 1), ROCK_MAT)
+	_block(Vector3(mid.position.x, mid.position.y - 1, z_lo - 1), Vector3(mid.end.x, mid.position.y, mid.position.z), ROCK_MAT)
+	_ladder(Vector3(h2.get_center().x, r.position.y, h2.position.y + 0.25), mid.position.y - r.position.y, PI)
 	var well := BRUNNEN.instantiate() as Node3D
-	well.position = Vector3(-15.5, r.position.y, -29.5)
+	well.position = Vector3(-17.5, r.position.y, -29.5)
 	add_child(well)
-	_jewel(Vector3(-9.3, r.position.y, -31.0), "jewel_cf_1", true)
-	machine("workbench", Vector3(-16.9, r.position.y, -22.2), Vector3(2.2, 1.0, 1.0), PI / 2)
-	_block(Vector3(-17.5, r.position.y, -23.3), Vector3(-16.3, r.position.y + 1.0, -21.1), null)
-	_paper(Vector3(-16.8, r.position.y + 1.06, -22.0), 0.4)
-	_note_area(Vector3(-16.0, r.position.y, -22.2), "cf_foreman", Vector3(3, 2.5, 3))
-	_lantern(Vector3(-8.3, r.position.y + 2.3, -27), -PI / 2)
-	light(Vector3(-13, r.position.y + 4, -27), Color("9fe7ff"), 9, 0.9)
-	light(Vector3(-16, r.position.y + 2.5, -23), WARM, 5, 0.8)
+	_jewel(Vector3(-7.5, r.position.y, -32.0), "jewel_cf_1", true)
+	machine("workbench", Vector3(-18.9, r.position.y, -22.2), Vector3(2.2, 1.0, 1.0), PI / 2)
+	_block(Vector3(-19.5, r.position.y, -23.3), Vector3(-18.3, r.position.y + 1.0, -21.1), null)
+	_paper(Vector3(-18.8, r.position.y + 1.06, -22.0), 0.4)
+	_note_area(Vector3(-17.5, r.position.y, -22.2), "cf_foreman", Vector3(3, 2.5, 3))
+	_lantern(Vector3(x1 - 0.3, r.position.y + 2.3, -27), -PI / 2)
+	light(Vector3(-13, r.position.y + 4, -27), Color("9fe7ff"), 10, 0.9)
+	light(Vector3(-18, r.position.y + 2.5, -23), WARM, 5, 0.8)
 
 
-# ---------- Bau: Förderhalle und Schlucht ----------
+# ---------- Bau: die große Maschinenhalle ----------
 
-func _build_belt_hall() -> void:
-	var z0 := BELT_HALL_Z.x
-	var z1 := BELT_HALL_Z.y
-	var h := BELT_HALF
-	var top := 18.0
-	_block(Vector3(-h - 0.5, top, z1 - 0.5), Vector3(h + 0.5, top + 1, z0), ROCK_MAT)
-	_wall_x(-h - 0.5, z0, z1, -14, top)
-	_wall_x(h + 0.5, z0, z1, -14, top)
-	_wall_z(z1 - 0.5, -h - 1, h + 1, -14, top, [[-3, 3, UP, UP + 5]])
-	# Steinboden am Anfang, Sockel unter dem Startpodest, Treibsand dahinter
-	_block(Vector3(-h, -1, SAND_Z.x), Vector3(h, 0, z0), _floor_mat)
+func _build_big_hall() -> void:
+	var x := BIG_X
+	var z0 := BIG_Z.x
+	var z1 := BIG_Z.y
+	var top := BIG_TOP
+	_block(Vector3(-x - 0.5, top, z1 - 0.5), Vector3(x + 0.5, top + 1, z0), ROCK_MAT)
+	# Nordwand: die Eingangshalle (x ±18, bis 16 m) hat ihre eigene Rückwand mit dem Durchgang.
+	_block(Vector3(-x - 1, -14, z0 - 1), Vector3(-HALL_X - 1, top, z0), ROCK_MAT)
+	_block(Vector3(HALL_X + 1, -14, z0 - 1), Vector3(x + 1, top, z0), ROCK_MAT)
+	_block(Vector3(-HALL_X - 1, HALL_TOP, z0 - 1), Vector3(HALL_X + 1, top, z0), ROCK_MAT)
+	_wall_x(-x - 0.5, z0, z1, -14, top, [[DEAD_Z.x, DEAD_Z.y, UP, UP + 4.5]])
+	_wall_x(x + 0.5, z0, z1, -14, top)
+	_wall_z(z1 - 0.5, -x - 1, x + 1, -14, top, [[-2.5, 2.5, UP + LIFT_RISE, UP + LIFT_RISE + 4.5]])
+	# Laufkräne und Rohre unter der Decke, damit die Halle nach Fabrik aussieht
+	for zc in [-70.0, -125.0, -185.0]:
+		_block(Vector3(-x, top - 3.0, zc - 0.5), Vector3(x, top - 2.2, zc + 0.5), _iron_mat, false)
+		_block(Vector3(-6, top - 4.2, zc - 1.2), Vector3(6, top - 3.0, zc + 1.2), _iron_mat, false)
+	# Hallenlampen im Raster, damit man die ganze Halle überblickt
+	for lz in range(-62, -230, -21):
+		for lx in [-36.0, -14.0, 14.0, 36.0]:
+			light(Vector3(lx, UP + 14, lz), Color(1.0, 0.78, 0.52), 28, 1.5)
+	for side in [-1, 1]:
+		_block(Vector3(side * (x - 1.5) - 0.6, top - 6, z1), Vector3(side * (x - 1.5) + 0.6, top - 5.4, z0), _iron_mat, false)
+		_block(Vector3(side * (x - 3.2) - 0.35, top - 7.5, z1), Vector3(side * (x - 3.2) + 0.35, top - 7.1, z0), _iron_mat, false)
+
+
+func _build_belt_zone() -> void:
+	var z0 := BIG_Z.x
+	var x := BIG_X
+	# Steinboden am Anfang, Sockel unter dem Startpodest, dahinter Treibsand über die ganze Breite
+	_block(Vector3(-x, -1, SAND_Z.x), Vector3(x, 0, z0), _floor_mat)
 	_block(Vector3(-3, 0, -56), Vector3(3, UP, z0), _iron_mat)
 	_ladder(Vector3(-1.8, 0, -56.25), UP, 0)
 	var sand_len := SAND_Z.x - SAND_Z.y
-	var belt_sand := _block(Vector3(-h, -1, SAND_Z.y), Vector3(h, 0, SAND_Z.x), null)
+	var belt_sand := _block(Vector3(-x, -1, SAND_Z.y), Vector3(x, 0, SAND_Z.x), null)
 	belt_sand.add_to_group("quicksand_floor", true)
 	var sand := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(2 * h, sand_len)
+	plane.size = Vector2(2 * x, sand_len)
 	sand.mesh = plane
 	var smat := ShaderMaterial.new()
 	smat.shader = SAND_SHADER
@@ -884,14 +949,14 @@ func _build_belt_hall() -> void:
 	add_child(area)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(2 * h, 2.0, sand_len)
+	box.size = Vector3(2 * x, 2.0, sand_len)
 	shape.shape = box
 	area.position = Vector3(0, 0.6, (SAND_Z.x + SAND_Z.y) / 2)
 	area.add_child(shape)
 	# Steine im Sand zurück zur Leiter
 	for z: float in STEPPING:
 		var stone := StaticBody3D.new()
-		stone.position = Vector3(-7 + (0.8 if int(z) % 2 == 0 else -0.6), 0.0, z)
+		stone.position = Vector3(-7 + (0.8 if int(z) % 2 == 0 else -0.6), 0.35 - 0.5, z)
 		var col := CollisionShape3D.new()
 		var cyl := CylinderShape3D.new()
 		cyl.radius = 0.85
@@ -906,7 +971,6 @@ func _build_belt_hall() -> void:
 		mesh.mesh = cm
 		mesh.material_override = _floor_mat
 		stone.add_child(mesh)
-		stone.position.y = 0.35 - 0.5
 		add_child(stone)
 	# Förderbänder mit Rastpodest dazwischen
 	for belt: Array in BELTS:
@@ -940,8 +1004,6 @@ func _build_belt_hall() -> void:
 			for sx in [-1.3, 1.3]:
 				_block(Vector3(sx - 0.2, 0, z - 0.2), Vector3(sx + 0.2, UP - 1.2, z + 0.2), _iron_mat, false)
 	_iron_tower(Vector3(0, 0, -78), 2.0, 0, UP)
-	# Rückwand der Eingangshalle reicht nur bis 16 m, die Förderhalle ist 18 m hoch.
-	_block(Vector3(-h - 1, HALL_TOP, z0 - 1.0), Vector3(h + 1, top, z0), ROCK_MAT)
 	# Stampfer
 	for s: Array in STAMPS:
 		var z: float = s[0]
@@ -972,23 +1034,29 @@ func _build_belt_hall() -> void:
 		hammer.add_child(rod)
 		stamps.append(hammer)
 		_lamp_mesh(Vector3(-2.0, UP + 5.9, z), Color(1.0, 0.55, 0.15), 0.16)
-	# Sandsilos am Rand, aus denen der Sand rieselt
-	for spot: Vector3 in [Vector3(-7.5, 0, -66), Vector3(7.5, 0, -90)]:
-		_block(spot + Vector3(-1.6, -1, -1.6), spot + Vector3(1.6, 0.4, 1.6), _floor_mat)
-		machine("sand_hopper", spot + Vector3(0, 0.4, 0), Vector3(3, 6, 3), 0, true)
-		_sand_fall(spot + Vector3(0, 2.2, 0), 2.2)
-	machine("stamp_press", Vector3(7.5, 0.4, -72), Vector3(3, 5, 2.4), -PI / 2, true)
-	_block(Vector3(6, -1, -73.6), Vector3(9, 0.4, -70.4), _floor_mat)
-	# Ende des Bandes: Podest über die ganze Breite
-	_block(Vector3(-h, -14, -108), Vector3(h, UP, SAND_Z.y), _iron_mat)
+	# Maschinen auf Sockeln im Sand: Sandsilos, Pressen, Generatoren
+	for spot: Array in [[Vector3(-14, 0, -66), "sand_hopper", Vector3(3, 6, 3)], [Vector3(14, 0, -90), "sand_hopper", Vector3(3, 6, 3)],
+			[Vector3(14, 0, -68), "stamp_press", Vector3(3, 5, 2.4)], [Vector3(-26, 0, -84), "generator", Vector3(5, 4.5, 4)],
+			[Vector3(28, 0, -62), "gear_machine", Vector3(5, 4, 3)], [Vector3(-34, 0, -62), "stamp_press", Vector3(3.4, 6, 2.6)],
+			[Vector3(34, 0, -94), "steam_boiler", Vector3(6, 4, 3.4)], [Vector3(-38, 0, -98), "sand_hopper", Vector3(3, 6, 3)]]:
+		var at: Vector3 = spot[0]
+		var size: Vector3 = spot[2]
+		_block(at + Vector3(-size.x / 2 - 0.6, -1, -size.z / 2 - 0.6), at + Vector3(size.x / 2 + 0.6, 0.4, size.z / 2 + 0.6), _floor_mat)
+		machine(spot[1], at + Vector3(0, 0.4, 0), size, rng.randf_range(-0.4, 0.4) + (PI / 2 if at.x > 0 else -PI / 2), spot[1] in ["sand_hopper", "stamp_press"])
+		if spot[1] == "sand_hopper":
+			_sand_fall(at + Vector3(0, 2.4, 0), 2.4)
+	# Ende des Bandes: Damm über die ganze Breite
+	_block(Vector3(-x, -14, -108), Vector3(x, UP, SAND_Z.y), _iron_mat)
 	_coin(Vector3(0, UP, -78))
 	_coin(Vector3(-7, 0.35, -82))
-	for z in [-60.0, -84.0, -100.0]:
-		_lantern(Vector3(-h + 0.2, 4.0, z), PI / 2)
-		_lantern(Vector3(h - 0.2, 4.0, z - 8), -PI / 2)
 	for z in [-62.0, -80.0, -98.0]:
-		light(Vector3(0, UP + 6, z), WARM, 16, 1.0)
-	_scratch(Vector3(h - 0.02, UP + 1.6, -104.5), -PI / 2, "DAS BAND LÄUFT JETZT ANDERSHERUM. GERN GESCHEHEN. – J.")
+		light(Vector3(0, UP + 7, z), WARM, 18, 1.0)
+		light(Vector3(-28, UP + 6, z - 6), WARM, 16, 0.8)
+		light(Vector3(28, UP + 6, z + 4), WARM, 16, 0.8)
+	for z in [-60.0, -84.0, -100.0]:
+		_lantern(Vector3(-x + 0.2, 4.0, z), PI / 2)
+		_lantern(Vector3(x - 0.2, 4.0, z - 8), -PI / 2)
+	_scratch(Vector3(3.02, UP - 1.6, -104.5), PI / 2, "DAS BAND LÄUFT JETZT ANDERSHERUM. GERN GESCHEHEN. – J.")
 
 
 func _sand_fall(at: Vector3, height: float) -> GPUParticles3D:
@@ -1022,10 +1090,11 @@ func _sand_fall(at: Vector3, height: float) -> GPUParticles3D:
 
 
 func _build_chasm() -> void:
-	# Glut tief unten
+	var x := BIG_X
+	# Glutgrube über die ganze Hallenbreite
 	var glow := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(2 * BELT_HALF, CHASM_Z.x - CHASM_Z.y)
+	plane.size = Vector2(2 * x, CHASM_Z.x - CHASM_Z.y)
 	glow.mesh = plane
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.3, 0.06, 0.0)
@@ -1035,17 +1104,22 @@ func _build_chasm() -> void:
 	glow.material_override = mat
 	glow.position = Vector3(0, -10, (CHASM_Z.x + CHASM_Z.y) / 2)
 	add_child(glow)
-	for z in [-114.0, -126.0, -137.0]:
-		light(Vector3(0, -6, z), Color(1.0, 0.42, 0.12), 18, 2.0)
+	for z in [-114.0, -126.0, -138.0, -152.0]:
+		for gx in [-24.0, 0.0, 24.0]:
+			light(Vector3(gx, -6, z), Color(1.0, 0.42, 0.12), 18, 2.0)
 	# Inseln aus Eisen
 	for isl: Vector2 in ISLANDS:
 		_block(Vector3(-2, -14, isl.y), Vector3(2, UP, isl.x), _iron_mat)
 		_block(Vector3(-2.2, UP - 0.25, isl.y - 0.2), Vector3(2.2, UP + 0.05, isl.x + 0.2), _iron_mat)
-	# Landeplatz und Krananlage
-	_block(Vector3(-BELT_HALF, -14, BELT_HALL_Z.y), Vector3(BELT_HALF, UP, CHASM_Z.y), _iron_mat)
-	_block(Vector3(-0.35, CHAIN_TOP, CHASM_Z.y), Vector3(0.35, CHAIN_TOP + 0.7, CHASM_Z.x), _iron_mat, false)
-	for z in [CHASM_Z.x, CHASM_Z.y]:
-		_block(Vector3(-BELT_HALF, CHAIN_TOP, z - 0.4), Vector3(BELT_HALF, CHAIN_TOP + 0.7, z + 0.4), _iron_mat, false)
+	# Landeplatz und schmaler Steg mit den Kranlasten
+	_block(Vector3(-4, -14, LANDING_Z.y), Vector3(4, UP, LANDING_Z.x), _iron_mat)
+	_block(Vector3(-CATWALK_HALF, UP - 0.5, CHASM_Z.y), Vector3(CATWALK_HALF, UP, LANDING_Z.y), _iron_mat)
+	for z in range(int(LANDING_Z.y), int(CHASM_Z.y), -4):
+		_block(Vector3(-0.3, -14, z - 0.3), Vector3(0.3, UP - 0.5, z + 0.3), _iron_mat, false)
+	# Kranbahn über der Grube
+	_block(Vector3(-0.35, CHAIN_TOP, LANDING_Z.x), Vector3(0.35, CHAIN_TOP + 0.7, CHASM_Z.x), _iron_mat, false)
+	for z in [CHASM_Z.x, LANDING_Z.x]:
+		_block(Vector3(-x, CHAIN_TOP, z - 0.4), Vector3(x, CHAIN_TOP + 0.7, z + 0.4), _iron_mat, false)
 	for z: float in CHAINS:
 		var vine := Node3D.new()
 		vine.name = "Kette"
@@ -1060,11 +1134,17 @@ func _build_chasm() -> void:
 		vine.set("rope_color", Color(0.3, 0.27, 0.24))
 		vine.set("note_id", "")
 		add_child(vine)
+	# Glühende Schlackeinseln in der Grube, nur fürs Auge
+	for i in 9:
+		var gx := rng.randf_range(-x + 6, x - 6)
+		if absf(gx) < 6.0:
+			continue
+		var gz := rng.randf_range(CHASM_Z.y + 3, CHASM_Z.x - 3)
+		_block(Vector3(gx - 2, -14, gz - 2), Vector3(gx + 2, rng.randf_range(-6.0, -2.0), gz + 2), _iron_mat, false)
 	_coin(Vector3(0, UP, -118.5))
 	_coin(Vector3(0, UP, -130.5))
-	_lantern(Vector3(-BELT_HALF + 0.2, UP + 2.4, -143), PI / 2)
-	_lantern(Vector3(BELT_HALF - 0.2, UP + 2.4, -143), -PI / 2)
 	light(Vector3(0, UP + 4, -143), WARM, 10, 1.0)
+	_scratch(Vector3(-3.98, UP + 1.4, -142.7), -PI / 2, "VORSICHT, DIE LASTEN HÄNGEN LOCKER. ICH HAB NACHGEHOLFEN. – J.")
 
 
 ## Kranhaken-Modell so skalieren, dass es `length` lang von seinem Knoten nach unten hängt.
@@ -1080,52 +1160,98 @@ func _fit_hanging(model: Node3D, length: float) -> void:
 	model.position = -Vector3(box.get_center().x * s * 1.6, box.end.y * s, box.get_center().z * s * 1.6)
 
 
-# ---------- Bau: Verteilerhalle ----------
+# ---------- Kranlasten über dem Steg ----------
+
+func _build_pendulums() -> void:
+	for p: Array in PENDULUMS:
+		var pivot := Node3D.new()
+		pivot.name = "Kranlast"
+		pivot.position = Vector3(0, PENDULUM_TOP, p[0])
+		add_child(pivot)
+		var rope := MeshInstance3D.new()
+		var rc := CylinderMesh.new()
+		rc.top_radius = 0.06
+		rc.bottom_radius = 0.06
+		rc.height = PENDULUM_LEN
+		rope.mesh = rc
+		rope.material_override = _iron_mat
+		rope.position.y = -PENDULUM_LEN / 2
+		pivot.add_child(rope)
+		var load_mesh := MeshInstance3D.new()
+		var cube := BoxMesh.new()
+		cube.size = Vector3(1.6, 1.5, 1.6)
+		load_mesh.mesh = cube
+		var lmat := _iron_mat.duplicate() as StandardMaterial3D
+		lmat.albedo_color = RUST
+		load_mesh.material_override = lmat
+		load_mesh.position.y = -PENDULUM_LEN - 0.75
+		pivot.add_child(load_mesh)
+		pendulums.append(pivot)
+	_block(Vector3(-8, PENDULUM_TOP, PENDULUMS[0][0] - 0.3), Vector3(8, PENDULUM_TOP + 0.6, PENDULUMS[0][0] + 0.3), _iron_mat, false)
+	_block(Vector3(-8, PENDULUM_TOP, PENDULUMS[1][0] - 0.3), Vector3(8, PENDULUM_TOP + 0.6, PENDULUMS[1][0] + 0.3), _iron_mat, false)
+
+
+## Auslenkung der Kranlast i zur Zeit t (Bogenmaß, um die z-Achse).
+func pendulum_angle(i: int, t: float) -> float:
+	return PENDULUM_SWING * sin(TAU * t / PENDULUM_PERIOD + PENDULUMS[i][1])
+
+
+func _update_pendulums() -> void:
+	for i in pendulums.size():
+		var pivot := pendulums[i]
+		var a := pendulum_angle(i, clock)
+		pivot.rotation.z = a
+		if _stamp_hit_lock > 0.0:
+			continue
+		var bottom := pivot.global_position + Vector3(sin(a) * (PENDULUM_LEN + 0.75), -cos(a) * (PENDULUM_LEN + 0.75), 0)
+		var rel := player.global_position - bottom
+		if absf(rel.x) < 1.2 and absf(rel.z) < 1.1 and rel.y > -2.4 and rel.y < 0.8:
+			_stamp_hit_lock = 1.2
+			sound(bottom, STONE, -2.0)
+			if GameState.try_block(player, bottom):
+				continue
+			GameState.hurt(player, "Von der Kranlast getroffen!")
+			# Zurück Richtung Landeplatz stoßen, nicht seitlich vom Steg
+			_push_dir = Vector3(0, 0, 4.0)
+			_push_left = 0.35
+
+
+# ---------- Bau: Maschinenboden hinter der Grube ----------
 
 func _build_hub() -> void:
-	var z0 := HUB_Z.x
-	var z1 := HUB_Z.y
-	var h := HUB_X
-	_block(Vector3(-h, UP - 1, z1), Vector3(h, UP, z0), _floor_mat)
-	_block(Vector3(-h, -14, z1), Vector3(h, UP - 1, z0), null)
-	_block(Vector3(-h - 0.5, HUB_TOP, z1 - 0.5), Vector3(h + 0.5, HUB_TOP + 1, z0 + 0.5), ROCK_MAT)
-	_wall_z(z0 + 0.5, -h - 1, h + 1, UP - 1, HUB_TOP, [[-3, 3, UP, UP + 5]])
-	_wall_z(z1 - 0.5, -h - 1, h + 1, UP - 1, HUB_TOP, [[-2.5, 2.5, UP, UP + 5.5], [10, 13, UP, UP + 4.5], [-13, -10, UP, UP + 4.5]])
-	_wall_x(-h - 0.5, z0, z1, UP - 1, HUB_TOP, [[-160, -164, UP, UP + 4.5]])
-	_wall_x(h + 0.5, z0, z1, UP - 1, HUB_TOP, [[-160, -164, UP, UP + 4.5]])
-	# Haupttor mit drei Lampen
-	gate = _block(Vector3(-2.5, UP, z1 - 0.35), Vector3(2.5, UP + 5.5, z1 + 0.35), _iron_mat) as StaticBody3D
-	gate.name = "Haupttor"
-	var gmat := _iron_mat.duplicate() as StandardMaterial3D
-	gmat.albedo_color = RUST
-	(gate.get_child(1) as MeshInstance3D).material_override = gmat
-	for i in 3:
-		gate_lamps.append(_lamp_mesh(Vector3(-1.6 + i * 1.6, UP + 6.4, z1 + 0.6), LAMP_RED, 0.28))
-	_sign(Vector3(0, UP + 7.5, z1 + 0.55), 0, "HAUPTTOR · AUFZUG ZUM PASS", 56)
-	_sign(Vector3(-h + 0.55, UP + 5.4, -162), PI / 2, "ZAHNRADWERK", 50)
-	_sign(Vector3(h - 0.55, UP + 5.4, -162), -PI / 2, "KESSELHAUS", 50)
-	_sign(Vector3(11.5, UP + 5.2, z1 + 0.55), 0, "SANDSCHLEUSE", 44)
-	_sign(Vector3(-11.5, UP + 5.2, z1 + 0.55), 0, "LAGER", 44)
-	_scratch(Vector3(-5.5, UP + 2.2, z1 + 0.52), 0, "DREI WERKE, DREI KLEINE ÜBERRASCHUNGEN.\nUND EIN GANG, DER NIRGENDWO HINFÜHRT. – J.")
-	machine("generator", Vector3(-11, UP, -151), Vector3(5, 4.2, 4), PI)
-	_block(Vector3(-13.5, UP, -153), Vector3(-8.5, UP + 4.0, -149), null)
-	machine("pipe_wall", Vector3(h - 0.7, UP, -172), Vector3(6, 7, 1.2), -PI / 2)
-	# Alter Lastenaufzug, längst außer Betrieb
-	machine("freight_elevator", Vector3(-13, UP, -173.5), Vector3(4, 5, 4), 0, true)
-	_block(Vector3(-15, UP, -175.5), Vector3(-11, UP + 5, -171.5), null)
-	machine("workbench", Vector3(11, UP, -150), Vector3(2.6, 1.2, 1.2), PI)
-	_block(Vector3(9.6, UP, -150.7), Vector3(12.4, UP + 1.1, -149.3), null)
-	for pos in [Vector3(-h + 0.2, UP + 3, -152), Vector3(h - 0.2, UP + 3, -154), Vector3(-h + 0.2, UP + 3, -172), Vector3(h - 0.2, UP + 3, -168)]:
+	var x := BIG_X
+	var z0 := CHASM_Z.y
+	var z1 := BIG_Z.y
+	_block(Vector3(-x, UP - 1, SAND_POOL.end.y), Vector3(x, UP, z0), _floor_mat)
+	_block(Vector3(-x, UP - 1, z1), Vector3(SAND_POOL.position.x, UP, SAND_POOL.end.y), _floor_mat)
+	_block(Vector3(-x, -14, z1), Vector3(x, UP - 1, z0), null)
+	# Geländer am Rand der Grube, außer am Steg
+	_block(Vector3(-x, UP, z0 - 0.15), Vector3(-CATWALK_HALF - 0.1, UP + 1.0, z0 + 0.15), _iron_mat)
+	_block(Vector3(CATWALK_HALF + 0.1, UP, z0 - 0.15), Vector3(x, UP + 1.0, z0 + 0.15), _iron_mat)
+	_sign(Vector3(-x + 0.55, UP + 6.4, -180), PI / 2, "ZAHNRADWERK", 60)
+	_sign(Vector3(x - 0.55, UP + 6.4, -180), -PI / 2, "KESSELHAUS", 60)
+	_sign(Vector3(27, UP + 6.4, z1 + 0.55), 0, "SANDSCHLEUSE", 60)
+	_sign(Vector3(-x + 0.55, UP + 5.4, (DEAD_Z.x + DEAD_Z.y) / 2), PI / 2, "LAGER", 44)
+	_scratch(Vector3(-5.5, UP + 2.4, LIFT_ROOM.end.y + 0.52), 0, "DREI WERKE, DREI KLEINE ÜBERRASCHUNGEN.\nUND EIN GANG, DER NIRGENDWO HINFÜHRT. – J.")
+	machine("generator", Vector3(-16, UP, -170), Vector3(5, 4.2, 4), PI / 2)
+	_block(Vector3(-18.5, UP, -172.5), Vector3(-13.5, UP + 4.0, -167.5), null)
+	machine("generator", Vector3(16, UP, -195), Vector3(5, 4.2, 4), -PI / 2)
+	_block(Vector3(13.5, UP, -197.5), Vector3(18.5, UP + 4.0, -192.5), null)
+	machine("stamp_press", Vector3(-18, UP, -200), Vector3(3.4, 6, 2.6), PI / 2, true)
+	_block(Vector3(-19.5, UP, -201.5), Vector3(-16.5, UP + 6, -198.5), null)
+	machine("freight_elevator", Vector3(-30, UP, -224), Vector3(4, 5, 4), 0, true)
+	_block(Vector3(-32, UP, -226), Vector3(-28, UP + 5, -222), null)
+	machine("workbench", Vector3(10, UP, -166), Vector3(2.6, 1.2, 1.2), PI)
+	_block(Vector3(8.6, UP, -166.7), Vector3(11.4, UP + 1.1, -165.3), null)
+	machine("conveyor_belt", Vector3(-8, UP, -192), Vector3(2.4, 1.2, 12), 0)
+	_block(Vector3(-9.2, UP, -198), Vector3(-6.8, UP + 1.1, -186), null)
+	for pos in [Vector3(-x + 0.2, UP + 3, -164), Vector3(x - 0.2, UP + 3, -166), Vector3(-x + 0.2, UP + 3, -206), Vector3(x - 0.2, UP + 3, -198)]:
 		_lantern(pos, PI / 2 if pos.x < 0 else -PI / 2)
-	light(Vector3(0, UP + 8, -158), WARM, 22, 1.1)
-	light(Vector3(0, UP + 5, -174), Color("ffd08a"), 10, 1.2)
+	for z in [-168.0, -198.0, -222.0]:
+		light(Vector3(0, UP + 9, z), WARM, 24, 1.1)
 
 
-func _build_gear_room() -> void:
-	var r := GEAR_ROOM
-	# Gang
-	_room(r.end.x, -HUB_X - 1, -160, -164, UP, UP + 4.5, {"w": [[-160, -164, UP, UP + 4.5]], "e": [[-160, -164, UP, UP + 4.5]]})
-	_room(r.position.x, r.end.x, r.end.y, r.position.y, UP, UP + 14, {"e": [[-160, -164, UP, UP + 4.5]]})
+func _build_gear_area() -> void:
 	machine("gear_machine", GEAR_MACHINE, Vector3(5, 4, 3.2), PI / 2)
 	_block(GEAR_MACHINE + Vector3(-1.6, 0, -2.5), GEAR_MACHINE + Vector3(1.6, 3.6, 2.5), null)
 	# Leere Stelle: Hier gehört das Zahnrad hin. Läuft es, dreht es sich.
@@ -1134,7 +1260,7 @@ func _build_gear_room() -> void:
 	gear_wheel.rotation.y = PI / 2
 	gear_wheel.hide()
 	_sign(GEAR_MACHINE + Vector3(1.8, 4.6, 0), PI / 2, "ZAHNRAD FEHLT", 40)
-	# Kletterweg hinauf zum Regal
+	# Kletterweg hinauf zum Regal an der Wand
 	for step: Vector3 in GEAR_ROUTE:
 		_iron_tower(step, 1.2, UP, step.y)
 	var mover := AnimatableBody3D.new()
@@ -1160,18 +1286,16 @@ func _build_gear_room() -> void:
 	for step: Vector3 in GEAR_ROUTE_2:
 		_iron_tower(step, 1.2, UP, step.y)
 	_block(GEAR_SHELF.position, GEAR_SHELF.end, _iron_mat)
-	for x in [GEAR_SHELF.position.x + 0.3, GEAR_SHELF.end.x - 0.3]:
-		_block(Vector3(x - 0.2, UP, GEAR_SHELF.position.z + 0.3), Vector3(x + 0.2, GEAR_SHELF.position.y, GEAR_SHELF.position.z + 0.7), _iron_mat, false)
+	for gx in [GEAR_SHELF.position.x + 0.3, GEAR_SHELF.end.x - 0.3]:
+		_block(Vector3(gx - 0.2, UP, GEAR_SHELF.position.z + 0.3), Vector3(gx + 0.2, GEAR_SHELF.position.y, GEAR_SHELF.position.z + 0.7), _iron_mat, false)
 	gear_pickup = _gear_mesh(0.7)
 	gear_pickup.position = GEAR_SPOT + Vector3.UP * 0.9
 	light(GEAR_SPOT + Vector3.UP * 2, Color(1.0, 0.8, 0.45), 5, 1.0)
 	_coin(GEAR_ROUTE[2] + Vector3(0, 0.1, 0))
 	_coin(GEAR_ROUTE_2[0] + Vector3(0, 0.1, 0))
-	_scratch(Vector3(r.position.x + 0.52, UP + 2.4, -168), PI / 2, "DAS ZAHNRAD HAB ICH NACH OBEN GELEGT.\nVIEL SPASS BEIM KLETTERN, LEO. – J.")
-	machine("pipe_wall", Vector3(r.position.x + 10, UP, r.end.y - 0.7), Vector3(6, 7, 1.2), PI)
-	for pos in [Vector3(r.position.x + 0.2, UP + 3, -156), Vector3(r.end.x - 0.2, UP + 3, -170)]:
-		_lantern(pos, PI / 2 if pos.x < r.get_center().x else -PI / 2)
-	light(Vector3(r.get_center().x, UP + 9, r.get_center().y), WARM, 20, 1.1)
+	_scratch(Vector3(-BIG_X + 0.52, UP + 2.4, -186), PI / 2, "DAS ZAHNRAD HAB ICH NACH OBEN GELEGT.\nVIEL SPASS BEIM KLETTERN, LEO. – J.")
+	machine("pipe_wall", Vector3(-BIG_X + 0.7, UP, -194), Vector3(6, 7, 1.2), PI / 2)
+	light(Vector3(-36, UP + 9, -180), WARM, 20, 1.1)
 
 
 func _gear_mesh(radius: float) -> Node3D:
@@ -1203,24 +1327,22 @@ func _gear_mesh(radius: float) -> Node3D:
 	return holder
 
 
-func _build_boiler_room() -> void:
-	var r := BOILER_ROOM
-	_room(HUB_X + 1, r.position.x, -160, -164, UP, UP + 4.5, {"w": [[-160, -164, UP, UP + 4.5]], "e": [[-160, -164, UP, UP + 4.5]]})
-	_room(r.position.x, r.end.x, r.end.y, r.position.y, UP, UP + 14, {"w": [[-160, -164, UP, UP + 4.5]]})
-	var boiler := Vector3(42.5, UP, -162)
+func _build_boiler_area() -> void:
+	var boiler := BOILER
 	machine("steam_boiler", boiler, Vector3(7, 4.5, 3.6), -PI / 2)
 	_block(boiler + Vector3(-1.8, 0, -3.5), boiler + Vector3(1.8, 4.0, 3.5), null)
-	machine("pipe_wall", Vector3(r.end.x - 0.7, UP, -153), Vector3(5, 7, 1.2), -PI / 2)
-	machine("pipe_wall", Vector3(r.end.x - 0.7, UP, -171), Vector3(5, 7, 1.2), -PI / 2)
+	machine("pipe_wall", Vector3(BIG_X - 0.7, UP, boiler.z + 9), Vector3(5, 7, 1.2), -PI / 2)
+	machine("pipe_wall", Vector3(BIG_X - 0.7, UP, boiler.z - 9), Vector3(5, 7, 1.2), -PI / 2)
 	_sign(boiler + Vector3(-1.9, 4.9, 0), -PI / 2, "WERKVORSCHRIFT\nGRÜN AUF · ROT ZU · BLAU AUF", 40)
 	gauge = _sign(boiler + Vector3(-1.9, 3.4, 0), -PI / 2, "", 46)
-	_scratch(Vector3(r.position.x + 0.52, UP + 2.2, -154), PI / 2, "HAB DIE VENTILE EIN BISSCHEN UMGESTELLT.\nPASS AUF DEINE FINGER AUF. – J.")
+	_scratch(boiler + Vector3(-1.9, 1.3, 2.6), -PI / 2, "HAB DIE VENTILE EIN BISSCHEN UMGESTELLT.\nPASS AUF DEINE FINGER AUF. – J.")
 	# Rohr von den Ventilen zum Kessel
 	var pipe_mat := _iron_mat.duplicate() as StandardMaterial3D
 	pipe_mat.albedo_color = Color(0.55, 0.36, 0.2)
 	pipe_mat.metallic = 0.8
-	_block(Vector3(35.9, UP + 1.0, -169.3), Vector3(36.3, UP + 1.4, -154.7), pipe_mat, false)
-	_block(Vector3(36.3, UP + 1.0, -162.2), Vector3(40.6, UP + 1.4, -161.8), pipe_mat, false)
+	var vx: float = VALVES[0].pos.x
+	_block(Vector3(vx + 0.4, UP + 1.0, VALVES[2].pos.z - 0.3), Vector3(vx + 0.8, UP + 1.4, VALVES[0].pos.z + 0.3), pipe_mat, false)
+	_block(Vector3(vx + 0.8, UP + 1.0, boiler.z - 0.2), Vector3(boiler.x - 1.9, UP + 1.4, boiler.z + 0.2), pipe_mat, false)
 	for i in VALVES.size():
 		var v: Dictionary = VALVES[i]
 		var pos: Vector3 = v.pos
@@ -1275,33 +1397,24 @@ func _build_boiler_room() -> void:
 	var bag_mat := StandardMaterial3D.new()
 	bag_mat.albedo_color = Color(0.42, 0.27, 0.14)
 	(coin_bag as MeshInstance3D).material_override = bag_mat
-	coin_bag.position = Vector3(44.2, UP + 0.25, -151.5)
+	coin_bag.position = boiler + Vector3(1.7, 0.25, 9.5)
 	add_child(coin_bag)
-	for pos in [Vector3(r.position.x + 0.2, UP + 3, -170), Vector3(r.end.x - 0.2, UP + 3, -162)]:
-		_lantern(pos, PI / 2 if pos.x < r.get_center().x else -PI / 2)
-	light(Vector3(r.get_center().x, UP + 9, r.get_center().y), WARM, 20, 1.1)
+	light(Vector3(36, UP + 9, boiler.z), WARM, 20, 1.1)
 	light(boiler + Vector3(-2.5, 2, 0), Color(1.0, 0.55, 0.25), 6, 1.0)
 
 
-func _build_sand_room() -> void:
-	var r := SAND_ROOM
-	# Gang von der Verteilerhalle
-	_room(10, 13, HUB_Z.y - 1, r.end.y, UP, UP + 4.5, {"n": [[10, 13, UP, UP + 4.5]], "s": [[10, 13, UP, UP + 4.5]]})
-	var sand_z0 := -193.0
-	var sand_z1 := -206.5
-	_room(r.position.x, r.end.x, r.end.y, r.position.y, UP, UP + 12, {"n": [[10, 13, UP, UP + 4.5]]}, false)
-	_block(Vector3(r.position.x, UP - 1, sand_z0), Vector3(r.end.x, UP, r.end.y), _floor_mat)
-	_block(Vector3(r.position.x, UP - 1, r.position.y), Vector3(r.end.x, UP, sand_z1), _floor_mat)
-	sand_body = _block(Vector3(r.position.x, UP - 1, sand_z1), Vector3(r.end.x, UP, sand_z0), null) as StaticBody3D
+func _build_sand_area() -> void:
+	var r := SAND_POOL
+	sand_body = _block(Vector3(r.position.x, UP - 1, r.position.y), Vector3(r.end.x, UP, r.end.y), null) as StaticBody3D
 	sand_body.add_to_group("quicksand_floor", true)
 	sand_mesh = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(r.size.x, sand_z0 - sand_z1)
+	plane.size = r.size
 	sand_mesh.mesh = plane
 	var smat := ShaderMaterial.new()
 	smat.shader = SAND_SHADER
 	sand_mesh.material_override = smat
-	sand_mesh.position = Vector3(r.get_center().x, UP, (sand_z0 + sand_z1) / 2)
+	sand_mesh.position = Vector3(r.get_center().x, UP, r.get_center().y)
 	add_child(sand_mesh)
 	sand_area = Area3D.new()
 	sand_area.set_script(Quicksand)
@@ -1309,20 +1422,22 @@ func _build_sand_room() -> void:
 	add_child(sand_area)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(r.size.x, 2.0, sand_z0 - sand_z1)
+	box.size = Vector3(r.size.x, 2.0, r.size.y)
 	shape.shape = box
-	sand_area.position = Vector3(r.get_center().x, UP + 0.6, (sand_z0 + sand_z1) / 2)
+	sand_area.position = Vector3(r.get_center().x, UP + 0.6, r.get_center().y)
 	sand_area.add_child(shape)
+	# Kisten als Trittsteine im Zickzack bis zum Podest an der Schleuse
 	var crate_scene := "res://assets/props/crate_expedition.glb"
-	for c: Vector2 in CRATES:
+	for c: Vector2 in crate_path():
 		_block(Vector3(c.x - 0.75, UP - 1, c.y - 0.75), Vector3(c.x + 0.75, UP + 0.6, c.y + 0.75), _iron_mat if not ResourceLoader.exists(crate_scene) else null)
 		if ResourceLoader.exists(crate_scene):
 			_fitted(load(crate_scene), AABB(Vector3(-0.78, 0, -0.78), Vector3(1.56, 1.6, 1.56)), Vector3(c.x, UP - 1.0, c.y), rng.randf() * 0.4)
-	var hopper := Vector3(21.5, UP, -209.5)
+	# Podest mit Sandsilo und Kurbel an der Rückwand
+	_block(Vector3(SLUICE_DECK.position.x, UP - 1, SLUICE_DECK.position.y), Vector3(SLUICE_DECK.end.x, UP + 0.3, SLUICE_DECK.end.y), _iron_mat)
+	var hopper := Vector3(44.5, UP + 0.3, -229.5)
 	machine("sand_hopper", hopper, Vector3(4, 7.5, 4), 0, true)
 	_block(hopper + Vector3(-2, 0, -2), hopper + Vector3(2, 3.0, 2), null)
-	sand_stream = _sand_fall(hopper + Vector3(0, 2.6, 2.2), 2.6)
-	# Kurbel mit eingeklemmter Eisenstange
+	sand_stream = _sand_fall(hopper + Vector3(-1.8, 2.6, 2.2), 2.6)
 	var crank := _gear_mesh(0.45)
 	crank.position = CRANK_POS + Vector3(0, 1.2, -0.4)
 	_block(CRANK_POS + Vector3(-0.2, 0, -0.6), CRANK_POS + Vector3(0.2, 1.2, -0.2), _iron_mat)
@@ -1336,29 +1451,42 @@ func _build_sand_room() -> void:
 	jam_bar.position = CRANK_POS + Vector3(0, 1.2, -0.25)
 	jam_bar.rotation.z = 0.9
 	add_child(jam_bar)
-	_scratch(Vector3(r.end.x - 0.52, UP + 2.2, -200), -PI / 2, "SAND IST WIE WASSER, LEO.\nNUR SCHLIMMER. – J.")
-	_coin(Vector3(CRATES[2].x, UP + 0.6, CRATES[2].y))
-	_coin(Vector3(CRATES[4].x, UP + 0.6, CRATES[4].y))
-	for pos in [Vector3(r.position.x + 0.2, UP + 3, -198), Vector3(r.end.x - 0.2, UP + 3, -195)]:
-		_lantern(pos, PI / 2 if pos.x < r.get_center().x else -PI / 2)
-	light(Vector3(r.get_center().x, UP + 8, r.get_center().y), WARM, 18, 1.1)
+	_scratch(Vector3(BIG_X - 0.52, UP + 2.2, -214), -PI / 2, "SAND IST WIE WASSER, LEO.\nNUR SCHLIMMER. – J.")
+	var path := crate_path()
+	_coin(Vector3(path[3].x, UP + 0.6, path[3].y))
+	_coin(Vector3(path[8].x, UP + 0.6, path[8].y))
+	light(Vector3(r.get_center().x, UP + 8, r.get_center().y), WARM, 22, 1.1)
 	light(CRANK_POS + Vector3(0, 2.5, 1), WARM, 6, 0.9)
 
 
+## Trittkisten im Treibsand, vom Rand der Halle (links vorn) bis zum Podest an der Schleuse.
+func crate_path() -> Array[Vector2]:
+	var list: Array[Vector2] = []
+	var a := Vector2(SAND_POOL.position.x + 1.8, SAND_POOL.end.y - 1.8)
+	var b := Vector2(SLUICE_DECK.position.x - 1.6, SLUICE_DECK.end.y - 1.5)
+	var n := CRATE_COUNT
+	for i in n:
+		var t := float(i) / float(n - 1)
+		var p := a.lerp(b, t)
+		var side := Vector2(-(b - a).y, (b - a).x).normalized()
+		p += side * (1.0 if i % 2 == 0 else -1.0) * 0.9
+		list.append(p)
+	return list
+
+
 func _build_dead_end() -> void:
-	var r := DEAD_END
-	_room(r.position.x, r.end.x, HUB_Z.y - 1, r.position.y, UP, UP + 4.5, {"n": [[r.position.x, r.end.x, UP, UP + 4.5]]})
-	var rubble := "res://assets/props/stone_rubble.glb"
-	if ResourceLoader.exists(rubble):
-		prop("props/stone_rubble", Vector3(-11.5, UP, r.position.y + 1.4), 2.2, 0.4)
-	else:
-		prop("props/cave_boulders", Vector3(-11.5, UP, r.position.y + 1.4), 1.6, 0.4)
-	_block(Vector3(r.position.x, UP, r.position.y), Vector3(r.end.x, UP + 2.0, r.position.y + 2.4), null)
+	var z_hi := DEAD_Z.x
+	var z_lo := DEAD_Z.y
+	var x_in := -BIG_X - 1.0
+	var x_end := x_in - 18.0
+	_room(x_end, x_in, z_hi, z_lo, UP, UP + 4.5, {"e": [[z_hi, z_lo, UP, UP + 4.5]]})
+	prop("props/stone_rubble", Vector3(x_end + 1.4, UP, (z_hi + z_lo) / 2), 2.2, 0.4)
+	_block(Vector3(x_end, UP, z_lo), Vector3(x_end + 2.4, UP + 2.0, z_hi), null)
 	for i in 4:
-		_coin(Vector3(-11.5, UP, -184.0 - i * 2.5))
-	_jewel(Vector3(-11.5, UP, r.position.y + 3.3), "jewel_cf_2")
-	_scratch(Vector3(r.end.x - 0.52, UP + 2.0, r.position.y + 4.5), -PI / 2, "SACKGASSE, LEO. FALSCH GERATEN. – J.")
-	light(Vector3(-11.5, UP + 3.4, -190), WARM, 8, 0.8)
+		_coin(Vector3(x_in - 3.0 - i * 2.5, UP, (z_hi + z_lo) / 2))
+	_jewel(Vector3(x_end + 3.3, UP, (z_hi + z_lo) / 2), "jewel_cf_2")
+	_scratch(Vector3(x_end + 4.5, UP + 2.0, z_lo + 0.52), 0, "SACKGASSE, LEO. FALSCH GERATEN. – J.")
+	light(Vector3(x_end + 6, UP + 3.4, (z_hi + z_lo) / 2), WARM, 8, 0.8)
 
 
 func _build_lift() -> void:
@@ -1368,24 +1496,32 @@ func _build_lift() -> void:
 	var x1 := r.end.x
 	var z_hi := r.end.y
 	var z_lo := r.position.y
-	# Schacht: Boden um die Plattform herum, Wände bis über den oberen Ausgang
-	_block(Vector3(x0, UP - 1, -181), Vector3(x1, UP, z_hi), _floor_mat)
-	_block(Vector3(x0, UP - 1, z_lo), Vector3(x1, UP, -187), _floor_mat)
-	_block(Vector3(x0, UP - 1, -187), Vector3(-2.5, UP, -181), _floor_mat)
-	_block(Vector3(2.5, UP - 1, -187), Vector3(x1, UP, -181), _floor_mat)
-	_block(Vector3(-2.5, UP - 1, -187), Vector3(2.5, UP - 0.45, -181), _floor_mat)
-	_block(Vector3(x0 - 0.5, top + 7, z_lo - 0.5), Vector3(x1 + 0.5, top + 8, z_hi + 0.5), ROCK_MAT)
+	var pz := LIFT_CENTER_Z
+	# Aufzugsturm in der Halle: Boden um die Plattform, Wände bis unter die Decke
+	_block(Vector3(x0, UP - 1, pz + 3), Vector3(x1, UP, z_hi), _floor_mat)
+	_block(Vector3(x0, UP - 1, z_lo), Vector3(x1, UP, pz - 3), _floor_mat)
+	_block(Vector3(x0, UP - 1, pz - 3), Vector3(-2.5, UP, pz + 3), _floor_mat)
+	_block(Vector3(2.5, UP - 1, pz - 3), Vector3(x1, UP, pz + 3), _floor_mat)
+	_block(Vector3(-2.5, UP - 1, pz - 3), Vector3(2.5, UP - 0.45, pz + 3), _floor_mat)
+	_block(Vector3(x0 - 0.5, top + 7, z_lo), Vector3(x1 + 0.5, top + 8, z_hi + 0.5), ROCK_MAT)
 	_wall_x(x0 - 0.5, z_hi, z_lo, UP - 1, top + 7)
 	_wall_x(x1 + 0.5, z_hi, z_lo, UP - 1, top + 7)
-	_wall_z(HUB_Z.y - 0.5, x0 - 1, x1 + 1, HUB_TOP, top + 7, [], 1.0)
-	_wall_z(z_lo - 0.5, x0 - 1, x1 + 1, UP - 1, top + 7, [[-2.5, 2.5, top, top + 4.5]])
-	# Galerie oben vor dem Ausgang, damit man von der Plattform nach hinten aussteigt
-	_block(Vector3(x0, top - 0.6, z_lo), Vector3(x1, top, -187.2), _iron_mat)
-	# Plattform
+	_wall_z(z_hi + 0.5, x0 - 1, x1 + 1, UP - 1, top + 7, [[-2.5, 2.5, UP, UP + 5.5]])
+	# Haupttor mit drei Lampen
+	gate = _block(Vector3(-2.5, UP, z_hi + 0.15), Vector3(2.5, UP + 5.5, z_hi + 0.85), _iron_mat) as StaticBody3D
+	gate.name = "Haupttor"
+	var gmat := _iron_mat.duplicate() as StandardMaterial3D
+	gmat.albedo_color = RUST
+	(gate.get_child(1) as MeshInstance3D).material_override = gmat
+	for i in 3:
+		gate_lamps.append(_lamp_mesh(Vector3(-1.6 + i * 1.6, UP + 6.4, z_hi + 1.1), LAMP_RED, 0.28))
+	_sign(Vector3(0, UP + 7.5, z_hi + 1.05), 0, "HAUPTTOR · AUFZUG ZUM PASS", 56)
+	# Galerie oben vor dem Ausgang
+	_block(Vector3(x0, top - 0.6, z_lo), Vector3(x1, top, pz - 3.2), _iron_mat)
 	lift = AnimatableBody3D.new()
 	lift.name = "Aufzug"
 	lift.sync_to_physics = true
-	lift.position = Vector3(0, UP - 0.2, -184)
+	lift.position = Vector3(0, UP - 0.2, pz)
 	var col := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(4.9, 0.4, 5.9)
@@ -1398,7 +1534,6 @@ func _build_lift() -> void:
 	mesh.material_override = _iron_mat
 	lift.add_child(mesh)
 	add_child(lift)
-	# Seitengeländer und Querträger mit Seilrolle über der Plattform
 	for sx in [-2.35, 2.35]:
 		_block(Vector3(sx - 0.08, 0.2, -2.9), Vector3(sx + 0.08, 1.2, 2.9), _iron_mat, true, lift)
 		for sz in [-2.8, 2.8]:
@@ -1409,13 +1544,13 @@ func _build_lift() -> void:
 	panel.reparent(lift, false)
 	panel.position = Vector3(1.4, 0.2, -2.0)
 	panel.rotation.y = 0
-	light(Vector3(0, UP + 4, -184), WARM, 9, 1.0)
-	# Oben: Gang zum Pass mit Portal
-	_room(-2.5, 2.5, z_lo - 1, TOP_Z.y, top, top + 4.5, {"n": [[-2.5, 2.5, top, top + 4.5]]})
+	light(Vector3(0, UP + 4, pz), WARM, 9, 1.0)
+	# Oben: Gang durch die Hallenwand zum Pass mit Portal
+	_room(-2.5, 2.5, BIG_Z.y - 1, TOP_Z.y, top, top + 4.5, {"n": [[-2.5, 2.5, top, top + 4.5]]})
 	var feather := _red_feather()
-	feather.position = Vector3(0.5, top + 0.05, -194)
-	light(Vector3(0, top + 3.5, -197), Color(0.75, 0.9, 1.0), 9, 1.4)
-	light(Vector3(0, top + 3.5, -192), WARM, 6, 0.8)
+	feather.position = Vector3(0.5, top + 0.05, BIG_Z.y - 4)
+	light(Vector3(0, top + 3.5, TOP_Z.y + 5), Color(0.75, 0.9, 1.0), 9, 1.4)
+	light(Vector3(0, top + 3.5, BIG_Z.y - 3), WARM, 6, 0.8)
 	var portal := get_node_or_null("MagicPortal") as Node3D
 	if portal:
 		portal.position = Vector3(0, top, TOP_Z.y + 3.5)
