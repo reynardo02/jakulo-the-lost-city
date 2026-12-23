@@ -618,7 +618,7 @@ func _build_embers() -> void:
 	_symbol("sonne", self, BOOTS_POS + Vector3(0, 0.62, 0.42), 0.5, _gold_mat)
 	boots_find = Node3D.new()
 	boots_find.name = "Lavaschuhe"
-	boots_find.position = BOOTS_POS + Vector3(0, 1.09, 0)
+	boots_find.position = BOOTS_POS + Vector3(0, 1.16, 0)
 	add_child(boots_find)
 	var ember := LavaBoots.make_skin()
 	ember.emission_energy_multiplier = 2.4
