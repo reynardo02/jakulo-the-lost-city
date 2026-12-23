@@ -95,11 +95,14 @@ func _level_4() -> Node3D:
 	_tunnel(shells, "Stollenmund", -6.0, 6.0, -120.0, -134.0, 0.0, 6.5, false, false, 9999.0, 9999.0, [], 0.6, 0.6, 0.7)
 	# Stirnseite zur Rampe: sonst sah man neben der Rampenöffnung ins Schwarze.
 	_cap(shells, "StollenNord", -120.0, -1, -6.0, 6.0, -0.6, 6.8, _door(1.85, -0.6, 4.55), NAN, 1.0)
-	_cap(shells, "StollenEnde", -134.0, 1, -6.0, 6.0, -0.4, 6.8, AABB(), 0.0)
+	# Tür zur Verlängerung (Lehmgang, Lehmhalle, Kluft, Portalkammer; level4_extension.gd).
+	_cap(shells, "StollenEnde", -134.0, 1, -6.0, 6.0, -0.4, 6.8, _door(1.43, 0.0, 2.4), 0.0, 1.5)
+	_extension_level_4(shells, root)
 	_puddles(root)
-	_drips(root, Vector3(0.2, 3.05, -64.0))
-	_drips(root, Vector3(-1.4, 5.4, -46.0))
-	_drips(root, Vector3(0.3, -3.05, -100.0))
+	# Tropfstellen: Wasser fällt aus einer Tropfsteinspitze in eine Pfütze (keine "Steine").
+	_drips(root, Vector3(0.2, 3.0, -64.0), 3.0)
+	_drips(root, Vector3(-4.4, 5.25, -47.4), 5.25)
+	_drips(root, Vector3(0.3, -3.1, -100.0), 2.9)
 	_props_level_4(root)
 	return root
 
@@ -144,6 +147,111 @@ func _level_5() -> Node3D:
 	return root
 
 
+## Verlängerung von Level 4 (tools/act2/level4_extension.gd): Lehmgang, Lehmhalle mit
+## Treibsand und Steininseln, Kluft mit Felspfeilern, Portalkammer. Die Kollision setzt
+## tools/act2/extend_level_4.gd in scenes/level_4.tscn.
+func _extension_level_4(shells: Node, root: Node) -> void:
+	var ext = load("res://tools/act2/level4_extension.gd")
+	var g: float = ext.GANG_HALF
+	var h: float = ext.HALL_HALF
+	var c: float = ext.CHAMBER_HALF
+	var kf: float = ext.KLUFT_FLOOR
+	_tunnel(shells, "Lehmgang", -g, g, ext.STOLLEN_END, ext.GANG_END, 0.0, 3.4, false, false)
+	var sand := _aabb(-h + 0.25, -1.0, ext.SAND_Z1, h - 0.25, 1.0, ext.SAND_Z0)
+	_tunnel(shells, "Lehmhalle", -h, h, ext.GANG_END, ext.HALL_END, 0.0, ext.HALL_CEIL, false, false, 9999.0, 9999.0, [sand], 0.6, 0.6)
+	_cap(shells, "LehmhalleNord", ext.GANG_END, -1, -h, h, -0.4, ext.HALL_CEIL + 0.3, _door(ext.DOOR_HALF, 0.0, ext.DOOR_TOP), 0.0, 1.5)
+	# Kluft: Boden 10 m tiefer, Wände und Decke schließen an die Halle an.
+	_tunnel(shells, "Kluft", -h, h, ext.HALL_END, ext.KLUFT_END, kf, ext.HALL_CEIL - kf, false, false, 9999.0, 9999.0, [], 0.6, 0.6, 0.8, 0.8)
+	_tunnel(shells, "Portalkammer", -c, c, ext.KLUFT_END, ext.CHAMBER_END, 0.0, ext.CHAMBER_CEIL, false, false, 9999.0, 9999.0, [], 0.0, 0.6)
+	_cap(shells, "KammerEnde", ext.CHAMBER_END, 1, -c, c, -0.4, ext.CHAMBER_CEIL + 0.3, AABB(), 0.0)
+	# Abbruchkanten der Kluft und die Stufe zur höheren, schmaleren Portalkammer.
+	_panels(shells, "KluftKanten", kf - 0.4, ext.CHAMBER_CEIL + 0.3, [
+		[ext.HALL_END, -1.0, -h - 0.5, h + 0.5, kf - 0.4, 0.05],
+		[ext.KLUFT_END, 1.0, -h - 0.5, h + 0.5, kf - 0.4, 0.05],
+		[ext.KLUFT_END, 1.0, -h - 0.5, -c + 0.05, 0.0, ext.CHAMBER_CEIL + 0.3],
+		[ext.KLUFT_END, 1.0, c - 0.05, h + 0.5, 0.0, ext.CHAMBER_CEIL + 0.3],
+		# Sturz über dem Durchgang: die Portalkammer ist höher als die Kluft, man sieht ihn von der Kammer aus.
+		[ext.KLUFT_END, -1.0, -h - 0.5, h + 0.5, ext.HALL_CEIL - 0.4, ext.CHAMBER_CEIL + 0.3],
+	])
+	# Treibsand: eine Fläche knapp unter dem Felsboden, im Loch des Hallenbodens.
+	var sand_mesh := PlaneMesh.new()
+	sand_mesh.size = Vector2(2.0 * h, ext.SAND_Z0 - ext.SAND_Z1 + 0.6)
+	var sand_inst := MeshInstance3D.new()
+	sand_inst.name = "Treibsand"
+	sand_inst.mesh = sand_mesh
+	var sand_mat := ShaderMaterial.new()
+	sand_mat.shader = load("res://assets/cave/quicksand.gdshader")
+	sand_inst.material_override = sand_mat
+	sand_inst.position = Vector3(0, ext.SAND_Y, (ext.SAND_Z0 + ext.SAND_Z1) * 0.5)
+	sand_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(sand_inst)
+	# Steininseln und Felspfeiler
+	_spec = {"wet": true, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": ext.SAND_Y - 0.5, "ceil_y": 2.5, "amp": 1.0, "x0": -h, "x1": h}
+	var st := _new_tool()
+	for isl in ext.ISLANDS:
+		_slab(st, Vector2(isl[0], isl[1]), ext.SAND_Y - 0.45, ext.ISLAND_TOP, isl[2], false)
+	_add_mesh(shells, "Steininseln", st, CAVE_MAT, 46.0, false)
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": kf, "ceil_y": 1.0, "amp": 1.0, "x0": -h, "x1": h}
+	st = _new_tool()
+	for pil in ext.PILLARS:
+		_slab(st, Vector2(pil[0], pil[1]), kf - 0.2, pil[2], pil[3], false)
+	_add_mesh(shells, "Felspfeiler", st, CAVE_MAT, 46.0, false)
+	# Schwebender Stein: eigenes Mesh, extend_level_4.gd hängt es an die bewegte Plattform.
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": -0.5, "ceil_y": 0.2, "amp": 1.0, "x0": -2.0, "x1": 2.0}
+	st = _new_tool()
+	_slab(st, Vector2.ZERO, -0.55, 0.0, (ext.FLOAT_SIZE as Vector3).x * 0.53, true)
+	st.generate_normals()
+	var float_mesh := st.commit()
+	print("res://assets/cave/meshes/l4_schwebestein.res ", ResourceSaver.save(float_mesh, "res://assets/cave/meshes/l4_schwebestein.res"))
+
+
+## Mehrere Stirnflächen in einem Mesh: [z, facing, xa, xb, ya, yb] wie _cap_panel.
+func _panels(parent: Node, node_name: String, y0: float, y1: float, panels: Array) -> void:
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": y0, "ceil_y": y1, "amp": 1.0, "x0": -20.0, "x1": 20.0, "relief": _relief * 0.6, "fade_u": 0.8}
+	var st := _new_tool()
+	for p in panels:
+		_cap_panel(st, p[0], p[1], p[2], p[3], p[4], p[5])
+	_add_mesh(parent, node_name, st, CAVE_MAT, 46.0, false)
+
+
+## Felsplatte oder Pfeiler: rauer Rand wie _rock_post, oben flach geschlossen, auf Wunsch
+## auch unten (schwebender Stein).
+func _slab(st: SurfaceTool, at: Vector2, y0: float, y1: float, radius: float, bottom: bool) -> void:
+	_rock_post(st, at, y0, y1, radius)
+	var segments := 18
+	for cap in ([y1, y0] if bottom else [y1]):
+		var y: float = cap
+		var up := y == y1
+		var base_index := _vertex_cursor
+		var centre := Vector3(at.x, y + (0.03 if up else -0.03), at.y)
+		st.set_color(_color(centre, "floor"))
+		st.add_vertex(centre)
+		_vertex_cursor += 1
+		for i in segments + 1:
+			var angle := TAU * float(i % segments) / float(segments)
+			st.set_color(_color(centre, "floor"))
+			st.add_vertex(_post_point(at, y, angle, radius))
+			_vertex_cursor += 1
+		for i in segments:
+			st.add_index(base_index)
+			if up:
+				st.add_index(base_index + 1 + i)
+				st.add_index(base_index + 2 + i)
+			else:
+				st.add_index(base_index + 2 + i)
+				st.add_index(base_index + 1 + i)
+			_tris += 1
+
+
+## Randpunkt von _rock_post bei Höhe y und Winkel angle.
+func _post_point(at: Vector2, y: float, angle: float, radius: float) -> Vector3:
+	var dir := Vector3(cos(angle), 0.0, sin(angle))
+	var base := Vector3(at.x, y, at.y) + dir * radius
+	var band := y / 1.1 + _n(base * 0.45 + Vector3(5.0, 0.0, -9.0)) * 0.8
+	var r := radius + _n(base * 0.9 + Vector3(3.0, 0.0, 8.0)) * 0.16 - smoothstep(0.4, 0.75, band - floorf(band)) * 0.09
+	return Vector3(at.x, y, at.y) + dir * r
+
+
 ## Labyrinth: Boden und Decke über das ganze Raster, jede feste Kante ein Felsblock.
 ## Durchgehende Felsläufe (level5_maze.gd rock_runs), etwas dünner als die Kollision.
 func _maze(parent: Node) -> void:
@@ -163,7 +271,7 @@ func _maze(parent: Node) -> void:
 	# Die Blöcke sind etwas dünner als die Kollision (1.0 m) und wölben sich bis zu ihr.
 	# Relief schwächer als in den Gängen: die Läufe stehen frei im Gang, einzelne Buckel ragen
 	# etwas über die Kollision (1.0 m dick) hinaus.
-	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": 0.0, "ceil_y": ceiling, "amp": 0.45, "x0": west, "x1": east, "relief": _relief * 0.4, "fade_u": 0.6}
+	_spec = {"wet": false, "timber": false, "wet_hi": 9999.0, "wet_lo": 9999.0, "floor_y": 0.0, "ceil_y": ceiling, "amp": 0.35, "x0": west, "x1": east, "relief": _relief * 0.25, "fade_u": 0.6}
 	# An Enden, Ecken und Abzweigen bleibt das Relief flach: dort stößt ein Lauf an die Seite
 	# eines anderen, und eine Wölbung ließe neben dem Stoß einen Schlitz offen.
 	# Knoten: Enden der Läufe und Pfosten, an denen Läufe beider Richtungen zusammenkommen.
@@ -183,13 +291,15 @@ func _maze(parent: Node) -> void:
 			nodes.append(posts[true][key])
 	_spec["nodes"] = nodes
 	st = _new_tool()
-	var half := 0.3
+	# Seit die Flächen nach außen zeigen, sieht man die nahe Seite: dünner Kern, flache
+	# Wölbung, damit der Fels kaum über die Kollision (0,5 m ab Mitte) in den Gang ragt.
+	var half := 0.22
 	for run in maze.rock_runs():
 		var a: Vector3 = run["from"]
 		var b: Vector3 = run["to"]
 		var mn := Vector3(minf(a.x, b.x), -0.2, minf(a.z, b.z)) - Vector3(half, 0, half)
 		var mx := Vector3(maxf(a.x, b.x), ceiling + 0.2, maxf(a.z, b.z)) + Vector3(half, 0, half)
-		_rock_faces(st, AABB(mn, mx - mn), 0.25)
+		_rock_faces(st, AABB(mn, mx - mn), 0.12)
 	# Runde Felspfeiler an Enden, Ecken und Abzweigen: sonst endeten die Wände als glatte
 	# Scheiben mit scharfen Kanten.
 	if _relief > 0.0:
@@ -199,7 +309,7 @@ func _maze(parent: Node) -> void:
 			if done.has(key):
 				continue
 			done[key] = true
-			_rock_post(st, node, -0.2, ceiling + 0.2, 0.62)
+			_rock_post(st, node, -0.2, ceiling + 0.2, 0.7)
 	_add_mesh(parent, "LabyrinthWaende", st, CAVE_MAT, 46.0, false)
 
 
@@ -232,10 +342,14 @@ func _rock_post(st: SurfaceTool, at: Vector2, y0: float, y1: float, radius: floa
 func _rock_faces(st: SurfaceTool, box: AABB, o: float = 0.0) -> void:
 	var p: Vector3 = box.position
 	var s: Vector3 = box.size
-	_grid(st, Vector3(p.x, p.y, p.z - o), Vector3(0, 0, s.z + 2.0 * o), Vector3(0, s.y, 0), "wall", [], Vector3(-1, 0, 0))
-	_grid(st, Vector3(p.x + s.x, p.y, p.z + s.z + o), Vector3(0, 0, -s.z - 2.0 * o), Vector3(0, s.y, 0), "wall", [], Vector3(1, 0, 0))
-	_grid(st, Vector3(p.x - o, p.y, p.z + s.z), Vector3(s.x + 2.0 * o, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, 1))
-	_grid(st, Vector3(p.x + s.x + o, p.y, p.z), Vector3(-s.x - 2.0 * o, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, -1))
+	# Vorderseite ist V×U (siehe _commit_grid): jede Fläche zeigt aus dem Block heraus.
+	# Früher liefen die U-Achsen andersherum: die Flächen zeigten in den Block, man sah von
+	# außen nur die Innenseite der gegenüberliegenden Fläche (halb unsichtbare Wände, dunkle
+	# Schlitze neben den Pfeilern).
+	_grid(st, Vector3(p.x, p.y, p.z + s.z + o), Vector3(0, 0, -s.z - 2.0 * o), Vector3(0, s.y, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(p.x + s.x, p.y, p.z - o), Vector3(0, 0, s.z + 2.0 * o), Vector3(0, s.y, 0), "wall", [], Vector3(1, 0, 0))
+	_grid(st, Vector3(p.x + s.x + o, p.y, p.z + s.z), Vector3(-s.x - 2.0 * o, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, 1))
+	_grid(st, Vector3(p.x - o, p.y, p.z), Vector3(s.x + 2.0 * o, 0, 0), Vector3(0, s.y, 0), "wall", [], Vector3(0, 0, -1))
 
 
 ## Geröllpfropfen der Sprengwände (blast_wall.gd), um den Ursprung, Unterkante knapp im Boden.
@@ -1005,60 +1119,141 @@ func _add_mesh(parent: Node, node_name: String, st: SurfaceTool, material_path: 
 
 
 func _puddles(parent: Node) -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.16, 0.17, 0.16)
-	mat.roughness = 0.045
-	mat.metallic_specular = 0.85
-	mat.clearcoat_enabled = true
-	mat.clearcoat = 0.45
-	mat.clearcoat_roughness = 0.08
+	var shader := load("res://assets/cave/puddle.gdshader") as Shader
 	var group := Node3D.new()
 	group.name = "Pfuetzen"
 	parent.add_child(group)
+	# Mitte, Halbachsen, Tropfstelle darüber (Weltkoordinaten xz) oder keine.
 	for spot in [
-		[Vector3(0.1, -5.985, -94.0), Vector2(1.8, 1.3)],
-		[Vector3(-0.5, -5.985, -102.0), Vector2(1.5, 1.1)],
-		[Vector3(0.3, -5.985, -107.0), Vector2(1.2, 0.9)],
-		[Vector3(0.0, 0.012, -64.0), Vector2(1.7, 1.3)],
-		[Vector3(-4.6, 0.012, -47.5), Vector2(2.2, 1.2)],
+		[Vector3(0.1, -5.985, -94.0), Vector2(0.95, 0.7), null],
+		[Vector3(0.2, -5.985, -100.2), Vector2(0.85, 0.65), Vector2(0.3, -100.0)],
+		[Vector3(0.3, -5.985, -107.0), Vector2(0.65, 0.5), null],
+		[Vector3(0.1, 0.012, -64.0), Vector2(0.9, 0.7), Vector2(0.2, -64.0)],
+		[Vector3(-4.3, 0.012, -47.5), Vector2(1.1, 0.65), Vector2(-4.4, -47.4)],
 	]:
-		var mesh := PlaneMesh.new()
-		mesh.size = spot[1]
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		if spot[2] != null:
+			mat.set_shader_parameter("drip_center", spot[2])
+		else:
+			mat.set_shader_parameter("has_drip", 0.0)
 		var inst := MeshInstance3D.new()
-		inst.mesh = mesh
+		inst.mesh = _puddle_mesh(spot[1], (spot[0] as Vector3).x * 3.1 + (spot[0] as Vector3).z)
 		inst.position = spot[0]
 		inst.material_override = mat
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		group.add_child(inst)
 
 
-func _drips(parent: Node, pos: Vector3) -> void:
+## Unregelmäßige Pfütze: Fächer mit verrauschtem Rand. Vertexfarbe R = Deckkraft (Rand weich).
+func _puddle_mesh(half: Vector2, seed_off: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs := 28
+	var inner: Array[Vector3] = []
+	var outer: Array[Vector3] = []
+	for i in segs:
+		var a := TAU * float(i) / float(segs)
+		var wobble := 0.78 + 0.22 * _n(Vector3(cos(a) * 2.0 + seed_off, 0.0, sin(a) * 2.0))
+		wobble += 0.08 * sin(a * 3.0 + seed_off)
+		var p := Vector3(cos(a) * half.x, 0.0, sin(a) * half.y) * wobble
+		outer.append(p)
+		inner.append(p * 0.8)
+	for i in segs:
+		var j := (i + 1) % segs
+		# Innenfläche (voll)
+		st.set_color(Color(1, 0, 0))
+		st.add_vertex(Vector3.ZERO)
+		st.set_color(Color(1, 0, 0))
+		st.add_vertex(inner[i])
+		st.set_color(Color(1, 0, 0))
+		st.add_vertex(inner[j])
+		# Rand: von voll nach durchsichtig
+		st.set_color(Color(1, 0, 0))
+		st.add_vertex(inner[i])
+		st.set_color(Color(0, 0, 0))
+		st.add_vertex(outer[i])
+		st.set_color(Color(0, 0, 0))
+		st.add_vertex(outer[j])
+		st.set_color(Color(1, 0, 0))
+		st.add_vertex(inner[i])
+		st.set_color(Color(0, 0, 0))
+		st.add_vertex(outer[j])
+		st.set_color(Color(1, 0, 0))
+		st.add_vertex(inner[j])
+	st.generate_normals()
+	return st.commit()
+
+
+## Tropfstelle: kleine Tropfsteinspitze an der Decke, dünne Wassertropfen und ein Spritzer
+## am Boden. drop: Fallhöhe bis zum Boden (m).
+func _drips(parent: Node, pos: Vector3, drop: float) -> void:
+	var spot := Node3D.new()
+	spot.name = "Tropfstelle"
+	spot.position = pos
+	parent.add_child(spot)
+	var tip := (load("res://assets/props/stalactites.glb") as PackedScene).instantiate() as Node3D
+	tip.name = "Tropfstein"
+	tip.scale = Vector3.ONE * 0.32
+	tip.position = Vector3(0, 0.35, 0)
+	spot.add_child(tip)
+	var water := StandardMaterial3D.new()
+	water.albedo_color = Color(0.72, 0.85, 0.95, 0.45)
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.roughness = 0.05
+	water.metallic_specular = 0.9
+	water.emission_enabled = true
+	water.emission = Color(0.55, 0.65, 0.7)
+	water.emission_energy_multiplier = 0.25
 	var particles := GPUParticles3D.new()
 	particles.name = "Tropfen"
-	particles.position = pos
-	particles.amount = 10
-	particles.lifetime = 1.25
-	particles.visibility_aabb = AABB(Vector3(-0.8, -3.2, -0.8), Vector3(1.6, 3.4, 1.6))
+	particles.amount = 3
+	particles.lifetime = 1.6
+	particles.visibility_aabb = AABB(Vector3(-0.4, -drop - 0.2, -0.4), Vector3(0.8, drop + 0.4, 0.8))
 	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var process := ParticleProcessMaterial.new()
 	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	process.emission_box_extents = Vector3(0.35, 0.05, 0.35)
+	process.emission_box_extents = Vector3(0.05, 0.01, 0.05)
 	process.direction = Vector3(0, -1, 0)
-	process.spread = 6.0
-	process.initial_velocity_min = 0.4
-	process.initial_velocity_max = 1.1
-	process.gravity = Vector3(0, -6.0, 0)
+	process.spread = 1.0
+	process.initial_velocity_min = 0.0
+	process.initial_velocity_max = 0.2
+	process.gravity = Vector3(0, -9.0, 0)
+	# Tropfen strecken sich im Fall
+	process.particle_flag_align_y = true
 	particles.process_material = process
-	var drop := SphereMesh.new()
-	drop.radius = 0.025
-	drop.height = 0.07
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.65, 0.78, 0.85, 0.65)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.15
-	drop.material = mat
-	particles.draw_pass_1 = drop
-	parent.add_child(particles)
+	var drop_mesh := CapsuleMesh.new()
+	drop_mesh.radius = 0.011
+	drop_mesh.height = 0.085
+	drop_mesh.radial_segments = 6
+	drop_mesh.rings = 2
+	drop_mesh.material = water
+	particles.draw_pass_1 = drop_mesh
+	spot.add_child(particles)
+	var splash := GPUParticles3D.new()
+	splash.name = "Spritzer"
+	splash.amount = 10
+	splash.lifetime = 0.35
+	splash.position = Vector3(0, -drop + 0.03, 0)
+	splash.visibility_aabb = AABB(Vector3(-0.4, -0.1, -0.4), Vector3(0.8, 0.5, 0.8))
+	splash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sp := ParticleProcessMaterial.new()
+	sp.direction = Vector3(0, 1, 0)
+	sp.spread = 55.0
+	sp.initial_velocity_min = 0.6
+	sp.initial_velocity_max = 1.2
+	sp.gravity = Vector3(0, -9.0, 0)
+	sp.scale_min = 0.5
+	sp.scale_max = 1.0
+	splash.process_material = sp
+	var bead := SphereMesh.new()
+	bead.radius = 0.008
+	bead.height = 0.016
+	bead.radial_segments = 6
+	bead.rings = 3
+	bead.material = water
+	splash.draw_pass_1 = bead
+	spot.add_child(splash)
 
 
 func _props_level_4(parent: Node) -> void:

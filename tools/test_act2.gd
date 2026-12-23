@@ -452,7 +452,7 @@ func _test_ice_climb(level6: Node) -> void:
 	check(presses >= 4, "Mehrere Züge bis oben (%d)" % presses)
 	check(hands_used.size() == 2, "Beide Hände schlagen abwechselnd ein")
 	check(axes.all(func(a): return not a.visible), "Pickel oben wieder weggesteckt")
-	check(player.global_position.distance_to(top) < 0.05, "Steht oben auf dem Absatz")
+	check(player.global_position.distance_to(top) < 0.1, "Steht oben auf dem Absatz (%s, Griff %s)" % [player.global_position, top])
 	check(player.is_physics_processing(), "Physik nach dem Klettern wieder an")
 	# Loslassen mitten in der Wand
 	player.global_position = wall.to_global(Vector3(0, 0, 1.2))

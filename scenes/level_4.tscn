@@ -1,38 +1,34 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_prop"]
 [ext_resource type="Script" path="res://scripts/level_4_flow.gd" id="1_hgnpj"]
 [ext_resource type="Script" path="res://scripts/music_filter.gd" id="2_5g1ve"]
 [ext_resource type="Script" path="res://scripts/player_torch.gd" id="3_oiyts"]
-[ext_resource type="PackedScene" path="res://scenes/props/wall_lantern.tscn" id="wall_lantern"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4_eopq1"]
-[ext_resource type="Script" path="res://scripts/player.gd" id="5_sn22s"]
 [ext_resource type="PackedScene" path="res://assets/village/villager_amaru.glb" id="6_xcitd"]
 [ext_resource type="Script" path="res://scripts/cutscene.gd" id="7_okyxo"]
 [ext_resource type="PackedScene" path="res://scenes/checkpoint.tscn" id="8_qjmhf"]
-[ext_resource type="Script" path="res://scripts/checkpoint.gd" id="9_xs4lr"]
 [ext_resource type="PackedScene" path="res://scenes/coin.tscn" id="10_oiyts"]
 [ext_resource type="PackedScene" path="res://scenes/village/hint_zone.tscn" id="11_4csui"]
-[ext_resource type="Script" path="res://scripts/coin.gd" id="11_eopq1"]
-[ext_resource type="Script" path="res://scripts/hint_zone.gd" id="12_y83ap"]
 [ext_resource type="Script" path="res://scripts/drop_shaft.gd" id="15_vj84f"]
 [ext_resource type="Script" path="res://scripts/vine.gd" id="16_6ue2a"]
-[ext_resource type="Script" path="res://scripts/prop_mesh.gd" id="19_0hnv0"]
 [ext_resource type="PackedScene" path="res://scenes/brunnen.tscn" id="20_g8pgs"]
-[ext_resource type="Script" path="res://scripts/brunnen.gd" id="21_050xh"]
 [ext_resource type="PackedScene" path="res://assets/level3/jewel_t2.glb" id="21_sn22s"]
 [ext_resource type="Script" path="res://scripts/item_pickup.gd" id="22_tklk3"]
 [ext_resource type="Script" path="res://scripts/note_trigger.gd" id="23_ft7ql"]
-[ext_resource type="Script" path="res://scripts/captain_camp.gd" id="captain_camp"]
 [ext_resource type="PackedScene" path="res://scenes/props/stalactites.tscn" id="24_telcw"]
+[ext_resource type="Script" path="res://scripts/quicksand.gd" id="26_11qgq"]
 [ext_resource type="Script" path="res://scripts/giant_scorpion.gd" id="26_cfsfs"]
+[ext_resource type="Script" path="res://scripts/floating_platform.gd" id="27_hgnpj"]
 [ext_resource type="PackedScene" path="res://scenes/props/scorpion.tscn" id="27_tgy2a"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l4_schwebestein.res" id="28_5g1ve"]
 [ext_resource type="Script" path="res://scripts/kill_zone.gd" id="28_mahq0"]
+[ext_resource type="Script" path="res://scripts/ladder.gd" id="29_oiyts"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="29_r0cbp"]
-[ext_resource type="Script" path="res://scripts/magic_portal.gd" id="30_xcitd"]
 [ext_resource type="PackedScene" path="res://scenes/level4/cave_dressing.tscn" id="31_fels"]
-[ext_resource type="Script" path="res://scripts/cave_dressing.gd" id="32_okyxo"]
 [ext_resource type="Material" path="res://assets/cave/cave_rock.tres" id="90_caverock"]
+[ext_resource type="Script" path="res://scripts/captain_camp.gd" id="captain_camp"]
+[ext_resource type="PackedScene" path="res://scenes/props/field_letter.tscn" id="field_prop"]
+[ext_resource type="PackedScene" path="res://scenes/props/wall_lantern.tscn" id="wall_lantern"]
 
 [sub_resource type="Environment" id="Environment_e66bd"]
 background_mode = 1
@@ -56,6 +52,75 @@ volumetric_fog_enabled = true
 volumetric_fog_density = 0.008
 volumetric_fog_albedo = Color(0.4, 0.38, 0.36, 1)
 volumetric_fog_length = 24.0
+
+[sub_resource type="Animation" id="Animation_l4gruss"]
+length = 11.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Camera:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 11),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(1, 1.7, 5.6), Vector3(1.2, 1.65, 4.9)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Camera:quaternion")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 11),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Quaternion(-0.04002, -0.12208, -0.00493, 0.9917), Quaternion(-0.03289, -0.1341, -0.00445, 0.99041)]
+}
+tracks/2/type = "method"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(10.8),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"clear_text"
+}]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("..")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.2, 3.6, 5, 7.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"values": [{
+"args": [0],
+"method": &"villager_say"
+}, {
+"args": [1],
+"method": &"villager_say"
+}, {
+"args": [],
+"method": &"hand_over_torch"
+}, {
+"args": [2],
+"method": &"villager_say"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_l4gruss"]
+_data = {
+&"cutscene": SubResource("Animation_l4gruss")
+}
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5y8qk"]
 size = Vector3(6, 1, 22)
@@ -92,13 +157,6 @@ size = Vector3(6, 0.35, 22)
 [sub_resource type="BoxMesh" id="BoxMesh_8mk8k"]
 material = SubResource("StandardMaterial3D_a57dn")
 size = Vector3(6, 0.35, 22)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1b5ri"]
-albedo_color = Color(1, 0.55, 0.15, 1)
-roughness = 0.3
-emission_enabled = true
-emission = Color(1, 0.45, 0.1, 1)
-emission_energy_multiplier = 4.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hrjl8"]
 size = Vector3(4, 1, 18.9)
@@ -341,20 +399,6 @@ size = Vector3(3.5, 0.35, 26)
 material = SubResource("StandardMaterial3D_x7gkv")
 size = Vector3(3.5, 0.35, 26)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3lvrk"]
-albedo_color = Color(1, 0.55, 0.15, 1)
-roughness = 0.3
-emission_enabled = true
-emission = Color(1, 0.45, 0.1, 1)
-emission_energy_multiplier = 4.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hdlln"]
-albedo_color = Color(1, 0.55, 0.15, 1)
-roughness = 0.3
-emission_enabled = true
-emission = Color(1, 0.45, 0.1, 1)
-emission_energy_multiplier = 4.0
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_3khic"]
 size = Vector3(4, 1, 4.8)
 
@@ -514,13 +558,6 @@ size = Vector3(4.2, 5, 0.4)
 material = ExtResource("90_caverock")
 size = Vector3(4.2, 5, 0.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_sw_stollen_ende"]
-size = Vector3(12.4, 5, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_sw_stollen_ende"]
-material = ExtResource("90_caverock")
-size = Vector3(12.4, 5, 0.4)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_81cja"]
 size = Vector3(4.2, 2.8, 1.4)
 
@@ -629,74 +666,136 @@ size = Vector3(2, 2, 2)
 [sub_resource type="BoxShape3D" id="BoxShape3D_tiw4f"]
 size = Vector3(40, 2, 180)
 
-[sub_resource type="Animation" id="Animation_l4gruss"]
-length = 11.0
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Camera:position")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 11),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Vector3(1, 1.7, 5.6), Vector3(1.2, 1.65, 4.9)]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Camera:quaternion")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 11),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Quaternion(-0.04002, -0.12208, -0.00493, 0.9917), Quaternion(-0.03289, -0.1341, -0.00445, 0.99041)]
-}
-tracks/2/type = "method"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath(".")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(10.8),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [],
-"method": &"clear_text"
-}]
-}
-tracks/3/type = "method"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath("..")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0.2, 3.6, 5, 7.2),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"values": [{
-"args": [0],
-"method": &"villager_say"
-}, {
-"args": [1],
-"method": &"villager_say"
-}, {
-"args": [],
-"method": &"hand_over_torch"
-}, {
-"args": [2],
-"method": &"villager_say"
-}]
-}
+[sub_resource type="BoxShape3D" id="BoxShape3D_11qgq"]
+size = Vector3(4.87, 5, 0.45)
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_l4gruss"]
-_data = {
-&"cutscene": SubResource("Animation_l4gruss")
-}
+[sub_resource type="BoxShape3D" id="BoxShape3D_hgnpj"]
+size = Vector3(4.87, 5, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5g1ve"]
+size = Vector3(2.86, 2.6, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oiyts"]
+size = Vector3(3.5, 1, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eopq1"]
+size = Vector3(0.45, 3.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sn22s"]
+size = Vector3(0.45, 3.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xcitd"]
+size = Vector3(3.5, 0.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_okyxo"]
+size = Vector3(5.87, 5.5, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qjmhf"]
+size = Vector3(5.87, 5.5, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xs4lr"]
+size = Vector3(2.86, 3.1, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_opuds"]
+size = Vector3(14, 1, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4csui"]
+size = Vector3(14, 1, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y83ap"]
+size = Vector3(0.45, 15.5, 46)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_71qem"]
+size = Vector3(0.45, 15.5, 46)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oul2l"]
+size = Vector3(14, 0.4, 46)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vj84f"]
+size = Vector3(14, 1, 16)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6ue2a"]
+height = 0.78
+radius = 0.62
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_d6hxp"]
+height = 0.78
+radius = 0.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_66pcq"]
+height = 0.78
+radius = 0.64
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_0hnv0"]
+height = 0.78
+radius = 0.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_g8pgs"]
+height = 0.78
+radius = 0.62
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_050xh"]
+height = 0.78
+radius = 0.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_tklk3"]
+height = 0.78
+radius = 0.64
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ft7ql"]
+size = Vector3(14, 2.08, 16)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_telcw"]
+height = 10.2
+radius = 0.82
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_7afn7"]
+height = 10.65
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_cfsfs"]
+height = 11.1
+radius = 0.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_tgy2a"]
+height = 10.5
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_mahq0"]
+height = 10.2
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_r0cbp"]
+height = 10.2
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_rb70g"]
+height = 0.5
+radius = 0.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e66bd"]
+size = Vector3(14, 2.5, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_us8xr"]
+size = Vector3(12, 1, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jnspd"]
+size = Vector3(0.45, 5, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a57dn"]
+size = Vector3(0.45, 5, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_78ws2"]
+size = Vector3(1.3, 5, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yhey7"]
+size = Vector3(1.3, 5, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8mk8k"]
+size = Vector3(12, 0.4, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7egfj"]
+size = Vector3(12.6, 5, 0.45)
 
 [node name="Level4" type="Node3D" unique_id=838160049]
 script = ExtResource("1_hgnpj")
@@ -715,15 +814,13 @@ cutoff_hz = 700.0
 [node name="SpielerFackel" type="Node3D" parent="." unique_id=720759524]
 script = ExtResource("3_oiyts")
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1550146983 groups=["player"] instance=ExtResource("4_eopq1")]
+[node name="Player" parent="." unique_id=1550146983 instance=ExtResource("4_eopq1")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.2, 4)
-collision_layer = 2
-script = ExtResource("5_sn22s")
 
 [node name="Dorfbewohner" type="Node3D" parent="." unique_id=787176559]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2, 0, 2)
 
-[node name="Model" type="Node3D" parent="Dorfbewohner" unique_id=299744961 instance=ExtResource("6_xcitd")]
+[node name="Model" parent="Dorfbewohner" unique_id=299744961 instance=ExtResource("6_xcitd")]
 transform = Transform3D(1.0298328, 0, 0, 0, 1.0298328, 0, 0, 0, 1.0298328, 0, 0, 0)
 
 [node name="Begruessung" type="Node3D" parent="." unique_id=1990356184]
@@ -772,22 +869,15 @@ shape = SubResource("BoxShape3D_wdv0k")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
 mesh = SubResource("BoxMesh_8mk8k")
 
-[node name="l4_mund" type="Node3D" parent="." unique_id=393629107 instance=ExtResource("8_qjmhf")]
+[node name="l4_mund" parent="." unique_id=393629107 instance=ExtResource("8_qjmhf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
-script = ExtResource("9_xs4lr")
 checkpoint_id = "l4_mund"
 
-[node name="Muenze" type="Area3D" parent="." unique_id=804164784 instance=ExtResource("10_oiyts")]
+[node name="Muenze" parent="." unique_id=804164784 instance=ExtResource("10_oiyts")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -1, 0.95000005, -6)
-collision_layer = 8
-collision_mask = 2
-script = ExtResource("11_eopq1")
 
-[node name="HintZone" type="Area3D" parent="." unique_id=1317508513 instance=ExtResource("11_4csui")]
+[node name="HintZone" parent="." unique_id=1317508513 instance=ExtResource("11_4csui")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
-collision_layer = 0
-collision_mask = 2
-script = ExtResource("12_y83ap")
 hint = "Dahinter wird es dunkel. Fackel an / aus: %s"
 action = "torch"
 
@@ -960,9 +1050,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.2, -32)
 script = ExtResource("16_6ue2a")
 length = 8.0
 
-[node name="l4_tropf" type="Node3D" parent="." unique_id=1087393304 instance=ExtResource("8_qjmhf")]
+[node name="l4_tropf" parent="." unique_id=1087393304 instance=ExtResource("8_qjmhf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -36)
-script = ExtResource("9_xs4lr")
 checkpoint_id = "l4_tropf"
 
 [node name="Quelle" type="StaticBody3D" parent="." unique_id=114724001]
@@ -1001,9 +1090,8 @@ shape = SubResource("BoxShape3D_f2bv0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
 mesh = SubResource("BoxMesh_ph1t0")
 
-[node name="Brunnen" type="Node3D" parent="." unique_id=435324165 instance=ExtResource("20_g8pgs")]
+[node name="Brunnen" parent="." unique_id=435324165 instance=ExtResource("20_g8pgs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -46)
-script = ExtResource("21_050xh")
 
 [node name="Juwel1" type="Area3D" parent="." unique_id=1381738893]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.5, -48)
@@ -1020,7 +1108,7 @@ shape = SubResource("SphereShape3D_joguh")
 [node name="Model" type="Node3D" parent="Juwel1" unique_id=878914780]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
 
-[node name="Rubin" type="Node3D" parent="Juwel1/Model" unique_id=1938526319 instance=ExtResource("21_sn22s")]
+[node name="Rubin" parent="Juwel1/Model" unique_id=1938526319 instance=ExtResource("21_sn22s")]
 transform = Transform3D(0.73, 0, 0, 0, 0.73, 0, 0, 0, 0.73, 0, 0.25, 0)
 
 [node name="Glow" type="OmniLight3D" parent="Juwel1" unique_id=1374666697]
@@ -1039,19 +1127,11 @@ note_id = "cave"
 [node name="@CollisionShape3D@140" type="CollisionShape3D" parent="NotizHoehle" unique_id=439636114]
 shape = SubResource("BoxShape3D_qf5rh")
 
-[node name="_Area3D_143" type="Area3D" parent="." unique_id=628559676 instance=ExtResource("10_oiyts")]
+[node name="_Area3D_143" parent="." unique_id=628559676 instance=ExtResource("10_oiyts")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2, 0.95000005, -42)
-collision_layer = 8
-collision_mask = 2
-script = ExtResource("11_eopq1")
 
-[node name="stalactites" type="Node3D" parent="." unique_id=1103930181 instance=ExtResource("24_telcw")]
+[node name="stalactites" parent="." unique_id=1103930181 instance=ExtResource("24_telcw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5.2, -48)
-script = ExtResource("19_0hnv0")
-glb_path = "res://assets/props/stalactites.glb"
-model_scale = Vector3(0.8403, 0.8403, 0.8403)
-model_offset = Vector3(0, -0.7992, 0)
-extra_offsets = PackedVector3Array(3.5, -0.2, 5, -4.5, 0.15, -3.5, 1.2, -0.35, -7, 6.5, 0.1, 1.5)
 
 [node name="SkorpionQuelle" type="CharacterBody3D" parent="." unique_id=1730040620]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.2, -50)
@@ -1061,17 +1141,14 @@ script = ExtResource("26_cfsfs")
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_diepu")
 
-[node name="Model" type="Node3D" parent="SkorpionQuelle" unique_id=1730040622 instance=ExtResource("27_tgy2a")]
+[node name="Model" parent="SkorpionQuelle" unique_id=1730040622 instance=ExtResource("27_tgy2a")]
 transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0.45, 0)
-script = ExtResource("19_0hnv0")
-glb_path = "res://assets/animals/scorpion.glb"
-model_scale = Vector3(0.3943, 0.3943, 0.3943)
-model_offset = Vector3(0, 0.2492, 0)
 extra_offsets = PackedVector3Array()
 
 [node name="KapitaensLager" type="Node3D" parent="." unique_id=1730041000]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0, -44.6)
 script = ExtResource("captain_camp")
+trail = PackedVector3Array(1, 0, -0.9, 2.6, 0, -2.8, 4.3, 0, -5.4, 5, 0, -7.6)
 
 [node name="Dunkelgang" type="StaticBody3D" parent="." unique_id=1828407444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -65)
@@ -1123,19 +1200,12 @@ script = ExtResource("26_cfsfs")
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_diepu")
 
-[node name="Model" type="Node3D" parent="SkorpionDunkel" unique_id=1730040602 instance=ExtResource("27_tgy2a")]
+[node name="Model" parent="SkorpionDunkel" unique_id=1730040602 instance=ExtResource("27_tgy2a")]
 transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0.45, 0)
-script = ExtResource("19_0hnv0")
-glb_path = "res://assets/animals/scorpion.glb"
-model_scale = Vector3(0.3943, 0.3943, 0.3943)
-model_offset = Vector3(0, 0.2492, 0)
 extra_offsets = PackedVector3Array()
 
-[node name="@Area3D@157" type="Area3D" parent="." unique_id=828348540 instance=ExtResource("11_4csui")]
+[node name="@Area3D@157" parent="." unique_id=828348540 instance=ExtResource("11_4csui")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -37)
-collision_layer = 0
-collision_mask = 2
-script = ExtResource("12_y83ap")
 hint = "Große Skorpione kriechen auf dich zu. Schieß sie mit der Schlinge ab: %s"
 action = "sling"
 
@@ -1358,14 +1428,6 @@ shape = SubResource("BoxShape3D_sw_stollen_vorn_rechts")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 2.5, -119.8)
 mesh = SubResource("BoxMesh_sw_stollen_vorn_rechts")
 
-[node name="Form_Stollen_Ende" type="CollisionShape3D" parent="Stirnwaende" unique_id=1730040719]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -134.2)
-shape = SubResource("BoxShape3D_sw_stollen_ende")
-
-[node name="Mesh_Stollen_Ende" type="MeshInstance3D" parent="Stirnwaende" unique_id=1730040720]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -134.2)
-mesh = SubResource("BoxMesh_sw_stollen_ende")
-
 [node name="Geruell" type="StaticBody3D" parent="." unique_id=1227937380]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -89)
 
@@ -1411,9 +1473,8 @@ shape = SubResource("BoxShape3D_2iq6u")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
 mesh = SubResource("BoxMesh_csnym")
 
-[node name="l4_untere" type="Node3D" parent="." unique_id=1700931929 instance=ExtResource("8_qjmhf")]
+[node name="l4_untere" parent="." unique_id=1700931929 instance=ExtResource("8_qjmhf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, -86)
-script = ExtResource("9_xs4lr")
 checkpoint_id = "l4_untere"
 
 [node name="SkorpionUnten" type="CharacterBody3D" parent="." unique_id=1730040610]
@@ -1424,12 +1485,8 @@ script = ExtResource("26_cfsfs")
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.8, 0)
 shape = SubResource("CapsuleShape3D_diepu")
 
-[node name="Model" type="Node3D" parent="SkorpionUnten" unique_id=1730040612 instance=ExtResource("27_tgy2a")]
+[node name="Model" parent="SkorpionUnten" unique_id=1730040612 instance=ExtResource("27_tgy2a")]
 transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0.45, 0)
-script = ExtResource("19_0hnv0")
-glb_path = "res://assets/animals/scorpion.glb"
-model_scale = Vector3(0.3943, 0.3943, 0.3943)
-model_offset = Vector3(0, 0.2492, 0)
 extra_offsets = PackedVector3Array()
 
 [node name="Juwel2" type="Area3D" parent="." unique_id=552220872]
@@ -1447,7 +1504,7 @@ shape = SubResource("SphereShape3D_sf2mj")
 [node name="Model" type="Node3D" parent="Juwel2" unique_id=1175185875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
 
-[node name="Rubin" type="Node3D" parent="Juwel2/Model" unique_id=930947669 instance=ExtResource("21_sn22s")]
+[node name="Rubin" parent="Juwel2/Model" unique_id=930947669 instance=ExtResource("21_sn22s")]
 transform = Transform3D(0.73, 0, 0, 0, 0.73, 0, 0, 0, 0.73, 0, 0.25, 0)
 
 [node name="Glow" type="OmniLight3D" parent="Juwel2" unique_id=750030430]
@@ -1511,9 +1568,8 @@ shape = SubResource("BoxShape3D_m1fit")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 mesh = SubResource("BoxMesh_pjhu1")
 
-[node name="l4_stollen" type="Node3D" parent="." unique_id=1753724494 instance=ExtResource("8_qjmhf")]
+[node name="l4_stollen" parent="." unique_id=1753724494 instance=ExtResource("8_qjmhf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -124)
-script = ExtResource("9_xs4lr")
 checkpoint_id = "l4_stollen"
 
 [node name="NotizStollen" type="Area3D" parent="." unique_id=1081118595]
@@ -1526,21 +1582,14 @@ note_id = "mine"
 [node name="@CollisionShape3D@206" type="CollisionShape3D" parent="NotizStollen" unique_id=98666213]
 shape = SubResource("BoxShape3D_ln8cn")
 
-[node name="_Area3D_215" type="Area3D" parent="." unique_id=256034507 instance=ExtResource("10_oiyts")]
+[node name="_Area3D_215" parent="." unique_id=256034507 instance=ExtResource("10_oiyts")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -5.05, -92)
-collision_layer = 8
-collision_mask = 2
-script = ExtResource("11_eopq1")
 
-[node name="_Area3D_218" type="Area3D" parent="." unique_id=2132610596 instance=ExtResource("10_oiyts")]
+[node name="_Area3D_218" parent="." unique_id=2132610596 instance=ExtResource("10_oiyts")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 1, -5.05, -108)
-collision_layer = 8
-collision_mask = 2
-script = ExtResource("11_eopq1")
 
-[node name="MagicPortal" type="Node3D" parent="." unique_id=678326648 instance=ExtResource("29_r0cbp")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, -131)
-script = ExtResource("30_xcitd")
+[node name="MagicPortal" parent="." unique_id=678326648 instance=ExtResource("29_r0cbp")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, -196)
 next_scene = "res://scenes/level_5.tscn"
 
 [node name="Abgrund" type="Area3D" parent="." unique_id=1555806602]
@@ -1552,11 +1601,264 @@ script = ExtResource("28_mahq0")
 [node name="@CollisionShape3D@219" type="CollisionShape3D" parent="Abgrund" unique_id=993428091]
 shape = SubResource("BoxShape3D_tiw4f")
 
-[node name="FelsDressing" type="Node3D" parent="." unique_id=1089754824 instance=ExtResource("31_fels")]
-script = ExtResource("32_okyxo")
-hide_bodies = PackedStringArray("Mund", "LehreVorne", "LehreHinten", "LehreLinks", "LehreRechts", "LehreWaende", "Quelle", "Dunkelgang", "VorSchacht", "NachSchacht", "SchachtWaendeOben", "SchachtPflicht", "Geruell", "UntereSohle", "Rampe", "Stollenmund", "Stirnwaende", "SchachtPflichtBoden", "SchachtPflichtWangen")
+[node name="FelsDressing" parent="." unique_id=1089754824 instance=ExtResource("31_fels")]
 
-[node name="Feldpost_cave" parent="." instance=ExtResource("field_prop")]
-position = Vector3(-2, 0, -37)
-rotation = Vector3(0, 0.35, 0)
-note_id = "letter_cave"
+[node name="Logbuch_cave" parent="." unique_id=1041826850 instance=ExtResource("field_prop")]
+transform = Transform3D(0.9393727, 0, 0.3428978, 0, 1, 0, -0.3428978, 0, 0.9393727, -2, 0, -37)
+note_id = "log_cave"
+
+[node name="Erweiterung" type="Node3D" parent="." unique_id=585240062]
+
+[node name="Lehmgang" type="StaticBody3D" parent="Erweiterung" unique_id=1077638151]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@94" type="CollisionShape3D" parent="Erweiterung/Lehmgang" unique_id=1174611365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.865, 2.5, -134)
+shape = SubResource("BoxShape3D_11qgq")
+
+[node name="@CollisionShape3D@95" type="CollisionShape3D" parent="Erweiterung/Lehmgang" unique_id=91044130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.865, 2.5, -134)
+shape = SubResource("BoxShape3D_hgnpj")
+
+[node name="@CollisionShape3D@96" type="CollisionShape3D" parent="Erweiterung/Lehmgang" unique_id=1262326148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -134)
+shape = SubResource("BoxShape3D_5g1ve")
+
+[node name="@CollisionShape3D@97" type="CollisionShape3D" parent="Erweiterung/Lehmgang" unique_id=180301935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -137)
+shape = SubResource("BoxShape3D_oiyts")
+
+[node name="@CollisionShape3D@98" type="CollisionShape3D" parent="Erweiterung/Lehmgang" unique_id=1196157700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.975, 1.7, -137)
+shape = SubResource("BoxShape3D_eopq1")
+
+[node name="@CollisionShape3D@99" type="CollisionShape3D" parent="Erweiterung/Lehmgang" unique_id=397309903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.975, 1.7, -137)
+shape = SubResource("BoxShape3D_sn22s")
+
+[node name="@CollisionShape3D@100" type="CollisionShape3D" parent="Erweiterung/Lehmgang" unique_id=1387961632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -137)
+shape = SubResource("BoxShape3D_xcitd")
+
+[node name="l4_lehm" parent="Erweiterung" unique_id=410966195 instance=ExtResource("8_qjmhf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -137.5)
+checkpoint_id = "l4_lehm"
+
+[node name="LaterneLehmgang" parent="Erweiterung" unique_id=1006577008 instance=ExtResource("wall_lantern")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.510941, 0, -137)
+
+[node name="Lehmhalle" type="StaticBody3D" parent="Erweiterung" unique_id=1851317334]
+metadata/footstep_surface = "earth"
+
+[node name="@CollisionShape3D@101" type="CollisionShape3D" parent="Erweiterung/Lehmhalle" unique_id=580530215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.365, 2.75, -140)
+shape = SubResource("BoxShape3D_okyxo")
+
+[node name="@CollisionShape3D@102" type="CollisionShape3D" parent="Erweiterung/Lehmhalle" unique_id=1528866632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.365, 2.75, -140)
+shape = SubResource("BoxShape3D_qjmhf")
+
+[node name="@CollisionShape3D@103" type="CollisionShape3D" parent="Erweiterung/Lehmhalle" unique_id=4703885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.95, -140)
+shape = SubResource("BoxShape3D_xs4lr")
+
+[node name="@CollisionShape3D@104" type="CollisionShape3D" parent="Erweiterung/Lehmhalle" unique_id=722226537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -141.5)
+shape = SubResource("BoxShape3D_opuds")
+
+[node name="@CollisionShape3D@105" type="CollisionShape3D" parent="Erweiterung/Lehmhalle" unique_id=1954898431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -160.5)
+shape = SubResource("BoxShape3D_4csui")
+
+[node name="@CollisionShape3D@106" type="CollisionShape3D" parent="Erweiterung/Lehmhalle" unique_id=1347704906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.225, -2.25, -163)
+shape = SubResource("BoxShape3D_y83ap")
+
+[node name="@CollisionShape3D@107" type="CollisionShape3D" parent="Erweiterung/Lehmhalle" unique_id=2051357265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.225, -2.25, -163)
+shape = SubResource("BoxShape3D_71qem")
+
+[node name="@CollisionShape3D@108" type="CollisionShape3D" parent="Erweiterung/Lehmhalle" unique_id=801961697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7, -163)
+shape = SubResource("BoxShape3D_oul2l")
+
+[node name="Sandboden" type="StaticBody3D" parent="Erweiterung" unique_id=34294344 groups=["quicksand_floor"]]
+metadata/footstep_surface = "earth"
+
+[node name="@CollisionShape3D@109" type="CollisionShape3D" parent="Erweiterung/Sandboden" unique_id=1612305332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.58, -151)
+shape = SubResource("BoxShape3D_vj84f")
+
+[node name="Steininseln" type="StaticBody3D" parent="Erweiterung" unique_id=1168618595]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@110" type="CollisionShape3D" parent="Erweiterung/Steininseln" unique_id=915056612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, -0.19, -144.6)
+shape = SubResource("CylinderShape3D_6ue2a")
+
+[node name="@CollisionShape3D@111" type="CollisionShape3D" parent="Erweiterung/Steininseln" unique_id=824020668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, -0.19, -146.6)
+shape = SubResource("CylinderShape3D_d6hxp")
+
+[node name="@CollisionShape3D@112" type="CollisionShape3D" parent="Erweiterung/Steininseln" unique_id=1997193552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, -0.19, -149)
+shape = SubResource("CylinderShape3D_66pcq")
+
+[node name="@CollisionShape3D@113" type="CollisionShape3D" parent="Erweiterung/Steininseln" unique_id=331304068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, -0.19, -150.8)
+shape = SubResource("CylinderShape3D_0hnv0")
+
+[node name="@CollisionShape3D@114" type="CollisionShape3D" parent="Erweiterung/Steininseln" unique_id=94625408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.19, -153)
+shape = SubResource("CylinderShape3D_g8pgs")
+
+[node name="@CollisionShape3D@115" type="CollisionShape3D" parent="Erweiterung/Steininseln" unique_id=2045270547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -0.19, -154.6)
+shape = SubResource("CylinderShape3D_050xh")
+
+[node name="@CollisionShape3D@116" type="CollisionShape3D" parent="Erweiterung/Steininseln" unique_id=1083101804]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -0.19, -156.8)
+shape = SubResource("CylinderShape3D_tklk3")
+
+[node name="Treibsand" type="Area3D" parent="Erweiterung" unique_id=902065416]
+script = ExtResource("26_11qgq")
+
+[node name="@CollisionShape3D@117" type="CollisionShape3D" parent="Erweiterung/Treibsand" unique_id=578171461]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, -151)
+shape = SubResource("BoxShape3D_ft7ql")
+
+[node name="HinweisTreibsand" parent="Erweiterung" unique_id=1772724309 instance=ExtResource("11_4csui")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -141.5)
+hint = "Treibsand! Nicht stehen bleiben. Von Stein zu Stein laufen oder springen: %s"
+action = "jump"
+
+[node name="MuenzeNeu1" parent="Erweiterung" unique_id=550901104 instance=ExtResource("10_oiyts")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 1.8, 1.15, -150.8)
+
+[node name="LaterneHalle1" parent="Erweiterung" unique_id=2015813620 instance=ExtResource("wall_lantern")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.4740987, 0, -144)
+
+[node name="LaterneHalle2" parent="Erweiterung" unique_id=235555725 instance=ExtResource("wall_lantern")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.6249804, 0, -157)
+
+[node name="l4_kluft" parent="Erweiterung" unique_id=2124546026 instance=ExtResource("8_qjmhf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -160.6)
+checkpoint_id = "l4_kluft"
+
+[node name="Felspfeiler" type="StaticBody3D" parent="Erweiterung" unique_id=570042318]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@118" type="CollisionShape3D" parent="Erweiterung/Felspfeiler" unique_id=702350676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.1, -164.3)
+shape = SubResource("CylinderShape3D_telcw")
+
+[node name="@CollisionShape3D@119" type="CollisionShape3D" parent="Erweiterung/Felspfeiler" unique_id=900514548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, -4.875, -167)
+shape = SubResource("CylinderShape3D_7afn7")
+
+[node name="@CollisionShape3D@120" type="CollisionShape3D" parent="Erweiterung/Felspfeiler" unique_id=45090682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, -4.65, -169.6)
+shape = SubResource("CylinderShape3D_cfsfs")
+
+[node name="@CollisionShape3D@121" type="CollisionShape3D" parent="Erweiterung/Felspfeiler" unique_id=301154933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, -4.95, -178)
+shape = SubResource("CylinderShape3D_tgy2a")
+
+[node name="@CollisionShape3D@122" type="CollisionShape3D" parent="Erweiterung/Felspfeiler" unique_id=227262724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -5.1, -180.9)
+shape = SubResource("CylinderShape3D_mahq0")
+
+[node name="@CollisionShape3D@123" type="CollisionShape3D" parent="Erweiterung/Felspfeiler" unique_id=187853828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, -5.1, -183.6)
+shape = SubResource("CylinderShape3D_r0cbp")
+
+[node name="Schwebestein" type="AnimatableBody3D" parent="Erweiterung" unique_id=579557488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.6, -172.2)
+script = ExtResource("27_hgnpj")
+bob_height = 0.12
+bob_period = 3.0
+travel = Vector3(0, 0, -2.4)
+travel_period = 5.5
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@124" type="CollisionShape3D" parent="Erweiterung/Schwebestein" unique_id=1208994566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("CylinderShape3D_rb70g")
+
+[node name="Fels" type="MeshInstance3D" parent="Erweiterung/Schwebestein" unique_id=151854976]
+material_override = ExtResource("90_caverock")
+mesh = ExtResource("28_5g1ve")
+
+[node name="KluftTiefe" type="Area3D" parent="Erweiterung" unique_id=968338664]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("28_mahq0")
+
+[node name="@CollisionShape3D@125" type="CollisionShape3D" parent="Erweiterung/KluftTiefe" unique_id=1693700127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7.75, -174)
+shape = SubResource("BoxShape3D_e66bd")
+
+[node name="HinweisKluft" parent="Erweiterung" unique_id=72083455 instance=ExtResource("11_4csui")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -161.2)
+hint = "Von Pfeiler zu Pfeiler springen. Der schwebende Stein wartet nicht: %s"
+action = "jump"
+
+[node name="MuenzeNeu2" parent="Erweiterung" unique_id=1753725789 instance=ExtResource("10_oiyts")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.4, 1.8499999, -169.6)
+
+[node name="MuenzeNeu3" parent="Erweiterung" unique_id=923082320 instance=ExtResource("10_oiyts")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.6, 1.25, -178)
+
+[node name="LaterneKluft1" parent="Erweiterung" unique_id=1621337079 instance=ExtResource("wall_lantern")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.5878344, 0, -166)
+
+[node name="LaterneKluft2" parent="Erweiterung" unique_id=1724293538 instance=ExtResource("wall_lantern")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.476595, 0, -176)
+
+[node name="Portalkammer" type="StaticBody3D" parent="Erweiterung" unique_id=1595004969]
+metadata/footstep_surface = "stone"
+
+[node name="@CollisionShape3D@126" type="CollisionShape3D" parent="Erweiterung/Portalkammer" unique_id=102595160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -193)
+shape = SubResource("BoxShape3D_us8xr")
+
+[node name="@CollisionShape3D@127" type="CollisionShape3D" parent="Erweiterung/Portalkammer" unique_id=1155997226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.225, 2.5, -193)
+shape = SubResource("BoxShape3D_jnspd")
+
+[node name="@CollisionShape3D@128" type="CollisionShape3D" parent="Erweiterung/Portalkammer" unique_id=1317165963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.225, 2.5, -193)
+shape = SubResource("BoxShape3D_a57dn")
+
+[node name="@CollisionShape3D@129" type="CollisionShape3D" parent="Erweiterung/Portalkammer" unique_id=1622339972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.65, 2.5, -186.225)
+shape = SubResource("BoxShape3D_78ws2")
+
+[node name="@CollisionShape3D@130" type="CollisionShape3D" parent="Erweiterung/Portalkammer" unique_id=689571477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.65, 2.5, -186.225)
+shape = SubResource("BoxShape3D_yhey7")
+
+[node name="@CollisionShape3D@131" type="CollisionShape3D" parent="Erweiterung/Portalkammer" unique_id=1845099197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -193)
+shape = SubResource("BoxShape3D_8mk8k")
+
+[node name="@CollisionShape3D@132" type="CollisionShape3D" parent="Erweiterung/Portalkammer" unique_id=1461114448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -200.225)
+shape = SubResource("BoxShape3D_7egfj")
+
+[node name="l4_portal" parent="Erweiterung" unique_id=1313513123 instance=ExtResource("8_qjmhf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -188.5)
+checkpoint_id = "l4_portal"
+
+[node name="LaternePortal1" parent="Erweiterung" unique_id=403131924 instance=ExtResource("wall_lantern")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.540179, 0, -190)
+
+[node name="LaternePortal2" parent="Erweiterung" unique_id=467629626 instance=ExtResource("wall_lantern")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.423819, 0, -190)
+
+[node name="Leiter" type="Node3D" parent="." unique_id=1954098778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, -83.1)
+script = ExtResource("29_oiyts")
+
+[node name="LaterneLeiter" parent="." unique_id=480678197 instance=ExtResource("wall_lantern")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4408097, 0, -82)

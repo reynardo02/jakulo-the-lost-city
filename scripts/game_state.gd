@@ -130,33 +130,28 @@ const LEVELS: Array[Dictionary] = [
 ## `note_id`), für alles andere gibt es scenes/note_trigger.tscn.
 ## Neue Notiz = neuer Eintrag hier plus ein Auslöser mit derselben ID.
 const NOTES := {
-	"letter_village": {
-		"title": "Feldpost · Am Dorfbrunnen",
-		"text": "Jori, die Kinder haben heute eine Muschel aus dem Brunnen gefischt. Auf der Innenseite ist ein Tor eingeritzt. Als ich fragte, wo es steht, zeigten alle zum verschneiten Gipfel. — Mara",
+	# Logbuchblätter des Kapitäns (scenes/props/field_letter.tscn), nur in Level 1 bis 5.
+	# Der Kapitän ist nach dem Schiffbruch vorausgegangen. Den Namen des Verräters schreibt er
+	# nirgends auf: Den erfährt der Spieler erst in der Schaltkammer.
+	"log_beach": {
+		"title": "Logbuch I · Letzte Wache",
+		"text": "Einundvierzigster Tag auf See. Kurs Südwest, die Karte nach El Dorado liegt verschlossen im Kartentisch. Seit wir die Küste aus den Augen verloren haben, ist die Mannschaft unruhig. Heute Nacht brannte Licht in meiner Kajüte, obwohl ich sie abgeschlossen hatte. Den Schlüssel trage ich jetzt an einer Kette um den Hals.",
 	},
-	"letter_swamp": {
-		"title": "Feldpost · Ein nasser Brief",
-		"text": "Mara, deinen Brief habe ich unter dem Hut über den Sumpf gerettet. Die Tinte ist trotzdem verlaufen. Dein kleines Tor erkenne ich noch. Derselbe Umriss steht hier auf den Wurzeln des großen Baums. — Jori",
+	"log_village": {
+		"title": "Logbuch II · Das Dorf am Brunnen",
+		"text": "Ans Ufer gespült, die Seiten nass, aber lesbar. Von der Mannschaft keine Spur. Die Dorfleute empfingen mich mit Speeren und ließen mich doch laufen. Am Brunnen zeigten mir Kinder eine Muschel, ein Tor ist in die Innenseite geritzt. Alle zeigten zum Gipfel. Wer sich im Dorf bewegt, sollte es geduckt tun. Ihre Wachen sehen nur, was vor ihnen liegt.",
 	},
-	"letter_cave": {
-		"title": "Feldpost · Klopfzeichen",
-		"text": "Jori, wenn wir uns unter der Erde verlieren, klopf an die alten Rohre. Dreimal kurz, zweimal lang. Wie damals, als du nachts durchs Fenster wolltest, ohne Vater zu wecken. — Mara",
+	"log_swamp": {
+		"title": "Logbuch III · Im Sumpf",
+		"text": "Zwei Tage im Sumpf. Die Krokodile liegen wie Steine im Wasser, und wer auf sie tritt, sollte nicht stehen bleiben. Die Riffe, auf die wir aufgelaufen sind, stehen auf keiner meiner Karten. Ich bin den Kurs im Kopf hundertmal abgefahren. Er war richtig, als ich mich schlafen legte. Jemand hat ihn in der Nacht geändert.",
 	},
-	"letter_shift": {
-		"title": "Feldpost I · Die Nachtschicht",
-		"text": "Mara, heute hat der leere Hunt wieder an die Wand geklopft. Dreimal kurz, zweimal lang. Genau wie du früher an mein Fenster. Ich habe mit dem Löffel geantwortet. Jetzt ist es still. — Jori",
+	"log_cave": {
+		"title": "Logbuch IV · Unter dem Baum",
+		"text": "Unter dem großen Baum öffnet sich ein Schlund. Derselbe Stein wie in der Ruine, dieselben Augen in den Glyphen. Wo die Decke knirscht, kommen Steine herunter: hinhören, warten, dann rennen. Hinter der Quelle ist der Lehm weich wie Brei. Wer darauf stehen bleibt, versinkt. Ich habe eine Leiter an den Absatz gestellt, falls einer der Jungs mir folgt.",
 	},
-	"letter_bell": {
-		"title": "Feldpost · Unter dem Berg",
-		"text": "Mara, unter der Halle laufen die Rohre zusammen. Ich habe mit dem Löffel gegen das Messing geklopft. Dreimal kurz, zweimal lang. Von oben kam eine Antwort. Warst du das? — Jori",
-	},
-	"letter_frost": {
-		"title": "Feldpost III · Blaue Finger",
-		"text": "Der Wind hat mir dein Blatt aus der Hand gerissen. Ich bin ihm bis zum Eis nach. Dort klebte es an der Wand, die Schrift nach innen. Zum ersten Mal seit Wochen habe ich dein Gesicht im Eis gesehen. Wir haben dieselbe Nase. — Jori",
-	},
-	"letter_ridge": {
-		"title": "Feldpost · Auf dem Grat",
-		"text": "Jori, die Decke ist für dich. Bleib hier, wenn der Nebel kommt. Ich habe den Löffel mitgenommen. Hörst du dreimal kurz und zweimal lang, dann bin ich auf dem Rückweg. Diesmal klopfe ich an deine Kiste. — Mara",
+	"log_mine": {
+		"title": "Logbuch V · Die alte Mine",
+		"text": "Die Mine der Vorgänger. In ihren Kisten lag Dynamit, die roten Kreuze an den Verschüttungen stammen von ihnen. Seit Tagen höre ich Schritte, die stehen bleiben, wenn ich stehen bleibe. Sollte ich es nicht schaffen: Der Schiffbruch war kein Unglück. Den Namen schreibe ich erst auf, wenn ich sicher bin. Ich will keinem Unschuldigen das Leben ruinieren.",
 	},
 	"vine": {
 		"title": "Lianen",
@@ -229,6 +224,10 @@ const NOTES := {
 	"scorpion": {
 		"title": "Skorpione",
 		"text": "Groß wie ein Hund. Sobald sie mich sehen, kriechen sie langsam auf mich zu, auch wenn ich schleiche. Wer zu nahe kommt, wird gestochen. Ein Treffer mit der Schlinge, dann sind sie weg.",
+	},
+	"quicksand": {
+		"title": "Treibsand",
+		"text": "Hinter der Quelle wird der Boden weich und glänzt nass. Wer stehen bleibt, sinkt ein, und selbst im Laufen zieht er an den Stiefeln. Von Stein zu Stein springen und nie lange auf dem Sand bleiben.",
 	},
 	"spider": {
 		"title": "Spinnen",
@@ -809,7 +808,7 @@ func return_gear() -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "james_confession", "james_trail"]
+	return id.begins_with("log_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "james_confession", "james_trail"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
@@ -820,7 +819,7 @@ func unlock_note(id: String) -> bool:
 	unread_notes.append(id)
 	note_unlocked.emit(id)
 	# Vor dem Fund des Buchs wird still mitgeschrieben - die Einträge stehen dann schon drin.
-	if has_flag("book_found") or id.begins_with("letter_"):
+	if has_flag("book_found") or id.begins_with("log_"):
 		var section := "Notizen" if is_journal_entry(id) else "Wissen"
 		flash_message("%s · %s" % [section, NOTES[id].title])
 	return true
@@ -1131,10 +1130,13 @@ func _apply_save(data: Dictionary) -> void:
 	stashed_gear = (data.get("stashed_gear", {}) as Dictionary).duplicate(true)
 	if stashed_gear.has("items"):
 		stashed_gear.items = _int_values(stashed_gear.items)
+	# Unbekannte IDs (z. B. die alten Feldpost-Briefe, ersetzt durch Logbuchblätter) fallen weg.
 	for id: Variant in data.get("notes", []):
-		notes.append(str(id))
+		if NOTES.has(str(id)):
+			notes.append(str(id))
 	for id: Variant in data.get("unread_notes", []):
-		unread_notes.append(str(id))
+		if NOTES.has(str(id)):
+			unread_notes.append(str(id))
 	unlocked_levels.clear()
 	for id: Variant in data.get("unlocked_levels", ["level_1"]):
 		unlocked_levels.append(str(id))

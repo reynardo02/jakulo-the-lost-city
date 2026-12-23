@@ -5190,9 +5190,9 @@ Der Gefangene im Käfig weiß mehr – oder die Truhe der Wachen."
 [node name="JungleAmbience" type="Node3D" parent="." unique_id=2065516171]
 script = ExtResource("polish_ambience")
 
-[node name="Feldpost_village" parent="." unique_id=1727533519 instance=ExtResource("field_prop")]
+[node name="Logbuch_village" parent="." unique_id=1727533519 instance=ExtResource("field_prop")]
 transform = Transform3D(0.7648422, 0, 0.64421767, 0, 1, 0, -0.64421767, 0, 0.7648422, -6, 0, -197)
-note_id = "letter_village"
+note_id = "log_village"
 
 
 

@@ -1,5 +1,5 @@
 extends SceneTree
-## Direkteinstieg, B/C/V, Richtungswechsel, Feldpost und Übergänge der Schneerampen.
+## Direkteinstieg, B/C/V, Richtungswechsel, Logbuchblätter und Übergänge der Schneerampen.
 ## godot --headless --max-fps 60 --script tools/test_field_controls.gd
 
 var fails := 0
@@ -26,19 +26,22 @@ func run() -> void:
 	var book := root.get_node("Book")
 	var gs := root.get_node("GameState")
 	gs.clear_checkpoint()
+	# B öffnet das Buch erst nach dem Fund in Level 1 (test_book_found.gd prüft das).
+	gs.set_flag("book_found")
 	for n in [5, 6]:
 		change_scene_to_file("res://scenes/level_%d.tscn" % n)
 		await scene_changed
 		for i in 35: await physics_frame
 		var p := current_scene.get_node("Player") as CharacterBody3D
-		var letters := current_scene.find_children("Feldpost_*","Area3D")
-		check(letters.size()==1, "ein Brief in Level %d" % n)
+		var letters := current_scene.find_children("Logbuch_*","Area3D")
+		# Logbuchblätter gibt es nur bis Level 5.
+		check(letters.size()==(1 if n <= 5 else 0), "Logbuchblätter in Level %d: %d" % [n, letters.size()])
 		await key(KEY_B,true)
 		await key(KEY_B,false)
 		check(book.is_open and paused, "B öffnet direkt im Level")
 		await key(KEY_B,true)
 		await key(KEY_B,false)
-		check(not book.is_open and not paused and not gs.has_flag("book_found"), "B schließt ohne Missionsfortschritt")
+		check(not book.is_open and not paused and not gs.has_flag("book_read"), "B schließt ohne Missionsfortschritt")
 		paused = false
 		if letters.size() != 1:
 			continue
@@ -46,7 +49,7 @@ func run() -> void:
 		var note_id: String = letter.note_id
 		p.global_position=letter.global_position+Vector3.UP*.1
 		for i in 25: await physics_frame
-		check(gs.has_note(note_id) and not is_instance_valid(letter), "Brief und Kiste verschwunden")
+		check(gs.has_note(note_id) and not is_instance_valid(letter), "Logbuchblatt verschwunden")
 		var copy := (load("res://scenes/props/field_letter.tscn") as PackedScene).instantiate()
 		copy.note_id = note_id
 		current_scene.add_child(copy)

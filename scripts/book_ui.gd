@@ -186,7 +186,7 @@ func _notes_bbcode(journal: bool) -> String:
 		text += "[font_size=22][b]%s[/b][/font_size]%s\n%s\n\n" % [note.title, badge, note.text]
 	if text.is_empty():
 		if journal:
-			return "[i]Hier sammelst du Briefe und Spuren der vergessenen Stadt.[/i]"
+			return "[i]Hier sammelst du Logbuchblätter des Kapitäns und Spuren der vergessenen Stadt.[/i]"
 		return "[i]Hier erfährst du mehr über Tiere, Pflanzen und Ausrüstung, die du unterwegs entdeckst.[/i]"
 	return text
 
