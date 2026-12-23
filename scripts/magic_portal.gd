@@ -15,6 +15,10 @@ const ROCK_WING := preload("res://assets/ruins/portal_wing.glb")
 ## Die Flanken bleiben als unsichtbare Kollision, damit niemand ums Portal läuft.
 @export var open_view := false
 @export var locked_hint: String = "Das Portal ist verschlossen.\nVielleicht verrät das alte Buch mehr."
+## Das Portal öffnet sich erst, wenn der Spieler die Trinkflasche hat (Level 2: sie liegt
+## direkt davor und soll nicht liegen bleiben).
+@export var require_bottle := false
+@export var bottle_hint: String = "Nimm zuerst die Trinkflasche mit."
 
 @onready var _portal_area: Area3D = $PortalArea
 @onready var _void: Node3D = $Void
@@ -27,12 +31,15 @@ const GLOW_ENERGY := 0.8
 
 var _void_mat: ShaderMaterial
 var _fade: Tween
+var _shown_active := false
 
 
 func _ready() -> void:
 	_close_sides()
 	_portal_area.body_entered.connect(_on_body_entered)
 	GameState.flag_set.connect(_on_flag_set)
+	if require_bottle:
+		GameState.bottle_changed.connect(_on_bottle_changed)
 	# Eigene Materialkopie, damit jedes Portal seinen Zustand für sich hat
 	var mesh_inst := _void as MeshInstance3D
 	if mesh_inst and mesh_inst.mesh and mesh_inst.mesh.surface_get_material(0) is ShaderMaterial:
@@ -76,11 +83,14 @@ func _close_sides() -> void:
 
 
 func is_active() -> bool:
+	if require_bottle and not GameState.has_bottle:
+		return false
 	return required_flag == "" or GameState.has_flag(required_flag)
 
 
 func _update_active(animate: bool) -> void:
 	var active := is_active()
+	_shown_active = active
 	if _barrier:
 		for shape in _barrier.get_children():
 			if shape is CollisionShape3D:
@@ -110,10 +120,18 @@ func _on_flag_set(id: String) -> void:
 		_update_active(true)
 
 
+## Trinken meldet sich auch hier: nur bei einem Wechsel offen/zu neu einblenden.
+func _on_bottle_changed(_full: bool) -> void:
+	if is_active() != _shown_active:
+		_update_active(true)
+
+
 func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
 	if is_active():
 		GameState.level_completed(body, next_scene)
+	elif require_bottle and not GameState.has_bottle and (required_flag == "" or GameState.has_flag(required_flag)):
+		GameState.flash_message(bottle_hint, 2.5)
 	else:
 		GameState.flash_message(locked_hint, 2.5)

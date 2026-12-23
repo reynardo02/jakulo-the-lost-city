@@ -5182,6 +5182,7 @@ shape = SubResource("Shape_Dorf_Z")
 transform = Transform3D(1.2, 0, 0, 0, 1.8, 0, 0, 0, 1, 0, 0, -232)
 next_scene = "res://scenes/green_path.tscn"
 required_flag = "l2_key_used"
+require_bottle = true
 locked_hint = "Das Portal ist verschlossen.
 Der Gefangene im Käfig weiß mehr – oder die Truhe der Wachen."
 

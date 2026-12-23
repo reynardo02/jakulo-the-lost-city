@@ -109,6 +109,11 @@ func _run() -> void:
 			_state.set_flag(flag)
 			for k in 3:
 				await physics_frame
+		if portal.get("require_bottle") and not _state.has_bottle:
+			_check(not portal.is_active(), "%s: Portal ist ohne Trinkflasche verschlossen" % level.id)
+			_state.grant_bottle()
+			for k in 3:
+				await physics_frame
 		_check(portal.is_active(), "%s: Portal ist offen" % level.id)
 
 		var player := scene.get_node_or_null("Player") as CharacterBody3D
