@@ -17,6 +17,9 @@ extends Area3D
 ## Anteil der Laufgeschwindigkeit, der im Sand verloren geht (bei sink = 1).
 @export var drag := 0.65
 
+## Verschluckt: So schnell wird das Bild schwarz.
+const BLACK_TIME := 0.25
+
 var sink := 0.0
 var _player: CharacterBody3D
 var _visuals: Node3D
@@ -58,7 +61,10 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_player):
 		return
 	var on_sand := _inside and _player.is_on_floor() and _on_sand_surface()
-	if on_sand and not _dead:
+	if _dead:
+		# Verschluckt: weiter hinunter, nicht wieder auftauchen, bis das Level neu lädt.
+		sink += delta / stand_time
+	elif on_sand:
 		var moving := Vector2(_player.velocity.x, _player.velocity.z).length() > 0.6
 		sink += delta / (walk_time if moving else stand_time)
 		# Der Sand hält die Füße fest: Laufen wird zäh.
@@ -71,6 +77,7 @@ func _physics_process(delta: float) -> void:
 	if sink >= 1.0 and not _dead:
 		_dead = true
 		GameState.flash_message("Der Treibsand hat dich verschluckt.", 2.0)
+		GameState.fade_to_black(BLACK_TIME)
 		GameState.player_died(_player, 0.6)
 
 
@@ -88,7 +95,7 @@ func _on_sand_surface() -> bool:
 func _apply_visual() -> void:
 	if not is_instance_valid(_visuals):
 		return
-	_visuals.position = _visual_home + Vector3.DOWN * max_depth * (1.0 - pow(1.0 - clampf(sink, 0.0, 1.0), 1.7))
+	_visuals.position = _visual_home + Vector3.DOWN * (max_depth * (1.0 - pow(1.0 - clampf(sink, 0.0, 1.0), 1.7)) + maxf(sink - 1.0, 0.0) * max_depth)
 
 
 func _exit_tree() -> void:

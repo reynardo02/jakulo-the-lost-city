@@ -1536,6 +1536,18 @@ func level_completed(player: Node3D = null, next_scene: String = "", delay: floa
 ## Das Bild bleibt, bis Spieler und Kamera am Checkpoint stehen und der Federarm der
 ## Kamera einmal gerechnet hat, und blendet dann aus. So sieht man beim Neustart
 ## nie den ersten Frame, in dem die Kamera noch im Kopf des Spielers steckt.
+## Bild sofort schwarz werden lassen, noch bevor das Level neu lädt (z. B. im Treibsand).
+func fade_to_black(time: float) -> void:
+	if _transitioning:
+		return   # Tod oder Levelwechsel läuft schon und kümmert sich selbst um das Bild
+	if _blackout_tween != null:
+		_blackout_tween.kill()
+	_blackout.color.a = 0.0
+	_blackout.visible = true
+	_blackout_tween = create_tween()
+	_blackout_tween.tween_property(_blackout, "color:a", 1.0, time)
+
+
 func _reload_behind_black(scene_path: String = "") -> void:
 	if _blackout_tween != null:
 		_blackout_tween.kill()
