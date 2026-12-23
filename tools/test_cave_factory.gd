@@ -36,6 +36,7 @@ func _run() -> void:
 	check(portal.next_scene == "res://scenes/level_6.tscn", "Portal führt zu Level 6")
 	check(level.get_tree().get_nodes_in_group("ladder").size() >= 2, "Zwei Leitern (Brunnenraum, Förderhalle)")
 	await _walk_checks()
+	await _route_checks()
 	await _belt_checks()
 	await _stamp_checks()
 	await _pendulum_checks()
@@ -62,17 +63,66 @@ func _walk_checks() -> void:
 	_teleport(Vector3(-12.5, -6.8, -21.5))
 	await _frames(30)
 	check(absf(level.player.global_position.y + 7.0) < 0.3 and level.player.is_on_floor(), "Zwischenboden unter der Halle (erste Leiter)")
-	_teleport(Vector3(-12.5, -13.8, -27))
+	_teleport(Vector3(-12.5, level.WELL_ROOM.position.y + 0.2, -27))
 	await _frames(30)
-	check(level.player.global_position.y < -13.5 and level.player.is_on_floor(), "Brunnenraum eine Etage tiefer")
+	check(level.player.global_position.y < level.WELL_ROOM.position.y + 0.3 and level.player.is_on_floor(), "Brunnenraum eine Etage tiefer")
 	check(state.lives == 3, "Brunnenraum ist keine Todeszone")
-	_teleport(Vector3(-17.5, -13.8, -22.4))
+	_teleport(Vector3(-17.5, level.WELL_ROOM.position.y + 0.2, -22.4))
 	await _frames(10)
 	check(state.has_note("cf_foreman"), "Notiz des Vorarbeiters im Brunnenraum")
 	var ladders := level.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.get_script() == level.Ladder)
 	check(ladders.size() >= 3, "Drei Leitern (zweimal hinab zum Brunnen, Förderhalle)")
 	var hall: Vector2 = level.BIG_Z
 	check(level.BOILER.z < hall.x and level.BOILER.z > hall.y and level.GEAR_MACHINE.z < hall.x and level.SAND_POOL.end.y <= hall.x, "Alle Werke stehen in der großen Halle")
+
+
+## Deko, Säulen und Felsnasen dürfen nirgends den Weg versperren; alle Sprünge bleiben kurz genug.
+func _route_checks() -> void:
+	var foot: Array[Vector3] = [Vector3(0, 0, -1), Vector3(0, 0, -11), Vector3(0, 0, -22), Vector3(-9, 0, -23.5), Vector3(-12.5, 0, -26),
+		Vector3(5, 0, -27), Vector3(0, UP, -49), Vector3(0, UP, -54), Vector3(-1.8, 0, -57.6), Vector3(0, UP, -78), Vector3(0, UP, -105),
+		Vector3(0, UP, -118.5), Vector3(0, UP, -130.5), Vector3(0, UP, -142.5), Vector3(0, UP, -147), Vector3(0, UP, -158), Vector3(0, UP, -163),
+		Vector3(-26.8, UP, -188), Vector3(-42.3, UP, -180), Vector3(27, UP, -185), Vector3(36.5, UP, -173), Vector3(36.5, UP, -180),
+		Vector3(36.5, UP, -187), Vector3(5, UP, -200), Vector3(38.6, UP + 0.3, -228.6), Vector3(-46, UP, -211.7), Vector3(-60, UP, -211.7),
+		Vector3(0, UP, -214), Vector3(0, UP, -219)]
+	var mid: float = level.MID_ROOM.position.y
+	var low: float = level.WELL_ROOM.position.y
+	foot.append_array([Vector3(-12.5, mid, -23.4), Vector3(-15.2, mid, -27), Vector3(-12.5, mid, -31), Vector3(-12.5, low, -28.4), Vector3(-15.8, low, -29.5),
+		Vector3(-7.5, low, -31.5), Vector3(-17.4, low, -22.2)])
+	for step: Vector3 in level.CLIMB + level.GEAR_ROUTE + level.GEAR_ROUTE_2:
+		foot.append(step)
+	foot.append(level.GEAR_SPOT)
+	for c: Vector2 in level.crate_path():
+		foot.append(Vector3(c.x, UP + 0.6, c.y))
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.35
+	capsule.height = 1.7
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = capsule
+	query.collision_mask = 1
+	query.exclude = [level.player.get_rid()]
+	var space := level.get_world_3d().direct_space_state
+	var blocked := []
+	for at in foot:
+		query.transform.origin = at + Vector3.UP * 0.95
+		for hit in space.intersect_shape(query, 1):
+			blocked.append("%s (%s)" % [at, hit.collider.name])
+	check(blocked.is_empty(), "Alle %d Wegpunkte sind frei %s" % [foot.size(), blocked])
+	var path: Array = level.crate_path()
+	var widest := 0.0
+	for i in path.size() - 1:
+		widest = maxf(widest, path[i].distance_to(path[i + 1]) - 1.5)
+	check(widest < 3.0, "Kisten im Sandbecken liegen in Sprungweite (größte Lücke %.1f m)" % widest)
+	# Die krumme Mauer hält dicht: Strahlen nach außen treffen überall auf Stein.
+	var gaps := []
+	for side in [-1, 1]:
+		for z in range(-60, -230, -3):
+			var y := UP + 1.5
+			var ray := PhysicsRayQueryParameters3D.create(Vector3(side * 40.5, y, z), Vector3(side * 75.0, y, z), 1)
+			var hit := space.intersect_ray(ray)
+			if hit.is_empty() or absf(hit.position.x) > level.wall_at(side, z) + 0.6:
+				if not (side < 0 and z < -209.5 and z > -214.0):
+					gaps.append([side, z])
+	check(gaps.is_empty(), "Hallenwand ohne Lücken %s" % [gaps])
 
 
 ## Kranlasten über dem Steg schwingen und kosten ein Leben.

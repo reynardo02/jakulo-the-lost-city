@@ -12,7 +12,7 @@ const SPOTS := [
 	["02_eingangshalle", Vector3(7, 0, -15), 0.25, -0.02],
 	["03_geruest", Vector3(13, 0, -26), 0.55, 0.05],
 	["04_zwischenboden", Vector3(-9.5, -7, -21), 0.8, -0.2],
-	["04b_brunnenraum", Vector3(-8, -14, -21.5), 0.6, -0.08],
+	["04b_brunnenraum", Vector3(-8, -17, -22.5), 0.6, -0.08],
 	["05_foerderband", Vector3(0, 6, -54.5), PI, -0.2],
 	["06_treibsand", Vector3(-2.5, 0, -58), 0.35, 0.0],
 	["07_schlucht", Vector3(0, 6, -105), PI, -0.12],
@@ -26,13 +26,15 @@ const SPOTS := [
 
 const VIEWS := [
 	["20_halle_ueberblick", Vector3(14, 12, -13), Vector3(-2, 2, -40)],
-	["21_brunnenraum", Vector3(-7, -9.5, -21), Vector3(-16, -14, -31)],
+	["21_brunnenraum", Vector3(-7, -12.5, -21), Vector3(-16, -16, -31)],
 	["22_riesenhalle", Vector3(40, 28, -56), Vector3(-5, 4, -150)],
 	["23_schlucht", Vector3(25, 18, -100), Vector3(0, 6, -145)],
 	["24_maschinenboden", Vector3(0, 26, -150), Vector3(0, 4, -210)],
 	["25_zahnradwerk", Vector3(-25, 18, -166), Vector3(-42, 9, -180)],
 	["26_kesselhaus", Vector3(24, 13, -168), Vector3(42, 5, -182)],
 	["27_sandschleuse", Vector3(4, 16, -196), Vector3(26, 5, -220)],
+	["29_grundriss", Vector3(0, 175, -141.9), Vector3(0, 0, -142)],
+	["30_nische_links", Vector3(-20, 9, -84), Vector3(-56, 3, -64)],
 	["28_halle_rueckblick", Vector3(-40, 26, -225), Vector3(10, 2, -90)],
 ]
 
@@ -89,6 +91,12 @@ func _run() -> void:
 			continue
 		cam.global_position = view[1]
 		cam.look_at(view[2])
+		# Grundriss von oben: ohne Gewölbe, Nebel und Staub
+		var plan: bool = "grundriss" in view[0]
+		level.get_node("Fels").find_children("Rock_*Vault*", "MeshInstance3D", true, false).all(func(m: Node3D) -> bool:
+			m.visible = not plan
+			return true)
+		(level.get_node("WorldEnvironment") as WorldEnvironment).environment.fog_enabled = not plan
 		cam.make_current()
 		await _shot(view[0])
 	level.player.get_node("CameraPivot/SpringArm3D/Camera3D").make_current()

@@ -5,10 +5,10 @@ extends "res://scripts/act1/temple_kit.gd"
 ## sabotiert hat. Wer die Aufgaben löst und den richtigen Weg findet, kommt zu Level 6.
 ##
 ## Ablauf (Spielrichtung -z), Umbau nach Pauls Wunsch: alle Maschinen stehen in EINER großen Halle
-## (96 × 180 m, 32 m hoch), der Brunnenraum liegt eine Etage tiefer:
+## (gut 100 × 180 m, unförmig, Gewölbe bis etwa 50 m hoch), der Brunnenraum liegt eine Etage tiefer:
 ## 1. Stollen und Eingangshalle (Boden y 0). James steht kurz oben auf der Galerie und geht.
 ##    Bodenloch, Leiter hinab zum Zwischenboden (y -7), zweite Leiter hinab in den Brunnenraum
-##    (y -14): Trinkbrunnen, Smaragd, Notiz. Danach wieder hinauf, über Stahlgerüste zur Galerie (y 6).
+##    (y -17): Trinkbrunnen, Smaragd, Notiz. Danach wieder hinauf, über Stahlgerüste zur Galerie (y 6).
 ## 2. Große Halle, vorderer Teil: zwei Förderbänder laufen dem Spieler entgegen, darüber Stampfer.
 ##    Darunter Treibsand über die ganze Hallenbreite, Steine führen zurück zur Leiter.
 ## 3. Glutgrube quer durch die Halle: drei Kranketten zum Schwingen, danach ein schmaler Steg mit
@@ -20,7 +20,8 @@ extends "res://scripts/act1/temple_kit.gd"
 ## 5. Aufzugsturm hinter dem Haupttor fährt 12 m hinauf, oben ein Gang durch die Hallenwand zum
 ##    Portal nach Level 6.
 ##
-## Alles wird im Code gebaut (wie die Schaltkammer). Die Szene enthält nur Spieler, Umgebung und
+## Mauern, Gewölbe, Bögen und Geröll kommen aus Blender (tools/blender/cave_factory_shells.py),
+## die Deko aus cave_factory_dressing.gd. Alles andere wird im Code gebaut (wie die Schaltkammer). Die Szene enthält nur Spieler, Umgebung und
 ## Portal. Maschinen sind Meshy-Modelle aus assets/props/factory/ (fehlt eins, steht ein Kasten).
 ## Test: tools/test_cave_factory.gd, Bilder: tools/preview_cave_factory.gd.
 
@@ -44,15 +45,25 @@ const FACTORY := "res://assets/props/factory/%s.glb"
 const UP := 6.0                 # Höhe von Förderband, Grube und Maschinenboden
 const HALL_Z := Vector2(-12, -52)
 const HALL_X := 18.0
-const HALL_TOP := 16.0
+const HALL_TOP := 20.0
 const MID_ROOM := AABB(Vector3(-16, -7, -32), Vector3(8, 6, 12))      # Zwischenboden
 const HOLE_2 := Rect2(-14, -30, 3, 3)                                  # x, z, Breite, Tiefe
-const WELL_ROOM := AABB(Vector3(-21, -14, -35), Vector3(16, 6, 16))   # Brunnenraum, eine Etage tiefer
+const WELL_ROOM := AABB(Vector3(-21, -17, -35), Vector3(16, 9, 16))   # Brunnenraum, eine Etage tiefer
 const CLIMB := [Vector3(9, 1, -30), Vector3(9, 2, -33.3), Vector3(8.5, 3, -36.6), Vector3(7, 4, -39.9), Vector3(4.8, 5, -43.0)]
 # Die große Maschinenhalle: alles Weitere liegt darin.
 const BIG_X := 48.0
 const BIG_Z := Vector2(-52, -232)
-const BIG_TOP := 32.0
+const BIG_TOP := 52.0           # Deckel über dem Felsgewölbe (Scheitel etwa 41 bis 51 m)
+const SPRING := 18.0            # bis hier Mauerwerk, darüber Fels
+const CRANE_Y := 29.0           # Laufkräne
+const OUT_X := 58.0             # so weit reichen die Böden unter die Nischen
+## Die Halle ist unförmig: Nischen in den Seitenwänden (z-Mitte, Breite, Tiefe).
+## Gleiche Tabelle wie in tools/blender/cave_factory_shells.py.
+const BAYS := {
+	-1: [[-67.5, 24.0, 7.5], [-93.5, 21.0, 4.0], [-120.0, 25.0, 8.5], [-148.0, 24.0, 5.0], [-205.0, 8.0, 2.5], [-223.0, 17.0, 6.5]],
+	1: [[-67.5, 24.0, 4.5], [-93.5, 22.0, 8.5], [-120.0, 25.0, 5.0], [-148.0, 24.0, 9.0]],
+}
+const ARCHES := [[-54.0, 0.0], [-81.0, 0.0], [-105.5, 6.0], [-134.0, -13.0], [-162.0, 6.0], [-199.0, 6.0]]   # z, Fuß
 const SAND_Z := Vector2(-59, -102)
 const BELTS := [[-56.0, -76.0, 2.8], [-80.0, -102.0, 3.3]]   # z0, z1, Tempo (m/s, Richtung +z)
 const STAMPS := [[-64.0, 0.0], [-71.0, 1.5], [-87.0, 0.6], [-95.0, 2.1]]   # z, Phase (s)
@@ -95,17 +106,25 @@ const VALVES := [
 const VENTS := [[Vector3(31.5, UP, -176.5), 0.0], [Vector3(31.5, UP, -183.5), 2.0], [Vector3(34.5, UP, -180), 1.0], [Vector3(28.5, UP, -180), 3.0]]
 const CRANK_POS := Vector3(38.6, UP + 0.3, -229.8)
 
-const IRON := Color(0.5, 0.42, 0.35)
-const RUST := Color(0.45, 0.25, 0.13)
-const WARM := Color("ffb36b")
+const IRON := Vector3(1.75, 1.7, 1.65)      # Faktor auf die dunklen Eisenplatten
+const RUST := Vector3(2.9, 1.55, 0.95)
+const WARM := Color("ffc890")
+const STONE_DIR := "res://assets/cave/factory_stone/"
+const STONE_SHADER := preload("res://assets/cave/factory_stone/factory_stone.gdshader")
+const LAVA_SHADER := preload("res://assets/cave/factory_stone/factory_lava.gdshader")
+const SHELLS := preload("res://assets/cave/factory_stone/factory_shells.glb")
+const Dressing := preload("res://scripts/act2/cave_factory_dressing.gd")
 const LAMP_RED := Color(0.9, 0.12, 0.08)
 const LAMP_GREEN := Color(0.2, 0.95, 0.35)
 
 @onready var player: CharacterBody3D = $Player
 
-var _iron_mat: StandardMaterial3D
-var _floor_mat: StandardMaterial3D
-var ROCK_MAT: StandardMaterial3D
+var _iron_mat: ShaderMaterial
+var _iron_moving: ShaderMaterial      # für bewegte Teile
+var _floor_mat: ShaderMaterial
+var _wall_mat: ShaderMaterial
+var _rock_mat: ShaderMaterial
+var _block_mat: ShaderMaterial
 var _belt_mat: ShaderMaterial
 var belt_mats: Array[ShaderMaterial] = []
 var prompt: Label3D
@@ -146,6 +165,7 @@ class Spot:
 func _ready() -> void:
 	rng.seed = 2312
 	_build_materials()
+	_build_shells()
 	_build_entry()
 	_build_hall()
 	_build_well_room()
@@ -159,6 +179,10 @@ func _ready() -> void:
 	_build_sand_area()
 	_build_dead_end()
 	_build_lift()
+	var dressing := Dressing.new()
+	dressing.name = "Deko"
+	add_child(dressing)
+	dressing.build(self)
 	_boost_lights()
 	prompt = label_at(Vector3.ZERO, "")
 	prompt.visibility_range_end = 0
@@ -512,43 +536,76 @@ func interact_here() -> bool:
 # ---------- Bau: Werkzeuge ----------
 
 ## Die Fabrik soll nicht so finster sein wie die Höhlen: alle Lampen etwas heller und weiter,
-## und unter jedem großen Deckenlicht hängt eine glühende Lampe.
+## und an jedem großen Deckenlicht hängt eine Käfiglampe an einer Stange vom Gewölbe.
 func _boost_lights() -> void:
 	for lamp: OmniLight3D in find_children("*", "OmniLight3D", false, false):
 		lamp.light_energy *= 1.7
 		lamp.omni_range *= 1.25
 		if lamp.position.y > 7.0 and lamp.omni_range > 15.0:
-			_lamp_mesh(lamp.position + Vector3.UP * 0.4, Color(1.0, 0.72, 0.4), 0.3)
-			var rod_top := 6.0 if lamp.position.y < UP + 12 else BIG_TOP - lamp.position.y
-			_block(lamp.position + Vector3(-0.03, 0.6, -0.03), lamp.position + Vector3(0.03, rod_top, 0.03), _iron_mat, false)
+			var at := lamp.position
+			var roof := ceiling_at(at.x, at.z)
+			prop("props/factory/factory_lamp", at + Vector3.UP * 0.1, 2.4)
+			_lamp_mesh(at + Vector3.UP * 0.62, Color(1.0, 0.8, 0.5), 0.2)
+			_block(at + Vector3(-0.04, 2.4, -0.04), Vector3(at.x + 0.04, roof, at.z + 0.04), _iron_mat, false)
+
+
+## Seitenwand der großen Halle bei z: Betrag von x (side -1 links, 1 rechts).
+func wall_at(side: int, z: float) -> float:
+	var x := BIG_X
+	for bay: Array in BAYS[side]:
+		var k: float = (z - bay[0]) / bay[1] * 2.0
+		if absf(k) < 1.0:
+			x += bay[2] * 0.5 * (1.0 + cos(PI * k))
+	return x
+
+
+## Ungefähre Höhe des Gewölbes (etwas darüber, damit Stangen und Ketten im Fels enden).
+func ceiling_at(x: float, z: float) -> float:
+	if z > BIG_Z.x:
+		return 12.0 + 7.6 * sqrt(maxf(0.0, 1.0 - pow(x / HALL_X, 2.0))) + 0.6
+	var apex := 46.0 + 3.5 * sin(z * 0.055) + 1.8 * sin(z * 0.13 + 1.0)
+	return SPRING + (apex - SPRING) * sqrt(maxf(0.0, 1.0 - pow(x / BIG_X, 2.0))) + 1.0
+
+
+func _stone(texture: String, tile: float, tint := Vector3.ONE, metal := 0.0, moving := false) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = STONE_SHADER
+	mat.set_shader_parameter("albedo_tex", load(STONE_DIR + texture + "_albedo.jpg"))
+	mat.set_shader_parameter("normal_tex", load(STONE_DIR + texture + "_normal.jpg"))
+	mat.set_shader_parameter("rough_tex", load(STONE_DIR + texture + "_rough.jpg"))
+	mat.set_shader_parameter("tile_size", tile)
+	mat.set_shader_parameter("tint", tint)
+	mat.set_shader_parameter("metallic", metal)
+	mat.set_shader_parameter("local_space", moving)
+	return mat
+
+
+## Fels, Bögen und Mauern aus Blender (tools/blender/cave_factory_shells.py). Der Namensanfang
+## bestimmt das Material; Mauerwerk (Wall_) und Felsnasen (Solid_) halten auch den Spieler auf.
+func _build_shells() -> void:
+	var shells := SHELLS.instantiate() as Node3D
+	shells.name = "Fels"
+	add_child(shells)
+	for mesh: MeshInstance3D in shells.find_children("*", "MeshInstance3D", true, false):
+		if mesh.name.begins_with("Wall_") or mesh.name.begins_with("Solid_"):
+			mesh.material_override = _wall_mat if mesh.name.begins_with("Wall_") else _rock_mat
+			mesh.create_trimesh_collision()
+			for shape: CollisionShape3D in mesh.find_children("*", "CollisionShape3D", true, false):
+				(shape.shape as ConcavePolygonShape3D).backface_collision = true
+		elif mesh.name.begins_with("Block_"):
+			mesh.material_override = _block_mat
+		else:
+			mesh.material_override = _rock_mat
 
 
 func _build_materials() -> void:
-	_iron_mat = StandardMaterial3D.new()
-	_iron_mat.albedo_color = IRON
-	_iron_mat.albedo_texture = preload("res://assets/cave/textures/rock_face_diffuse_1k.jpg")
-	_iron_mat.metallic = 0.55
-	_iron_mat.roughness = 0.62
-	_iron_mat.uv1_triplanar = true
-	_iron_mat.uv1_scale = Vector3.ONE * 0.6
-	_floor_mat = StandardMaterial3D.new()
-	_floor_mat.albedo_color = Color(0.55, 0.5, 0.45)
-	_floor_mat.albedo_texture = preload("res://assets/cave/textures/rocky_terrain_diffuse_1k.jpg")
-	_floor_mat.normal_enabled = true
-	_floor_mat.normal_texture = preload("res://assets/cave/textures/rocky_terrain_nor_gl_1k.jpg")
-	_floor_mat.uv1_triplanar = true
-	_floor_mat.uv1_scale = Vector3.ONE * 0.25
-	_floor_mat.roughness = 0.95
-	# Fels der Hallenwände: grober Stein, matt (der Höhlen-Shader glitzerte in den großen Flächen).
-	ROCK_MAT = StandardMaterial3D.new()
-	ROCK_MAT.albedo_color = Color(0.5, 0.44, 0.38)
-	ROCK_MAT.albedo_texture = preload("res://assets/cave/textures/rock_face_diffuse_1k.jpg")
-	ROCK_MAT.normal_enabled = true
-	ROCK_MAT.normal_texture = preload("res://assets/cave/textures/rock_face_nor_gl_1k.jpg")
-	ROCK_MAT.normal_scale = 0.8
-	ROCK_MAT.uv1_triplanar = true
-	ROCK_MAT.uv1_scale = Vector3.ONE * 0.14
-	ROCK_MAT.roughness = 1.0
+	# Alle Steinflächen kommen aus Meshy-Bildern (docs/meshy-assets.md), nahtlos gemacht.
+	_wall_mat = _stone("wall", 7.0, Vector3(0.74, 0.69, 0.62))
+	_floor_mat = _stone("floor", 8.0, Vector3(0.86, 0.82, 0.77))
+	_rock_mat = _stone("rock", 11.0, Vector3(0.78, 0.76, 0.75))
+	_block_mat = _stone("rock", 5.0, Vector3(0.98, 0.91, 0.82))
+	_iron_mat = _stone("iron", 4.0, IRON, 0.35)
+	_iron_moving = _stone("iron", 4.0, IRON, 0.35, true)
 	var shader := Shader.new()
 	shader.code = """shader_type spatial;
 uniform float offset = 0.0;
@@ -598,14 +655,14 @@ func _wall_z(z: float, x0: float, x1: float, y0: float, y1: float, holes: Array 
 	sorted.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
 	for h: Array in sorted:
 		if h[0] > u:
-			_block(Vector3(u, y0, z - thick / 2), Vector3(h[0], y1, z + thick / 2), ROCK_MAT)
+			_block(Vector3(u, y0, z - thick / 2), Vector3(h[0], y1, z + thick / 2), _wall_mat)
 		if h[2] > y0:
-			_block(Vector3(h[0], y0, z - thick / 2), Vector3(h[1], h[2], z + thick / 2), ROCK_MAT)
+			_block(Vector3(h[0], y0, z - thick / 2), Vector3(h[1], h[2], z + thick / 2), _wall_mat)
 		if h[3] < y1:
-			_block(Vector3(h[0], h[3], z - thick / 2), Vector3(h[1], y1, z + thick / 2), ROCK_MAT)
+			_block(Vector3(h[0], h[3], z - thick / 2), Vector3(h[1], y1, z + thick / 2), _wall_mat)
 		u = h[1]
 	if u < x1:
-		_block(Vector3(u, y0, z - thick / 2), Vector3(x1, y1, z + thick / 2), ROCK_MAT)
+		_block(Vector3(u, y0, z - thick / 2), Vector3(x1, y1, z + thick / 2), _wall_mat)
 
 
 ## Wand quer zur x-Achse bei `x`, von z0 bis z1 (z0 > z1 oder umgekehrt), Öffnungen [za, zb, ya, yb].
@@ -619,14 +676,14 @@ func _wall_x(x: float, z0: float, z1: float, y0: float, y1: float, holes: Array 
 	sorted.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
 	for h: Array in sorted:
 		if h[0] > u:
-			_block(Vector3(x - thick / 2, y0, u), Vector3(x + thick / 2, y1, h[0]), ROCK_MAT)
+			_block(Vector3(x - thick / 2, y0, u), Vector3(x + thick / 2, y1, h[0]), _wall_mat)
 		if h[2] > y0:
-			_block(Vector3(x - thick / 2, y0, h[0]), Vector3(x + thick / 2, h[2], h[1]), ROCK_MAT)
+			_block(Vector3(x - thick / 2, y0, h[0]), Vector3(x + thick / 2, h[2], h[1]), _wall_mat)
 		if h[3] < y1:
-			_block(Vector3(x - thick / 2, h[3], h[0]), Vector3(x + thick / 2, y1, h[1]), ROCK_MAT)
+			_block(Vector3(x - thick / 2, h[3], h[0]), Vector3(x + thick / 2, y1, h[1]), _wall_mat)
 		u = h[1]
 	if u < hi:
-		_block(Vector3(x - thick / 2, y0, u), Vector3(x + thick / 2, y1, hi), ROCK_MAT)
+		_block(Vector3(x - thick / 2, y0, u), Vector3(x + thick / 2, y1, hi), _wall_mat)
 
 
 ## Raum: Boden (Oberkante y0), Decke, vier Wände. holes: {"n": [...], "s": [...], "w": [...], "e": [...]}
@@ -634,7 +691,7 @@ func _wall_x(x: float, z0: float, z1: float, y0: float, y1: float, holes: Array 
 func _room(x0: float, x1: float, z_hi: float, z_lo: float, y0: float, y1: float, holes := {}, with_floor := true) -> void:
 	if with_floor:
 		_block(Vector3(x0, y0 - 1.0, z_lo), Vector3(x1, y0, z_hi), _floor_mat)
-	_block(Vector3(x0 - 0.5, y1, z_lo - 0.5), Vector3(x1 + 0.5, y1 + 1.0, z_hi + 0.5), ROCK_MAT)
+	_block(Vector3(x0 - 0.5, y1, z_lo - 0.5), Vector3(x1 + 0.5, y1 + 1.0, z_hi + 0.5), _rock_mat)
 	_wall_z(z_hi + 0.5, x0 - 1.0, x1 + 1.0, y0 - 1.0, y1, holes.get("n", []))
 	_wall_z(z_lo - 0.5, x0 - 1.0, x1 + 1.0, y0 - 1.0, y1, holes.get("s", []))
 	_wall_x(x0 - 0.5, z_hi, z_lo, y0 - 1.0, y1, holes.get("w", []))
@@ -696,6 +753,25 @@ func _sign(pos: Vector3, yaw: float, text: String, size := 64) -> Label3D:
 	return label
 
 
+## Großes Werksschild: Schrift der Höhe `height` (m) auf einer Eisentafel.
+func _board(pos: Vector3, yaw: float, text: String, height: float) -> void:
+	var label := _sign(pos, yaw, text, 96)
+	label.pixel_size = height / 96.0
+	label.outline_size = 0
+	label.modulate = Color("ffe2ae")
+	var front := Basis(Vector3.UP, yaw)
+	var width := (text.length() * 0.68 + 1.0) * height
+	for part: Array in [[Vector3(width, height * 1.7, 0.12), _iron_mat], [Vector3(width + 0.25, height * 1.7 + 0.25, 0.06), _iron_mat]]:
+		var plate := MeshInstance3D.new()
+		var cube := BoxMesh.new()
+		cube.size = part[0]
+		plate.mesh = cube
+		plate.material_override = part[1]
+		plate.position = pos - front.z * (0.05 + part[0].z)
+		plate.rotation.y = yaw
+		add_child(plate)
+
+
 func _scratch(pos: Vector3, yaw: float, text: String) -> Label3D:
 	var label := _sign(pos, yaw, text, 34)
 	label.modulate = Color(0.95, 0.95, 0.9, 0.85)
@@ -703,6 +779,24 @@ func _scratch(pos: Vector3, yaw: float, text: String) -> Label3D:
 	label.width = 900
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
+
+
+## Schiefertafel auf zwei Pfosten mit Kreideschrift von James.
+func _slate(foot: Vector3, yaw: float, text: String) -> void:
+	var holder := Node3D.new()
+	holder.position = foot
+	holder.rotation.y = yaw
+	add_child(holder)
+	var slate := StandardMaterial3D.new()
+	slate.albedo_color = Color(0.07, 0.085, 0.085)
+	slate.roughness = 0.9
+	_block(Vector3(-1.15, 0.75, -0.05), Vector3(1.15, 1.95, 0.0), slate, false, holder)
+	for side in [-1, 1]:
+		_block(Vector3(side * 1.15 - 0.06, 0, -0.1), Vector3(side * 1.15 + 0.06, 2.1, 0.04), _iron_moving, false, holder)
+	var label := _scratch(Vector3(0, 1.35, 0.02), 0, text)
+	label.width = 520
+	label.pixel_size = 0.004
+	label.reparent(holder, false)
 
 
 func _coin(pos: Vector3) -> void:
@@ -780,13 +874,28 @@ func _iron_tower(center: Vector3, half: float, bottom: float, top: float) -> voi
 		for sz in [-1, 1]:
 			var c := Vector3(center.x + sx * (half - 0.2), 0, center.z + sz * (half - 0.2))
 			_block(Vector3(c.x - 0.18, bottom, c.z - 0.18), Vector3(c.x + 0.18, top - 0.4, c.z + 0.18), _iron_mat, false)
+	# Kreuzstreben an allen vier Seiten
+	var rise := top - 0.4 - bottom
+	var span := 2.0 * (half - 0.2)
+	if rise > 0.5:
+		for k in 4:
+			var side := Basis(Vector3.UP, k * PI / 2)
+			for lean in [-1, 1]:
+				var bar := MeshInstance3D.new()
+				var cube := BoxMesh.new()
+				cube.size = Vector3(0.1, Vector2(span, rise).length(), 0.06)
+				bar.mesh = cube
+				bar.material_override = _iron_mat
+				bar.transform = Transform3D(side * Basis(Vector3.BACK, lean * atan2(span, rise)),
+						Vector3(center.x, bottom + rise / 2, center.z) + side.z * (half - 0.2))
+				add_child(bar)
 	_block(Vector3(center.x - half + 0.25, bottom, center.z - half + 0.25), Vector3(center.x + half - 0.25, top - 0.4, center.z + half - 0.25), null)
 
 
 # ---------- Bau: Stollen und Eingangshalle ----------
 
 func _build_entry() -> void:
-	_room(-3, 3, 2, HALL_Z.x, 0, 5, {"s": [[-3, 3, 0, 5]]})
+	_room(-3, 3, 2, HALL_Z.x, 0, 6, {"s": [[-3, 3, 0, 6]]})
 	_lantern(Vector3(-2.7, 2.4, -4), PI / 2)
 	_lantern(Vector3(2.7, 2.4, -9), -PI / 2)
 	light(Vector3(0, 3.5, -6), WARM, 9, 0.9)
@@ -803,8 +912,8 @@ func _build_hall() -> void:
 	_block(Vector3(x0, -1, z1), Vector3(x1, 0, -25), _floor_mat)
 	_block(Vector3(x0, -1, -25), Vector3(-14, 0, -22), _floor_mat)
 	_block(Vector3(-11, -1, -25), Vector3(x1, 0, -22), _floor_mat)
-	_block(Vector3(x0 - 0.5, HALL_TOP, z1 - 0.5), Vector3(x1 + 0.5, HALL_TOP + 1, z0 + 0.5), ROCK_MAT)
-	_wall_z(z0 + 0.5, x0 - 1, x1 + 1, -1, HALL_TOP, [[-3, 3, 0, 5]])
+	_block(Vector3(x0 - 0.5, HALL_TOP, z1 - 0.5), Vector3(x1 + 0.5, HALL_TOP + 1, z0 + 0.5), _rock_mat)
+	_wall_z(z0 + 0.5, x0 - 1, x1 + 1, -1, HALL_TOP, [[-3, 3, 0, 6]])
 	_wall_z(z1 - 0.5, x0 - 1, x1 + 1, -1, HALL_TOP, [[-3, 3, UP, UP + 5]])
 	_wall_x(x0 - 0.5, z0, z1, -1, HALL_TOP)
 	_wall_x(x1 + 0.5, z0, z1, -1, HALL_TOP)
@@ -826,7 +935,7 @@ func _build_hall() -> void:
 	machine("stamp_press", Vector3(13, 0, -47.5), Vector3(4, 6.5, 3), 0, true)
 	_block(Vector3(11, 0, -49), Vector3(15, 6, -46), null)
 	machine("pipe_wall", Vector3(-17.3, 0, -33), Vector3(6, 7, 1.2), PI / 2)
-	machine("pipe_wall", Vector3(17.3, 0, -20), Vector3(5, 6, 1.2), -PI / 2)
+	machine("pipe_wall", Vector3(17.3, 0, -24), Vector3(5, 6, 1.2), -PI / 2)
 	machine("workbench", Vector3(14, 0, -15), Vector3(2.6, 1.2, 1.2), PI)
 	_block(Vector3(12.6, 0, -15.7), Vector3(15.4, 1.1, -14.3), null)
 	machine("steel_platform", Vector3(-15, 0, -15.5), Vector3(3, 4, 3))
@@ -837,7 +946,7 @@ func _build_hall() -> void:
 	_coin(CLIMB[4] + Vector3(0, 0.1, 0))
 	# Kreide von James an der Wand neben dem Eingang
 	_scratch(Vector3(-5.2, 2.4, z0 - 0.02), 0, "LEO, DU BIST JA DOCH RAUSGEKOMMEN.\nDIE MASCHINEN HÖREN JETZT AUF MICH.  – J.")
-	for pos in [Vector3(-17.3, 3.0, -16), Vector3(17.3, 3.0, -30), Vector3(-17.3, 3.0, -48), Vector3(17.3, 3.0, -44)]:
+	for pos in [Vector3(-17.3, 3.0, -16), Vector3(17.3, 3.0, -31.5), Vector3(-17.3, 3.0, -48), Vector3(17.3, 3.0, -44)]:
 		_lantern(pos, PI / 2 if pos.x < 0 else -PI / 2)
 	light(Vector3(0, 9, -24), WARM, 22, 1.1)
 	light(Vector3(0, 9, -42), WARM, 20, 1.0)
@@ -879,9 +988,9 @@ func _build_well_room() -> void:
 	_wall_x(x1 + 0.5, z_hi, z_lo, r.position.y - 1, mid.position.y - 1)
 	_block(Vector3(x0 - 1, mid.position.y - 1, z_lo - 1), Vector3(x1 + 1, mid.position.y - 0.99, z_hi + 1), null, false)
 	# Decke außerhalb des Zwischenbodens
-	_block(Vector3(mid.end.x, mid.position.y - 1, z_lo - 1), Vector3(x1 + 1, mid.position.y, z_hi + 1), ROCK_MAT)
-	_block(Vector3(x0 - 1, mid.position.y - 1, z_lo - 1), Vector3(mid.position.x, mid.position.y, z_hi + 1), ROCK_MAT)
-	_block(Vector3(mid.position.x, mid.position.y - 1, z_lo - 1), Vector3(mid.end.x, mid.position.y, mid.position.z), ROCK_MAT)
+	_block(Vector3(mid.end.x, mid.position.y - 1, z_lo - 1), Vector3(x1 + 1, mid.position.y, z_hi + 1), _rock_mat)
+	_block(Vector3(x0 - 1, mid.position.y - 1, z_lo - 1), Vector3(mid.position.x, mid.position.y, z_hi + 1), _rock_mat)
+	_block(Vector3(mid.position.x, mid.position.y - 1, z_lo - 1), Vector3(mid.end.x, mid.position.y, mid.position.z), _rock_mat)
 	_ladder(Vector3(h2.get_center().x, r.position.y, h2.position.y + 0.25), mid.position.y - r.position.y, PI)
 	var well := BRUNNEN.instantiate() as Node3D
 	well.position = Vector3(-17.5, r.position.y, -29.5)
@@ -902,44 +1011,61 @@ func _build_big_hall() -> void:
 	var x := BIG_X
 	var z0 := BIG_Z.x
 	var z1 := BIG_Z.y
-	var top := BIG_TOP
-	_block(Vector3(-x - 0.5, top, z1 - 0.5), Vector3(x + 0.5, top + 1, z0), ROCK_MAT)
-	# Nordwand: die Eingangshalle (x ±18, bis 16 m) hat ihre eigene Rückwand mit dem Durchgang.
-	_block(Vector3(-x - 1, -14, z0 - 1), Vector3(-HALL_X - 1, top, z0), ROCK_MAT)
-	_block(Vector3(HALL_X + 1, -14, z0 - 1), Vector3(x + 1, top, z0), ROCK_MAT)
-	_block(Vector3(-HALL_X - 1, HALL_TOP, z0 - 1), Vector3(HALL_X + 1, top, z0), ROCK_MAT)
-	_wall_x(-x - 0.5, z0, z1, -14, top, [[DEAD_Z.x, DEAD_Z.y, UP, UP + 4.5]])
-	_wall_x(x + 0.5, z0, z1, -14, top)
-	_wall_z(z1 - 0.5, -x - 1, x + 1, -14, top, [[-2.5, 2.5, UP + LIFT_RISE, UP + LIFT_RISE + 4.5]])
-	# Laufkräne und Rohre unter der Decke, damit die Halle nach Fabrik aussieht
-	for zc in [-70.0, -125.0, -185.0]:
-		_block(Vector3(-x, top - 3.0, zc - 0.5), Vector3(x, top - 2.2, zc + 0.5), _iron_mat, false)
-		_block(Vector3(-6, top - 4.2, zc - 1.2), Vector3(6, top - 3.0, zc + 1.2), _iron_mat, false)
+	# Sichtbar sind Mauern, Bögen und Gewölbe aus Blender (_build_shells); hier nur Deckel und Pfeiler.
+	_block(Vector3(-OUT_X, BIG_TOP, z1 - 8), Vector3(OUT_X, BIG_TOP + 1, z0), null)
+	for a: Array in ARCHES:
+		for side in [-1, 1]:
+			_block(Vector3(side * (x - 4.8), a[1], a[0] - 1.7), Vector3(side * x, SPRING, a[0] + 1.7), null)
+	# Der Gang zum Pass durchbricht die Rückwand im Aufzugsturm
+	_wall_z(z1 - 0.5, -5, 5, UP - 1, UP + LIFT_RISE + 8, [[-2.5, 2.5, UP + LIFT_RISE, UP + LIFT_RISE + 5.4]])
+	# Laufkräne quer durch die Halle, mit Haken
+	for zc in [-70.0, -123.0, -185.0]:
+		for dz in [-1.1, 1.1]:
+			_block(Vector3(-x + 3, CRANE_Y, zc + dz - 0.25), Vector3(x - 3, CRANE_Y + 1.1, zc + dz + 0.25), _iron_mat, false)
+		var cx := -16.0 if zc < -100.0 else 18.0
+		_block(Vector3(cx - 2, CRANE_Y - 0.6, zc - 1.6), Vector3(cx + 2, CRANE_Y + 1.6, zc + 1.6), _iron_mat, false)
+		var hook := Node3D.new()
+		hook.position = Vector3(cx, CRANE_Y - 0.6, zc)
+		add_child(hook)
+		var model := (load(FACTORY % "crane_hook") as PackedScene).instantiate() as Node3D
+		hook.add_child(model)
+		_fit_hanging(model, 9.0)
 	# Hallenlampen im Raster, damit man die ganze Halle überblickt
 	for lz in range(-62, -230, -21):
 		for lx in [-36.0, -14.0, 14.0, 36.0]:
-			light(Vector3(lx, UP + 14, lz), Color(1.0, 0.78, 0.52), 28, 1.5)
+			light(Vector3(lx, UP + 14, lz), Color(1.0, 0.86, 0.68), 28, 1.5)
+	# Dampfrohre an den Pfeilern entlang
 	for side in [-1, 1]:
-		_block(Vector3(side * (x - 1.5) - 0.6, top - 6, z1), Vector3(side * (x - 1.5) + 0.6, top - 5.4, z0), _iron_mat, false)
-		_block(Vector3(side * (x - 3.2) - 0.35, top - 7.5, z1), Vector3(side * (x - 3.2) + 0.35, top - 7.1, z0), _iron_mat, false)
+		for r: Array in [[0.38, 16.5, 42.7], [0.2, 15.7, 42.9]]:
+			var pipe := MeshInstance3D.new()
+			var tube := CylinderMesh.new()
+			tube.top_radius = r[0]
+			tube.bottom_radius = r[0]
+			tube.height = z0 - z1 - 6.0
+			tube.radial_segments = 14
+			pipe.mesh = tube
+			pipe.material_override = _stone("iron", 2.5, RUST, 0.45)
+			pipe.position = Vector3(side * r[2], r[1], (z0 + z1) / 2)
+			pipe.rotation.x = PI / 2
+			add_child(pipe)
 
 
 func _build_belt_zone() -> void:
 	var z0 := BIG_Z.x
 	var x := BIG_X
 	# Steinboden am Anfang, Sockel unter dem Startpodest, dahinter Treibsand über die ganze Breite
-	_block(Vector3(-x, -1, SAND_Z.x), Vector3(x, 0, z0), _floor_mat)
-	_block(Vector3(-3, 0, -56), Vector3(3, UP, z0), _iron_mat)
+	_block(Vector3(-OUT_X, -1, SAND_Z.x), Vector3(OUT_X, 0, z0), _floor_mat)
+	_block(Vector3(-3, 0, -56), Vector3(3, UP - 0.3, z0), _wall_mat)
+	_block(Vector3(-3.1, UP - 0.3, -56.1), Vector3(3.1, UP, z0), _floor_mat)
 	_ladder(Vector3(-1.8, 0, -56.25), UP, 0)
 	var sand_len := SAND_Z.x - SAND_Z.y
-	var belt_sand := _block(Vector3(-x, -1, SAND_Z.y), Vector3(x, 0, SAND_Z.x), null)
+	var belt_sand := _block(Vector3(-OUT_X, -1, SAND_Z.y), Vector3(OUT_X, 0, SAND_Z.x), null)
 	belt_sand.add_to_group("quicksand_floor", true)
 	var sand := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(2 * x, sand_len)
+	plane.size = Vector2(2 * OUT_X, sand_len)
 	sand.mesh = plane
-	var smat := ShaderMaterial.new()
-	smat.shader = SAND_SHADER
+	var smat := _sand_material()
 	sand.material_override = smat
 	sand.position = Vector3(0, 0.0, (SAND_Z.x + SAND_Z.y) / 2)
 	add_child(sand)
@@ -949,7 +1075,7 @@ func _build_belt_zone() -> void:
 	add_child(area)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(2 * x, 2.0, sand_len)
+	box.size = Vector3(2 * OUT_X, 2.0, sand_len)
 	shape.shape = box
 	area.position = Vector3(0, 0.6, (SAND_Z.x + SAND_Z.y) / 2)
 	area.add_child(shape)
@@ -1019,9 +1145,7 @@ func _build_belt_zone() -> void:
 		cube.size = Vector3(2.8, 1.1, 1.8)
 		head.mesh = cube
 		head.position.y = 0.55
-		var hmat := _iron_mat.duplicate() as StandardMaterial3D
-		hmat.albedo_color = RUST
-		head.material_override = hmat
+		head.material_override = _stone("iron", 2.8, RUST, 0.35, true)
 		hammer.add_child(head)
 		var rod := MeshInstance3D.new()
 		var rc := CylinderMesh.new()
@@ -1030,7 +1154,7 @@ func _build_belt_zone() -> void:
 		rc.height = 3.0
 		rod.mesh = rc
 		rod.position.y = 2.6
-		rod.material_override = _iron_mat
+		rod.material_override = _iron_moving
 		hammer.add_child(rod)
 		stamps.append(hammer)
 		_lamp_mesh(Vector3(-2.0, UP + 5.9, z), Color(1.0, 0.55, 0.15), 0.16)
@@ -1046,17 +1170,29 @@ func _build_belt_zone() -> void:
 		if spot[1] == "sand_hopper":
 			_sand_fall(at + Vector3(0, 2.4, 0), 2.4)
 	# Ende des Bandes: Damm über die ganze Breite
-	_block(Vector3(-x, -14, -108), Vector3(x, UP, SAND_Z.y), _iron_mat)
+	_block(Vector3(-OUT_X, -14, -108), Vector3(OUT_X, UP - 0.35, SAND_Z.y), _wall_mat)
+	_block(Vector3(-OUT_X, UP - 0.35, -108.15), Vector3(OUT_X, UP, SAND_Z.y + 0.15), _floor_mat)
 	_coin(Vector3(0, UP, -78))
 	_coin(Vector3(-7, 0.35, -82))
 	for z in [-62.0, -80.0, -98.0]:
 		light(Vector3(0, UP + 7, z), WARM, 18, 1.0)
 		light(Vector3(-28, UP + 6, z - 6), WARM, 16, 0.8)
 		light(Vector3(28, UP + 6, z + 4), WARM, 16, 0.8)
-	for z in [-60.0, -84.0, -100.0]:
-		_lantern(Vector3(-x + 0.2, 4.0, z), PI / 2)
-		_lantern(Vector3(x - 0.2, 4.0, z - 8), -PI / 2)
-	_scratch(Vector3(3.02, UP - 1.6, -104.5), PI / 2, "DAS BAND LÄUFT JETZT ANDERSHERUM. GERN GESCHEHEN. – J.")
+	for z in [-67.0, -85.0, -94.0]:
+		_lantern(Vector3(-wall_at(-1, z) + 0.2, 4.0, z), PI / 2)
+		_lantern(Vector3(wall_at(1, z - 5) - 0.2, 4.0, z - 5), -PI / 2)
+	_scratch(Vector3(-6.0, UP - 1.8, SAND_Z.y + 0.04), 0, "DAS BAND LÄUFT JETZT ANDERSHERUM. GERN GESCHEHEN. – J.")
+
+
+## Heller, trockener Sand statt des nassen Lehms aus Level 4.
+func _sand_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = SAND_SHADER
+	mat.set_shader_parameter("mud_dark", Color(0.47, 0.37, 0.24))
+	mat.set_shader_parameter("mud_light", Color(0.74, 0.62, 0.43))
+	mat.set_shader_parameter("water_tint", Color(0.4, 0.31, 0.2))
+	mat.set_shader_parameter("scale", 0.42)
+	return mat
 
 
 func _sand_fall(at: Vector3, height: float) -> GPUParticles3D:
@@ -1094,32 +1230,30 @@ func _build_chasm() -> void:
 	# Glutgrube über die ganze Hallenbreite
 	var glow := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(2 * x, CHASM_Z.x - CHASM_Z.y)
+	plane.size = Vector2(2 * OUT_X, CHASM_Z.x - CHASM_Z.y)
 	glow.mesh = plane
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.3, 0.06, 0.0)
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.3, 0.05)
-	mat.emission_energy_multiplier = 1.6
+	var mat := ShaderMaterial.new()
+	mat.shader = LAVA_SHADER
 	glow.material_override = mat
 	glow.position = Vector3(0, -10, (CHASM_Z.x + CHASM_Z.y) / 2)
 	add_child(glow)
 	for z in [-114.0, -126.0, -138.0, -152.0]:
 		for gx in [-24.0, 0.0, 24.0]:
 			light(Vector3(gx, -6, z), Color(1.0, 0.42, 0.12), 18, 2.0)
-	# Inseln aus Eisen
+	# Felssäulen (Optik aus Blender) mit Steinplatten
 	for isl: Vector2 in ISLANDS:
-		_block(Vector3(-2, -14, isl.y), Vector3(2, UP, isl.x), _iron_mat)
-		_block(Vector3(-2.2, UP - 0.25, isl.y - 0.2), Vector3(2.2, UP + 0.05, isl.x + 0.2), _iron_mat)
+		_block(Vector3(-2, -14, isl.y), Vector3(2, UP, isl.x), null)
+		_block(Vector3(-2.2, UP - 0.3, isl.y - 0.2), Vector3(2.2, UP + 0.05, isl.x + 0.2), _floor_mat)
 	# Landeplatz und schmaler Steg mit den Kranlasten
-	_block(Vector3(-4, -14, LANDING_Z.y), Vector3(4, UP, LANDING_Z.x), _iron_mat)
+	_block(Vector3(-4, -14, LANDING_Z.y), Vector3(4, UP - 0.3, LANDING_Z.x), null)
+	_block(Vector3(-4.1, UP - 0.3, LANDING_Z.y), Vector3(4.1, UP, LANDING_Z.x + 0.1), _floor_mat)
 	_block(Vector3(-CATWALK_HALF, UP - 0.5, CHASM_Z.y), Vector3(CATWALK_HALF, UP, LANDING_Z.y), _iron_mat)
 	for z in range(int(LANDING_Z.y), int(CHASM_Z.y), -4):
 		_block(Vector3(-0.3, -14, z - 0.3), Vector3(0.3, UP - 0.5, z + 0.3), _iron_mat, false)
 	# Kranbahn über der Grube
 	_block(Vector3(-0.35, CHAIN_TOP, LANDING_Z.x), Vector3(0.35, CHAIN_TOP + 0.7, CHASM_Z.x), _iron_mat, false)
 	for z in [CHASM_Z.x, LANDING_Z.x]:
-		_block(Vector3(-x, CHAIN_TOP, z - 0.4), Vector3(x, CHAIN_TOP + 0.7, z + 0.4), _iron_mat, false)
+		_block(Vector3(-wall_at(-1, z), CHAIN_TOP, z - 0.4), Vector3(wall_at(1, z), CHAIN_TOP + 0.7, z + 0.4), _iron_mat, false)
 	for z: float in CHAINS:
 		var vine := Node3D.new()
 		vine.name = "Kette"
@@ -1134,17 +1268,10 @@ func _build_chasm() -> void:
 		vine.set("rope_color", Color(0.3, 0.27, 0.24))
 		vine.set("note_id", "")
 		add_child(vine)
-	# Glühende Schlackeinseln in der Grube, nur fürs Auge
-	for i in 9:
-		var gx := rng.randf_range(-x + 6, x - 6)
-		if absf(gx) < 6.0:
-			continue
-		var gz := rng.randf_range(CHASM_Z.y + 3, CHASM_Z.x - 3)
-		_block(Vector3(gx - 2, -14, gz - 2), Vector3(gx + 2, rng.randf_range(-6.0, -2.0), gz + 2), _iron_mat, false)
 	_coin(Vector3(0, UP, -118.5))
 	_coin(Vector3(0, UP, -130.5))
 	light(Vector3(0, UP + 4, -143), WARM, 10, 1.0)
-	_scratch(Vector3(-3.98, UP + 1.4, -142.7), -PI / 2, "VORSICHT, DIE LASTEN HÄNGEN LOCKER. ICH HAB NACHGEHOLFEN. – J.")
+	_slate(Vector3(-2.7, UP, -141.6), 0.25, "VORSICHT, DIE LASTEN HÄNGEN LOCKER. ICH HAB NACHGEHOLFEN. – J.")
 
 
 ## Kranhaken-Modell so skalieren, dass es `length` lang von seinem Knoten nach unten hängt.
@@ -1174,15 +1301,14 @@ func _build_pendulums() -> void:
 		rc.bottom_radius = 0.06
 		rc.height = PENDULUM_LEN
 		rope.mesh = rc
-		rope.material_override = _iron_mat
+		rope.material_override = _iron_moving
 		rope.position.y = -PENDULUM_LEN / 2
 		pivot.add_child(rope)
 		var load_mesh := MeshInstance3D.new()
 		var cube := BoxMesh.new()
 		cube.size = Vector3(1.6, 1.5, 1.6)
 		load_mesh.mesh = cube
-		var lmat := _iron_mat.duplicate() as StandardMaterial3D
-		lmat.albedo_color = RUST
+		var lmat := _stone("iron", 2.2, RUST, 0.35, true)
 		load_mesh.material_override = lmat
 		load_mesh.position.y = -PENDULUM_LEN - 0.75
 		pivot.add_child(load_mesh)
@@ -1218,21 +1344,33 @@ func _update_pendulums() -> void:
 
 # ---------- Bau: Maschinenboden hinter der Grube ----------
 
+## Geländer aus Pfosten und zwei Holmen, davor eine unsichtbare Sperre.
+func _railing(x0: float, x1: float, z: float) -> void:
+	_block(Vector3(x0, UP, z - 0.15), Vector3(x1, UP + 1.0, z + 0.15), null)
+	for y in [0.55, 1.0]:
+		_block(Vector3(x0, UP + y - 0.05, z - 0.05), Vector3(x1, UP + y + 0.05, z + 0.05), _iron_mat, false)
+	var n := int((x1 - x0) / 2.5)
+	for i in n + 1:
+		var px := lerpf(x0 + 0.1, x1 - 0.1, float(i) / n)
+		_block(Vector3(px - 0.08, UP, z - 0.08), Vector3(px + 0.08, UP + 1.1, z + 0.08), _iron_mat, false)
+
+
 func _build_hub() -> void:
 	var x := BIG_X
 	var z0 := CHASM_Z.y
 	var z1 := BIG_Z.y
-	_block(Vector3(-x, UP - 1, SAND_POOL.end.y), Vector3(x, UP, z0), _floor_mat)
-	_block(Vector3(-x, UP - 1, z1), Vector3(SAND_POOL.position.x, UP, SAND_POOL.end.y), _floor_mat)
-	_block(Vector3(-x, -14, z1), Vector3(x, UP - 1, z0), null)
+	_block(Vector3(-OUT_X, UP - 1, SAND_POOL.end.y), Vector3(OUT_X, UP, z0), _floor_mat)
+	_block(Vector3(-OUT_X, UP - 1, z1), Vector3(SAND_POOL.position.x, UP, SAND_POOL.end.y), _floor_mat)
+	_block(Vector3(-40, UP - 1, z1 - 6), Vector3(-5, UP, z1), _floor_mat)
+	_block(Vector3(-OUT_X, -14, z1), Vector3(OUT_X, UP - 1, z0), null)
 	# Geländer am Rand der Grube, außer am Steg
-	_block(Vector3(-x, UP, z0 - 0.15), Vector3(-CATWALK_HALF - 0.1, UP + 1.0, z0 + 0.15), _iron_mat)
-	_block(Vector3(CATWALK_HALF + 0.1, UP, z0 - 0.15), Vector3(x, UP + 1.0, z0 + 0.15), _iron_mat)
-	_sign(Vector3(-x + 0.55, UP + 6.4, -180), PI / 2, "ZAHNRADWERK", 60)
-	_sign(Vector3(x - 0.55, UP + 6.4, -180), -PI / 2, "KESSELHAUS", 60)
-	_sign(Vector3(27, UP + 6.4, z1 + 0.55), 0, "SANDSCHLEUSE", 60)
-	_sign(Vector3(-x + 0.55, UP + 5.4, (DEAD_Z.x + DEAD_Z.y) / 2), PI / 2, "LAGER", 44)
-	_scratch(Vector3(-5.5, UP + 2.4, LIFT_ROOM.end.y + 0.52), 0, "DREI WERKE, DREI KLEINE ÜBERRASCHUNGEN.\nUND EIN GANG, DER NIRGENDWO HINFÜHRT. – J.")
+	_railing(-x - 1.0, -CATWALK_HALF - 0.1, z0)
+	_railing(CATWALK_HALF + 0.1, x + 1.0, z0)
+	_board(Vector3(-x + 0.3, UP + 6.4, -180), PI / 2, "ZAHNRADWERK", 1.1)
+	_board(Vector3(x - 0.3, UP + 7.2, -180), -PI / 2, "KESSELHAUS", 1.1)
+	_board(Vector3(27, UP + 6.4, z1 + 0.3), 0, "SANDSCHLEUSE", 1.1)
+	_board(Vector3(-x + 0.3, UP + 5.6, (DEAD_Z.x + DEAD_Z.y) / 2), PI / 2, "LAGER", 0.7)
+	_slate(Vector3(4.6, UP, -165.0), -0.3, "DREI WERKE, DREI KLEINE ÜBERRASCHUNGEN.\nUND EIN GANG, DER NIRGENDWO HINFÜHRT. – J.")
 	machine("generator", Vector3(-16, UP, -170), Vector3(5, 4.2, 4), PI / 2)
 	_block(Vector3(-18.5, UP, -172.5), Vector3(-13.5, UP + 4.0, -167.5), null)
 	machine("generator", Vector3(16, UP, -195), Vector3(5, 4.2, 4), -PI / 2)
@@ -1245,7 +1383,7 @@ func _build_hub() -> void:
 	_block(Vector3(8.6, UP, -166.7), Vector3(11.4, UP + 1.1, -165.3), null)
 	machine("conveyor_belt", Vector3(-8, UP, -192), Vector3(2.4, 1.2, 12), 0)
 	_block(Vector3(-9.2, UP, -198), Vector3(-6.8, UP + 1.1, -186), null)
-	for pos in [Vector3(-x + 0.2, UP + 3, -164), Vector3(x - 0.2, UP + 3, -166), Vector3(-x + 0.2, UP + 3, -206), Vector3(x - 0.2, UP + 3, -198)]:
+	for pos in [Vector3(-x + 0.2, UP + 3, -166.5), Vector3(x - 0.2, UP + 3, -174), Vector3(-x + 0.2, UP + 3, -208), Vector3(x - 0.2, UP + 3, -210), Vector3(-wall_at(-1, -223) + 0.2, UP + 3, -223)]:
 		_lantern(pos, PI / 2 if pos.x < 0 else -PI / 2)
 	for z in [-168.0, -198.0, -222.0]:
 		light(Vector3(0, UP + 9, z), WARM, 24, 1.1)
@@ -1279,7 +1417,7 @@ func _build_gear_area() -> void:
 	var mcube := BoxMesh.new()
 	mcube.size = Vector3(2.4, 0.4, 2.4)
 	mmesh.mesh = mcube
-	mmesh.material_override = _iron_mat
+	mmesh.material_override = _iron_moving
 	mmesh.position.y = -0.2
 	mover.add_child(mmesh)
 	add_child(mover)
@@ -1293,7 +1431,7 @@ func _build_gear_area() -> void:
 	light(GEAR_SPOT + Vector3.UP * 2, Color(1.0, 0.8, 0.45), 5, 1.0)
 	_coin(GEAR_ROUTE[2] + Vector3(0, 0.1, 0))
 	_coin(GEAR_ROUTE_2[0] + Vector3(0, 0.1, 0))
-	_scratch(Vector3(-BIG_X + 0.52, UP + 2.4, -186), PI / 2, "DAS ZAHNRAD HAB ICH NACH OBEN GELEGT.\nVIEL SPASS BEIM KLETTERN, LEO. – J.")
+	_scratch(Vector3(-BIG_X + 0.1, UP + 2.4, -186), PI / 2, "DAS ZAHNRAD HAB ICH NACH OBEN GELEGT.\nVIEL SPASS BEIM KLETTERN, LEO. – J.")
 	machine("pipe_wall", Vector3(-BIG_X + 0.7, UP, -194), Vector3(6, 7, 1.2), PI / 2)
 	light(Vector3(-36, UP + 9, -180), WARM, 20, 1.1)
 
@@ -1337,9 +1475,7 @@ func _build_boiler_area() -> void:
 	gauge = _sign(boiler + Vector3(-1.9, 3.4, 0), -PI / 2, "", 46)
 	_scratch(boiler + Vector3(-1.9, 1.3, 2.6), -PI / 2, "HAB DIE VENTILE EIN BISSCHEN UMGESTELLT.\nPASS AUF DEINE FINGER AUF. – J.")
 	# Rohr von den Ventilen zum Kessel
-	var pipe_mat := _iron_mat.duplicate() as StandardMaterial3D
-	pipe_mat.albedo_color = Color(0.55, 0.36, 0.2)
-	pipe_mat.metallic = 0.8
+	var pipe_mat := _stone("iron", 2.0, RUST, 0.5)
 	var vx: float = VALVES[0].pos.x
 	_block(Vector3(vx + 0.4, UP + 1.0, VALVES[2].pos.z - 0.3), Vector3(vx + 0.8, UP + 1.4, VALVES[0].pos.z + 0.3), pipe_mat, false)
 	_block(Vector3(vx + 0.8, UP + 1.0, boiler.z - 0.2), Vector3(boiler.x - 1.9, UP + 1.4, boiler.z + 0.2), pipe_mat, false)
@@ -1411,8 +1547,7 @@ func _build_sand_area() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = r.size
 	sand_mesh.mesh = plane
-	var smat := ShaderMaterial.new()
-	smat.shader = SAND_SHADER
+	var smat := _sand_material()
 	sand_mesh.material_override = smat
 	sand_mesh.position = Vector3(r.get_center().x, UP, r.get_center().y)
 	add_child(sand_mesh)
@@ -1451,7 +1586,7 @@ func _build_sand_area() -> void:
 	jam_bar.position = CRANK_POS + Vector3(0, 1.2, -0.25)
 	jam_bar.rotation.z = 0.9
 	add_child(jam_bar)
-	_scratch(Vector3(BIG_X - 0.52, UP + 2.2, -214), -PI / 2, "SAND IST WIE WASSER, LEO.\nNUR SCHLIMMER. – J.")
+	_scratch(Vector3(BIG_X - 0.1, UP + 2.2, -214), -PI / 2, "SAND IST WIE WASSER, LEO.\nNUR SCHLIMMER. – J.")
 	var path := crate_path()
 	_coin(Vector3(path[3].x, UP + 0.6, path[3].y))
 	_coin(Vector3(path[8].x, UP + 0.6, path[8].y))
@@ -1503,19 +1638,17 @@ func _build_lift() -> void:
 	_block(Vector3(x0, UP - 1, pz - 3), Vector3(-2.5, UP, pz + 3), _floor_mat)
 	_block(Vector3(2.5, UP - 1, pz - 3), Vector3(x1, UP, pz + 3), _floor_mat)
 	_block(Vector3(-2.5, UP - 1, pz - 3), Vector3(2.5, UP - 0.45, pz + 3), _floor_mat)
-	_block(Vector3(x0 - 0.5, top + 7, z_lo), Vector3(x1 + 0.5, top + 8, z_hi + 0.5), ROCK_MAT)
+	_block(Vector3(x0 - 0.5, top + 7, z_lo), Vector3(x1 + 0.5, top + 8, z_hi + 0.5), _wall_mat)
 	_wall_x(x0 - 0.5, z_hi, z_lo, UP - 1, top + 7)
 	_wall_x(x1 + 0.5, z_hi, z_lo, UP - 1, top + 7)
 	_wall_z(z_hi + 0.5, x0 - 1, x1 + 1, UP - 1, top + 7, [[-2.5, 2.5, UP, UP + 5.5]])
 	# Haupttor mit drei Lampen
 	gate = _block(Vector3(-2.5, UP, z_hi + 0.15), Vector3(2.5, UP + 5.5, z_hi + 0.85), _iron_mat) as StaticBody3D
 	gate.name = "Haupttor"
-	var gmat := _iron_mat.duplicate() as StandardMaterial3D
-	gmat.albedo_color = RUST
-	(gate.get_child(1) as MeshInstance3D).material_override = gmat
+	(gate.get_child(1) as MeshInstance3D).material_override = _stone("iron", 3.0, RUST, 0.4, true)
 	for i in 3:
 		gate_lamps.append(_lamp_mesh(Vector3(-1.6 + i * 1.6, UP + 6.4, z_hi + 1.1), LAMP_RED, 0.28))
-	_sign(Vector3(0, UP + 7.5, z_hi + 1.05), 0, "HAUPTTOR · AUFZUG ZUM PASS", 56)
+	_board(Vector3(0, UP + 7.9, z_hi + 1.3), 0, "AUFZUG ZUM PASS", 0.62)
 	# Galerie oben vor dem Ausgang
 	_block(Vector3(x0, top - 0.6, z_lo), Vector3(x1, top, pz - 3.2), _iron_mat)
 	lift = AnimatableBody3D.new()
@@ -1531,22 +1664,22 @@ func _build_lift() -> void:
 	var cube := BoxMesh.new()
 	cube.size = Vector3(4.9, 0.4, 5.9)
 	mesh.mesh = cube
-	mesh.material_override = _iron_mat
+	mesh.material_override = _iron_moving
 	lift.add_child(mesh)
 	add_child(lift)
 	for sx in [-2.35, 2.35]:
-		_block(Vector3(sx - 0.08, 0.2, -2.9), Vector3(sx + 0.08, 1.2, 2.9), _iron_mat, true, lift)
+		_block(Vector3(sx - 0.08, 0.2, -2.9), Vector3(sx + 0.08, 1.2, 2.9), _iron_moving, true, lift)
 		for sz in [-2.8, 2.8]:
-			_block(Vector3(sx - 0.12, 0.2, sz - 0.12), Vector3(sx + 0.12, 4.6, sz + 0.12), _iron_mat, false, lift)
-	_block(Vector3(-2.5, 4.4, -0.15), Vector3(2.5, 4.7, 0.15), _iron_mat, false, lift)
-	_block(Vector3(-0.05, 4.7, -0.05), Vector3(0.05, top + 7 - UP, 0.05), _iron_mat, false, lift)
+			_block(Vector3(sx - 0.12, 0.2, sz - 0.12), Vector3(sx + 0.12, 4.6, sz + 0.12), _iron_moving, false, lift)
+	_block(Vector3(-2.5, 4.4, -0.15), Vector3(2.5, 4.7, 0.15), _iron_moving, false, lift)
+	_block(Vector3(-0.05, 4.7, -0.05), Vector3(0.05, top + 7 - UP, 0.05), _iron_moving, false, lift)
 	var panel := machine("control_panel", Vector3.ZERO, Vector3(0.9, 1.5, 0.8), PI)
 	panel.reparent(lift, false)
 	panel.position = Vector3(1.4, 0.2, -2.0)
 	panel.rotation.y = 0
 	light(Vector3(0, UP + 4, pz), WARM, 9, 1.0)
 	# Oben: Gang durch die Hallenwand zum Pass mit Portal
-	_room(-2.5, 2.5, BIG_Z.y - 1, TOP_Z.y, top, top + 4.5, {"n": [[-2.5, 2.5, top, top + 4.5]]})
+	_room(-2.5, 2.5, BIG_Z.y - 1, TOP_Z.y, top, top + 5.5, {"n": [[-2.5, 2.5, top, top + 5.4]]})
 	var feather := _red_feather()
 	feather.position = Vector3(0.5, top + 0.05, BIG_Z.y - 4)
 	light(Vector3(0, top + 3.5, TOP_Z.y + 5), Color(0.75, 0.9, 1.0), 9, 1.4)

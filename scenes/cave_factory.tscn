@@ -6,15 +6,20 @@
 
 [sub_resource type="Environment" id="factory"]
 background_mode = 1
-background_color = Color(0.015, 0.014, 0.013, 1)
+background_color = Color(0.06, 0.06, 0.065, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.62, 0.56, 0.5, 1)
-ambient_light_energy = 0.75
+ambient_light_color = Color(0.7, 0.72, 0.78, 1)
+ambient_light_energy = 0.42
 tonemap_mode = 2
+tonemap_exposure = 1.1
+ssao_enabled = true
+ssao_radius = 1.6
+ssao_intensity = 2.4
 glow_enabled = true
+glow_intensity = 0.7
 fog_enabled = true
-fog_light_color = Color(0.09, 0.075, 0.06, 1)
-fog_density = 0.012
+fog_light_color = Color(0.2, 0.17, 0.15, 1)
+fog_density = 0.004
 
 [node name="CaveFactory" type="Node3D"]
 script = ExtResource("1_flow")
@@ -27,5 +32,5 @@ position = Vector3(0, 0.2, -1)
 rotation = Vector3(0, 3.141593, 0)
 
 [node name="MagicPortal" parent="." instance=ExtResource("3_portal")]
-position = Vector3(0, 18, -202.5)
+position = Vector3(0, 18, -244.5)
 next_scene = "res://scenes/level_6.tscn"
