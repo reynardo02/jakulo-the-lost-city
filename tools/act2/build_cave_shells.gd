@@ -657,9 +657,13 @@ func _side_cave(parent: Node) -> void:
 	side.rotation_degrees.y = 90.0
 	parent.add_child(side)
 	var floor_y := 9.7
-	_tunnel(side, "Spalte", -1.15, 1.15, -0.5, -11.6, floor_y, 2.9, false, false, 9999.0, 9999.0, [], 0.0, 0.6)
+	# Decke breiter als der Gang, und an der Höhlentür eine Laibung, die etwas enger ist als die
+	# Spalte und über deren Ende greift. Sonst sieht man an den Fugen hinaus.
+	_ceil_pad = 0.6
+	_tunnel(side, "Spalte", -1.15, 1.15, -0.5, -11.0, floor_y, 2.9, false, false, 9999.0, 9999.0, [], 0.0, 0.0, 0.0, 0.6)
 	_tunnel(side, "Schamanenhoehle", -4.0, 4.0, -11.6, -21.6, floor_y, 5.0, false, false, 9999.0, 9999.0, [], 0.6, 0.6)
-	_cap(side, "HoehleNord", -11.6, -1, -4.0, 4.0, floor_y - 0.4, floor_y + 5.3, _door(1.0, floor_y, floor_y + 2.65), floor_y)
+	_ceil_pad = 0.0
+	_cap(side, "HoehleNord", -11.6, -1, -4.0, 4.0, floor_y - 0.4, floor_y + 5.3, _door(0.88, floor_y, floor_y + 2.3), floor_y, 1.2)
 	_cap(side, "HoehleEnde", -21.6, 1, -4.0, 4.0, floor_y - 0.4, floor_y + 5.3, AABB(), floor_y)
 
 
@@ -763,10 +767,11 @@ func _door_reveal(st: SurfaceTool, z: float, facing: float, ax0: float, ax1: flo
 	var keep_amp: float = _spec["amp"]
 	_spec["relief"] = 0.0
 	_spec["amp"] = 0.4
-	# Seiten zeigen in die Öffnung, die Decke nach unten.
-	_grid(st, Vector3(dx0, y0, za), Vector3(0, 0, len), Vector3(0, dy1 + 0.05 - y0, 0), "wall", [], Vector3(-1, 0, 0))
-	_grid(st, Vector3(dx1, y0, zc), Vector3(0, 0, -len), Vector3(0, dy1 + 0.05 - y0, 0), "wall", [], Vector3(1, 0, 0))
-	_grid(st, Vector3(dx0 - 0.05, dy1, zc), Vector3(dx1 - dx0 + 0.1, 0, 0), Vector3(0, 0, -len), "wall", [], Vector3.UP)
+	# Seiten zeigen in die Öffnung, die Decke nach unten. Alle greifen 0,25 m übereinander,
+	# weil die Felsflächen nach außen versetzt sind (sonst offene Ecken).
+	_grid(st, Vector3(dx0, y0, za), Vector3(0, 0, len), Vector3(0, dy1 + 0.25 - y0, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(dx1, y0, zc), Vector3(0, 0, -len), Vector3(0, dy1 + 0.25 - y0, 0), "wall", [], Vector3(1, 0, 0))
+	_grid(st, Vector3(dx0 - 0.25, dy1, zc), Vector3(dx1 - dx0 + 0.5, 0, 0), Vector3(0, 0, -len), "wall", [], Vector3.UP)
 	# Rückseite zum Gang hin (zeigt entgegengesetzt zur Stirnseite).
 	_cap_panel(st, zb, -facing, ax0, dx0, y0, dy1 + 0.05)
 	_cap_panel(st, zb, -facing, dx1, ax1, y0, dy1 + 0.05)
