@@ -425,9 +425,9 @@ func _fight_1() -> void:
 	await _load_at("l9_kampf1", level_spot(0, 13))
 	state.lives = 30
 	var cat: Node3D = level.jaguar
-	check(level.stage == 1 and cat.phase == 1 and cat.hp == 4, "Phase 1 beginnt mit vier Treffern")
+	check(level.stage == 1 and cat.phase == 1 and cat.hp == 5, "Phase 1 beginnt mit fünf Treffern")
 	cat.kick_hit(_at())
-	check(cat.hp == 4, "Tritt prallt am Stein ab")
+	check(cat.hp == 5, "Tritt prallt am Stein ab")
 	var hits := 0
 	for round in 9:
 		if not await _until(func() -> bool: return cat.state == cat.State.LEAP, 900):
@@ -440,7 +440,7 @@ func _fight_1() -> void:
 		hits += 1
 		if level.stage != 1 or cat.phase != 1 or cat.hp <= 0:
 			break
-	check(state.has_flag("l9_p1"), "Vier Treffer mit der Schlinge beenden Phase 1 (%d Runden)" % hits)
+	check(state.has_flag("l9_p1"), "Fünf Treffer mit der Schlinge beenden Phase 1 (%d Runden)" % hits)
 	check(state.lives >= 28, "Mit der Rolle weicht man dem Sprung aus (noch %d von 30 Leben)" % state.lives)
 	check(await _until(func() -> bool: return level.dialog.visible, 900), "Zwischenszene: Die Auswahl zu James erscheint")
 	check(level.dialog.buttons.keys() == ["free", "leave"] and paused, "Zwei Antworten: befreien oder liegen lassen, das Spiel wartet")
@@ -454,7 +454,7 @@ func _fight_1() -> void:
 	check(await _until(func() -> bool: return state.lives < 30, 1500), "Ohne Ausweichen trifft der Ansprung")
 	# Mit allen Juwelen
 	await _load_at("l9_kampf1", level_spot(0, 13), ["jewel_eye"])
-	check(level.jaguar.hp == 2, "Mit dem Juwelenauge reichen zwei Treffer")
+	check(level.jaguar.hp == 3, "Mit dem Juwelenauge reichen drei Treffer")
 
 
 func level_spot(angle: float, radius: float) -> Vector3:
@@ -466,7 +466,7 @@ func _fight_2() -> void:
 	await _load_at("l9_kampf2", level_spot(0, 13), ["l9_p1", "james_left"])
 	state.lives = 60
 	var cat: Node3D = level.jaguar
-	check(level.stage == 2 and cat.phase == 2 and cat.hp == 3, "Phase 2 beginnt")
+	check(level.stage == 2 and cat.phase == 2 and cat.hp == 4, "Phase 2 beginnt mit vier Treffern")
 	var pillar: Node3D = level.hall.pillars.values()[0]
 	check(not pillar.can_be_blasted(), "Eine leere Säule lässt sich nicht sprengen")
 	for round in 8:
@@ -486,7 +486,7 @@ func _fight_2() -> void:
 			await _roll_from(cat._to)
 		if cat.hp <= 0 or level.stage != 2:
 			break
-	check(cat.hp <= 0 or level.stage == 3, "Drei gesprengte Säulen beenden Phase 2")
+	check(cat.hp <= 0 or level.stage == 3, "Vier gesprengte Säulen beenden Phase 2")
 	check(state.lives >= 50, "Dabei bleiben genug Leben (noch %d von 60)" % state.lives)
 	check(await _until(func() -> bool: return level.stage == 3 and level.scene_free(), 1200), "Danach Phase 3")
 	await _frames(120)
@@ -523,11 +523,11 @@ func _free() -> void:
 	await _load_at("l9_kampf3", level_spot(0, 5), ["l9_p1", "l9_p2", "james_freed"])
 	state.lives = 60
 	var cat: Node3D = level.jaguar
-	check(level.stage == 3 and cat.hp == 8, "Phase 3 mit acht Treffern")
+	check(level.stage == 3 and cat.hp == 11, "Phase 3 mit elf Treffern")
 	var struck := await _until(func() -> bool:
 		if cat.state == cat.State.LEAP:
 			state.lives = 60
-		return cat.hp < 8, 2400)
+		return cat.hp < 11, 2400)
 	check(struck and cat.vulnerable(), "James' Pfeil trifft den Jaguar und macht ihn verwundbar")
 
 
