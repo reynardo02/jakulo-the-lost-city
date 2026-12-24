@@ -378,6 +378,8 @@ func _level_6() -> Node3D:
 	_pass_wall(shells, "WandL", -1.0)
 	_pass_wall(shells, "WandR", 1.0)
 	_pass_back(shells)
+	_pass_ground(shells)
+	_crevasse_beds(shells)
 	_pass_limits(root)
 	# Die Windfelsen reichen bis in die Passwand und über Kopfhöhe (früher dünne Finnen mit Spalt
 	# dahinter und flacher Moosplatte oben).
@@ -430,6 +432,72 @@ const LIMIT_GAPS := [[-1.0, -62.75, -65.65]]   # Boxen ragen 0,25 m über ihr En
 ## Abstand Bodenkante -> Felsfuß und Höhe der Wand über dem höchsten Boden.
 const PASS_GAP := 0.75
 const PASS_RISE := 7.5
+
+
+## Oberseite des Wegs entlang z: [z, y]. Zwei Punkte mit gleichem z sind eine senkrechte Stufe,
+## sie liegt jeweils im Inneren der Eiswand. Ein Teilstück endet an jeder Gletscherspalte.
+const GROUND_LINES := [
+	[[10.2, 0.0], [2.0, 0.0], [-6.0, 1.0], [-8.0, 1.0], [-16.0, 2.0], [-29.9, 2.0], [-29.9, 7.0], [-42.0, 7.0],
+		[-56.0, 8.5], [-58.0, 8.5], [-68.0, 10.0], [-73.8, 10.0], [-73.8, 16.0], [-104.3, 16.0]],
+	[[-107.2, 16.0], [-124.3, 16.0]],
+	[[-127.2, 16.0], [-150.4, 16.0], [-150.4, 20.5], [-153.9, 20.5], [-153.9, 25.0], [-178.2, 25.0]],
+]
+const GROUND_DROP := 0.03      ## so weit liegt der Firn unter den Bodenplatten
+const GROUND_SKIRT := 1.9      ## so weit reicht er seitlich unter die Felswand
+const CREVASSE_FLOOR := 8.3
+const SNOW_FILL := "res://assets/level6/snow_fill.tres"
+const ICE_DEEP := "res://assets/level6/ice_deep.tres"
+
+
+## Durchgehender Firn dicht unter den Bodenplatten, breiter als der Weg. Zwischen den Platten,
+## an den Übergängen verschieden breiter Stücke und vor den Eiswänden blieben sonst Lücken, durch
+## die man auf die grüne Ebene unter dem Pass sah. Fest wie die Felsschalen (solid_shells).
+func _pass_ground(parent: Node) -> void:
+	var st := _new_tool()
+	for line: Array in GROUND_LINES:
+		for i in line.size() - 1:
+			var a: Array = line[i]
+			var b: Array = line[i + 1]
+			var count := maxi(1, ceili((float(a[0]) - float(b[0])) / 0.5))
+			for k in count:
+				_ground_strip(st, lerpf(a[0], b[0], float(k) / count), lerpf(a[1], b[1], float(k) / count),
+						lerpf(a[0], b[0], float(k + 1) / count), lerpf(a[1], b[1], float(k + 1) / count))
+	_add_mesh(parent, "Firnboden", st, SNOW_FILL, 140.0, false)
+
+
+## Ein Querstreifen von z0 (Süden) nach z1, vier Felder breit.
+func _ground_strip(st: SurfaceTool, z0: float, y0: float, z1: float, y1: float) -> void:
+	var row0 := _pass_row(z0)
+	var row1 := _pass_row(z1)
+	var from := [-float(row0[1]) - GROUND_SKIRT, float(row0[2]) + GROUND_SKIRT]
+	var to := [-float(row1[1]) - GROUND_SKIRT, float(row1[2]) + GROUND_SKIRT]
+	for k in 4:
+		var a := Vector3(lerpf(from[0], from[1], k / 4.0), y0 - GROUND_DROP, z0)
+		var b := Vector3(lerpf(from[0], from[1], (k + 1) / 4.0), y0 - GROUND_DROP, z0)
+		var c := Vector3(lerpf(to[0], to[1], (k + 1) / 4.0), y1 - GROUND_DROP, z1)
+		var d := Vector3(lerpf(to[0], to[1], k / 4.0), y1 - GROUND_DROP, z1)
+		_quad(st, a, b, c, d)
+
+
+## Viereck, von oben bzw. von Süden gesehen im Uhrzeigersinn: d c / a b.
+func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	for p: Vector3 in [a, d, c, a, c, b]:
+		st.set_smooth_group(-1)
+		st.add_vertex(p)
+
+
+## Grund und Seiten der beiden Gletscherspalten: tiefes Eis statt Blick ins Tal.
+func _crevasse_beds(parent: Node) -> void:
+	var st := _new_tool()
+	for span: Array in [[-104.0, -107.5], [-124.0, -127.5]]:
+		var z0: float = span[0] + 0.2
+		var z1: float = span[1] - 0.2
+		var low := CREVASSE_FLOOR
+		_quad(st, Vector3(-9.8, low, z0), Vector3(9.8, low, z0), Vector3(9.8, low, z1), Vector3(-9.8, low, z1))
+		# Seiten bis unter den Felsfuß
+		_quad(st, Vector3(-9.5, low, z0), Vector3(-9.5, low, z1), Vector3(-9.5, 16.4, z1), Vector3(-9.5, 16.4, z0))
+		_quad(st, Vector3(9.5, low, z1), Vector3(9.5, low, z0), Vector3(9.5, 16.4, z0), Vector3(9.5, 16.4, z1))
+	_add_mesh(parent, "Spaltengrund", st, ICE_DEEP, 140.0, false)
 
 
 ## Unsichtbare senkrechte Grenzen knapp hinter der Bodenkante, je Seite entlang PASS_PROFILE.
@@ -589,9 +657,13 @@ func _side_cave(parent: Node) -> void:
 	side.rotation_degrees.y = 90.0
 	parent.add_child(side)
 	var floor_y := 9.7
-	_tunnel(side, "Spalte", -1.15, 1.15, -0.5, -11.6, floor_y, 2.9, false, false, 9999.0, 9999.0, [], 0.0, 0.6)
+	# Decke breiter als der Gang, und an der Höhlentür eine Laibung, die etwas enger ist als die
+	# Spalte und über deren Ende greift. Sonst sieht man an den Fugen hinaus.
+	_ceil_pad = 0.6
+	_tunnel(side, "Spalte", -1.15, 1.15, -0.5, -11.0, floor_y, 2.9, false, false, 9999.0, 9999.0, [], 0.0, 0.0, 0.0, 0.6)
 	_tunnel(side, "Schamanenhoehle", -4.0, 4.0, -11.6, -21.6, floor_y, 5.0, false, false, 9999.0, 9999.0, [], 0.6, 0.6)
-	_cap(side, "HoehleNord", -11.6, -1, -4.0, 4.0, floor_y - 0.4, floor_y + 5.3, _door(1.0, floor_y, floor_y + 2.65), floor_y)
+	_ceil_pad = 0.0
+	_cap(side, "HoehleNord", -11.6, -1, -4.0, 4.0, floor_y - 0.4, floor_y + 5.3, _door(0.88, floor_y, floor_y + 2.3), floor_y, 1.2)
 	_cap(side, "HoehleEnde", -21.6, 1, -4.0, 4.0, floor_y - 0.4, floor_y + 5.3, AABB(), floor_y)
 
 
@@ -695,10 +767,11 @@ func _door_reveal(st: SurfaceTool, z: float, facing: float, ax0: float, ax1: flo
 	var keep_amp: float = _spec["amp"]
 	_spec["relief"] = 0.0
 	_spec["amp"] = 0.4
-	# Seiten zeigen in die Öffnung, die Decke nach unten.
-	_grid(st, Vector3(dx0, y0, za), Vector3(0, 0, len), Vector3(0, dy1 + 0.05 - y0, 0), "wall", [], Vector3(-1, 0, 0))
-	_grid(st, Vector3(dx1, y0, zc), Vector3(0, 0, -len), Vector3(0, dy1 + 0.05 - y0, 0), "wall", [], Vector3(1, 0, 0))
-	_grid(st, Vector3(dx0 - 0.05, dy1, zc), Vector3(dx1 - dx0 + 0.1, 0, 0), Vector3(0, 0, -len), "wall", [], Vector3.UP)
+	# Seiten zeigen in die Öffnung, die Decke nach unten. Alle greifen 0,25 m übereinander,
+	# weil die Felsflächen nach außen versetzt sind (sonst offene Ecken).
+	_grid(st, Vector3(dx0, y0, za), Vector3(0, 0, len), Vector3(0, dy1 + 0.25 - y0, 0), "wall", [], Vector3(-1, 0, 0))
+	_grid(st, Vector3(dx1, y0, zc), Vector3(0, 0, -len), Vector3(0, dy1 + 0.25 - y0, 0), "wall", [], Vector3(1, 0, 0))
+	_grid(st, Vector3(dx0 - 0.25, dy1, zc), Vector3(dx1 - dx0 + 0.5, 0, 0), Vector3(0, 0, -len), "wall", [], Vector3.UP)
 	# Rückseite zum Gang hin (zeigt entgegengesetzt zur Stirnseite).
 	_cap_panel(st, zb, -facing, ax0, dx0, y0, dy1 + 0.05)
 	_cap_panel(st, zb, -facing, dx1, ax1, y0, dy1 + 0.05)

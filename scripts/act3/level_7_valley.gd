@@ -22,7 +22,9 @@ const HILL := [[24.0, 31.0], [-8.0, 29.0], [-28.0, 24.0], [-46.0, 18.5], [-62.0,
 const NEAR := Rect2(-72, -164, 144, 192)    # x, z: hier feines Gitter mit Kollision
 const BROOK_Z := -124.5
 const WATER_Y := -3.6
-const CITY_Y := -26.0
+const CITY_Y := -28.05          # Gelände am Fuß der Tempeltreppe, so hoch wie die Straßen der Stadt
+const CITY_GROUND := -40.1      # Talboden unter der Stadt
+const CITY_EDGE := -437.0       # hier beginnen die Sockel der Stadt
 
 var kit: Node3D    # level_7.gd, für prop()
 var noise := FastNoiseLite.new()
@@ -104,12 +106,14 @@ func far_height(x: float, z: float) -> float:
 		# Der Hang fällt neben Tempel und Treppe bis zum Talboden der Stadt
 		h = lerpf(-3.0, CITY_Y, smoothstep(-331.0, -431.0, z))
 		if absf(x) < 17.0:
-			h = minf(h, -14.0) if z > -358.0 else minf(h, lerpf(-14.0, CITY_Y - 5.0, smoothstep(-358.0, -396.0, z)))
+			h = minf(h, -14.0) if z > -358.0 else minf(h, lerpf(-14.0, CITY_Y - 3.0, smoothstep(-358.0, -396.0, z)))
 		h += maxf(absf(x) - 40.0, 0.0) * 0.9 * (1.0 - smoothstep(-356.0, -426.0, z))
+		if z < CITY_EDGE:
+			h = CITY_GROUND
 	# Rand des Kessels rund um die Stadt
-	var ring := Vector2(x, z + 526.0).length() if z < -526.0 else absf(x)
+	var ring := Vector2(x, z + 540.0).length() if z < -540.0 else absf(x)
 	h += maxf(ring - 150.0, 0.0) * 0.85
-	return h + noise.get_noise_2d(x * 0.4, z * 0.4) * clampf(h - CITY_Y - 2.0, 0.0, 12.0) * (0.0 if absf(x) < 20.0 else 1.0)
+	return h + noise.get_noise_2d(x * 0.4, z * 0.4) * clampf(h + 24.0, 0.0, 12.0) * (0.0 if absf(x) < 20.0 else 1.0)
 
 
 func _build_near(mat: Material) -> void:

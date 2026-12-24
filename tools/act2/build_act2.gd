@@ -1528,26 +1528,14 @@ func _aussicht(root: Node) -> void:
 
 
 func _city_silhouette(parent: Node) -> void:
-	# Tor aus Level 1 als Umriss links neben dem Portal (dort ist die Sicht vom Aussichtspunkt
-	# frei), Säulen daneben, ein gedämpft grünes Tal darunter. Nur Kulisse, keine Kollision.
+	# Nur Kulisse, keine Kollision: city_vista.gd stellt die echte Stadt aus Level 8 ins Tal
+	# (scripts/act3/city_model.gd), dazu Berghang und Bäume. Hier entsteht nur die Talebene.
 	var holder := Node3D.new()
 	holder.name = "StadtFerne"
-	holder.set_script(load("res://scripts/city_vista.gd"))   # Tal grün, Ruinen ohne Passnebel, Bäume
-	# Tief unten im Tal: 70 m unter der Aussicht, die Tore 122 m hinter ihrer Kante
+	holder.set_script(load("res://scripts/city_vista.gd"))
+	# Tief unten im Tal: 70 m unter der Aussicht, der Platz der Stadt 122 m hinter ihrer Kante
 	holder.position = Vector3(0, VISTA_Y - 70.0, VISTA_Z1 - 122.0)
 	parent.add_child(holder)
-	for entry in [
-			["Tor", "res://assets/ruins/gate_realistic.glb", 18.0, Vector3(-15, 8.57, 0), -8.0],
-			["SaeuleL1", "res://assets/ruins/pillar.glb", 3.4, Vector3(-27, 0, 4), 4.0],
-			["SaeuleR1", "res://assets/ruins/pillar.glb", 3.4, Vector3(15, 0, -2), -6.0],
-			["SaeuleL2", "res://assets/ruins/pillar.glb", 2.6, Vector3(-36, 0, 10), 12.0],
-			["SaeuleR2", "res://assets/ruins/ruin_pillar_broken.glb", 10.0, Vector3(22, 4.76, 4), -20.0]]:
-		var model := (load(entry[1]) as PackedScene).instantiate() as Node3D
-		model.name = entry[0]
-		model.scale = Vector3.ONE * float(entry[2])
-		model.position = entry[3]
-		model.rotation_degrees.y = entry[4]
-		holder.add_child(model)
 	var valley := MeshInstance3D.new()
 	valley.name = "Tal"
 	var plane := PlaneMesh.new()

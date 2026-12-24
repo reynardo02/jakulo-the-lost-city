@@ -308,7 +308,9 @@ func _update_air(delta: float) -> void:
 	_env.ambient_light_energy = lerpf(0.75, 0.012, _dark)
 	# Auch die Spiegelung des Morgenhimmels auf dem Stein verschwindet drinnen
 	_env.background_energy_multiplier = lerpf(1.0, 0.0, _dark)
-	_env.fog_density = lerpf(0.0022, 0.016, _dark)
+	# Oben an der Treppe klart es auf, damit man die ganze Stadt sieht
+	var day_fog := lerpf(0.0022, 0.0009, smoothstep(-342.0, -350.0, view.global_position.z if in_scene else z))
+	_env.fog_density = lerpf(day_fog, 0.016, _dark)
 	_env.fog_light_color = Color(0.86, 0.72, 0.6).lerp(Color(0.008, 0.006, 0.005), _dark)
 	_env.fog_sky_affect = lerpf(0.25, 1.0, _dark)
 	($Sonne as DirectionalLight3D).light_energy = lerpf(1.25, 0.0, _dark)
@@ -1290,6 +1292,7 @@ func _build_stairs() -> void:
 		prop("ruins/pillar", Vector3(side * 4.4, SIMS_Y, -427.5), 4.4)
 		_solid(Vector3(side * 4.4, SIMS_Y + 2, -427.5), Vector3(1, 4, 1))
 	_block(Vector3(-7, CITY_Y - 2, END_Z), Vector3(7, SIMS_Y, -442), _wall_mat)
+	_block(Vector3(-6.9, CITY_Y - 9, STAIR_Z.y - 6), Vector3(6.9, CITY_Y - 1.5, -442), _wall_mat, false)
 	_block(Vector3(-5.4, SIMS_Y, END_Z - 0.01), Vector3(5.4, SIMS_Y + 0.02, -442), _floor_mat, false)
 	_coin(Vector3(4.2, CITY_Y, -422))
 	light(Vector3(0, SIMS_Y + 3, -434), Color("9fe8ff"), 8, 0.8)
@@ -1393,6 +1396,7 @@ func _build_daylight() -> void:
 func _build_city() -> void:
 	var city := CityFar.new()
 	city.name = "Jakulo"
-	city.position = Vector3(0, CITY_Y, -516)
+	# Der Sims geht in den Absatz über, auf dem Level 8 beginnt (dort y 5, z 30)
+	city.position = Vector3(0, SIMS_Y - 5.0 + CityFar.CityModel.GROUND_Y, -472.1)
 	add_child(city)
 	($MagicPortal as Node3D).position = Vector3(0, SIMS_Y, -438.5)

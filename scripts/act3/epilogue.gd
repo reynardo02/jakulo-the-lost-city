@@ -317,23 +317,16 @@ func _build_valley() -> void:
 	floor_mesh.position = Vector3(0, -0.3, -150)
 	city.add_child(floor_mesh)
 	city.set_script(Vista)
-	city.tree_count = 220
-	if _icy():
-		city.stone_tint = Color(0.9, 1.0, 1.15)
+	city.icy = _icy()
 	add_child(city)
-	for i in 34:
-		var side := -1.0 if i % 2 else 1.0
-		var kind: String = ["city_house", "round_house", "palace_house", "city_house"][i % 4]
-		var house := prop("props/level8/" + kind, Vector3.ZERO, rng.randf_range(8, 12), rng.randf() * TAU)
-		house.reparent(city, false)
-		house.position = Vector3(side * rng.randf_range(24, 80), -0.3, rng.randf_range(-70, 34))
 	if _icy():
 		floor_mesh.material_override = _snow_mat
 		(city.get_node("Berghang") as MeshInstance3D).material_override = _snow_mat
-		_frost(city)
 	elif ending == "given":
-		for i in 9:
-			_smoke(city.position + Vector3(rng.randf_range(-80, 80), 14, rng.randf_range(-60, 4)), 3.0)
+		# Rauch über den Häusern der Stadt (Plätze aus city_plaza.gd, _neighbours und HOME)
+		for house: Vector3 in [Vector3(-20, 5, -30), Vector3(-32, 10, -27), Vector3(-51, 8, -27), Vector3(-30, 9, 17), Vector3(18, 8, 12),
+				Vector3(31, 9, 17), Vector3(-20, 10, -56), Vector3(34, 10, -76), Vector3(80, 13, -18)]:
+			_smoke(city.position + house + Vector3(0, 12.5, 0), 3.0)
 	# Felsvorsprung, auf dem Leo steht
 	var rock := StandardMaterial3D.new()
 	rock.albedo_texture = preload("res://assets/cave/textures/rocky_terrain_diffuse_1k.jpg")
