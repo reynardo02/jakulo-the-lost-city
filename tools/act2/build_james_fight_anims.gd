@@ -29,6 +29,9 @@ const SOURCES := {
 	"Take": ["res://_tmp_anims/Take.glb", "284 Collect Object", true, false],
 	"Rage": ["res://_tmp_anims/Rage.glb", "311 Stand Talking Angry", true, true],
 	"Limp": ["res://_tmp_anims/Limp.glb", "111 Injured Walk", true, true],
+	# Unter der Säule: auf dem Bauch, streckt die Hand aus; kriecht hervor
+	"ProneHelp": ["res://_tmp_anims/ProneHelp.glb", "372 Prone Reach Help", true, true],
+	"CrawlBack": ["res://_tmp_anims/CrawlBack.glb", "340 Crawl and Look Back", true, true],
 }
 const OUT := "res://assets/prolog/james_fight_anims.res"
 

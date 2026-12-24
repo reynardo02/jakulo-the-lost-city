@@ -1,14 +1,19 @@
 extends "res://scripts/act2/james_npc.gd"
 ## James in Level 9: Figur für die Szenen, Helfer in der dritten Jaguarphase (shoot_at) und am Ende
 ## selbst der Gegner (begin). Kampf: Er zieht den Bogen, zielt (rote Linie) und schießt. Schild
-## oder Rolle halten den Pfeil auf. Nach ein paar Schüssen ringt er nach Luft: Dann trifft der
-## Tritt. Jeder Treffer treibt ihn auf ein anderes Feld, und eines bricht weg. Drei Treffer.
+## oder Rolle halten den Pfeil auf. Nach ein paar Schüssen ringt er kurz nach Luft: Dann trifft der
+## Tritt. Jeder Treffer treibt ihn auf ein anderes Feld, und eines bricht weg. Drei Treffer, und mit
+## jedem spannt er schneller.
 ##
 ## Nicht befreit (`angry`): schießt schneller und öfter und schlägt in der Nähe mit dem Knüppel zu.
 ## In der Schaltkammer verletzt (`limping`): humpelt, braucht länger.
+##
+## Unter der Säule ("ProneHelp") liegt er auf dem Bauch, streckt die Hand aus und stemmt sich immer
+## wieder hoch, ohne freizukommen (Strain unten). `strained` meldet jeden Versuch.
 
 signal wounded(left: int)
 signal beaten
+signal strained
 
 enum Mode { SCENE, DRAW, RELOAD, MOVE, HURT, SWING, HOP }
 
@@ -19,12 +24,17 @@ const ARROW := preload("res://scenes/props/red_arrow.tscn")
 const SHOT := preload("res://assets/music/sounds/stone_whoosh.wav")
 const TICK := preload("res://assets/music/sounds/tap.wav")
 const THUD := preload("res://assets/music/sounds/stone_hit.wav")
-const CRY := preload("res://assets/music/sounds/war_cry.wav")
-const LOOPS := ["Aim", "BowBack", "BowFwd", "Breath", "Groan", "Rage", "Limp", "Run"]
+const CRIES := [preload("res://assets/music/sounds/james_shout.wav"), preload("res://assets/music/sounds/james_shout_2.wav")]
+const LOOPS := ["Aim", "BowBack", "BowFwd", "Breath", "ProneHelp", "Rage", "Limp", "Run"]
 const HITS := 3
-const ARROW_SPEED := 17.0
+const ARROW_SPEED := 19.0
 const NOCK := 3.35             ## s, ab hier legt er in "Draw" den Pfeil auf
 const RELEASE := 6.45          ## s, hier lässt er los
+## Atempause (s): befreit, wütend, Zuschlag fürs Humpeln. Nur dann trifft der Tritt.
+const BREATH := 1.9
+const BREATH_ANGRY := 1.5
+const BREATH_LIMP := 0.35
+const FASTER := 0.12           ## so viel schneller spannt er nach jedem Treffer
 const SPOTS := ["a0", "a2", "a4", "a6"]
 const LINES := ["Du hast immer alles bekommen!", "Das Auge gehört mir!", "Bleib weg von mir!", "Fall endlich um, Leo!"]
 
@@ -52,6 +62,8 @@ var _ring: Node3D
 var _swing_wait := 0.0
 var _line_index := 0
 var _audio := AudioStreamPlayer3D.new()
+var _strain: Strain
+var _cries := 0
 @onready var _player := get_tree().get_first_node_in_group("player") as CharacterBody3D
 
 
@@ -68,6 +80,10 @@ func _ready() -> void:
 	add_child(_audio)
 	if skeleton == null:
 		return
+	_strain = Strain.new()
+	_strain.name = "Stemmen"
+	_strain.james = self
+	skeleton.add_child(_strain)
 	_hand = skeleton.find_bone("LeftHand")
 	_elbow = skeleton.find_bone("LeftForeArm")
 	var gear := skeleton.get_node_or_null("Ruecken")
@@ -129,6 +145,11 @@ func _place_bow() -> void:
 	_nocked.transform = Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(0.16, 0.02, 0.0))
 
 
+## Liegt er gerade unter der Säule?
+func pinned() -> bool:
+	return _current.ends_with("ProneHelp")
+
+
 func muzzle() -> Vector3:
 	return _bow.global_position if _bow and _bow.visible else global_position + Vector3.UP * 1.4
 
@@ -171,11 +192,15 @@ func _clear() -> void:
 
 
 func _load_quiver() -> void:
-	_left_shots = 4 if angry else 3
+	_left_shots = 5 if angry else 4
 
 
 func draw_time() -> float:
-	return (1.15 if angry else 1.6) + (0.35 if limping else 0.0)
+	return ((0.95 if angry else 1.3) + (0.3 if limping else 0.0)) * (1.0 - FASTER * (HITS - hp))
+
+
+func breath_time() -> float:
+	return (BREATH_ANGRY if angry else BREATH) + (BREATH_LIMP if limping else 0.0)
 
 
 func _go(next: Mode) -> void:
@@ -210,7 +235,8 @@ func _go(next: Mode) -> void:
 			_ring = WarnRing.make(1.7)
 			hall.add_child(_ring)
 			_ring.global_position = global_position + global_basis.z * 1.1 + Vector3.UP * 0.08
-			_voice(CRY, 0.0, 1.0)
+			_cries += 1
+			_voice(CRIES[_cries % CRIES.size()], 2.0, randf_range(0.96, 1.04))
 
 
 func _physics_process(delta: float) -> void:
@@ -232,7 +258,7 @@ func _physics_process(delta: float) -> void:
 					return
 			_draw_step()
 		Mode.RELOAD:
-			if _time > (2.3 if angry else 3.0) + (0.6 if limping else 0.0):
+			if _time > breath_time():
 				_load_quiver()
 				_go(Mode.DRAW)
 		Mode.HOP:
@@ -445,3 +471,70 @@ func help(target: Node3D) -> void:
 	await get_tree().create_timer(0.8, false).timeout
 	if is_inside_tree() and mode == Mode.SCENE:
 		play("Aim")
+
+
+## Eingeklemmt: Alle paar Sekunden stemmt er den Oberkörper hoch, zittert und sackt zusammen. Die
+## Füße scharren mit, die Beine bleiben unter dem Stein. Ist Leo in der Nähe, dreht er den Kopf zu ihm.
+class Strain extends SkeletonModifier3D:
+	const CYCLE := 5.4
+	const LIFT := {"Spine02": 7.0, "Spine01": 8.0, "Spine": 8.0, "neck": 9.0, "Head": 8.0}
+	const LOOK_UP := {"neck": 14.0, "Head": 20.0}   ## Grad, wenn Leo vor ihm steht
+	const ARMS := ["LeftArm", "RightArm"]
+	const FEET := ["LeftFoot", "RightFoot"]
+	var james: Node3D
+	var weight := 0.0
+	var _t := 1.0
+	var _effort := 0.0
+	var _look := 0.0
+	var _near := 0.0
+
+	func _process(delta: float) -> void:
+		weight = move_toward(weight, 1.0 if james.pinned() else 0.0, delta * 3.0)
+		if weight <= 0.0:
+			_t = 1.0
+			return
+		var before := _t
+		_t = fmod(_t + delta, CYCLE)
+		if _t < before:
+			james.strained.emit()
+		# hochstemmen, halten, zusammensacken
+		_effort = smoothstep(0.0, 0.55, _t) * (1.0 - smoothstep(1.7, 2.05, _t))
+		var want := 0.0
+		var leo: Node3D = james._player
+		if leo:
+			var way := (leo.global_position - james.global_position) * Vector3(1, 0, 1)
+			if way.length() < 14.0:
+				want = clampf(james.global_basis.z.signed_angle_to(way, Vector3.UP), -0.75, 0.75)
+			_near = move_toward(_near, 1.0 if way.length() < 5.5 else 0.0, delta * 1.2)
+		_look = lerpf(_look, want, 1.0 - exp(-3.0 * delta))
+
+	func _process_modification() -> void:
+		if weight <= 0.001:
+			return
+		var sk := get_skeleton()
+		var to_skeleton := (sk.global_basis.inverse() * james.global_basis).orthonormalized()
+		var back := to_skeleton * Vector3.LEFT
+		var up := to_skeleton * Vector3.UP
+		var shake := sin(_t * 47.0) * 0.6 + sin(_t * 31.0) * 0.4
+		var lift := weight * _effort * (1.0 + 0.05 * shake)
+		var total := 0.0
+		for bone: String in LIFT:
+			_turn(sk, bone, back, deg_to_rad(LIFT[bone]) * lift)
+			if bone.begins_with("Spine"):
+				total += deg_to_rad(LIFT[bone]) * lift
+		# Die Arme stemmen sich in den Boden, statt mit hochzugehen
+		for bone: String in ARMS:
+			_turn(sk, bone, back, -total * 1.15)
+		for bone: String in LOOK_UP:
+			_turn(sk, bone, back, deg_to_rad(LOOK_UP[bone]) * _near * weight)
+			_turn(sk, bone, up, _look * 0.5 * weight)
+		for i in 2:
+			_turn(sk, FEET[i], back, deg_to_rad(14.0) * lift * sin(_t * 11.0 + i * 2.4))
+
+	func _turn(sk: Skeleton3D, title: String, axis: Vector3, angle: float) -> void:
+		var bone := sk.find_bone(title)
+		if bone < 0 or absf(angle) < 0.0001:
+			return
+		var parent := sk.get_bone_global_pose(sk.get_bone_parent(bone))
+		var turned := Basis(axis.normalized(), angle) * sk.get_bone_global_pose(bone).basis
+		sk.set_bone_pose_rotation(bone, (parent.basis.inverse() * turned).get_rotation_quaternion())

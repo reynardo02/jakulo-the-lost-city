@@ -90,7 +90,8 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
   die wegbrechen, `guardian_hall.gd`, Flucht nach oben `pyramid_escape.gd`, Wahl `eye_choice_dialog.gd`.
 - Steinjaguar (`stone_jaguar.gd`) in drei Phasen: Ansprung (Rolle, dann Schlinge auf die Goldadern), Säulen (Dynamit an die
   Säule, auf der er sitzt), Nahkampf (ausweichen, dann Tritt oder Wirbel). Nach jeder Phase ein Checkpoint, auch nach Game Over.
-- James (`james_boss.gd`) liegt unter einer Säule. Wer sie wegdrückt, setzt `james_freed`: Er hilft mit Pfeilen gegen den
+- James (`james_boss.gd`) liegt unter einer Säule und fleht um sein Leben (Szene nach Phase 1, `_james_begs`). Eine eigene
+  Auswahl entscheidet: befreien (`james_freed`) oder liegen lassen (`james_left`). Befreit hilft er mit Pfeilen gegen den
   Jaguar, verrät Leo trotzdem und nennt im Sterben sein Geheimnis (`james_secret`). Sonst kommt er wütend und mit Knüppel.
 - Enden (`scenes/level_9_end.tscn`, `epilogue.gd`): `eye_choice_taken` Der Schatzjäger (alles vereist),
   `eye_choice_returned` Der Hüter, `eye_choice_given` Die Heimkehr (nur mit `villager_freed`, `baro_helped`, `james_secret`).

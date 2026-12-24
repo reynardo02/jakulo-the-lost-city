@@ -8,12 +8,13 @@ const STATES := {
 	"filmauge": [],
 	"filmjaguar": ["l9_eye_seen", "l9_p1", "l9_p2", "james_freed"],
 	"filmtod": ["l9_eye_seen", "l9_p1", "l9_p2", "l9_jaguar", "james_freed"],
-	"zuege": ["l9_eye_seen", "l9_p1", "l9_p2"],
+	"zuege": ["l9_eye_seen", "l9_p1", "l9_p2", "james_left"],
 	"treppe": [],
 	"kampf1": ["l9_eye_seen"],
-	"kampf2": ["l9_eye_seen", "l9_p1"],
+	"kampf2": ["l9_eye_seen", "l9_p1", "james_left"],
+	"wahljames": ["l9_eye_seen", "l9_p1"],
 	"kampf3": ["l9_eye_seen", "l9_p1", "l9_p2", "james_freed"],
-	"james": ["l9_eye_seen", "l9_p1", "l9_p2", "l9_jaguar"],
+	"james": ["l9_eye_seen", "l9_p1", "l9_p2", "l9_jaguar", "james_left"],
 	"wahl": ["l9_eye_seen", "l9_p1", "l9_p2", "l9_jaguar", "l9_james", "james_freed", "james_secret"],
 	"flucht": ["l9_eye_seen", "l9_p1", "l9_p2", "l9_jaguar", "l9_james", "eye_choice_returned"],
 	"eis": ["l9_eye_seen", "l9_p1", "l9_p2", "l9_jaguar", "l9_james", "eye_choice_taken"],
@@ -184,11 +185,28 @@ func _kampf2() -> void:
 	var at: Vector3 = level.jaguar.global_position
 	var foot := Vector3(at.x, HF, at.z)
 	await _stand("kampf2_1_saeule", foot + (Hall.CENTER - foot).normalized() * 9.0, at, 8.0, 45)
-	await _view("kampf2_2_james", Hall.james_spot() + Vector3(3.8, 2.2, 3.4), Hall.james_spot() + Vector3(-0.4, 0.3, 0))
-	level.player.global_position = Hall.push_spot() + Vector3.UP * 0.05
-	Input.action_press("interact")
-	await _view("kampf2_3_schieben", Hall.push_spot() + Vector3(3.4, 2.0, 2.4), Hall.push_spot() + Vector3(-0.4, 0.8, -0.6), 100)
-	Input.action_release("interact")
+	var out_: Vector3 = -Hall.side_of_column()
+	for k in 6:
+		await _view("kampf2_2_james%d" % k, Hall.james_spot() + out_ * 2.6 + Vector3(0.6, 1.5, 1.6), Hall.james_spot() + out_ * 0.3 + Vector3.UP * 0.25, 54)
+
+
+## Die Auswahl zu James und was danach geschieht. `out` je Bild: Sekunden nach der Antwort
+func _wahljames() -> void:
+	await _choose_james("free", [0.8, 2.2, 3.0, 3.8, 4.6, 5.4, 6.2, 7.0, 8.4, 10.6])
+	await _load("wahljames")
+	await _choose_james("leave", [1.0, 2.9, 4.0, 5.0])
+
+
+func _choose_james(id: String, times: Array) -> void:
+	for i in 1500:
+		if level.dialog.visible:
+			break
+		if i > 60 and i % 75 == 0:
+			await _shot("wahljames_%s_vor%04d" % [id, i])
+		await physics_frame
+	await _shot("wahljames_%s_frage" % id)
+	level.dialog.pick(id)
+	await _film("wahljames_" + id, times)
 
 
 func _kampf3() -> void:

@@ -4,8 +4,9 @@ extends "res://scripts/act3/ruins_kit.gd"
 ## 1. Abstieg (pyramid_descent.gd): Wendeltreppe mit Reliefs und den bekannten Fallen.
 ## 2. Augenkammer (guardian_hall.gd): James hebt das goldene Auge aus der Fassung, der Steinjaguar
 ##    (stone_jaguar.gd) erwacht und schleudert ihn unter eine Säule.
-## 3. Kampf in drei Phasen mit Checkpoint dazwischen. James kann freigedrückt werden (james_freed),
-##    dann hilft er in der dritten Phase mit Pfeilen.
+## 3. Kampf in drei Phasen mit Checkpoint dazwischen. Nach der ersten fragt eine eigene Auswahl
+##    (_decide_james), ob Leo James unter der Säule hervorholt (james_freed) oder ihn liegen lässt
+##    (james_left). Befreit hilft er in der dritten Phase mit Pfeilen.
 ## 4. James greift nach dem Auge und verrät Leo wieder: Kampf gegen James (james_boss.gd). Er stirbt.
 ##    Befreit verrät er sein Geheimnis (james_secret).
 ## 5. Entscheidung am Auge (eye_choice_dialog.gd): eye_choice_taken, _returned oder _given.
@@ -32,8 +33,9 @@ enum Stage { DESCENT, BOSS_1, BOSS_2, BOSS_3, JAMES, CHOICE, ESCAPE, DONE }
 const FLOOR := Hall.FLOOR
 const FIGHT_SPOT := Vector3(0, FLOOR, -43.0)
 const HELP_SPOT_ANGLE := 304.0       ## Von hier schießt James auf den Jaguar
-const FREE_TIME := 3.2
 const HELP_EVERY := 6.5
+const BEG_FROM := 11.6             ## Ab hier streckt er in "ProneHelp" die Hand am weitesten aus
+const CALLS := ["Leo! Du kannst mich nicht hier liegen lassen!", "Ich komme hier raus, Leo. Und dann komme ich zu dir!", "Meine Beine! Du elender Feigling!"]
 const WARM := Color(0.82, 0.74, 0.7)
 const COLD := Color(0.55, 0.75, 1.0)
 ## Felder, die in den Phasen wegbrechen (beim Laden sind sie schon fort).
@@ -49,7 +51,6 @@ var james: Node3D
 var bar: CanvasLayer
 var dialog: CanvasLayer
 var stage := Stage.DESCENT
-var free_progress := 0.0
 var _env: Environment
 var _busy := false
 var _safe := Vector3(0, 0.1, 2)
@@ -57,8 +58,8 @@ var _fall_lock := false
 var _entry_block: StaticBody3D
 var _entry_rubble: Node3D
 var _help_wait := HELP_EVERY
-var _pushing := false
 var _call_wait := 0.0
+var _calls := 0
 var _cold := 0.0
 var _glide_tween: Tween
 
@@ -103,6 +104,7 @@ func _ready() -> void:
 	add_child(james)
 	james.wounded.connect(_james_wounded)
 	james.beaten.connect(_james_beaten)
+	james.strained.connect(hall.strain_column)
 	james.global_position = Hall.ALTAR + Vector3(0, 0, 1.75)
 	james.face(Hall.ALTAR)
 	bar = BossBar.new()
@@ -111,7 +113,6 @@ func _ready() -> void:
 	add_child(dialog)
 	dialog.chosen.connect(_chosen)
 	_build_entry_block()
-	add_to_group("hold_interact")
 	_safe = player.global_position
 	_restore()
 	_update_view(10.0)
@@ -122,7 +123,7 @@ func _fresh_start() -> void:
 	for flag: String in GameState.flags.keys():
 		if flag.begins_with("l9_") or flag.begins_with(Decisions.EYE_CHOICE):
 			GameState.set_flag(flag, false)
-	for flag in [Decisions.JAMES_FREED, Decisions.JAMES_SECRET]:
+	for flag in [Decisions.JAMES_FREED, Decisions.JAMES_LEFT, Decisions.JAMES_SECRET]:
 		if GameState.has_flag(flag):
 			GameState.set_flag(flag, false)
 
@@ -186,6 +187,7 @@ func _restore() -> void:
 		jaguar.collision_layer = 0
 		hall.push_column(1.0)
 		hall.eye.hide()
+		james.play("Idle")
 		james.global_position = hall.fields["a4"].mid
 		james.face(FIGHT_SPOT)
 	if GameState.has_flag("l9_james"):
@@ -213,6 +215,8 @@ func _start_stage() -> void:
 	_busy = false
 	match stage:
 		Stage.BOSS_1, Stage.BOSS_2, Stage.BOSS_3:
+			if stage != Stage.BOSS_1 and not Decisions.james_rescue_decided():
+				await _decide_before_fight()
 			_begin_phase(int(stage) - int(Stage.BOSS_1) + 1)
 		Stage.JAMES:
 			_begin_james()
@@ -225,7 +229,7 @@ func _start_stage() -> void:
 
 ## Alles, was in Level 9 erreicht ist, übersteht ab jetzt auch ein Game Over.
 func pin(id: String, at: Vector3) -> void:
-	var keep: Array = [Decisions.JAMES_FREED, Decisions.JAMES_SECRET]
+	var keep: Array = [Decisions.JAMES_FREED, Decisions.JAMES_LEFT, Decisions.JAMES_SECRET]
 	for flag: String in GameState.flags:
 		if flag.begins_with("l9_") or flag.begins_with(Decisions.EYE_CHOICE):
 			keep.append(flag)
@@ -244,7 +248,7 @@ func _physics_process(delta: float) -> void:
 		part.tick(delta)
 	if not in_scene:
 		_progress()
-		_free_james(delta)
+		_james_calls(delta)
 		_james_helps(delta)
 	_update_prompt()
 
@@ -318,16 +322,9 @@ func _spots() -> Array[Spot]:
 		return list
 	if stage == Stage.DESCENT:
 		list.append_array(descent.spots())
-	if can_free_james():
-		list.append(_spot(Hall.push_spot(), 1.9, "Säule wegdrücken (halten)", func() -> void: pass))
 	if stage == Stage.CHOICE:
 		list.append(_spot(Hall.CENTER, 2.4, "Das goldene Auge", _ask))
 	return list
-
-
-## Für den Controller (Gruppe hold_interact): Dreieck darf hier gehalten werden.
-func wants_hold() -> bool:
-	return can_free_james() and _at_column()
 
 
 func _begin_phase(which: int) -> void:
@@ -351,54 +348,159 @@ func _drop_james_fields(now := false) -> void:
 
 # ---------- James unter der Säule ----------
 
-func can_free_james() -> bool:
-	return stage in [Stage.BOSS_2, Stage.BOSS_3] and not GameState.has_flag(Decisions.JAMES_FREED)
-
-
-func _at_column() -> bool:
-	var to := player.global_position - Hall.push_spot()
-	return absf(to.y) < 1.5 and Vector2(to.x, to.z).length() < 1.9
-
-
-func _free_james(delta: float) -> void:
-	if not can_free_james():
+## Liegen gelassen ruft er im Kampf noch nach Leo.
+func _james_calls(delta: float) -> void:
+	if stage not in [Stage.BOSS_2, Stage.BOSS_3] or not GameState.has_flag(Decisions.JAMES_LEFT):
 		return
 	_call_wait -= delta
-	if _call_wait <= 0.0 and scene_free() and not _pushing:
-		_call_wait = 11.0
-		GameState.flash_message("James: %s" % ["Leo! Meine Beine! Zieh mich hier raus!", "Leo, bitte! Die Säule!", "Lass mich nicht hier liegen!"][rng.randi() % 3], 2.6)
-	var push: bool = scene_free() and _at_column() and Input.is_action_pressed("interact") and player.is_on_floor() \
-			and player.stagger_left <= 0.0 and not player.is_knocked_down()
-	if push:
-		player.velocity.x = 0.0
-		player.velocity.z = 0.0
-		_face_player(player.global_position + Hall.side_of_column())
-		if not _pushing:
-			sound(player.global_position, STONE, -6.0)
-			player.action_anim = "PushLow"
-		free_progress += delta / FREE_TIME
-		hall.push_column(minf(free_progress, 1.0))
-	elif _pushing and player.action_anim == "PushLow":
-		player.action_anim = ""
-	_pushing = push
-	if free_progress >= 1.0:
-		player.action_anim = ""
-		_pushing = false
-		GameState.set_flag(Decisions.JAMES_FREED)
-		sound(Hall.james_spot(), RUMBLE, 0.0)
-		_james_ready_to_help()
-		GameState.flash_event("James: Du... du hast mich rausgezogen. Ich halte dir den Rücken frei!", 4.0)
-		if stage == Stage.BOSS_2:
-			pin("l9_kampf2b", Hall.ground(HELP_SPOT_ANGLE - 10.0, 21.0))
-		else:
-			pin("l9_kampf3b", Hall.ground(HELP_SPOT_ANGLE - 10.0, 21.0))
+	if _call_wait <= 0.0 and scene_free():
+		_call_wait = 14.0
+		GameState.flash_message("James: %s" % CALLS[_calls % CALLS.size()], 2.8)
+		_calls += 1
+
+
+## Die Wahl: James bittet, Leo entscheidet, und man sieht gleich, was daraus wird. Läuft in einer
+## Szene. Abbrechen gibt es nicht, die Frage kommt dann noch einmal.
+func _decide_james() -> void:
+	await _james_begs()
+	var id := ""
+	while id == "":
+		dialog.ask("James unter der Säule", "Er hat mich verraten, mehr als einmal. Jetzt streckt er die Hand nach mir aus. Allein kommt er dort nicht heraus.", [
+			{"id": "free", "title": "James befreien", "text": "Ich drücke die Säule von ihm herunter. Er hat seinen Bogen noch und könnte mir gegen den Jaguar helfen.", "locked": ""},
+			{"id": "leave", "title": "James liegen lassen", "text": "Der Jaguar ist gleich wieder da. Ich kämpfe allein weiter, und das wird James mir nicht verzeihen.", "locked": ""},
+		])
+		id = await dialog.chosen
+	Decisions.choose_james_rescue(id == "free")
+	skipping = false   # Was die Wahl auslöst, soll man sehen, auch wenn davor übersprungen wurde
+	if id == "free":
+		await _rescue_james()
+	else:
+		await _leave_james()
+
+
+## James unter der Säule fleht um sein Leben: Er stemmt sich hoch, der Stein gibt nicht nach. Leo
+## kommt näher, James streckt die Hand nach ihm aus.
+func _james_begs() -> void:
+	var side := Hall.side_of_column()
+	var at := Hall.james_spot()
+	var inward := _column_in()
+	_pin_james()
+	# Etwas Licht von vorn, sonst liegt sein Gesicht im Schatten der Säule
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color("ffbf85")
+	lamp.light_energy = 1.3
+	lamp.omni_range = 5.0
+	add_child(lamp)
+	lamp.global_position = at - side * 2.6 - inward * 1.2 + Vector3.UP * 1.5
+	_put_leo(at - side * 6.2 + inward * 1.6, at)
+	_cam_column()
+	_quake(1.0)
+	hall.strain_column()
+	hall.dust(at + side * 0.5 + Vector3.UP * 1.2, 14, 1.6)
+	await _say("James", "Leo! Meine Beine! Ich komme hier nicht raus!", 3.0)
+	# Leo kommt heran, über James hinweg gesehen
+	_cam(at + side * 1.5 - inward * 0.9 + Vector3.UP * 1.55, at - side * 3.4 + inward * 0.5 + Vector3.UP * 0.8)
+	_walk_leo(at - side * 3.3 + inward * 0.6, 2.2)
+	await _wait(2.4)
+	# Dicht vor seinem Gesicht, langsam näher
+	james.play_from("ProneHelp", BEG_FROM, 0.4)
+	_cam(at - side * 3.0 + inward * 0.75 + Vector3.UP * 0.62, at - side * 0.85 + Vector3.UP * 0.32)
+	_glide(at - side * 2.45 + inward * 0.6 + Vector3.UP * 0.5, 5.0)
+	await _say("James", "Leo, ich flehe dich an. Rette mich. Bitte!", 5.0)
+	lamp.queue_free()
+	_cam(at - side * 0.5 - inward * 1.0 + Vector3.UP * 0.8, at - side * 3.3 + inward * 0.6 + Vector3.UP * 1.3)
+	await _wait(1.3)
+
+
+## Leo geht in einer Szene zu `to` und bleibt dort stehen.
+func _walk_leo(to: Vector3, seconds: float) -> void:
+	_face_player(to)
+	player.playback.travel("Walking")
+	await _move(player, "global_position", to + Vector3.UP * 0.02, seconds)
+	player.reset_to_idle()
+	_face_player(Hall.james_spot())
+
+
+## Leo drückt die Säule weg, James kriecht hervor und kommt auf die Beine.
+func _rescue_james() -> void:
+	var side := Hall.side_of_column()
+	var at := Hall.james_spot()
+	_put_leo(Hall.push_spot(), Hall.push_spot() + side)
+	_cam(at - side * 3.3 - _column_in() * 1.7 + Vector3.UP * 1.7, at + side * 0.2 - _column_in() * 0.6 + Vector3.UP * 0.6)
+	await _say("Leo", "Halt still. Ich hab dich.", 1.5)
+	sound(at, STONE, 0.0)
+	hall.strain_column()
+	await _wait(0.5)
+	sound(at, RUMBLE, 0.0)
+	hall.dust(at + side * 0.5 + Vector3.UP * 0.3, 18, 2.2)
+	_leo_shows("PushLow")
+	_move(player, "global_position", Hall.push_spot() + side * 0.9 + Vector3.UP * 0.02, 1.5)
+	await _roll_column(0.0, 0.5, 1.5)
+	player.reset_to_idle()
+	await _roll_column(0.5, 1.0, 0.7)
+	sound(at, STONE, 4.0)
+	# James zieht sich hervor
+	james.play("CrawlBack", 0.7)
+	_glide(at - side * 4.2 - _column_in() * 1.2 + Vector3.UP * 1.5, 2.4)
+	await _wait(0.5)
+	await _move(james, "global_position", at - side * 1.1, 1.9)
+	_cam(at - side * 4.4 + _column_in() * 1.5 + Vector3.UP * 1.6, at - side * 1.1 + Vector3.UP * 1.0)
+	james.play("Breath", 0.8)
+	_put_leo(Hall.push_spot() - side * 0.7, at - side * 1.1)
+	await _wait(1.2)
+	await _say("James", "Du... du hast mich rausgezogen.", 2.4)
+	james.play("Idle", 0.5)
+	james.face(Hall.CENTER)
+	await _say("James", "Ich halte dir den Rücken frei!", 2.2)
+	hall.push_column(1.0)
+	_james_ready_to_help()
+
+
+func _roll_column(from: float, to: float, seconds: float) -> void:
+	if not skipping:
+		var tween := create_tween()
+		tween.tween_method(hall.push_column, from, to, seconds).set_trans(Tween.TRANS_SINE)
+		while tween.is_running() and not skipping:
+			await get_tree().process_frame
+		tween.kill()
+	hall.push_column(to)
+
+
+## Leo dreht sich um. James bleibt liegen.
+func _leave_james() -> void:
+	var side := Hall.side_of_column()
+	var at := Hall.james_spot()
+	_put_leo(at - side * 2.6 + _column_in() * 0.8, at)
+	_cam(at + side * 1.9 - _column_in() * 1.5 + Vector3.UP * 1.9, at - side * 2.0 + _column_in() * 0.4 + Vector3.UP * 0.8)
+	await _say("Leo", "Du hast mich auch liegen lassen, James.", 2.6)
+	_face_player(Hall.CENTER)
+	player.playback.travel("Walking")
+	_move(player, "global_position", at - side * 3.4 + _column_in() * 4.6 + Vector3.UP * 0.02, 3.0)
+	await _wait(0.8)
+	_cam_column()
+	await _say("James", "Leo? Leo! Das zahle ich dir heim!", 2.6)
+	player.reset_to_idle()
+
+
+## Stand ohne Entscheidung geladen (Tod oder Abbruch genau davor): erst fragen, dann kämpfen.
+func _decide_before_fight() -> void:
+	_busy = true
+	await _scene_begin()
+	await _decide_james()
+	_put_leo(FIGHT_SPOT, Hall.CENTER)
+	_aim_camera(Hall.CENTER)
+	await _scene_end()
+	pin("l9_kampf%d" % (int(stage) - int(Stage.BOSS_1) + 1), FIGHT_SPOT)
+	_busy = false
+	_call_wait = 9.0
 
 
 func _pin_james() -> void:
 	james.global_position = Hall.james_spot()
-	james.global_rotation = Vector3(0, atan2(Hall.side_of_column().x, Hall.side_of_column().z), 0)
+	james.global_rotation = Vector3(0, atan2(-Hall.side_of_column().x, -Hall.side_of_column().z), 0)
 	james.bow_out(false)
-	james.play_from("Groan")
+	if not james.pinned():
+		james.play_from("ProneHelp", 3.0, 0.3)
 
 
 func _james_ready_to_help() -> void:
@@ -447,10 +549,15 @@ func _cam(pos: Vector3, look: Vector3) -> void:
 	super(pos, look)
 
 
+## Von der gestürzten Säule aus zur Mitte der Halle.
+func _column_in() -> Vector3:
+	return ((Hall.CENTER - Hall.james_spot()) * Vector3(1, 0, 1)).normalized()
+
+
 ## Blick auf James unter der Säule, von der Seite, auf der er herausschaut.
 func _cam_column() -> void:
 	var at := Hall.james_spot()
-	var inward := ((Hall.CENTER - at) * Vector3(1, 0, 1)).normalized()
+	var inward := _column_in()
 	_cam(at - Hall.side_of_column() * 3.6 + inward * 1.6 + Vector3.UP * 1.9, at + Vector3.UP * 0.35)
 
 
@@ -624,9 +731,7 @@ func _after_leap_phase() -> void:
 	jaguar.voice(Jaguar.ROAR, 8.0, 0.75)
 	_quake(1.3)
 	await _wait(1.5)
-	_cam_column()
-	await _say("James", "Leo! Meine Beine! Ich komme hier nicht raus!", 3.0)
-	await _say("James", "Hilf mir. Bitte!", 1.8)
+	await _decide_james()
 	_put_leo(FIGHT_SPOT, Hall.CENTER)
 	_aim_camera(Hall.CENTER)
 	await _scene_end()
@@ -634,7 +739,7 @@ func _after_leap_phase() -> void:
 	_busy = false
 	_call_wait = 9.0
 	_begin_phase(2)
-	GameState.flash_event("Der Jaguar springt auf die Säulen. Wer mag, drückt die Säule von James herunter.", 4.0)
+	GameState.flash_event("Der Jaguar springt auf die Säulen. Spreng sie unter ihm weg!", 4.0)
 
 
 func _after_pillar_phase() -> void:
@@ -709,7 +814,9 @@ func _jaguar_falls() -> void:
 	else:
 		_cam_column()
 		sound(Hall.james_spot(), STONE, 2.0)
-		_move(hall.column, "position", hall.column.position + Hall.side_of_column() * 2.2, 0.9)
+		_roll_column(0.0, 1.0, 1.1)
+		james.play("CrawlBack", 0.5)
+		_move(james, "global_position", Hall.james_spot() - Hall.side_of_column() * 0.9, 2.2)
 		await _say("James", "Dann eben... allein. Wie immer!", 2.4)
 		_cam(Hall.CENTER + Vector3(-1.0, 1.9, 5.4), Hall.CENTER + Vector3(-3.4, 1.2, 0.0))
 	hall.push_column(1.0)

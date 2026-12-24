@@ -442,7 +442,11 @@ func _fight_1() -> void:
 			break
 	check(state.has_flag("l9_p1"), "Vier Treffer mit der Schlinge beenden Phase 1 (%d Runden)" % hits)
 	check(state.lives >= 28, "Mit der Rolle weicht man dem Sprung aus (noch %d von 30 Leben)" % state.lives)
-	check(await _until(func() -> bool: return level.stage == 2 and level.scene_free(), 900), "Zwischenszene, dann Phase 2")
+	check(await _until(func() -> bool: return level.dialog.visible, 900), "Zwischenszene: Die Auswahl zu James erscheint")
+	check(level.dialog.buttons.keys() == ["free", "leave"] and paused, "Zwei Antworten: befreien oder liegen lassen, das Spiel wartet")
+	level.dialog.pick("leave")
+	check(await _until(func() -> bool: return level.stage == 2 and level.scene_free(), 1500), "Zwischenszene, dann Phase 2")
+	check(state.has_flag("james_left") and not state.has_flag("james_freed") and level.james.pinned(), "Liegen gelassen: James bleibt unter der Säule")
 	check(state.checkpoint_id == "l9_kampf2" and state.has_flag("l9_p1"), "Checkpoint vor Phase 2")
 	# Wer stehen bleibt, wird getroffen
 	await _load_at("l9_kampf1", level_spot(0, 13))
@@ -459,7 +463,7 @@ func level_spot(angle: float, radius: float) -> Vector3:
 
 ## Dynamit an die Säule, auf der er sitzt.
 func _fight_2() -> void:
-	await _load_at("l9_kampf2", level_spot(0, 13), ["l9_p1"])
+	await _load_at("l9_kampf2", level_spot(0, 13), ["l9_p1", "james_left"])
 	state.lives = 60
 	var cat: Node3D = level.jaguar
 	check(level.stage == 2 and cat.phase == 2 and cat.hp == 3, "Phase 2 beginnt")
@@ -496,18 +500,26 @@ func _fight_2() -> void:
 	check(state.lives == lives - 1 and _at().y > Hall.FLOOR - 0.5, "Sturz durch ein Loch: ein Leben, zurück auf festen Boden")
 
 
-## James unter der Säule hervorholen, freiwillig.
+## Die Wahl zu James: Stand direkt nach Phase 1, noch nicht entschieden.
 func _free() -> void:
 	await _load_at("l9_kampf2", level_spot(0, 13), ["l9_p1"])
 	state.lives = 60
-	check(level.can_free_james() and not state.has_flag("james_freed"), "James liegt unter der Säule")
-	check(await _walk(Hall.ground(300, 9.0)) and await _walk(Hall.push_spot(), false, [], 500), "Weg zur Säule ist frei")
-	check(_label().contains("Säule"), "Wegdrücken wird angeboten")
-	Input.action_press("interact")
-	var ok := await _until(func() -> bool: return state.has_flag("james_freed"), 1500)
-	Input.action_release("interact")
-	check(ok, "Halten drückt die Säule weg, James ist frei")
-	check(state.checkpoint_id == "l9_kampf2b" and level.james.global_position.distance_to(Hall.CENTER) > 18.0, "James steht am Rand, Checkpoint gesetzt")
+	check(await _until(func() -> bool: return level.dialog.visible, 900), "Ohne Entscheidung geladen: Die Auswahl kommt zuerst")
+	check(level.james.pinned() and level.jaguar.phase == 0, "James liegt unter der Säule, der Kampf wartet")
+	level.dialog.pick("")
+	check(await _until(func() -> bool: return level.dialog.visible, 60) and not state.has_flag("james_left"), "Abbrechen entscheidet nichts, die Frage bleibt")
+	level.dialog.pick("free")
+	var pushed := false
+	for i in 1500:
+		pushed = pushed or (level.in_scene and level.hall.column.position.distance_to(Hall.ground(Hall.JAMES_PILLAR * 22.5, Hall.PILLAR_R - 1.2)) > 0.5 and level.player.global_position.distance_to(Hall.push_spot()) < 1.2)
+		if level.stage == 2 and level.scene_free():
+			break
+		await physics_frame   # ohne Überspringen, damit die ganze Szene läuft
+	check(pushed, "Leo drückt die Säule weg")
+	check(state.has_flag("james_freed") and not state.has_flag("james_left"), "James ist frei")
+	check(state.checkpoint_id == "l9_kampf2" and level.james.global_position.distance_to(Hall.CENTER) > 18.0 and not level.james.pinned(), "James steht mit dem Bogen am Rand, Checkpoint gesetzt")
+	check(level.jaguar.phase == 2 and state.lives == 60, "Danach beginnt Phase 2")
+	check(not state.has_flag("james_left") and not Decisions.choose_james_rescue(false), "Die Entscheidung steht fest")
 	await _load_at("l9_kampf3", level_spot(0, 5), ["l9_p1", "l9_p2", "james_freed"])
 	state.lives = 60
 	var cat: Node3D = level.jaguar
@@ -521,7 +533,7 @@ func _free() -> void:
 
 ## Nahkampf: ausweichen, treten, wirbeln.
 func _fight_3() -> void:
-	await _load_at("l9_kampf3", level_spot(0, 7), ["l9_p1", "l9_p2"])
+	await _load_at("l9_kampf3", level_spot(0, 7), ["l9_p1", "l9_p2", "james_left"])
 	state.lives = 90
 	state.grant_purchase("spin_attack")
 	var cat: Node3D = level.jaguar
@@ -614,6 +626,7 @@ func _james() -> void:
 	check(level.stage == 4 and james.hp == 3 and not james.angry, "Kampf gegen James beginnt, befreit ist er nicht so wütend")
 	james.kick_hit(_at())
 	check(james.hp == 3, "Beim Spannen weicht er dem Tritt aus")
+	check(james.breath_time() < 2.0, "Er ringt nur kurz nach Luft (%.2f s)" % james.breath_time())
 	var lost := await _beat_james()
 	check(james.hp <= 0, "Drei Tritte besiegen James (%d Leben verloren)" % lost)
 	check(lost <= 6, "Schild und Rolle halten die Pfeile auf")
@@ -629,6 +642,7 @@ func _james_angry() -> void:
 	state.lives = 90
 	var james: Node3D = level.james
 	check(james.angry and james.limping, "Nicht befreit: wütend. In der Schaltkammer verletzt: humpelt")
+	check(james.breath_time() < 2.0, "Er ringt nur kurz nach Luft (%.2f s)" % james.breath_time())
 	_teleport(james.global_position + Vector3(0, 0, 1.6))
 	check(await _until(func() -> bool: return james.mode == james.Mode.SWING, 300), "In der Nähe schlägt er mit dem Knüppel")
 	check(await _until(func() -> bool: return state.lives < 90, 200), "Der Knüppel kostet ein Leben")
