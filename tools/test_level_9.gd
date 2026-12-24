@@ -634,8 +634,8 @@ func _betrayal() -> void:
 		await physics_frame
 		if level.stage == 4 and level.scene_free():
 			break
-		if level.text_label and level.text_label.text != "" and level.text_label.text not in said:
-			said.append(level.text_label.text)
+		if is_instance_valid(level.caption) and level.caption.text != "" and level.caption.text not in said:
+			said.append(level.caption.text)
 		var clip: String = level.james._current.get_file()
 		if clip not in clips:
 			clips.append(clip)
