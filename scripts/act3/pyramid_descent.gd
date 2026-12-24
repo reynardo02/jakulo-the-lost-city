@@ -27,7 +27,7 @@ const WINCH_AT := 246.0
 const GATE_AT := 268.0
 const BLAST_AT := 505.0
 const PLATES := [[120.0, 10.9, false], [128.0, 8.2, true], [139.0, 10.9, true], [149.0, 8.2, true]]   ## Winkel, Radius, scharf
-const SPIKES := [[348.0, 0.0], [360.0, 0.9], [372.0, 1.8]]    ## Winkel, Versatz im Takt
+const SPIKES := [[345.0, 0.0], [360.0, 0.9], [375.0, 1.8]]    ## Winkel, Versatz im Takt
 const RELIEFS := [
 	{"id": "relief_ice", "at": 22.0, "high": 3.4, "text": "Das Eis kommt über die Berge. Menschen fliehen ins Tal, und hinter ihnen erstarrt der Fluss."},
 	{"id": "relief_descent", "at": 134.0, "high": 3.6, "text": "Das ganze Volk steigt in die Erde hinab. Sie tragen Kinder, Körbe und Feuer."},
@@ -53,7 +53,7 @@ static func height(angle: float) -> float:
 static func _slope_before(angle: float) -> float:
 	var flat := 0.0
 	for f: Vector2 in FLATS:
-		flat += clampf(angle, 0.0, f.y) - clampf(angle, 0.0, f.x) if angle > f.x else 0.0
+		flat += clampf(angle, 0.0, f.y) - clampf(angle, 0.0, maxf(f.x, 0.0)) if angle > f.x else 0.0
 	return clampf(angle, 0.0, END) - flat
 
 
@@ -140,9 +140,9 @@ func _build_shaft() -> void:
 		var mid := a0 + step / 2
 		var rows: Array[Vector2] = [Vector2(PIT - 2.0, TOP)]
 		if mid < 12.0 or mid > 348.0:
-			rows = [Vector2(PIT - 2.0, 0.0), Vector2(4.2, TOP)]
+			rows = [Vector2(PIT - 2.0, -0.2), Vector2(4.2, TOP)]
 		elif mid > 168.0 and mid < 192.0:
-			rows = [Vector2(PIT - 2.0, -DEPTH), Vector2(-DEPTH + 4.6, TOP)]
+			rows = [Vector2(PIT - 2.0, -DEPTH - 0.2), Vector2(-DEPTH + 4.6, TOP)]
 		for row in rows:
 			var y := row.x
 			while y < row.y - 0.01:
@@ -157,7 +157,10 @@ func _build_shaft() -> void:
 	cap.begin(Mesh.PRIMITIVE_TRIANGLES)
 	ring_block(cap, 0.0, 360.0, 2.2, R_OUT + 0.4, TOP + 0.6, TOP, 15.0)
 	trimesh(cap.commit(), _rock_mat)
-	_water(Rect2(-R_OUT, AXIS.z - R_OUT, R_OUT * 2, R_OUT * 2), PIT, Vector2(0.05, 0.02), 0.15)
+	var water := _water(Rect2(-R_OUT, AXIS.z - R_OUT, R_OUT * 2, R_OUT * 2), PIT, Vector2(0.05, 0.02), 0.15)
+	var dark := water.material_override as ShaderMaterial
+	dark.set_shader_parameter("deep", Color(0.02, 0.07, 0.08))
+	dark.set_shader_parameter("shallow", Color(0.05, 0.13, 0.13))
 
 
 ## Punkt am Kreis um die Achse.
@@ -255,7 +258,7 @@ func _build_traps() -> void:
 	_feather_at(at(500.0, 8.0) + Vector3.UP * 0.1, Vector3(-0.3, 1.0, 0.5))
 	for data: Array in SPIKES:
 		var row := Spikes.new()
-		row.size = Vector2(5.4, 1.5)
+		row.size = Vector2(5.4, 1.2)
 		row.beat = 2.7
 		row.offset = data[1]
 		row.position = at(data[0])
@@ -335,8 +338,8 @@ func _build_lights() -> void:
 	sun.spot_angle = 26.0
 	sun.shadow_enabled = true
 	add_child(sun)
-	light(Vector3(AXIS.x, -16.0, AXIS.z), Color("ffb040"), 17.0, 2.2)
-	light(Vector3(AXIS.x, -3.0, AXIS.z), Color("c86a3c"), 16.0, 1.0)
+	light(Vector3(AXIS.x, -16.0, AXIS.z), Color("ffbc62"), 17.0, 1.6)
+	light(Vector3(AXIS.x, -3.0, AXIS.z), Color("d8925e"), 16.0, 0.7)
 	for angle in [28.0, 116.0, 156.0, 240.0, 342.0, 386.0, 480.0, 526.0]:
 		_brazier(at(angle, R_IN + 0.95))
 
@@ -352,7 +355,7 @@ func checkpoints() -> Array:
 
 func safe_points() -> Array[Vector3]:
 	var list: Array[Vector3] = [Vector3(0, 0, 2)]
-	for angle in [20.0, 60.0, 104.0, 166.0, 200.0, 240.0, 284.0, 330.0, 340.0, 384.0, 420.0, 460.0, 482.0, 525.0]:
+	for angle in [20.0, 60.0, 104.0, 166.0, 200.0, 240.0, 284.0, 330.0, 338.0, 386.0, 420.0, 460.0, 482.0, 525.0]:
 		list.append(at(angle))
 	return list
 

@@ -22,6 +22,7 @@ const LEVEL_JEWELS := {
 	"level_6": ["jewel_l6_2", "jewel_l6_3"],
 	"level_7": ["jewel_l7_1", "jewel_l7_2"],
 	"level_8": ["jewel_l8_1", "jewel_l8_2", "jewel_l8_3"],
+	"level_9": ["jewel_l9_1", "jewel_l9_2"],
 }
 
 ## Akt 1 in Spielreihenfolge (ohne Rückkehr zum Baum: die nutzt die Karte von Level 3).
@@ -121,6 +122,8 @@ static func hint_for(flag: String) -> String:
 
 ## Hinweise zu Juwelen, die nicht über SPOTS gesetzt werden.
 const EXTRA_HINTS := {
+	"jewel_l9_1": "Auf einem Sims hoch über der Wendeltreppe.",
+	"jewel_l9_2": "In der Augenkammer, hinter dem Altar.",
 	"jewel_gp_waterfall": "Hinter dem Wasserfall am Blütenpfad.",
 	"jewel_l3_1": "Am großen Baum, über eine Brücke aus Stämmen.",
 	"jewel_l3_2": "Hoch oben in der Krone des großen Baums.",
