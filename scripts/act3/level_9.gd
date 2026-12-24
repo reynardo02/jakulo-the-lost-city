@@ -259,6 +259,9 @@ func _update_view(delta: float) -> void:
 	_cold = move_toward(_cold, want, delta * 0.5)
 	_env.ambient_light_color = WARM.lerp(COLD, _cold)
 	_env.fog_light_color = Color(0.09, 0.05, 0.03).lerp(Color(0.2, 0.3, 0.42), _cold)
+	# Von innen gesehen legt sich der Lichtkegel wie Milch über das Bild: dort fast ausblenden
+	var eye_at := get_viewport().get_camera_3d().global_position
+	hall.shaft_mat.set_shader_parameter("strength", lerpf(0.02, 0.2, smoothstep(5.0, 13.0, Hall.radius_of(eye_at))))
 	hall.heart_light.light_color = Color("ffc48a").lerp(COLD, _cold)
 
 
