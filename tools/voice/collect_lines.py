@@ -23,8 +23,7 @@ SKIP = {"…", "Danke, Fremder! Das werde ich dir nicht vergessen."}
 # Andere Stimmlage derselben Figur: Beginn der Zeile -> Referenz (<name>.wav im Referenzordner)
 MOOD = {
     "Leo, ich flehe dich an.": "james_flehend", "Leo! Meine Beine!": "james_flehend",
-    "Hilf mir. Bitte!": "james_flehend", "Leo, bitte! Die Säule!": "james_flehend",
-    "Lass mich nicht hier liegen!": "james_flehend",
+    "Leo! Du kannst mich nicht hier liegen lassen!": "james_flehend",
 }
 
 # Zeilen, die nicht als say("Figur", "Text") im Code stehen: Figur -> Texte (Sprechtext nach "=>")
@@ -51,9 +50,9 @@ EXTRA = {
     ],
     "james": [
         "Du hast immer alles bekommen!", "Das Auge gehört mir!", "Bleib weg von mir!", "Fall endlich um, Leo!",
-        "Leo! Meine Beine! Zieh mich hier raus!", "Leo, bitte! Die Säule!", "Lass mich nicht hier liegen!",
+        "Leo! Du kannst mich nicht hier liegen lassen!", "Ich komme hier raus, Leo. Und dann komme ich zu dir!",
+        "Meine Beine! Du elender Feigling!",
         "Leo, ich flehe dich an. Rette mich. Bitte!=>Leo... ich flehe dich an! Rette mich! Bitte!",
-        "Du... du hast mich rausgezogen. Ich halte dir den Rücken frei!",
         "Schwimm schön, Leo! Ich nehme den trockenen Weg.", "Schon wieder du? Verschwinde aus meiner Stadt!",
         "Hier unten riecht es nach dir, Leo. Nach Verlierer.", "Lass mich in Ruhe! Ich war zuerst hier!",
         "Schöne Aussicht von hier oben. Schade, dass du unten stehst.", "Hör auf, mir zu folgen, Leo!",

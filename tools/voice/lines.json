@@ -492,10 +492,10 @@
   "spoken": "Du bist zurückgekommen, um mich unter der Säule rauszuziehen. Ich hätte das nie für dich getan."
  },
  {
-  "id": "james/du_du_hast_mich_rausgezogen_ich_halte",
+  "id": "james/du_du_hast_mich_rausgezogen",
   "who": "james",
-  "text": "Du... du hast mich rausgezogen. Ich halte dir den Rücken frei!",
-  "spoken": "Du... du hast mich rausgezogen. Ich halte dir den Rücken frei!"
+  "text": "Du... du hast mich rausgezogen.",
+  "spoken": "Du... du hast mich rausgezogen."
  },
  {
   "id": "james/du_haettest_auf_mich_hoeren_sollen",
@@ -594,13 +594,6 @@
   "spoken": "Hier unten riecht es nach dir, Leo. Nach Verlierer."
  },
  {
-  "id": "james/hilf_mir_bitte",
-  "who": "james",
-  "text": "Hilf mir. Bitte!",
-  "spoken": "Hilf mir. Bitte!",
-  "ref": "james_flehend"
- },
- {
   "id": "james/hoer_auf_mir_befehle_zu_geben_hoer",
   "who": "james",
   "text": "Hör auf, mir Befehle zu geben! Hör endlich auf damit!",
@@ -631,10 +624,22 @@
   "spoken": "Ich halte die Platte. Leg du den Hebel da drüben um, allein schaffe ich das nicht!"
  },
  {
+  "id": "james/ich_halte_dir_den_ruecken_frei",
+  "who": "james",
+  "text": "Ich halte dir den Rücken frei!",
+  "spoken": "Ich halte dir den Rücken frei!"
+ },
+ {
   "id": "james/ich_hoffe_du_verrottest_hier_drin_leo",
   "who": "james",
   "text": "Ich hoffe, du verrottest hier drin, Leo.",
   "spoken": "Ich hoffe, du verrottest hier drin, Leo."
+ },
+ {
+  "id": "james/ich_komme_hier_raus_leo_und_dann",
+  "who": "james",
+  "text": "Ich komme hier raus, Leo. Und dann komme ich zu dir!",
+  "spoken": "Ich komme hier raus, Leo. Und dann komme ich zu dir!"
  },
  {
   "id": "james/ja_halt_ihn_fest_genau_so",
@@ -679,20 +684,6 @@
   "spoken": "Lass mich in Ruhe! Ich war zuerst hier!"
  },
  {
-  "id": "james/lass_mich_nicht_hier_liegen",
-  "who": "james",
-  "text": "Lass mich nicht hier liegen!",
-  "spoken": "Lass mich nicht hier liegen!",
-  "ref": "james_flehend"
- },
- {
-  "id": "james/leo_bitte_die_saeule",
-  "who": "james",
-  "text": "Leo, bitte! Die Säule!",
-  "spoken": "Leo, bitte! Die Säule!",
-  "ref": "james_flehend"
- },
- {
   "id": "james/leo_bleib_endlich_weg_von_mir",
   "who": "james",
   "text": "Leo?! Bleib endlich weg von mir!",
@@ -703,6 +694,13 @@
   "who": "james",
   "text": "Leo?! Dem Himmel sei Dank, ein bekanntes Gesicht!",
   "spoken": "Leo?! Dem Himmel sei Dank, ein bekanntes Gesicht!"
+ },
+ {
+  "id": "james/leo_du_kannst_mich_nicht_hier_liegen",
+  "who": "james",
+  "text": "Leo! Du kannst mich nicht hier liegen lassen!",
+  "spoken": "Leo! Du kannst mich nicht hier liegen lassen!",
+  "ref": "james_flehend"
  },
  {
   "id": "james/leo_ich_flehe_dich_an_rette_mich",
@@ -718,6 +716,12 @@
   "spoken": "Leo... ich war neidisch. Mein ganzes Leben lang."
  },
  {
+  "id": "james/leo_leo_das_zahle_ich_dir_heim",
+  "who": "james",
+  "text": "Leo? Leo! Das zahle ich dir heim!",
+  "spoken": "Leo? Leo! Das zahle ich dir heim!"
+ },
+ {
   "id": "james/leo_meine_beine_ich_komme_hier_nicht",
   "who": "james",
   "text": "Leo! Meine Beine! Ich komme hier nicht raus!",
@@ -725,17 +729,16 @@
   "ref": "james_flehend"
  },
  {
-  "id": "james/leo_meine_beine_zieh_mich_hier_raus",
-  "who": "james",
-  "text": "Leo! Meine Beine! Zieh mich hier raus!",
-  "spoken": "Leo! Meine Beine! Zieh mich hier raus!",
-  "ref": "james_flehend"
- },
- {
   "id": "james/leo_zaeh_bist_du_ja_aber_die",
   "who": "james",
   "text": "Leo! Zäh bist du ja. Aber die Maschinen hier unten hören jetzt auf mich.",
   "spoken": "Leo! Zäh bist du ja. Aber die Maschinen hier unten hören jetzt auf mich."
+ },
+ {
+  "id": "james/meine_beine_du_elender_feigling",
+  "who": "james",
+  "text": "Meine Beine! Du elender Feigling!",
+  "spoken": "Meine Beine! Du elender Feigling!"
  },
  {
   "id": "james/meine_karte_im_dorf_von_amarus_volk",
@@ -984,6 +987,12 @@
   "spoken": "Dreimal kurz, zweimal lang. Ist jemand zu Hause?"
  },
  {
+  "id": "leo/du_hast_mich_auch_liegen_lassen_james",
+  "who": "leo",
+  "text": "Du hast mich auch liegen lassen, James.",
+  "spoken": "Du hast mich auch liegen lassen, James."
+ },
+ {
   "id": "leo/du_kommst_mit_mir",
   "who": "leo",
   "text": "Du kommst mit mir.",
@@ -1018,6 +1027,12 @@
   "who": "leo",
   "text": "Es wird kalt. Das Wasser... es gefriert!",
   "spoken": "Es wird kalt. Das Wasser... es gefriert!"
+ },
+ {
+  "id": "leo/halt_still_ich_hab_dich",
+  "who": "leo",
+  "text": "Halt still. Ich hab dich.",
+  "spoken": "Halt still. Ich hab dich."
  },
  {
   "id": "leo/hier_gehoerst_du_hin_halt_sie_warm",

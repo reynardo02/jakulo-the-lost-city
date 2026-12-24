@@ -3,6 +3,7 @@ assets/voice/. Erzeugt dazu scripts/voice_lines.gd (Text -> Aufnahme).
 
 python3 tools/voice/export_lines.py <WAV-Ordner>
 """
+import glob
 import json
 import os
 import subprocess
@@ -26,6 +27,14 @@ def convert(line):
 
 with ThreadPoolExecutor(os.cpu_count()) as pool:
     list(pool.map(convert, lines))
+
+# Aufnahmen zu Zeilen, die es nicht mehr gibt
+known = {f"assets/voice/{l['id']}.ogg" for l in lines}
+for old in glob.glob("assets/voice/*/*.ogg"):
+    if old not in known:
+        os.remove(old)
+        if os.path.exists(old + ".import"):
+            os.remove(old + ".import")
 
 out = ["extends RefCounted", "## Welche Aufnahme zu welchem Text gehört. Erzeugt von tools/voice/export_lines.py, nicht von Hand ändern.", ""]
 for name, wanted in (("EXACT", False), ("PATTERNS", True)):
