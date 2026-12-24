@@ -1407,15 +1407,45 @@
   "spoken": "Du kommst über den Pass? Dann brauchst du mehr als Pickel. Ich gebe dir, was ich habe, für Münzen der alten Stadt."
  },
  {
+  "id": "spielleiter/das_ist_deine_letzte_wiederholung",
+  "who": "spielleiter",
+  "text": "Das ist deine letzte Wiederholung.",
+  "spoken": "Das ist deine letzte Wiederholung."
+ },
+ {
+  "id": "spielleiter/du_darfst_das_spiel_noch_dreimal",
+  "who": "spielleiter",
+  "text": "Du darfst das Spiel noch dreimal wiederholen.",
+  "spoken": "Du darfst das Spiel noch dreimal wiederholen."
+ },
+ {
+  "id": "spielleiter/du_darfst_das_spiel_noch_zweimal",
+  "who": "spielleiter",
+  "text": "Du darfst das Spiel noch zweimal wiederholen.",
+  "spoken": "Du darfst das Spiel noch zweimal wiederholen."
+ },
+ {
+  "id": "spielleiter/du_hast_oft_genug_geschossen_jetzt",
+  "who": "spielleiter",
+  "text": "Du hast oft genug geschossen. Jetzt sind die anderen dran.",
+  "spoken": "Du hast oft genug geschossen. Jetzt sind die anderen dran."
+ },
+ {
   "id": "spielleiter/halten_zum_zielen_loslassen_zum",
   "who": "spielleiter",
   "text": "Halte * zum Zielen und lass zum Schießen los. Für den ersten Sieg jeder Runde gibt es fünf Münzen.",
   "spoken": "Halten zum Zielen, loslassen zum Schießen. Für den ersten Sieg jeder Runde gibt es fünf Münzen."
  },
  {
-  "id": "spielleiter/triff_fuenf_scheiben_in_30_sekunden",
+  "id": "spielleiter/triff_in_zwei_runden_je_fuenf",
   "who": "spielleiter",
-  "text": "Triff fünf Scheiben in 30 Sekunden und bleib am Stand.",
-  "spoken": "Triff fünf Scheiben in 30 Sekunden und bleib am Stand."
+  "text": "Triff in zwei Runden je fünf Scheiben. Für beide Runden zusammen hast du 30 Sekunden. Bleib am Stand.",
+  "spoken": "Triff in zwei Runden je fünf Scheiben. Für beide Runden zusammen hast du 30 Sekunden. Bleib am Stand."
+ },
+ {
+  "id": "spielleiter/wenn_du_beide_runden_schaffst_darfst",
+  "who": "spielleiter",
+  "text": "Wenn du beide Runden schaffst, darfst du das Spiel noch dreimal wiederholen.",
+  "spoken": "Wenn du beide Runden schaffst, darfst du das Spiel noch dreimal wiederholen."
  }
 ]

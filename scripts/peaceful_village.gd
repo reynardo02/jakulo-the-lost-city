@@ -9,7 +9,11 @@ const BUSH := preload("res://assets/nature/jungle/jungle_bush_dense.glb")
 const FERN := preload("res://assets/nature/fern_large.glb")
 const FLOWER := preload("res://assets/nature/jungle/heliconia.glb")
 const ROCK := preload("res://assets/nature/rock_moss.glb")
-const ROUND_TIME := 30.0
+## Zeit für beide Runden des Zielschießens zusammen
+const GAME_TIME := 30.0
+## So oft darf man das Zielschießen nach dem Sieg noch spielen. Jeder Start zählt, auch ein Abbruch.
+const MAX_REPLAYS := 3
+const REPLAY_FLAG := "village_range_replay_%d"
 const TARGET_COUNT := 5
 
 var rng := RandomNumberGenerator.new()
@@ -122,7 +126,7 @@ func _process(delta: float) -> void:
 	if round_number > 0:
 		remaining -= delta
 		if player.global_position.distance_to(stand.global_position) > 4:
-			_finish("Schießstand verlassen. Du kannst jederzeit neu starten.")
+			_finish("Schießstand verlassen.")
 		elif remaining <= 0:
 			_finish("Zeit um! %d von %d getroffen." % [hits, TARGET_COUNT])
 		else:
@@ -185,13 +189,45 @@ func _unhandled_input(event: InputEvent) -> void:
 			["Die Prinzessin", "Hüte dich vor den Aalen! Folge unter Wasser den Luftblasen. Wenn du durch sie schwimmst, kannst du wieder Atem holen."],
 		])
 	else:
-		await _talk(actor.get_node("Spielleiter"), [
-			["Der Spielleiter", "Triff fünf Scheiben in 30 Sekunden und bleib am Stand."],
-			["Der Spielleiter", "Halte %s zum Zielen und lass zum Schießen los. Für den ersten Sieg jeder Runde gibt es fünf Münzen." % GameState.action_label("sling")],
-		])
-		if not GameState.has_item("sling"):
-			GameState.grant_purchase("sling")
-		_start_round(1)
+		await _open_range(actor.get_node("Spielleiter"))
+
+
+## Vor dem ersten Sieg beliebig viele Versuche, danach noch MAX_REPLAYS.
+func _open_range(host: Node3D) -> void:
+	var won := _range_won()
+	var left := _replays_left()
+	if won and left == 0:
+		await _talk(host, [["Der Spielleiter", "Du hast oft genug geschossen. Jetzt sind die anderen dran."]])
+		return
+	var lines := [["Der Spielleiter", "Triff in zwei Runden je fünf Scheiben. Für beide Runden zusammen hast du 30 Sekunden. Bleib am Stand."]]
+	if not won:
+		lines.append(["Der Spielleiter", "Halte %s zum Zielen und lass zum Schießen los. Für den ersten Sieg jeder Runde gibt es fünf Münzen." % GameState.action_label("sling")])
+		lines.append(["Der Spielleiter", "Wenn du beide Runden schaffst, darfst du das Spiel noch dreimal wiederholen."])
+	elif left == 1:
+		lines.append(["Der Spielleiter", "Das ist deine letzte Wiederholung."])
+	elif left == 2:
+		lines.append(["Der Spielleiter", "Du darfst das Spiel noch zweimal wiederholen."])
+	else:
+		lines.append(["Der Spielleiter", "Du darfst das Spiel noch dreimal wiederholen."])
+	await _talk(host, lines)
+	if not GameState.has_item("sling"):
+		GameState.grant_purchase("sling")
+	if won:
+		GameState.set_flag(REPLAY_FLAG % (MAX_REPLAYS - left + 1))
+	remaining = GAME_TIME
+	_start_round(1)
+
+
+func _range_won() -> bool:
+	return GameState.has_flag("village_range_2")
+
+
+func _replays_left() -> int:
+	var left := MAX_REPLAYS
+	for i in MAX_REPLAYS:
+		if GameState.has_flag(REPLAY_FLAG % (i + 1)):
+			left -= 1
+	return left
 
 
 ## Folge der Entscheidung in Level 2: Der Häuptling weiß, was mit dem Gefangenen geschah.
@@ -269,7 +305,6 @@ func _start_round(number: int) -> void:
 	stand_label.hide()
 	round_number = number
 	hits = 0
-	remaining = ROUND_TIME
 	_place_targets()
 	for target in targets:
 		target.show()
@@ -301,5 +336,8 @@ func _finish(message: String) -> void:
 	round_number = 0
 	for target in targets:
 		target.hide()
-	result_time = 2.5
+	if _range_won():
+		var left := _replays_left()
+		message += "\n" + ("Keine Wiederholung mehr übrig." if left == 0 else "Noch %d Wiederholung%s." % [left, "" if left == 1 else "en"])
+	result_time = 3.5
 	counter.text = message
