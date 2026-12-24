@@ -266,6 +266,8 @@ func _update_view(delta: float) -> void:
 
 
 func _progress() -> void:
+	if descent.crashed:
+		return   # sonst zählte der Checkpoint noch, neben dem er aufschlägt
 	var p := player.global_position
 	for part in parts:
 		if not part.visible:
@@ -275,7 +277,7 @@ func _progress() -> void:
 				if GameState.checkpoint_id != c[0] and absf(p.y - c[1].y) < 2.0 and Vector2(p.x - c[1].x, p.z - c[1].z).length() < c[2]:
 					if part == escape:
 						pin(c[0], c[1])
-					elif stage == Stage.DESCENT:
+					elif stage == Stage.DESCENT and player.is_on_floor():
 						GameState.set_checkpoint(c[0], c[3])
 		var text: String = part.fallen(p)
 		if text != "" and not _fall_lock and player.is_physics_processing():

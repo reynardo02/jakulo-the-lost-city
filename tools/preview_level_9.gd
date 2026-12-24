@@ -154,6 +154,7 @@ func _treppe() -> void:
 	await _stand("treppe_2_relief", Descent.at(12, 9.5), Descent.at(24, 12.4))
 	level.player.global_position = Descent.at(20) + Vector3.UP * 0.1
 	await _view("treppe_3_schacht", Vector3(-3, 6, -4.5), Vector3(2, -12, -14))
+	await _view("treppe_3b_mauer", Vector3(4.5, 2.6, -6.5), Vector3(-3.5, 1.4, -1.5))
 	await _stand("treppe_4_platten", Descent.at(108), Descent.at(140))
 	await _stand("treppe_5_winde", Descent.at(236), Descent.at(262))
 	await _stand("treppe_6_luecke", Descent.at(284), Descent.at(312))

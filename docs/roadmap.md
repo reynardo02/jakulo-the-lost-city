@@ -97,7 +97,8 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
   Wer Level 9 neu betritt, entscheidet neu. Nach dem Abspann ist das Spiel durchgespielt (`game_completed`, Levelwahl).
 - Neue Kampfbewegungen für alle Level (`scripts/combat_moves.gd`): Trittfolge aus drei Tritten, neuer Pickel-Wirbel, Schildstoß,
   Getroffen, Dynamitwurf; Kampfhaltung nahe einem Endgegner.
-- Test `tools/test_level_9.gd` (Teile: abstieg, fallen, kampf1, kampf2, befreien, kampf3, james, knueppel, wahl, flucht, eis,
+- Abkürzungen im Treppenschacht sind tödlich (`_watch_jump` in `pyramid_descent.gd`), oben und an der Sprengwand stehen Mauern.
+- Test `tools/test_level_9.gd` (Teile: abstieg, fallen, abkuerzung, kampf1, kampf2, befreien, kampf3, james, knueppel, wahl, flucht, eis,
   sichern, enden), Bilder `tools/preview_level_9.gd`.
 
 ## **Systeme, die sich durch alle Level ziehen**

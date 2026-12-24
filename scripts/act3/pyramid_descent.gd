@@ -37,12 +37,21 @@ const RELIEFS := [
 	{"id": "relief_jaguar", "at": 489.0, "high": 3.3, "text": "Sie bauen dem Auge einen Wächter. Einen Jaguar aus Stein, mit Gold in den Adern."},
 ]
 const GATE_HIGH := 3.7
+## Abkürzung: So viele Grad darf ein Sprung höchstens weiterführen, über das Loch in der Mitte
+## (weiter innen als HOLE) nur HOP_HOLE. Wer mehr überspringt, überlebt die Landung nicht.
+const HOP := 75.0
+const HOP_HOLE := 25.0
+const HOLE := R_IN - 0.9
 
 var winch: Node3D
 var gate: AnimatableBody3D
 var blast_wall: StaticBody3D
 var spikes: Array[Node3D] = []
 var plates: Array[Node3D] = []
+var crashed := false          ## tot nach einer Abkürzung, bis das Level neu lädt
+var _stood := NAN             ## Winkel, an dem Leo zuletzt auf der Treppe stand
+var _innermost := R_OUT       ## kleinster Abstand zur Achse seitdem
+var _before := Vector3.INF
 
 
 # ---------- Maße ----------
@@ -106,6 +115,14 @@ func build() -> void:
 	_block(Vector3(-2.95, 4.0, -0.7), Vector3(2.95, 9.0, 0.7), _wall_mat, true, lintel)
 	for side in [-1, 1]:
 		_block(Vector3(side * 2.95 - 0.35, 0, -0.95), Vector3(side * 2.95 + 0.35, 4.6, 0.95), _wall_mat, false, lintel)
+	# Flügelmauer wie am Fallgitter: Auch hier führt kein Weg außen herum
+	_block(Vector3(2.95, -0.9, -0.35), Vector3(4.3, 9.0, 0.35), _wall_mat, true, lintel)
+	# Der Absatz oben endet an einer Mauer, sonst springt man von dort eine ganze Windung tiefer
+	var stop := Node3D.new()
+	stop.position = at(-14.0)
+	stop.rotation.y = along(-14.0)
+	add_child(stop)
+	_block(Vector3(-3.0, -0.95, -0.35), Vector3(3.2, TOP, 0.35), _wall_mat, true, stop)
 	# Brunnen vor dem Endkampf, gleich neben dem Ausgang zur Halle
 	var spring := BRUNNEN.instantiate() as Node3D
 	spring.name = "Brunnen"
@@ -377,7 +394,40 @@ func fallen(p: Vector3) -> String:
 	return ""
 
 
+## Merkt sich, wo Leo zuletzt auf der Treppe stand, und prüft jede Landung.
+func _watch_jump() -> void:
+	var p := player.global_position
+	var moved := _before.distance_to(p)
+	_before = p
+	if crashed or level.stage != level.Stage.DESCENT or not level.scene_free() or moved > 3.0:
+		_stood = NAN   # Szene, Rückkehr nach einem Sturz, Checkpoint
+		return
+	_innermost = minf(_innermost, radius_of(p))
+	if not player.is_on_floor() or p.z > 0.0 or radius_of(p) > R_OUT:
+		return
+	var angle := angle_of(p)
+	if absf(p.y - height(angle)) > 1.0:
+		return   # Sims, Mauerkrone: zählt noch nicht als Landung
+	if not is_nan(_stood) and angle - _stood > (HOP_HOLE if _innermost < HOLE else HOP):
+		_crash()
+		return
+	_stood = angle
+	_innermost = radius_of(p)
+
+
+## Aufprall nach einer Abkürzung: Leo stirbt und beginnt wieder am letzten Checkpoint.
+func _crash() -> void:
+	crashed = true
+	level.sound(player.global_position, preload("res://assets/music/sounds/stone_hit.wav"), 4.0)
+	level._shake(0.3)
+	player.knock_down(Vector3.ZERO)
+	GameState.player_died(player, 1.4)
+	if GameState.lives > 0:
+		GameState._show_message("Zu tief gestürzt!")
+
+
 func tick(_delta: float) -> void:
+	_watch_jump()
 	var near: bool = level.scene_free() and winch.global_position.distance_to(player.global_position) < 2.3
 	winch.player_near = near
 	winch.cranking = near and Input.is_action_pressed("interact")

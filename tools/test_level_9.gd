@@ -31,7 +31,7 @@ func _run() -> void:
 	Descent = load("res://scripts/act3/pyramid_descent.gd")
 	Hall = load("res://scripts/act3/guardian_hall.gd")
 	var parts := OS.get_cmdline_user_args()
-	var all := {"abstieg": _descent, "fallen": _traps, "kampf1": _fight_1, "kampf2": _fight_2, "befreien": _free, "kampf3": _fight_3, "james": _james, "knueppel": _james_angry, "wahl": _choice, "flucht": _flight, "eis": _flight_ice, "sichern": _pins, "enden": _endings}
+	var all := {"abstieg": _descent, "fallen": _traps, "abkuerzung": _shortcuts, "kampf1": _fight_1, "kampf2": _fight_2, "befreien": _free, "kampf3": _fight_3, "james": _james, "knueppel": _james_angry, "wahl": _choice, "flucht": _flight, "eis": _flight_ice, "sichern": _pins, "enden": _endings}
 	for part: String in all:
 		if parts.is_empty() or part in parts:
 			print("--- " + part)
@@ -365,6 +365,59 @@ func _traps() -> void:
 	check(await _super(Descent.at(203.0, 10.0), Descent.at(203.0, 11.7)) or state.has_flag("jewel_l9_1"), "Supersprung zum Juwel")
 	await _frames(30)
 	check(state.has_flag("jewel_l9_1"), "Juwel auf dem Sims")
+
+
+## Von `from` in der Luft los, Landung bei `to` (Winkel): stirbt Leo daran?
+func _drop(from: float, to: Vector3, label: String, dies := true) -> void:
+	await _load()
+	state.lives = 20
+	_teleport(Descent.at(from))
+	await _frames(30)
+	check(level.player.is_on_floor() and state.lives == 20, "Steht bei %d Grad" % from)
+	# In kleinen Schritten durch die Luft, wie ein weiter Sprung
+	var start: Vector3 = _at() + Vector3.UP * 1.2
+	for i in 45:
+		var k := (i + 1) / 45.0
+		level.player.global_position = start.lerp(to + Vector3.UP * 1.2, k)
+		level.player.velocity = Vector3.ZERO
+		await _frames(1)
+	await _frames(60)
+	if not dies:
+		check(state.lives == 20, "%s: kostet nichts" % label)
+		return
+	check(state.lives == 19, "%s: tödlich (%d)" % [label, state.lives])
+	check(state.checkpoint_id == "", "%s: kein Checkpoint unten" % label)
+	await _frames(150)
+	level = current_scene
+	check(level != null and _at().y > -1.0 and not level.descent.crashed and level.player.is_physics_processing(), "%s: Neustart oben (%s)" % [label, _at()])
+	await _frames(60)
+	check(state.lives == 19, "%s: nur ein Leben" % label)
+
+
+func _shortcuts() -> void:
+	# Die Stelle auf Pauls Bild: vom Absatz am Eingang eine Windung tiefer
+	await _load()
+	state.lives = 20
+	_teleport(Descent.at(-6.0))
+	await _frames(20)
+	await _walk(Descent.at(-24.0), true, [1.6], 120)
+	check(_at().y > -1.0 and state.lives == 20, "Mauer am oberen Absatz hält (%s)" % _at())
+	await _drop(20.0, Descent.at(200.0), "Quer durch den Schacht")
+	await _drop(30.0, Descent.at(404.0), "Eine Windung tiefer auf den Checkpoint")
+	await _drop(230.0, Descent.at(330.0, 8.0), "Außen am Gitter und an der Lücke vorbei")
+	# Ohne Gitter ein Stück weiter auf der Treppe: erlaubt
+	await _drop(410.0, Descent.at(455.0), "Weiter Sprung auf der Treppe", false)
+	# Echte Sprünge über die Brüstung, mit Anlauf
+	for from in [40.0, 200.0]:
+		await _load()
+		state.lives = 20
+		_teleport(Descent.at(from, 11.6))
+		await _frames(20)
+		await _walk(Descent.at(from + 180.0, 9.5), true, [18.9, 18.0], 200)
+		await _frames(30)
+		check(state.lives == 19, "Sprung über die Brüstung bei %d Grad kostet ein Leben (%d)" % [from, state.lives])
+		await _frames(150)
+		level = current_scene
 
 
 ## Ausweichen und mit der Schlinge treffen, bis Phase 1 vorbei ist.
