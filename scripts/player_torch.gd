@@ -1,6 +1,7 @@
 extends Node3D
-## Licht der getragenen Fackel. Das Licht folgt dem Spieler. Kein Brennstoff, sie geht nie von
-## selbst aus und wird nicht nass. Ob sie brennt, steht in GameState (Ausrüstung wie die
+## Licht der getragenen Fackel. Das Licht folgt dem Spieler. Kein Brennstoff, sie geht nicht von
+## selbst aus und wird nicht nass. Nur Fledermäuse löschen sie: Dann bleibt sie ohne Flamme und
+## rauchend in der Hand, bis der Spieler sie neu anzündet. Ob sie brennt, steht in GameState (Ausrüstung wie die
 ## Trinkflasche: has_torch, torch_on). Taste "torch" schaltet an und aus.
 ## Level 4 und 5 legen einen Knoten an, Level 6 nicht.
 ## Eingeschaltet trägt der Spieler sie in der rechten Hand. Ausgeschaltet ist
@@ -25,6 +26,7 @@ var is_lit: bool:
 	get:
 		return GameState.is_torch_lit()
 
+const HISS := preload("res://assets/music/sounds/steam_hiss.wav")
 const TORCH_MODEL := preload("res://scenes/props/fackel.tscn")
 ## Oberkante der Flamme im Modell (Modellmeter), für die Lichtposition.
 const MODEL_FLAME_Y := 1.5
@@ -41,6 +43,8 @@ const CARRIED := preload("res://scripts/carried_prop.gd")
 var _hand: CARRIED
 var _hand_model: Node3D
 var _hand_flames: Array[Node3D] = []
+var _snuffed := false
+var _smoke: CPUParticles3D
 
 
 func _ready() -> void:
@@ -69,6 +73,7 @@ func _ready() -> void:
 	add_child(_fill)
 	_fill.visible = is_lit
 	GameState.torch_changed.connect(_on_torch_changed)
+	GameState.torch_snuffed.connect(_on_torch_snuffed)
 	_follow()
 	_update_hand()
 
@@ -86,10 +91,64 @@ func _process(delta: float) -> void:
 
 
 func _on_torch_changed(lit: bool) -> void:
+	_snuffed = false
 	_light.visible = lit
 	_fill.visible = lit
 	_update_hand()
 	lit_changed.emit(lit)
+
+
+func _on_torch_snuffed() -> void:
+	_snuffed = true
+	_update_hand()
+	var hiss := AudioStreamPlayer.new()
+	hiss.stream = HISS
+	hiss.pitch_scale = 1.5
+	hiss.volume_db = -6.0
+	hiss.finished.connect(hiss.queue_free)
+	add_child(hiss)
+	hiss.play()
+
+
+## Dünner Rauchfaden über dem gelöschten Fackelkopf.
+func _make_smoke() -> CPUParticles3D:
+	var soft := Gradient.new()
+	soft.set_color(0, Color.WHITE)
+	soft.set_color(1, Color(1, 1, 1, 0))
+	var round_soft := GradientTexture2D.new()
+	round_soft.gradient = soft
+	round_soft.width = 32
+	round_soft.height = 32
+	round_soft.fill = GradientTexture2D.FILL_RADIAL
+	round_soft.fill_from = Vector2(0.5, 0.5)
+	round_soft.fill_to = Vector2(0.5, 0.0)
+	var puff := QuadMesh.new()
+	puff.size = Vector2(0.22, 0.22)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.albedo_texture = round_soft
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	puff.material = mat
+	var fade := Gradient.new()
+	fade.set_color(0, Color(0.3, 0.29, 0.28, 0.3))
+	fade.set_color(1, Color(0.2, 0.2, 0.2, 0.0))
+	var smoke := CPUParticles3D.new()
+	smoke.name = "Rauch"
+	smoke.mesh = puff
+	smoke.amount = 14
+	smoke.lifetime = 1.6
+	smoke.direction = Vector3.UP
+	smoke.spread = 12.0
+	smoke.gravity = Vector3(0, 0.25, 0)
+	smoke.initial_velocity_min = 0.25
+	smoke.initial_velocity_max = 0.45
+	smoke.scale_amount_min = 0.7
+	smoke.scale_amount_max = 1.8
+	smoke.color_ramp = fade
+	smoke.emitting = false
+	return smoke
 
 
 func _exit_tree() -> void:
@@ -129,10 +188,11 @@ func _update_hand() -> void:
 		_build_hand()
 	if not is_instance_valid(_hand_model):
 		return
-	_hand.show_item(GameState.has_torch and GameState.torch_on)
+	_hand.show_item(GameState.has_torch and (GameState.torch_on or _snuffed))
 	var lit := GameState.is_torch_lit()
 	for flame in _hand_flames:
 		flame.visible = lit
+	_smoke.emitting = _snuffed
 
 
 func _build_hand() -> void:
@@ -148,6 +208,9 @@ func _build_hand() -> void:
 	_hand_model = TORCH_MODEL.instantiate() as Node3D
 	_hand_model.name = "Fackel"
 	_hand.equip(_player, skeleton, false, _hand_model, STICK_LENGTH * grip_fraction, hand_scale)
+	_smoke = _make_smoke()
+	_smoke.position.y = STICK_LENGTH
+	_hand_model.add_child(_smoke)
 	_hand_flames.clear()
 	for mesh in _hand_model.find_children("Flame*", "MeshInstance3D", true, false):
 		_hand_flames.append(mesh)

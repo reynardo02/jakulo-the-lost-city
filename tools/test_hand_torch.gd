@@ -47,6 +47,12 @@ func _run() -> void:
 	_check(not model.visible, "ausgeschaltet: weggesteckt")
 	state.toggle_torch()
 	_check(model.visible and flame.is_visible_in_tree(), "wieder an: in der Hand, Flamme da")
+	_check(state.snuff_torch() and not state.is_torch_lit(), "Fledermäuse löschen die Fackel")
+	_check(model.visible and not flame.visible and model.get_node("Rauch").emitting, "gelöscht: ohne Flamme und rauchend in der Hand")
+	_check(not scene.get_node("SpielerFackel/Flame").visible, "gelöscht: kein Licht")
+	_check(not state.snuff_torch(), "gelöscht: zweites Löschen tut nichts")
+	state.toggle_torch()
+	_check(state.is_torch_lit() and flame.visible and not model.get_node("Rauch").emitting, "Taste zündet sie wieder an")
 	var player := scene.get_node("Player") as CharacterBody3D
 	var light := scene.get_node("SpielerFackel/Flame") as OmniLight3D
 	var low := INF

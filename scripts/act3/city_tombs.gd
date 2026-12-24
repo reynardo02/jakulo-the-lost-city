@@ -466,9 +466,10 @@ func tick(_delta: float) -> void:
 	if not level.scene_free():
 		return
 	var p := player.global_position
-	if p.y < -7.0 and p.x > 38.0 and not GameState.is_torch_lit() and not GameState.has_flag("l8_torch_hint"):
+	if p.y < -7.0 and p.x > 38.0 and not GameState.has_flag("l8_torch_hint"):
 		GameState.set_flag("l8_torch_hint")
-		GameState.flash_message("Hier ist es stockdunkel. Fackel: %s" % GameState.action_label("torch"), 3.5)
+		if not GameState.is_torch_lit():
+			GameState.flash_message("Hier ist es stockdunkel. Fackel: %s" % GameState.action_label("torch"), 3.5)
 	if not GameState.has_flag("l8_james_tomb") and p.x > 67.0 and p.z > -44 and p.y > Y - 1:
 		level.james_far("l8_james_tomb", Vector3(81.4, Y, -41.4), Vector3(86.6, Y, -41.8), Vector3(76.5, Y + 2.2, -37.0), "tomb")
 

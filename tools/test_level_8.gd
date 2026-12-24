@@ -24,7 +24,7 @@ func check(ok: bool, label: String) -> void:
 func _run() -> void:
 	state = root.get_node("GameState")
 	var parts := OS.get_cmdline_user_args()
-	var all := {"grund": _basics, "priester": _priest, "kanal": _canal, "schleusen": _sluices, "spiegel": _mirrors, "gruft": _crypt, "glyphen": _glyphs, "haeuser": _homes, "garten": _garden, "aquaedukt": _aqueduct, "waechter": _guards, "tor": _gate, "seitengang": _side_way, "sichern": _pins}
+	var all := {"grund": _basics, "priester": _priest, "kanal": _canal, "schleusen": _sluices, "spiegel": _mirrors, "gruft": _crypt, "glyphen": _glyphs, "fledermaus": _bats, "haeuser": _homes, "garten": _garden, "aquaedukt": _aqueduct, "waechter": _guards, "tor": _gate, "seitengang": _side_way, "sichern": _pins}
 	for part: String in all:
 		if parts.is_empty() or part in parts:
 			await (all[part] as Callable).call()
@@ -418,6 +418,27 @@ func _crypt() -> void:
 
 
 ## Mitten der sicheren Platten von Osten nach Westen.
+## Fackellicht weckt den Schwarm, er löscht die Fackel. Taste T zündet sie wieder an.
+func _bats() -> void:
+	await _load(["l8_torch_hint"])
+	var swarm: Node3D = level.tombs.get_node("Fledermaeuse")
+	_teleport(Vector3(swarm.position.x - 1.0, -9, swarm.position.z))
+	await _frames(100)
+	check(swarm.attacks == 0, "Ohne Licht schlafen sie")
+	await _tap("torch")
+	check(state.is_torch_lit(), "Fackel brennt")
+	for i in 200:
+		await _frames(1)
+		if swarm.attacks > 0:
+			break
+	check(swarm.attacks == 1 and not state.is_torch_lit(), "Angriff löscht die Fackel")
+	await _frames(240)
+	check(swarm.attacks == 1 and not state.is_torch_lit(), "Sie bleibt aus, im Dunkeln kommt kein zweiter Angriff")
+	check(state.lives == 3, "Das kostet kein Leben")
+	await _tap("torch")
+	check(state.is_torch_lit(), "Taste zündet sie wieder an")
+
+
 func _glyph_way() -> Array:
 	var way := []
 	for plate: Dictionary in level.tombs.glyphs.plates:

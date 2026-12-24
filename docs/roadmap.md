@@ -79,7 +79,7 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
   Fischer und Weberin mit je einer Truhe. Pfeile aus `dart_trap.gd` bleiben jetzt in allen Leveln an Wänden stecken.
 - Entscheidung: Schale Schreinwasser für Baro setzt `baro_helped`. Fortschritt (`l8_...`) bleibt auch nach Game Over.
 - Test `tools/test_level_8.gd` (Teile: grund, priester, kanal, schleusen, spiegel, gruft, garten, aquaedukt, waechter,
-  tor, seitengang, sichern, glyphen, haeuser), Bilder `tools/preview_level_8.gd`. Das Portal führt bis Level 9 zu `scenes/level_8_end.tscn`.
+  tor, seitengang, sichern, glyphen, haeuser, fledermaus), Bilder `tools/preview_level_8.gd`. Das Portal führt bis Level 9 zu `scenes/level_8_end.tscn`.
 - Meshy-Modelle kommen nach `assets/props/level8/<id>.glb`. Fehlt eins, baut das Level einen Platzhalter.
 
 ### **Level 9 – Finale**
