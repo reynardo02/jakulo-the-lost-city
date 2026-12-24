@@ -12,7 +12,7 @@ extends "res://scripts/act3/ruins_kit.gd"
 ##    Fledermäuse, die das Fackellicht aufschreckt.
 ## 4. Hebelkammer: drei Hebel in der Reihenfolge der Wandzeichen. Ein Fehler senkt die Decke.
 ## 5. Glutkammern: Lavaschuhe und eine Feldpost von Jori, dann drei Lavaebenen (y 0, -3, -6) mit
-##    Feuersäulen. Schuhe mit H / R1 + Viereck zünden und rennen (scripts/lava_boots.gd).
+##    Feuersäulen. Schuhe mit H / R1 + R2 zünden und rennen (scripts/lava_boots.gd).
 ## 6. Altar: eine zweite Winde hebt die Steinbrücke. Tempelschatz nehmen oder liegen lassen
 ##    (Decisions.choose_treasure), das zählt in Level 8.
 ## 7. Tempeltreppe: Blick auf die Stadt, dann rollt die Steinkugel. Nischen, zwei Bruchstellen, am

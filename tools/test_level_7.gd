@@ -97,6 +97,20 @@ func _walk(to: Vector3, sprint := false, jump_at := [], limit := 1500) -> bool:
 	return there
 
 
+## Taste am Controller; R2 ist eine Achse.
+func _pad(button: String, pressed: bool) -> void:
+	if button == "R2":
+		var axis := InputEventJoypadMotion.new()
+		axis.axis = JOY_AXIS_TRIGGER_RIGHT
+		axis.axis_value = 1.0 if pressed else 0.0
+		Input.parse_input_event(axis)
+		return
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = {"R1": JOY_BUTTON_RIGHT_SHOULDER, "L1": JOY_BUTTON_LEFT_SHOULDER, "X": JOY_BUTTON_X}[button]
+	pad.pressed = pressed
+	Input.parse_input_event(pad)
+
+
 func _press(action: String) -> void:
 	Input.action_press(action)
 	await physics_frame
@@ -352,23 +366,57 @@ func _embers() -> void:
 	await _frames(5)
 	check(await _use("Lavaschuhe"), "Lavaschuhe nehmen")
 	check(state.has_item("lava_boots"), "Schuhe im Gepäck")
-	# R1 + Viereck am Controller
+	# R1 + R2 am Controller
 	state.add_item("dynamite")
+	var shots := [0]
+	var sling := root.get_node("Sling")
 	_teleport(Vector3(0, 0, -234.6))
 	await _frames(10)
-	for order in [[JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_X], [JOY_BUTTON_X, JOY_BUTTON_RIGHT_SHOULDER]]:
+	for order in [["R1", "R2"], ["R2", "R1"]]:
 		boots.left = 0.0
 		boots.cooling = 0.0
 		await _frames(30)
 		for pressed in [true, false]:
 			for button in order:
-				var pad := InputEventJoypadButton.new()
-				pad.button_index = button
-				pad.pressed = pressed
-				Input.parse_input_event(pad)
+				_pad(button, pressed)
 				await _frames(4)
-		check(boots.is_active(), "R1 + Viereck zündet die Schuhe")
-		check(not level.player.get_node("Tritt").kicking and level.get_children().filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("dynamite.tscn")).is_empty(), "... ohne Tritt und ohne Dynamit")
+				if sling._cooldown > 0.0:
+					shots[0] += 1
+			if pressed:
+				await _frames(20)
+				check(not sling.is_aiming and not root.get_node("Dynamite").is_aiming, "%s + %s gehalten: kein Zielen" % order)
+		check(boots.is_active(), "%s + %s zündet die Schuhe" % order)
+		check(shots[0] == 0 and level.get_children().filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("dynamite.tscn")).is_empty(), "... ohne Schuss und ohne Dynamit")
+	# Einzeln bleibt alles, wie es war; R1 + Viereck zündet nicht mehr
+	boots.left = 0.0
+	boots.cooling = 0.0
+	await _frames(60)
+	_pad("R2", true)
+	await _frames(20)
+	check(sling.is_aiming and not boots.is_active(), "R2 allein zielt mit der Schlinge")
+	_pad("R2", false)
+	await _frames(4)
+	check(sling._cooldown > 0.0, "... und schießt beim Loslassen")
+	# Der Tritt geht einen Schritt nach vorn: weg von der Lava
+	_teleport(Vector3(0, 0, -231.0))
+	await _frames(40)
+	for button in ["R1", "X"]:
+		_pad(button, true)
+		await _frames(2)
+	check(not boots.is_active(), "R1 + Viereck zündet nicht mehr")
+	# Bei gedrücktem L1 wird nicht geworfen
+	_pad("L1", true)
+	await _frames(4)
+	for button in ["X", "R1", "L1"]:
+		_pad(button, false)
+	await _frames(120)
+	for button in ["R1", "R2"]:
+		_pad(button, true)
+	await _frames(6)
+	for button in ["R1", "R2"]:
+		_pad(button, false)
+	await _frames(6)
+	check(boots.is_active(), "Gleichzeitig gedrückt zündet auch")
 	check(level.player.playback.get_current_node() == "LavaStomp", "Leo stampft auf (%s)" % level.player.playback.get_current_node())
 	# Zu lange gewartet: Die Schuhe erlöschen
 	await _frames(260)

@@ -56,11 +56,11 @@ func _ready() -> void:
 
 var _after_combo := false
 var _aim_time := 0.0
-## Mit Lavaschuhen (R1 + Viereck) wirft ein bloßes Antippen von R1 noch nichts.
+## Mit Lavaschuhen (R1 + R2) wirft ein bloßes Antippen von R1 noch nichts.
 const TAP_TIME := 0.16
 
 
-## R1 gehörte zu R1 + Viereck: nicht werfen und erst nach dem Loslassen wieder zielen.
+## R1 gehörte zu R1 + R2: nicht werfen und erst nach dem Loslassen wieder zielen.
 func cancel_aim() -> void:
 	_after_combo = true
 	_stop_aiming()

@@ -463,7 +463,7 @@ const ACTION_LABELS := {
 	"dodge": ["V", "KREIS"],
 	"sprint": ["ALT", "L3"],
 	"gas_mask": ["M", "STEUERKREUZ OBEN"],
-	"lava_boots": ["H", "R1 + VIERECK"],
+	"lava_boots": ["H", "R1 + R2"],
 }
 
 var _hud_label: Label
