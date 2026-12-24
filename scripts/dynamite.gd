@@ -154,6 +154,10 @@ func _throw(player: Node3D) -> void:
 	else:
 		to = _landing_free(player)
 	throw_to(from, to)
+	var flat := to - player.global_position
+	if Vector2(flat.x, flat.z).length() > 0.5 and Vector2(player.velocity.x, player.velocity.z).length() < 0.6:
+		player.visuals.global_rotation.y = atan2(flat.x, flat.z)
+		player.get_node("Kampf").flash("PitchThrow")
 
 
 ## Wirft eine Stange von from nach to (Welt). Auch für Tests.

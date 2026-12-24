@@ -6,6 +6,11 @@ extends Node3D
 ## ("breakable_ice", hit()). Danach COOLDOWN Pause. Ein kurzer Druck bleibt, was er war
 ## (Kletterzug an der Wand, Schlag auf eine Eisplatte); an der Wand gibt es keinen Wirbel.
 
+##
+## Der Körper spielt dabei die Meshy-Animation "Axe Spin Attack" (Zustand "AxeSpin" aus
+## combat_moves.gd): Die Drehung steckt in der Hüfte, die Arme folgen ihr. Fehlt sie, dreht sich
+## wie früher die ganze Figur.
+
 signal spun
 
 const HOLD_TIME := 0.4
@@ -33,6 +38,9 @@ var _hit_index := 0
 var _hit_done: Array = []
 var _axes: Array[Node3D] = []
 var _sound: AudioStreamPlayer3D
+var _body := false       # die Animation dreht den Körper
+var _skeleton: Skeleton3D
+var _hips := -1
 @onready var _player := get_parent() as CharacterBody3D
 
 
@@ -89,6 +97,7 @@ func start_spin() -> bool:
 	_hit_index = 0
 	_hit_done = []
 	_start_yaw = _player.visuals.global_rotation.y
+	_start_body()
 	_show_axes(true)
 	if _player.has_method("blend_arm_ik") and _player.arm_ik:
 		_pose_arms()
@@ -107,6 +116,8 @@ func _advance(delta: float) -> void:
 	if _t >= SPIN_TIME:
 		spinning = false
 		_cool = COOLDOWN
+		if _player.get("action_anim") == "AxeSpin":
+			_player.set("action_anim", "")
 		_show_axes(false)
 		if _player.arm_ik:
 			_player.blend_arm_ik(false)
@@ -119,15 +130,38 @@ func _process(_delta: float) -> void:
 		return
 	var k := clampf(_t / SPIN_TIME, 0.0, 1.0)
 	# schnell an, am Ende abbremsen
-	var turn := TAU * (1.0 - pow(1.0 - k, 2.2))
+	var turn := 0.0 if _body else TAU * (1.0 - pow(1.0 - k, 2.2))
 	_player.visuals.global_rotation.y = _start_yaw + turn
 	_pose_arms()
 	_pose_axes(k)
 
 
+func _start_body() -> void:
+	var moves := _player.get_node_or_null("Kampf")
+	_body = moves != null and moves.has_state("AxeSpin") and _player.is_physics_processing()
+	if not _body:
+		return
+	if _skeleton == null:
+		_skeleton = _player.visuals.find_children("*", "Skeleton3D", true, false)[0]
+		_hips = _skeleton.find_bone("mixamorig_Hips")
+	_player.set("action_anim", "AxeSpin")
+	_player.playback.travel("AxeSpin", true)
+
+
+## Rahmen für Arme und Pickel: Fußpunkt der Figur, Blick mit der Hüfte mitgedreht.
+func _frame() -> Transform3D:
+	var xf: Transform3D = _player.visuals.global_transform.orthonormalized()
+	if _body:
+		var turned := _skeleton.get_bone_global_pose(_hips).basis * _skeleton.get_bone_global_rest(_hips).basis.inverse()
+		var ahead := (_skeleton.global_basis * turned * _skeleton.global_basis.inverse()) * xf.basis.z
+		if Vector2(ahead.x, ahead.z).length() > 0.05:
+			xf.basis = Basis(Vector3.UP, atan2(ahead.x, ahead.z))
+	return xf
+
+
 ## Arme waagrecht zur Seite, Ellbogen leicht nach hinten.
 func _pose_arms() -> void:
-	var xf: Transform3D = _player.visuals.global_transform.orthonormalized()
+	var xf := _frame()
 	for i in 2:
 		var side := 1.0 if i == 0 else -1.0   # 0 = linke Hand: liegt bei +x (Blick +z)
 		_player.hand_targets[i].global_position = xf * Vector3(side * ARM_OUT, ARM_HIGH, 0.08)
@@ -137,7 +171,7 @@ func _pose_arms() -> void:
 ## Pickel in den Händen: Stiel zeigt nach außen und etwas hoch, die Haue nach vorn in
 ## Drehrichtung, wie beim Ausholen.
 func _pose_axes(_k: float) -> void:
-	var xf: Transform3D = _player.visuals.global_transform.orthonormalized()
+	var xf := _frame()
 	var u := AXE_SHAFT.normalized()
 	var v := (AXE_PICK - u * AXE_PICK.dot(u)).normalized()
 	var local := Basis(u, v, u.cross(v))
