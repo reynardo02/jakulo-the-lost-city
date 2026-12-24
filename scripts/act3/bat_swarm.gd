@@ -1,7 +1,7 @@
 extends Node3D
 ## Fledermausschwarm: hängt an der Decke und schläft, solange es dunkel ist. Kommt der Spieler mit
-## brennender Fackel in die Nähe, fliegt er auf, nimmt ihm kurz die Sicht und stößt ihn zurück.
-## Das kostet kein Leben. Wer die Fackel vorher ausmacht (T, Controller: Dreieck halten), kommt durch.
+## brennender Fackel in die Nähe, fliegt er auf, löscht die Fackel, nimmt ihm kurz die Sicht und
+## stößt ihn zurück. Danach muss er sie selbst wieder anzünden. Das kostet kein Leben. Wer die Fackel vorher ausmacht (T, Controller: Dreieck halten), kommt durch.
 
 const SCREECH := preload("res://assets/music/sounds/bird_screech.wav")
 const COUNT := 16
@@ -153,6 +153,7 @@ func _flap() -> void:
 
 func _hit() -> void:
 	attacks += 1
+	var snuffed: bool = GameState.snuff_torch()
 	_player.stagger(push, 0.45)
 	var layer := CanvasLayer.new()
 	layer.layer = 8
@@ -166,4 +167,7 @@ func _hit() -> void:
 	fade.tween_interval(0.35)
 	fade.tween_property(dark, "color:a", 0.0, 1.1)
 	fade.tween_callback(layer.queue_free)
-	GameState.flash_message("Das Licht schreckt die Fledermäuse auf! Fackel aus: %s" % GameState.action_label("torch"), 3.5)
+	if snuffed:
+		GameState.flash_message("Die Fledermäuse haben deine Fackel gelöscht! Licht schreckt sie auf.\nWieder anzünden: %s" % GameState.action_label("torch"), 4.5)
+	else:
+		GameState.flash_message("Das Licht hat die Fledermäuse aufgeschreckt!", 2.5)

@@ -70,7 +70,7 @@ Level 7 ist der bewachte Eingang der Stadt: ein Abstieg vom Schnee in den Dschun
 ### Gegner und Fallen
 
 - **Schlangen:** liegen in Vasen und im hohen Gras, zischen, bevor sie zubeißen (roter Ring wie beim Eiswicht). Schlinge oder Tritt verscheucht sie. Ein Biss kostet ein Leben.
-- **Fledermäuse:** ein Schwarm in der Fallenhalle, der bei Fackellicht auffliegt und den Spieler kurz blendet und zurückstößt. Lehrt: in manchen Ecken Fackel aus.
+- **Fledermäuse:** ein Schwarm in der Fallenhalle, der bei Fackellicht auffliegt und den Spieler kurz blendet, zurückstößt und die Fackel löscht (danach neu anzünden). Lehrt: in manchen Ecken Fackel aus.
 - **Fallen:** Pfeilwände, Bodenstacheln mit Takt, die Steinkugel. Keine neuen Skorpione, damit Level 7 sich anders anfühlt als die Höhlen.
 
 ### Items

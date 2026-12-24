@@ -7,6 +7,8 @@ extends Node
 signal lives_changed(lives: int)
 signal bottle_changed(is_full: bool)
 signal torch_changed(is_lit: bool)
+## Etwas hat die brennende Fackel gelöscht (Fledermäuse). Kommt nach torch_changed(false).
+signal torch_snuffed
 signal coins_changed(coins: int)
 signal score_changed(score: int)
 signal items_changed(items: Dictionary)
@@ -472,7 +474,8 @@ var bottle_full: bool:
 ## Portal nach Level 2 ohne Flasche: kein stilles Nachreichen beim direkten Laden von Level 3.
 var _skip_debug_bottle := false
 ## Fackel: Ausrüstung wie die Flasche, der Dorfbewohner gibt sie am Anfang von Level 4 (noch aus).
-## torch_on ist der Schalter des Spielers. Sie geht nie von selbst aus und wird nicht nass.
+## torch_on ist der Schalter des Spielers. Sie geht nicht von selbst aus und wird nicht nass,
+## nur Fledermäuse löschen sie (snuff_torch), danach zündet der Spieler sie neu an.
 ## Besitz und Schalter bleiben über Tod und Levelwechsel.
 var has_torch := false
 var torch_on := false
@@ -769,6 +772,16 @@ func toggle_torch() -> bool:
 	torch_on = not torch_on
 	_emit_torch()
 	flash_message("Fackel an." if torch_on else "Fackel aus.", 1.0)
+	return true
+
+
+## Löscht die brennende Fackel. Sie bleibt aus, bis der Spieler sie wieder anzündet.
+func snuff_torch() -> bool:
+	if not is_torch_lit():
+		return false
+	torch_on = false
+	_emit_torch()
+	torch_snuffed.emit()
 	return true
 
 

@@ -1088,9 +1088,10 @@ func _build_corridor() -> void:
 		step += 1
 	bats = BatSwarm.new()
 	bats.name = "Fledermaeuse"
-	bats.position = Vector3(0, 7.2, -206.4)
-	bats.radius = 2.9
-	bats.push = Vector3(0, 0, 2.4)
+	# Weit genug hinter dem letzten Stachelstreifen: Der Stoß darf Leo im Dunkeln nicht hineinschieben
+	bats.position = Vector3(0, 7.2, -207.2)
+	bats.radius = 2.5
+	bats.push = Vector3(0, 0, 1.6)
 	add_child(bats)
 	# Schwaches Jadelicht: Mit ausgeschalteter Fackel findet man trotzdem weiter
 	_jade_mask(Vector3(1.75, 2.6, -205.0), -PI / 2, 0.9)
