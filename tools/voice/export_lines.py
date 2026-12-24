@@ -14,7 +14,9 @@ wav_dir = sys.argv[1]
 lines = json.load(open("tools/voice/lines.json", encoding="utf8"))
 # Stille an beiden Enden weg, dann gleiche Lautheit für alle Figuren
 TRIM = "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.03"
-CHAIN = f"{TRIM},areverse,{TRIM},areverse,loudnorm=I=-17:TP=-1.5:LRA=11,afade=t=in:d=0.01,apad=pad_dur=0.08"
+# Pausen mitten in der Zeile auf 0,3 Sekunden kürzen, sonst wirkt es abgelesen
+PAUSES = "silenceremove=stop_periods=-1:stop_duration=0.3:stop_silence=0.3:stop_threshold=-42dB"
+CHAIN = f"{TRIM},areverse,{TRIM},areverse,{PAUSES},loudnorm=I=-17:TP=-1.5:LRA=11,afade=t=in:d=0.01,apad=pad_dur=0.08"
 
 
 def convert(line):
