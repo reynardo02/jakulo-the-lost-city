@@ -39,6 +39,18 @@ func _fresh() -> void:
 	state.clear_checkpoint()
 
 
+## Das Portal wartet noch auf die Trinkflasche (require_bottle). Der Spieler läuft hinein und
+## danach muss der Weg wirklich frei sein, auch die Sperre im Tor.
+func _take_bottle(portal: Node, bottle: Node3D, after: String) -> void:
+	check(not portal.call("is_active"), "Nach der %s fehlt dem Portal nur noch die Flasche" % after)
+	var player := current_scene.get_node("Player") as Node3D
+	player.global_position = bottle.global_position + Vector3(0, 0.1, 0)
+	await frames(10)
+	check(state.has_bottle and portal.call("is_active"), "Mit der Flasche ist das Portal nach der %s offen" % after)
+	check(portal.get_node("Barrier").find_children("*", "CollisionShape3D", true, false).all(
+		func(shape: CollisionShape3D) -> bool: return shape.disabled), "Die Sperre im Tor ist nach der %s weg" % after)
+
+
 func _run() -> void:
 	state = root.get_node("GameState")
 
@@ -76,8 +88,8 @@ func _run() -> void:
 	check(state.coins == coins_before + Decisions.CHEST_COINS, "Truhe gibt %d Münzen" % Decisions.CHEST_COINS)
 	check(Decisions.villager_left() and not Decisions.villager_freed(), "Entscheidung: Gefangener bleibt im Käfig")
 	check(not state.has_item("village_key"), "Schlüssel ist verbraucht")
-	check(portal.call("is_active"), "Portal ist nach der Truhe offen")
 	check(bottle.visible, "Flasche liegt auch nach der Truhe auf dem Podest")
+	await _take_bottle(portal, bottle, "Truhe")
 	check(not chest.call("open_chest"), "Truhe geht nur einmal auf")
 	check(cage.get_node("Prisoner").visible, "Gefangener sitzt weiter im Käfig")
 	check(Decisions.trust() == 0, "Vertrauen 0 ohne Hilfe")
@@ -102,8 +114,8 @@ func _run() -> void:
 	cage.call("complete")
 	await frames(3)
 	check(Decisions.villager_freed() and not Decisions.villager_left(), "Entscheidung: Gefangener befreit")
-	check(portal.call("is_active"), "Portal ist nach der Befreiung offen")
 	check(bottle.visible, "Flasche liegt nach der Befreiung auf dem Podest")
+	await _take_bottle(portal, bottle, "Befreiung")
 	check(not chest.call("open_chest"), "Truhe bleibt nach der Befreiung zu")
 	check(Decisions.trust() == 1, "Vertrauen 1 nach der Befreiung")
 
