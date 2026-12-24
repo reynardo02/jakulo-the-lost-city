@@ -19,6 +19,10 @@ const SLAB_Z := -53.0
 const PEDESTALS := [Vector3(-5, 0, -41), Vector3(0, 0, -41), Vector3(5, 0, -41)]
 const PRIEST_POS := Vector3(14.5, 0, -17.0)
 const WALL_TOP := 7.0
+const HOME := Vector3(-20.0, 0, -30.2)       ## Haus von Jori und Mara, Tür nach Osten
+const JORI := Vector3(-0.6, 0, -1.9)         ## in den Koordinaten des Hauses
+const MARA := Vector3(0.9, 0, -2.0)
+const SOUP := Vector3(-2.7, 0, 0.6)
 
 var gate: AnimatableBody3D
 var chain := Node3D.new()
@@ -27,12 +31,16 @@ var side_door: AnimatableBody3D
 var priest: Node3D
 var guard: CharacterBody3D
 var sockets: Array[Node3D] = []
+var home: Node3D
+var siblings := {}
 
 
 func build() -> void:
 	_ground()
 	_walls()
 	_market()
+	_siblings_home()
+	_festive()
 	_gate()
 	_vestibule()
 	_pyramid()
@@ -130,6 +138,83 @@ func _stall(pos: Vector3, yaw: float) -> void:
 		_block(Vector3(-1.4, 0, -0.5), Vector3(1.4, 0.9, 0.5), _wall_mat, false, holder)
 		_block(Vector3(-1.7, 2.3, -0.9), Vector3(1.7, 2.45, 1.0), _iron_mat, false, holder)
 	_solid(pos + Vector3.UP * 0.9, Vector3(2.8, 1.8, 1.5)).rotation.y = yaw
+
+
+# ---------- Jori und Mara ----------
+
+## Das bewohnte Haus am Platz: Licht in den Fenstern, Suppe auf dem Feuer, zwei alte Bekannte
+## aus der Feldpost.
+func _siblings_home() -> void:
+	home = _home(HOME, PI / 2, Vector3(7.8, 3.7, 7.4), Color(0.75, 0.24, 0.14), "auge", 1.7)
+	siblings["Jori"] = _person("jori", "village/villager_a", home.transform * JORI, home.rotation.y + 0.15)
+	siblings["Mara"] = _person("mara", "village/villager_c", home.transform * MARA, home.rotation.y - 0.1)
+	for at: Vector3 in [JORI, MARA]:
+		_solid_in(home, at + Vector3.UP * 0.9, Vector3(0.55, 1.8, 0.55))
+	_furnish(home, "stone_hearth", 0.95, SOUP, PI / 2, Vector3(1.5, 0.8, 1.5))
+	_furnish(home, "sleeping_mat", 0.75, Vector3(-2.7, 0, -2.1), PI / 2, Vector3(1.1, 0.7, 2.2))
+	_furnish(home, "loom", 2.0, Vector3(2.9, 0, -1.3), -PI / 2, Vector3(1.7, 2.0, 0.6))
+	_furnish(home, "wall_shelf", 1.9, Vector3(0.1, 0, -2.95), 0.0, Vector3(1.7, 1.9, 0.6))
+	_furnish(home, "clay_pots", 0.9, Vector3(-3.0, 0, 2.6), 0.5, Vector3(0.9, 0.8, 0.9))
+	_furnish(home, "clay_pots", 1.1, Vector3(-0.6, 0, 4.4), -0.4, Vector3(1.1, 0.9, 1.0))
+	# Tisch aus einer Expeditionskiste, darauf ein Stapel Feldpost
+	prop("props/crate_expedition", Vector3(-0.9, 0, 2.3), 0.7, 0.2, home)
+	_solid_in(home, Vector3(-0.9, 0.35, 2.3), Vector3(0.9, 0.7, 0.9))
+	prop("props/sealed_letter", Vector3(-1.0, 0.71, 2.3), 0.06, 0.7, home)
+	var fire := OmniLight3D.new()
+	fire.set_script(FlickerLight)
+	fire.light_color = Color("ff8a3c")
+	fire.omni_range = 4.0
+	fire.light_energy = 1.4
+	fire.position = SOUP + Vector3(0.2, 0.9, 0)
+	home.add_child(fire)
+	light(home.transform * Vector3(1.7, 2.3, 4.6), Color("ffc27a"), 5.0, 0.8)
+
+
+## Punkt in den Koordinaten des Hauses, in der Welt.
+func home_point(local: Vector3) -> Vector3:
+	return home.global_transform * local
+
+
+## Wer gerade spricht, redet mit den Händen; die anderen stehen ruhig. "" = alle ruhig.
+func sibling_talks(who: String) -> void:
+	for title: String in siblings:
+		for anim: AnimationPlayer in siblings[title].find_children("*", "AnimationPlayer", true, false):
+			anim.process_mode = Node.PROCESS_MODE_ALWAYS   # in Szenen steht das Viertel still
+			if anim.has_animation("Talk") and anim.has_animation("Idle"):
+				anim.get_animation("Talk").loop_mode = Animation.LOOP_LINEAR
+				anim.play("Talk" if title == who else "Idle", 0.35)
+
+
+## Eine Schale Suppe pro gefundenem Siegel füllt die Leben auf.
+func _soup_flag() -> String:
+	return "l8_soup_%d" % level.seals_found()
+
+
+func _eat() -> void:
+	if GameState.lives >= GameState.max_lives:
+		GameState.flash_event("Satt und gesund. Die Suppe hebst du dir auf.", 2.5)
+		return
+	GameState.set_flag(_soup_flag())
+	GameState.heal(GameState.max_lives)
+	sound(home_point(SOUP), SEAL_SOUND, -4.0)
+	GameState.flash_event("Joris Suppe. Alle Leben sind wieder voll.", 2.5)
+
+
+## Festschmuck: Wimpel über dem Markt, Blumenbögen an den Wegen, Brunnen und Krüge.
+func _festive() -> void:
+	for line: Array in [[Vector3(-23.8, 6.2, -9.0), Vector3(-6.4, 5.4, 3.9)], [Vector3(-23.8, 6.4, -17.0), Vector3(-6.4, 5.2, 3.9)],
+			[Vector3(23.8, 6.2, -13.0), Vector3(6.4, 5.4, 3.9)], [Vector3(23.8, 6.4, -21.0), Vector3(6.4, 5.2, 3.9)]]:
+		_pennants(line[0], line[1], 0.9)
+	for p: Array in [[Vector3(-22.6, 0, -12.5), PI / 2], [Vector3(22.6, 0, -8.5), -PI / 2]]:
+		if _city_model("flower_arch", 5.0, p[0], p[1]):
+			for side in [-1, 1]:
+				_solid(p[0] + Vector3(0, 1.5, side * 1.75), Vector3(0.7, 3.0, 0.7))
+	var fountain := Vector3(19.4, 0, -23.4)
+	if _city_model("serpent_fountain", 3.4, fountain, -PI / 2):
+		_solid(fountain + Vector3.UP * 0.7, Vector3(3.0, 1.4, 3.0))
+		_loop_sound(fountain + Vector3.UP, preload("res://assets/music/sounds/water_flow.wav"), -12.0, 14.0)
+	for p: Array in [[Vector3(-7.6, 0, 2.6), 0.3], [Vector3(7.8, 0, 2.4), 2.0], [Vector3(-23.0, 0, -8.6), 1.2], [Vector3(23.0, 0, -3.9), -1.4], [Vector3(-23.0, 0, -18.2), 0.9], [Vector3(22.8, 0, -16.0), 2.4], [Vector3(-13.0, 0, -45.0), 0.2], [Vector3(15.0, 0, -45.0), -0.3]]:
+		_furnish(self, "clay_pots", 1.2, p[0], p[1], Vector3(1.0, 1.0, 1.0))
 
 
 # ---------- Pyramidentor ----------
@@ -323,10 +408,10 @@ func _neighbours() -> void:
 	for area: Rect2 in [Rect2(-59, -41, 34, 20), Rect2(-62, 10.5, 53, 26), Rect2(9, 5.4, 76, 31), Rect2(-60, -82, 52, 35), Rect2(13, -100, 80, 32)]:
 		_block(Vector3(area.position.x, -12.6, area.position.y), Vector3(area.end.x, -0.6, area.end.y), _wall_mat, false)
 		_lawn(area, -0.55, [], 2.0)
-	for p: Array in [[Vector3(-31, -0.6, -26), PI / 2, 7.5], [Vector3(-39, -0.6, -35.6), 0.0, 8.5], [Vector3(-50, -0.6, -27), 0.0, 7.0], [Vector3(-46, -0.6, -36.8), 0.0, 6.4],
-			[Vector3(-30, -0.6, 17), PI, 8.0], [Vector3(-44, -0.6, 16), PI, 7.0], [Vector3(-18, -0.6, 13), PI, 7.6], [Vector3(18, -0.6, 12), PI, 7.6], [Vector3(31, -0.6, 17), PI, 8.4],
-			[Vector3(-20, -0.6, -56), 0.0, 9.0], [Vector3(-33, -0.6, -60), 0.0, 8.0], [Vector3(20, -0.6, -74), 0.0, 9.0], [Vector3(34, -0.6, -76), 0.0, 8.0]]:
-		_house(p[0], p[1], p[2], false)
+	for p: Array in [[Vector3(-32, -0.6, -27), PI / 2, 11.0, "palace_house"], [Vector3(-39, -0.6, -35.6), 0.0, 8.5, "city_house"], [Vector3(-51, -0.6, -27), 0.0, 9.0, "round_house"], [Vector3(-46, -0.6, -36.8), 0.0, 8.0, "round_house"],
+			[Vector3(-30, -0.6, 17), PI, 9.5, "palace_house"], [Vector3(-44, -0.6, 16), PI, 8.0, "round_house"], [Vector3(-18, -0.6, 13), PI, 8.4, "round_house"], [Vector3(18, -0.6, 12), PI, 8.4, "round_house"], [Vector3(31, -0.6, 17), PI, 9.5, "palace_house"],
+			[Vector3(-20, -0.6, -56), 0.0, 11.0, "palace_house"], [Vector3(-33, -0.6, -60), 0.0, 9.0, "round_house"], [Vector3(20, -0.6, -74), 0.0, 9.0, "city_house"], [Vector3(34, -0.6, -76), 0.0, 11.0, "palace_house"]]:
+		_house(p[0], p[1], p[2], false, p[3])
 	_overgrow(Vector3(-24.6, WALL_TOP, -40), Vector3(-24.6, WALL_TOP, 3), Vector3.RIGHT, 7)
 	_overgrow(Vector3(24.6, WALL_TOP, -44), Vector3(24.6, WALL_TOP, 3), Vector3.LEFT, 7)
 	_overgrow(Vector3(-23, WALL_TOP + 1.5, GATE_Z), Vector3(-8, WALL_TOP + 1.5, GATE_Z), Vector3.BACK, 3)
@@ -377,6 +462,9 @@ func _flutter(pos: Vector3) -> void:
 
 func _spots() -> Array[Spot]:
 	var list: Array[Spot] = []
+	list.append(_spot(home_point(Vector3(0.3, 0, -0.9)), 1.7, "Mit Jori und Mara reden", level.visit_siblings))
+	if not GameState.has_flag(_soup_flag()):
+		list.append(_spot(home_point(SOUP + Vector3(0.9, 0, 0)), 1.3, "Suppe essen", _eat))
 	for i in PEDESTALS.size():
 		var seal: Dictionary = level.SEALS[i]
 		if GameState.has_flag(seal.flag) and not GameState.has_flag(seal.flag + "_set"):

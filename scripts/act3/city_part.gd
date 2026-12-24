@@ -58,12 +58,169 @@ func _city_model(id: String, high: float, pos: Vector3, yaw := 0.0, parent: Node
 	return prop("props/level8/" + id, pos, high, yaw, parent)
 
 
-## Haus der Stadt mit fester Hülle, Front nach lokal +z.
-func _house(pos: Vector3, yaw: float, high := 7.0, solid := true) -> void:
-	if _city_model("city_house", high, pos, yaw) == null:
+## Haus der Stadt mit fester Hülle, Front nach lokal +z. `kind`: Meshy-Modell; fehlt es, steht
+## dort das alte Stadthaus. Hineingehen kann man nur in Häuser aus _home().
+func _house(pos: Vector3, yaw: float, high := 7.0, solid := true, kind := "city_house") -> void:
+	if _city_model(kind, high, pos, yaw) == null and _city_model("city_house", high, pos, yaw) == null:
 		_fitted(SHRINE, AABB(Vector3(-high * 0.5, 0, -high * 0.42), Vector3(high, high, high * 0.84)), pos, yaw)
 	if solid:
 		_solid(pos + Vector3.UP * high * 0.5, Vector3(high * 0.86, high, high * 0.74)).rotation.y = yaw
+
+
+## Haus zum Betreten, `size` ist das Außenmaß (Breite, Höhe, Tiefe), die Tür liegt in der Front
+## (+z) bei `door`. Gibt den Halter zurück; Möbel kommen mit _furnish() in seine Koordinaten.
+func _home(pos: Vector3, yaw: float, size: Vector3, paint: Color, mark: String, door := 0.0) -> Node3D:
+	var home := Node3D.new()
+	home.position = pos
+	home.rotation.y = yaw
+	add_child(home)
+	var w := size.x / 2
+	var d := size.z / 2
+	var t := 0.4
+	var gap := 0.85
+	var lintel := 2.6
+	var box := func(a: Vector3, b: Vector3, mat: Material, collide := true) -> void:
+		_block(a, b, mat, collide, home)
+	# Front mit Tür, Rückwand, Seiten mit Fenstern
+	box.call(Vector3(-w, -0.4, d - t), Vector3(door - gap, size.y, d), _wall_mat)
+	box.call(Vector3(door + gap, -0.4, d - t), Vector3(w, size.y, d), _wall_mat)
+	box.call(Vector3(door - gap, lintel, d - t), Vector3(door + gap, size.y, d), _wall_mat)
+	box.call(Vector3(-w, -0.4, -d), Vector3(w, size.y, -d + t), _wall_mat)
+	for side in [-1, 1]:
+		var x0: float = side * w
+		var x1: float = side * (w - t)
+		box.call(Vector3(x0, -0.4, -d + t), Vector3(x1, 1.3, d - t), _wall_mat)
+		box.call(Vector3(x0, 2.3, -d + t), Vector3(x1, size.y, d - t), _wall_mat)
+		box.call(Vector3(x0, 1.3, -d + t), Vector3(x1, 2.3, -0.7), _wall_mat)
+		box.call(Vector3(x0, 1.3, 0.7), Vector3(x1, 2.3, d - t), _wall_mat)
+		_solid_in(home, Vector3((x0 + x1) / 2, 1.8, 0), Vector3(t, 1.0, 1.4))
+		box.call(Vector3(side * (w + 0.12), 1.16, -0.9), Vector3(x1, 1.3, 0.9), _floor_mat, false)
+		# Fensterkreuz aus Holz
+		box.call(Vector3(side * (w - t / 2) - 0.04, 1.3, -0.04), Vector3(side * (w - t / 2) + 0.04, 2.3, 0.04), _iron_mat, false)
+	# Boden, Dach mit Rand, Balkenköpfe, gemalter Fries
+	box.call(Vector3(-w + t, -0.3, -d + t), Vector3(w - t, 0.06, d - 0.02), _floor_mat, false)
+	box.call(Vector3(-w - 0.25, size.y, -d - 0.25), Vector3(w + 0.25, size.y + 0.3, d + 0.25), _floor_mat)
+	for side in [-1, 1]:
+		box.call(Vector3(-w - 0.1, size.y + 0.3, side * (d + 0.1)), Vector3(w + 0.1, size.y + 0.75, side * (d - 0.25)), _wall_mat, false)
+		box.call(Vector3(side * (w + 0.1), size.y + 0.3, -d), Vector3(side * (w - 0.25), size.y + 0.75, d), _wall_mat, false)
+	box.call(Vector3(-w - 0.03, size.y - 0.55, -d - 0.03), Vector3(w + 0.03, size.y - 0.2, d + 0.03), _paint(paint), false)
+	box.call(Vector3(-w + t, size.y - 0.57, -d + t), Vector3(w - t, size.y - 0.01, d - t), _wall_mat, false)
+	for i in int(size.x / 0.9):
+		var x := lerpf(-w + 0.5, w - 0.5, i / maxf(1.0, int(size.x / 0.9) - 1.0))
+		box.call(Vector3(x - 0.08, size.y - 0.16, d), Vector3(x + 0.08, size.y, d + 0.5), _iron_mat, false)
+	# Türrahmen mit Zeichen und bunten Stoffstreifen unter dem Sturz
+	for side in [-1, 1]:
+		box.call(Vector3(door + side * (gap + 0.3), 0, d - 0.1), Vector3(door + side * gap, lintel + 0.15, d + 0.14), _floor_mat, false)
+	box.call(Vector3(door - gap - 0.4, lintel, d - 0.1), Vector3(door + gap + 0.4, lintel + 0.35, d + 0.18), _floor_mat, false)
+	_symbol(mark, home, Vector3(door, lintel + 0.17, d + 0.2), 0.34, _gold_mat)
+	for i in 7:
+		var tone: Color = [paint, Color(0.86, 0.8, 0.66), Color(0.55, 0.14, 0.12)][i % 3]
+		var x := door - gap + i * gap * 2 / 7
+		box.call(Vector3(x, lintel - 0.24 - 0.12 * (i % 2), d - 0.24), Vector3(x + gap * 2 / 7, lintel, d - 0.2), _cloth(tone), false)
+	# Gewebter Teppich in der Mitte
+	for i in 9:
+		var tone: Color = [Color(0.55, 0.14, 0.12), paint, Color(0.86, 0.8, 0.66), Color(0.72, 0.5, 0.16)][i % 4]
+		box.call(Vector3(-0.9 + i * 0.2, 0.05, -0.65), Vector3(-0.7 + i * 0.2, 0.075, 0.65), _cloth(tone), false)
+	# Warmes Licht: eins in der Mitte, dazu eine Laterne an der Rückwand
+	var glow := OmniLight3D.new()
+	glow.set_script(FlickerLight)
+	glow.light_color = Color("ffb468")
+	glow.omni_range = maxf(size.x, size.z) * 0.95
+	glow.light_energy = 1.5
+	glow.position = Vector3(0, size.y - 1.0, 0)
+	home.add_child(glow)
+	var lamp := LANTERN.instantiate() as Node3D
+	lamp.position = Vector3(w * 0.55, 2.1, -d + t + 0.02)
+	home.add_child(lamp)
+	for i in 3:
+		tuft(home.transform * Vector3(lerpf(-w, w, (i + 0.5) / 3), size.y + 0.3, -d * 0.5), 1.0)
+	return home
+
+
+func _solid_in(home: Node3D, at: Vector3, size: Vector3) -> void:
+	_block(at - size / 2, at + size / 2, null, true, home)
+
+
+## Möbelstück oder Deko in den Koordinaten eines Hauses (oder der Welt, wenn `home` self ist).
+## Fehlt das Modell, steht dort eine Kiste oder ein Fass. `solid` = ZERO: nur zum Ansehen.
+func _furnish(home: Node3D, id: String, high: float, at: Vector3, yaw := 0.0, solid := Vector3.ZERO) -> void:
+	if _city_model(id, high, at, yaw, home) == null:
+		prop("props/barrel" if id == "clay_pots" else "props/crate_expedition", at, minf(high, 0.8), yaw, home)
+	if solid != Vector3.ZERO:
+		var body := _block(-solid / 2, solid / 2, null, true, home)
+		body.position = at + Vector3.UP * solid.y / 2
+		body.rotation.y = yaw
+
+
+func _cloth(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color.darkened(0.25)
+	mat.roughness = 1.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mat
+
+
+## Truhe mit Münzen, `yaw` wie die Front.
+func _chest(pos: Vector3, yaw: float) -> void:
+	prop("props/field_chest", pos, 0.7, yaw)
+	_solid(pos + Vector3.UP * 0.35, Vector3(1.0, 0.7, 0.7)).rotation.y = yaw
+
+
+func _open_chest(flag: String, pos: Vector3, coins := 5) -> void:
+	GameState.set_flag(flag)
+	GameState.add_coin(coins)
+	sound(pos, SEAL_SOUND, 0.0)
+	GameState.flash_event("%d Münzen aus der Truhe." % coins, 2.0)
+
+
+## Wimpelkette von `a` nach `b`, in der Mitte durchhängend.
+func _pennants(a: Vector3, b: Vector3, sag := 0.8) -> void:
+	var count := maxi(4, int(a.distance_to(b) / 0.55))
+	var flag := PrismMesh.new()
+	flag.size = Vector3(0.34, 0.42, 0.015)
+	var colors := [Color(0.75, 0.16, 0.12), Color(0.95, 0.7, 0.2), Color(0.1, 0.52, 0.5), Color(0.9, 0.88, 0.8)]
+	var yaw := atan2(-(b.z - a.z), b.x - a.x)
+	var at := func(f: float) -> Vector3: return a.lerp(b, f) + Vector3.DOWN * sag * 4.0 * f * (1.0 - f)
+	for k in colors.size():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = flag
+		var places: Array[Transform3D] = []
+		for i in range(k, count, colors.size()):
+			var f := (i + 0.5) / count
+			places.append(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, PI), at.call(f) + Vector3.DOWN * 0.2))
+		mm.instance_count = places.size()
+		for i in places.size():
+			mm.set_instance_transform(i, places[i])
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = mm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = colors[k]
+		mat.roughness = 1.0
+		node.material_override = mat
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+	for i in 8:
+		_rope(at.call(i / 8.0), at.call((i + 1) / 8.0), _iron_mat)
+
+
+## Figur mit Atembewegung. Fehlt das Meshy-Modell, steht dort jemand aus dem Dorf.
+func _person(id: String, fallback: String, pos: Vector3, yaw: float) -> Node3D:
+	# Animierte Meshy-Figuren bringen ihre richtige Größe schon mit
+	var path := MODELS + id + ".glb" if _has_model(id) else "res://assets/%s.glb" % fallback
+	var who := (load(path) as PackedScene).instantiate() as Node3D
+	who.position = pos
+	who.rotation.y = yaw
+	add_child(who)
+	who.name = id
+	for player: AnimationPlayer in who.find_children("*", "AnimationPlayer", true, false):
+		for clip: String in player.get_animation_list():
+			if clip.to_lower().contains("idle"):
+				player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+				player.play(clip)
+				player.seek(rng.randf() * 2.0)
+				break
+	return who
 
 
 ## Sonnensiegel: Scheibe in der xy-Ebene, Vorderseite +z, Durchmesser `size`.

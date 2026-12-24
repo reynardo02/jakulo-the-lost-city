@@ -3,12 +3,14 @@ extends "res://scripts/act3/city_part.gd"
 ## Sonnenstrahlen. Halle 1: Leo lenkt das Sonnenlicht mit drei Bronzespiegeln auf das Auge der
 ## ersten Tür. In Halle 2 fehlt ein Spiegel; er liegt in der Gasgruft hinter der verschütteten
 ## Wand (Dynamit, Gasmaske). Dort kommt der Strahl aus einem Kohlebecken, das Leo mit der Fackel
-## anzündet. Dahinter liegt die tiefste Gruft mit Siegel und Jaguarschrein.
+## anzündet. Dahinter liegt die tiefste Gruft mit Siegel und Jaguarschrein. Zurück geht es über
+## den Glyphenboden: nur Platten mit dem richtigen Zeichen tragen.
 
 const Plaza := preload("res://scripts/act3/city_plaza.gd")
 const BatSwarm := preload("res://scripts/act3/bat_swarm.gd")
 const SulfurGas := preload("res://scripts/sulfur_gas.gd")
 const HintZone := preload("res://scripts/hint_zone.gd")
+const GlyphFloor := preload("res://scripts/act3/glyph_floor.gd")
 
 const Y := -9.0
 const TOP := -1.2
@@ -22,6 +24,7 @@ const LOOSE_MIRROR := Vector3(47, Y, -6.6)
 const SEAL := Vector3(84.0, DEEP, -63.0)
 const SHRINE_POS := Vector3(89.6, DEEP, -58.0)
 const DOOR := Vector3(24.6, 0, -42)
+const PIT := Vector2(50.0, 62.0)      ## Glyphenboden im Gang zurück, x von bis
 
 var beams: Node3D
 var mirrors: Array[StaticBody3D] = []
@@ -32,6 +35,7 @@ var seal: Node3D
 var guards: Array[CharacterBody3D] = []
 var bowl: Node3D
 var loose: Node3D
+var glyphs: Node3D
 var _fire: Node3D
 var _dirty := 0
 
@@ -327,12 +331,15 @@ func _deep_crypt() -> void:
 
 func _way_back() -> void:
 	# Langer Gang nach Westen, dann Treppe hinauf zum Platz
-	_slab(37, 76, -57.0, -53.0, DEEP, 0.8)
-	_rampart(Vector2(37, -57.2), Vector2(75.4, -57.2), DEEP, DEEP + 4.2)
-	_rampart(Vector2(37, -52.8), Vector2(75.4, -52.8), DEEP, DEEP + 4.2)
-	_block(Vector3(38.8, DEEP + 3.8, -57.8), Vector3(75.4, DEEP + 4.6, -52.2), _wall_mat)
-	for x in [68.0, 54.0, 40.0]:
+	for part: Array in [[37.0, PIT.x], [PIT.y, 76.0]]:
+		_slab(part[0], part[1], -57.0, -53.0, DEEP, 0.8)
+		var end: float = minf(part[1], 75.4)
+		_rampart(Vector2(part[0], -57.2), Vector2(end, -57.2), DEEP, DEEP + 4.2)
+		_rampart(Vector2(part[0], -52.8), Vector2(end, -52.8), DEEP, DEEP + 4.2)
+		_block(Vector3(maxf(part[0], 38.8), DEEP + 3.8, -57.8), Vector3(end, DEEP + 4.6, -52.2), _wall_mat)
+	for x in [68.0, 40.0]:
 		_lantern(Vector3(x, DEEP + 2.3, -56.58), 0.0)
+	_glyph_hall()
 	# Treppe: 12 m Höhe in zwei Läufen über den Vorraum am Platz
 	_steps(Vector3(39.6, DEEP, -55), Vector3(28.6, -4.0, -55), 4.0, 2.0)
 	_block(Vector3(24.8, DEEP, -58), Vector3(28.6, -4.0, -53.0), _floor_mat)
@@ -352,6 +359,50 @@ func _way_back() -> void:
 	door = _stone_door(DOOR, 3.0, 3.6, false)
 	if GameState.has_flag("l8_door_tomb"):
 		_open_door(door, false)
+
+
+## Breite Kammer im Gang: eine Grube, darüber der Glyphenboden.
+func _glyph_hall() -> void:
+	var low := DEEP - 4.0
+	_block(Vector3(PIT.x - 0.6, low - 0.6, -59.2), Vector3(PIT.y + 0.6, low, -50.8), _rock_mat)
+	_block(Vector3(PIT.x - 0.6, DEEP + 5.0, -59.2), Vector3(PIT.y + 0.6, DEEP + 5.7, -50.8), _rock_mat)
+	for z in [-58.6, -51.4]:
+		_rampart(Vector2(PIT.x - 0.6, z), Vector2(PIT.y + 0.6, z), low, DEEP + 5.0)
+	for x: float in [PIT.x - 0.3, PIT.y + 0.3]:
+		_block(Vector3(x - 0.3, low, -58.6), Vector3(x + 0.3, DEEP - 0.01, -51.4), _wall_mat)
+		for z: Array in [[-58.6, -56.6], [-53.4, -51.4]]:
+			_block(Vector3(x - 0.3, DEEP - 0.01, z[0]), Vector3(x + 0.3, DEEP + 5.0, z[1]), _wall_mat)
+		_block(Vector3(x - 0.3, DEEP + 3.8, -56.6), Vector3(x + 0.3, DEEP + 5.0, -53.4), _wall_mat)
+	for i in 14:
+		prop("props/stalagmites", Vector3(rng.randf_range(PIT.x + 0.6, PIT.y - 0.6), low, rng.randf_range(-57.4, -52.6)), rng.randf_range(0.9, 1.7), rng.randf() * TAU)
+	for p: Vector3 in [Vector3(52.5, low, -54), Vector3(58, low, -56.4)]:
+		prop("props/bone_pile", p, 0.5, rng.randf() * TAU)
+	glyphs = GlyphFloor.new()
+	glyphs.name = "Glyphenboden"
+	glyphs.position = Vector3(PIT.y, DEEP, -55.0)
+	glyphs.solved = GameState.has_flag("l8_glyphs")
+	add_child(glyphs)
+	glyphs.setup(_floor_mat, func(kind: String, parent: Node3D, pos: Vector3, size: float, turn: Vector3) -> void:
+		_symbol(kind, parent, pos, size, _gold_mat, turn))
+	glyphs.crossed.connect(func() -> void:
+		GameState.set_flag("l8_glyphs")
+		level.pin()
+		GameState.flash_event("Drüben! Den Weg kennst du jetzt.", 2.5))
+	# Fries mit der Reihenfolge, an beiden Enden zum Ablesen (im Westen rückwärts)
+	for side: Array in [[PIT.y + 2.4, ["sonne", "wasser", "auge"], Vector3(PIT.y + 2.4, DEEP, -55)], [PIT.x - 2.4, ["auge", "wasser", "sonne"], Vector3(PIT.x - 2.4, DEEP, -55)]]:
+		var x: float = side[0]
+		var signs: Array = side[1]
+		_block(Vector3(x - 2.0, DEEP + 1.0, -56.62), Vector3(x + 2.0, DEEP + 2.3, -56.4), _floor_mat, false)
+		for i in 3:
+			# Der Leser schaut nach Norden: links ist Westen. Gelesen wird in Laufrichtung.
+			var along: float = (1.2 - i * 1.2) if x > PIT.y else (i * 1.2 - 1.2)
+			_symbol(signs[i], self, Vector3(x + along, DEEP + 1.65, -56.36), 0.8, _gold_mat)
+			if i < 2:
+				var tip := PrismMesh.new()
+				tip.size = Vector3(0.16, 0.16, 0.05)
+				_mesh_part(self, tip, Vector3(x + along + (-0.6 if x > PIT.y else 0.6), DEEP + 1.65, -56.36), _jade_mat, Vector3(0, 0, PI / 2 if x > PIT.y else -PI / 2))
+		light(Vector3(x, DEEP + 2.8, -55.6), GOLD, 5.0, 0.9)
+		_note_area(side[2], "glyph_floor", Vector3(3, 3, 3.4))
 
 
 # ---------- Licht ----------
@@ -422,10 +473,19 @@ func tick(_delta: float) -> void:
 		level.james_far("l8_james_tomb", Vector3(81.4, Y, -41.4), Vector3(86.6, Y, -41.8), Vector3(76.5, Y + 2.2, -37.0), "tomb")
 
 
+func fallen(p: Vector3) -> String:
+	return "Falsches Zeichen! Die Reihenfolge steht an der Wand." if p.y < DEEP - 1.6 and p.x > PIT.x - 1.0 and p.x < PIT.y + 1.0 else ""
+
+
+func safe_points() -> Array[Vector3]:
+	return [Vector3(PIT.y + 1.6, DEEP + 0.1, -55), Vector3(PIT.x - 1.6, DEEP + 0.1, -55)]
+
+
 func checkpoints() -> Array:
 	return [["l8_grab", Vector3(40, Y, -34), 3.4, Vector3(40, Y + 0.15, -34)],
 		["l8_grab2", Vector3(64.5, Y, -34), 2.4, Vector3(64.6, Y + 0.15, -34)],
-		["l8_grab3", Vector3(85, DEEP, -52), 2.4, Vector3(85, DEEP + 0.15, -53)]]
+		["l8_grab3", Vector3(85, DEEP, -52), 2.4, Vector3(85, DEEP + 0.15, -53)],
+		["l8_grab4", Vector3(66, DEEP, -55), 2.4, Vector3(66, DEEP + 0.15, -55)]]
 
 
 func _spots() -> Array[Spot]:

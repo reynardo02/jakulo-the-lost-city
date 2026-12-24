@@ -385,7 +385,35 @@ const NOTES := {
 	},
 	"jakulo_gardens": {
 		"title": "Die Gärten von Jakulo",
-		"text": "Mais, Bohnen und Kürbis wachsen auf den Terrassen noch immer in denselben Reihen. Das Wasser dafür brachte der Aquädukt vom Berg. Seit einigen Jahren friert er oben zu. Der Priester sagt, die Wärme lasse nach.",
+		"text": "Mais, Bohnen und Kürbis wachsen auf den Terrassen noch immer in denselben Reihen. Das Wasser dafür bringt der Aquädukt vom Berg, in Schüben, als würde oben jemand Eimer ausleeren. Der Priester sagt, das Schmelzwasser werde jedes Jahr weniger.",
+	},
+	"letter_home": {
+		"title": "Feldpost · Angekommen",
+		"text": "Mara, das ist mein letzter Brief, und ich gebe ihn dir selbst in die Hand. Ich bin durch Eis, Dampf und Glut gegangen, immer dem Klopfen nach. Heute Morgen habe ich an eine Tür in einer Stadt geklopft, die es nicht geben soll. Dreimal kurz, zweimal lang. Du hast aufgemacht, bevor ich fertig war.\n\nVater glaubt uns kein Wort. Die Suppe ist gut. Der Löffel hat gehalten.\n\n— Jori",
+	},
+	"dancing_stones": {
+		"title": "Die tanzenden Steine",
+		"text": "Unter dem See drückt das Schmelzwasser durch Rohre nach oben. Fällt der Spiegel, heben Fontänen runde Steine aus dem Grund und lassen sie wieder sinken, jeden in seinem eigenen Takt. Am leichtesten springt es sich, wenn zwei auf gleicher Höhe sind.",
+	},
+	"jakulo_fisher": {
+		"title": "Das Haus des Fischers",
+		"text": "Auf dem Boden liegt eine Liste, mit Kohle geschrieben: »Drei Boote verkauft, zwei verschenkt. Die Krokodile bekommen ihren Anteil, sonst holen sie ihn. Wenn der See fällt, nicht auf die Steine setzen. Mein Bruder hat dort zu Mittag gegessen und ist nass nach Hause gekommen.«",
+	},
+	"glyph_floor": {
+		"title": "Der Glyphenboden",
+		"text": "Ein Fries an der Wand: Sonne, Wasser, Auge, und dann wieder von vorn. Davor liegt ein Boden aus Platten, jede mit einem der drei Zeichen. In jeder Reihe trägt nur eine. Wer liest, kommt hinüber. Wer rät, fällt.",
+	},
+	"water_wheel": {
+		"title": "Das Wasserrad",
+		"text": "Früher schleppten die Gärtner ihre Körbe nicht, sie fuhren damit. Zieht man den Hebel, fällt Wasser aus dem Aquädukt auf das Rad, und seine Tritte tragen alles nach oben, was unten aufsteigt.",
+	},
+	"sun_gong": {
+		"title": "Der Sonnengong",
+		"text": "Schlägt man ihn, treten goldene Steine aus der Luft und tragen, solange er klingt. Wird das Ticken schneller, bleibt noch ein Sprung. Die Schlinge trifft ihn auch aus der Ferne.",
+	},
+	"jakulo_weavers": {
+		"title": "Das Haus der Weberin",
+		"text": "Auf dem Webstuhl hängt ein halb fertiges Tuch. Das Muster wiederholt drei Zeichen: Sonne, Wasser, Auge. Sie hat den Kindern so die Reihenfolge beigebracht, in der man bei den Ahnen auftreten darf.",
 	},
 	"jakulo_shrine": {
 		"title": "Der Ursprungsschrein",
@@ -932,7 +960,7 @@ func return_gear() -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("log_") or id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret", "james_map", "golden_eye", "jakulo", "pyramid_gate", "city_priest", "jakulo_people", "jakulo_water", "jakulo_gardens", "jakulo_shrine"]
+	return id.begins_with("log_") or id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret", "james_map", "golden_eye", "jakulo", "pyramid_gate", "city_priest", "jakulo_people", "jakulo_water", "jakulo_gardens", "jakulo_shrine", "jakulo_fisher", "jakulo_weavers"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
