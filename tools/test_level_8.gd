@@ -1,0 +1,540 @@
+extends SceneTree
+## Spielt Level 8 mit einer Laufhilfe durch (echte Eingaben, echte Physik): Viertel, Rätsel, Wächter,
+## Siegel, Ende und Neustart. Teile einzeln startbar: grund | priester | kanal | schleusen | spiegel | gruft |
+## garten | aquaedukt | waechter | tor | seitengang | sichern. Ohne Angabe: alles.
+## Aufruf: godot --headless --fixed-fps 60 --path . -s res://tools/test_level_8.gd -- kanal
+
+const SCENE := "res://scenes/level_8.tscn"
+
+var failures := 0
+var state: Node
+var level: Node3D
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func check(ok: bool, label: String) -> void:
+	print(("PASS: " if ok else "FAIL: ") + label)
+	if not ok:
+		failures += 1
+
+
+func _run() -> void:
+	state = root.get_node("GameState")
+	var parts := OS.get_cmdline_user_args()
+	var all := {"grund": _basics, "priester": _priest, "kanal": _canal, "schleusen": _sluices, "spiegel": _mirrors, "gruft": _crypt, "garten": _garden, "aquaedukt": _aqueduct, "waechter": _guards, "tor": _gate, "seitengang": _side_way, "sichern": _pins}
+	for part: String in all:
+		if parts.is_empty() or part in parts:
+			await (all[part] as Callable).call()
+	print("LEVEL 8 TEST FAILURES: ", failures)
+	quit(1 if failures else 0)
+
+
+# ---------- Hilfen ----------
+
+func _load(flags := [], keep := false) -> void:
+	if not keep:
+		state.reset()
+		for item in ["sling", "ice_axe", "shield", "dynamite", "gas_mask", "super_jump"]:
+			state.add_item(item)
+		state.grant_torch(false)
+	for flag: String in flags:
+		state.set_flag(flag)
+	if is_instance_valid(level):
+		level.queue_free()
+		await process_frame
+	level = (load(SCENE) as PackedScene).instantiate()
+	root.add_child(level)
+	current_scene = level
+	await _frames(5)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		if is_instance_valid(level) and level.in_scene:
+			level.skipping = true
+		await physics_frame
+
+
+func _teleport(pos: Vector3) -> void:
+	level.player.global_position = pos + Vector3.UP * 0.1
+	level.player.velocity = Vector3.ZERO
+	level.player.reset_physics_interpolation()
+
+
+func _at() -> Vector3:
+	return level.player.global_position
+
+
+func _look(to: Vector3) -> void:
+	var way := to - _at()
+	(level.player.get_node("CameraPivot") as Node3D).global_rotation = Vector3(0, atan2(way.x, way.z), 0)
+
+
+## Läuft geradeaus zu `to`. `jumps`: Restentfernungen (m), bei denen gesprungen wird. true = angekommen.
+func _walk(to: Vector3, sprint := false, jumps := [], limit := 1500) -> bool:
+	var left := jumps.duplicate()
+	Input.action_press("move_forward")
+	var there := false
+	for i in limit:
+		if not is_instance_valid(level) or not level.is_inside_tree():
+			break
+		if level.in_scene:
+			await _frames(1)
+			continue
+		_look(to)
+		level.player.is_sprinting = sprint
+		var rest := Vector2(_at().x - to.x, _at().z - to.z).length()
+		if not left.is_empty() and rest < left[0]:
+			left.pop_front()
+			_press("jump")
+		await _frames(1)
+		if rest < 0.4:
+			there = true
+			break
+	Input.action_release("move_forward")
+	if not there:
+		print("   nicht angekommen: %s statt %s" % [_at(), to])
+	return there
+
+
+## Nacheinander zu mehreren Punkten.
+func _route(points: Array, sprint := false) -> bool:
+	for p: Vector3 in points:
+		if not await _walk(p, sprint):
+			return false
+	return true
+
+
+## Taste am Controller; R2 ist eine Achse.
+func _pad(button: String, pressed: bool) -> void:
+	if button == "R2":
+		var axis := InputEventJoypadMotion.new()
+		axis.axis = JOY_AXIS_TRIGGER_RIGHT
+		axis.axis_value = 1.0 if pressed else 0.0
+		Input.parse_input_event(axis)
+		return
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = {"R1": JOY_BUTTON_RIGHT_SHOULDER, "L1": JOY_BUTTON_LEFT_SHOULDER, "Unten": JOY_BUTTON_DPAD_DOWN}[button]
+	pad.pressed = pressed
+	Input.parse_input_event(pad)
+
+
+func _press(action: String) -> void:
+	Input.action_press(action)
+	await physics_frame
+	await physics_frame
+	Input.action_release(action)
+
+
+func _answer(yes: bool) -> void:
+	for i in 120:
+		for child in level.get_children():
+			if child is CanvasLayer and child.has_method("ask") and child.visible:
+				child.call("_pick", yes)
+				await _frames(4)
+				return
+		await _frames(1)
+	check(false, "Auswahl erscheint")
+
+
+func _label() -> String:
+	var spot = level._nearest_spot()
+	return spot.label.call() if spot else ""
+
+
+## Löst die nächste Benutzen-Stelle aus, wenn sie so heißt.
+func _use(label: String) -> bool:
+	var found := _label()
+	if not found.contains(label):
+		print("   gefunden: '%s' statt '%s' bei %s" % [found, label, _at()])
+		return false
+	level.interact_here()
+	await _frames(3)
+	return true
+
+
+# ---------- Teile ----------
+
+func _basics() -> void:
+	print("--- grund")
+	await _load()
+	check(state.level_index("level_8") == state.level_index("level_7") + 1, "LEVELS: Level 8 nach Level 7")
+	check(level.get_node("MagicPortal").next_scene == "res://scenes/level_8_end.tscn", "Portal führt zum Zwischenende")
+	await _frames(30)
+	check(level.player.is_on_floor(), "Leo steht auf der Tempeltreppe")
+	check(await _route([Vector3(0, 5, 17), Vector3(0, 0, 0), Vector3(0, 0, -8)]), "Treppe hinunter auf den Platz")
+	check(state.checkpoint_id == "l8_platz" and state.has_note("jakulo"), "Checkpoint Platz und Notiz Jakulo")
+	check(state._seal_box.visible and state._seal_label.text.contains("0 von 3"), "Anzeige: 0 von 3 Siegeln")
+	# Von der Mitte aus sind alle Eingänge erreichbar, geschlossene Tore halten
+	check(await _route([Vector3(-20, 0, -12.5), Vector3(-39, -5, -12.5)]), "Westen: hinunter ins Wasserviertel")
+	check(state.checkpoint_id == "l8_wasser", "Checkpoint Wasserviertel")
+	_teleport(Vector3(12, 0, -8.5))
+	check(await _route([Vector3(20, 0, -8.5), Vector3(37, 5, -8.5)]), "Osten: hinauf auf die Terrassen")
+	check(state.checkpoint_id == "l8_terrasse", "Checkpoint Terrassen")
+	_teleport(Vector3(19.5, 0, -36.5))
+	check(await _route([Vector3(22, 0, -34), Vector3(40, -9, -34)]), "Osten: hinunter ins Grabviertel")
+	check(state.checkpoint_id == "l8_grab", "Checkpoint Grabviertel")
+	for from: Array in [[Vector3(-21, 0, -44), Vector3(-30, 0, -44)], [Vector3(21, 0, -42), Vector3(30, 0, -42)], [Vector3(0, 0, -44), Vector3(0, 0, -50)], [Vector3(10, 0, -44), Vector3(10, 0, -50)]]:
+		_teleport(from[0])
+		await _walk(from[1], false, [], 120)
+		check(absf(_at().x - from[1].x) > 5.0 or absf(_at().z - from[1].z) > 3.0, "Tor bei %s ist zu" % from[0])
+
+
+func _priest() -> void:
+	print("--- priester")
+	await _load(["villager_freed"])
+	state.add_coin(60)
+	_teleport(level.plaza.PRIEST_POS + Vector3(-1.8, 0, 0))
+	await _frames(10)
+	var priest: Node3D = level.plaza.priest
+	check(priest._near, "Priester spricht Leo an")
+	priest.open_shop()
+	check(priest.is_shop_open() and state.has_note("city_priest"), "Laden offen, Notiz da")
+	check(priest.greeting.contains("Amaru"), "Freundlich, weil Amaru frei ist")
+	paused = false
+	check(priest.buy("city_map") and state.has_item("city_map"), "Stadtkarte gekauft")
+	check(priest.buy("life_potion") and state.max_lives == 4, "Lebenstrank gekauft")
+	check(state.coins == 60 - 8 - 20, "Preise stimmen (%d)" % state.coins)
+	check(not priest.buy("city_map"), "Karte nur einmal")
+
+
+func _canal() -> void:
+	print("--- kanal")
+	await _load()
+	_teleport(Vector3(-41, -5, -4))
+	await _frames(20)
+	var lives: int = state.lives
+	check(await _hop([Vector3(-46.4, 0, -4), Vector3(-49.7, 0, -4.0), Vector3(-53.0, 0, -4), Vector3(-56.4, 0, -4.0), Vector3(-61.5, 0, -4)]), "Über Seerosen und Krokodile (%s)" % _at())
+	check(state.lives == lives, "Ohne Biss (%d)" % state.lives)
+	check(absf(_at().y + 5.0) < 0.3, "Drüben am Ufer")
+	await _frames(5)
+	check(state.checkpoint_id == "l8_wasser2", "Checkpoint am zweiten Ufer")
+	# Sturz ins Wasser kostet ein Leben und setzt zurück
+	_teleport(Vector3(-51.4, -5.0, 3))
+	await _frames(80)
+	check(state.lives == lives - 1 and _at().distance_to(Vector3(-63, -5, -4)) < 3.0, "Wasser: ein Leben, zurück ans Ufer (%s)" % _at())
+
+
+## Springt von Punkt zu Punkt.
+func _hop(points: Array) -> bool:
+	for p: Vector3 in points:
+		var flat := Vector2(_at().x - p.x, _at().z - p.z).length()
+		await _walk(p, false, [flat - (1.0 if flat > 4.5 else 0.5)], 200)
+		for i in 20:
+			if level.player.is_on_floor():
+				break
+			await _frames(1)
+		if _at().y < -6.4:
+			print("   im Wasser vor ", p, " bei ", _at())
+			return false
+	return true
+
+
+func _sluices() -> void:
+	print("--- schleusen")
+	await _load(["l8_james_water"])
+	var water: Node3D = level.water
+	_teleport(Vector3(-63, -5, -5))
+	await _frames(10)
+	var lives: int = state.lives
+	await _walk(Vector3(-63, 0, -22), false, [], 200)
+	check(state.lives == lives - 1 and _at().z > -14, "Voller Graben: kein Durchkommen (%s)" % _at())
+	check(water.sluices[0].can_be_hit(), "Erster Riegel ist Ziel der Schlinge")
+	water.sluices[0].sling_hit()
+	await _frames(240)
+	check(await _walk(Vector3(-63, 0, -16)), "Graben ist trocken")
+	check(await _walk(Vector3(-68.0, 0, -16)), "Nische erreichbar")
+	await _frames(5)
+	check(state.has_flag("jewel_l8_1"), "Juwel im Graben")
+	check(await _route([Vector3(-63, 0, -16), Vector3(-63, 0, -21.5)]), "Drüben wieder hinauf")
+	await _frames(100)
+	check(water.archers[0].active, "Bogenschützen schießen")
+	for archer in water.archers:
+		archer.set_physics_process(false)   # der Weg selbst wird geprüft, nicht das Blocken
+	check(await _route([Vector3(-61.4, 0, -28), Vector3(-63.6, 0, -34), Vector3(-63, 0, -40.8)]), "Galerie bis zum Ende")
+	check(state.checkpoint_id == "l8_wasser3", "Checkpoint am See")
+	water.sluices[1].sling_hit()
+	await _frames(280)
+	lives = state.lives
+	check(await _walk(Vector3(-69.6, 0, -41.1)), "Steg aufgetaucht (%s)" % _at())
+	check(await _hop([Vector3(-72.6, 0, -41.6), Vector3(-75.8, 0, -42.6)]), "Lücke im Steg")
+	check(await _walk(Vector3(-80.0, 0, -44.2)), "Auf der Insel (%s)" % _at())
+	check(state.lives == lives, "Ohne Verlust")
+	check(await _use("Sonnensiegel"), "Siegel nehmen")
+	check(state.has_flag("l8_seal_water") and state._seal_label.text.contains("1 von 3"), "Wassersiegel zählt")
+	_teleport(Vector3(-57, -5, -44))
+	check(await _walk(Vector3(-26.4, 0, -44)), "Rückweg hinauf")
+	check(await _use("Tor entriegeln"), "Tor von innen")
+	await _frames(160)
+	check(await _walk(Vector3(-20, 0, -44)), "Zurück auf dem Platz")
+
+
+func _turn_to(i: int, step: int) -> void:
+	var mirror: Node3D = level.tombs.mirrors[i]
+	for side: Vector3 in [Vector3(0, 0, 1.1)]:
+		_teleport(mirror.global_position + side)
+	await _frames(4)
+	for k in 9:
+		if mirror.step == step:
+			return
+		await _use("Spiegel drehen")
+	check(mirror.step == step, "Spiegel %d steht auf %d" % [i + 1, step])
+
+
+func _mirrors() -> void:
+	print("--- spiegel")
+	await _load(["l8_james_tomb", "l8_guard_tomb1", "l8_guard_tomb2"])
+	var tombs: Node3D = level.tombs
+	_teleport(Vector3(40, -9, -34))
+	await _frames(10)
+	check(tombs.beams.segments.size() >= 2, "Sonnenstrahl trifft den ersten Spiegel (%d)" % tombs.beams.segments.size())
+	check(not state.has_flag("l8_eye_1"), "Erste Tür anfangs zu")
+	await _turn_to(0, 2)
+	check(tombs.mirrors[1].is_lit(), "Zweiter Spiegel im Licht")
+	await _turn_to(1, 7)
+	check(tombs.mirrors[2].is_lit(), "Dritter Spiegel im Licht")
+	await _turn_to(2, 2)
+	await _frames(5)
+	check(state.has_flag("l8_eye_1"), "Auge 1 leuchtet, Tür offen")
+	# Verschüttete Gasgruft
+	_teleport(Vector3(50, -9, -25))
+	await _walk(Vector3(50, 0, -15), false, [], 150)
+	check(_at().z < -20.0, "Schutt versperrt die Gruft (%s)" % _at())
+	tombs.get_node("Sprengwand_l8_tomb_blasted").blast()
+	await _frames(40)
+	state.lives = 3
+	await _tap("gas_mask")
+	await _frames(60)
+	check(await _route([Vector3(50, 0, -14), Vector3(48.2, 0, -12.5), Vector3(48.0, 0, -8.2)]), "Durch die Gasgruft (%s)" % _at())
+	check(state.lives == 3, "Maske schützt (%d)" % state.lives)
+	check(await _use("Bronzespiegel"), "Bronzespiegel nehmen")
+	check(await _route([Vector3(52.5, 0, -7.4), Vector3(56.6, 0, -5.4)]), "Weg zum Juwel (%s)" % _at())
+	await _frames(5)
+	check(state.has_flag("jewel_l8_2"), "Smaragd in der Gasgruft")
+	# Halle 2
+	_teleport(Vector3(60, -9, -34))
+	await _frames(100)
+	check(await _walk(Vector3(68.5, 0, -34)), "Durch die erste Tür (%s)" % _at())
+	check(state.checkpoint_id == "l8_grab2", "Checkpoint zwischen den Hallen")
+	_teleport(level.tombs.FIRE + Vector3(0, 0, -1.5))
+	await _frames(4)
+	state.torch_on = false
+	state._emit_torch()
+	await _use("Kohlebecken")
+	check(not state.has_flag("l8_fire"), "Ohne Fackel brennt nichts")
+	state.torch_on = true
+	state._emit_torch()
+	await _use("Kohlebecken")
+	check(state.has_flag("l8_fire"), "Kohlebecken brennt")
+	await _frames(4)
+	check(tombs.mirrors[3].is_lit(), "Feuerstrahl trifft den vierten Spiegel")
+	await _turn_to(3, 4)
+	check(not tombs.mirrors[5].is_lit(), "Kurzer Weg ist versperrt")
+	await _turn_to(3, 5)
+	check(not tombs.mirrors[4].is_lit(), "Leerer Fuß leitet nichts weiter")
+	_teleport(tombs.mirrors[4].global_position + Vector3(0, 0, 1.2))
+	await _frames(4)
+	check(await _use("Spiegel einsetzen"), "Spiegel eingesetzt")
+	await _turn_to(4, 3)
+	await _turn_to(5, 4)
+	await _frames(5)
+	check(state.has_flag("l8_eye_2"), "Auge 2 leuchtet, Tür offen")
+
+
+func _crypt() -> void:
+	print("--- gruft")
+	await _load(["l8_eye_1", "l8_eye_2", "l8_mirror_taken", "l8_mirror_set", "l8_fire", "l8_james_tomb", "l8_guard_tomb1", "l8_guard_tomb2"])
+	_teleport(Vector3(85, -9, -41.5))
+	await _frames(5)
+	check(await _route([Vector3(85, 0, -45), Vector3(85, 0, -53)]), "Treppe in die tiefste Gruft (%s)" % _at())
+	check(state.checkpoint_id == "l8_grab3", "Checkpoint Gruft")
+	check(await _walk(Vector3(87.4, 0, -58)), "Zum Schrein")
+	check(await _use("Schreinwasser"), "Schale nehmen")
+	check(state.has_flag("baro_helped") and state.has_item("shrine_water") and state.has_note("jakulo_shrine"), "Baro geholfen, Schale, Notiz")
+	check(await _walk(Vector3(84, 0, -61)), "Zum Siegel")
+	check(await _use("Sonnensiegel"), "Siegel nehmen")
+	check(await _route([Vector3(80, 0, -55), Vector3(40, 0, -55), Vector3(27, 0, -55.4), Vector3(27, 0, -44), Vector3(26.4, 0, -42)]), "Langer Gang zurück (%s)" % _at())
+	check(await _use("Tor entriegeln"), "Tor von innen")
+	await _frames(160)
+	check(await _walk(Vector3(20, 0, -42)), "Zurück auf dem Platz (%s)" % _at())
+
+
+func _garden() -> void:
+	print("--- garten")
+	await _load(["l8_james_terrace"])
+	var terraces: Node3D = level.terraces
+	_teleport(Vector3(37, 5, -8.5))
+	await _frames(5)
+	check(terraces.jaguar != null and terraces.jaguar.is_physics_processing(), "Jaguar im Garten")
+	terraces.jaguar._give_up()
+	await _frames(200)
+	check(state.has_flag("l8_jaguar") and not terraces.hedge.visible, "Jaguar gibt auf, Hecke weg")
+	check(await _route([Vector3(45, 0, -8.5), Vector3(46, 0, 3), Vector3(56.5, 0, 3)]), "Zum Aufgang (%s)" % _at())
+	await _walk(Vector3(63, 0, 3), false, [4.0], 120)
+	check(_at().y < 6.5, "Normaler Sprung reicht nicht (%s)" % _at())
+	check(await _super(Vector3(58.4, 5, 3), Vector3(62.5, 0, 3)), "Supersprung auf die zweite Terrasse (%s)" % _at())
+	check(_at().y > 8.5, "Oben (%s)" % _at())
+	await _frames(5)
+	check(state.checkpoint_id == "l8_terrasse2", "Checkpoint zweite Terrasse")
+	check(await _super(Vector3(78.4, 8.7, -2.9), Vector3(80.9, 0, -2.9)), "Supersprung auf den Pfeiler (%s)" % _at())
+	await _frames(10)
+	check(state.has_flag("jewel_l8_3"), "Juwel auf dem Pfeiler (%s)" % _at())
+
+
+## Supersprung aus dem Stand bei `from` in Richtung `to`.
+func _super(from: Vector3, to: Vector3) -> bool:
+	_teleport(from)
+	await _frames(20)
+	if not level.player.is_sneaking:
+		await _press("crouch")
+	await _frames(5)
+	_press("jump")
+	await _frames(8)
+	return await _walk(to, false, [], 160)
+
+
+func _aqueduct() -> void:
+	print("--- aquaedukt")
+	await _load(["l8_james_terrace", "l8_jaguar", "l8_guard_terrace", "l8_wicht_1", "l8_wicht_2"])
+	_teleport(Vector3(72, 8.7, -21))
+	await _frames(5)
+	await _walk(Vector3(72, 0, -23.6), false, [], 200)
+	check(await _climb(15.0), "Eiswand zum Aquädukt (%s)" % _at())
+	check(await _walk(Vector3(72, 0, -28)), "In der Rinne")
+	await _frames(5)
+	check(state.checkpoint_id == "l8_aquaedukt", "Checkpoint Aquädukt")
+	check(await _walk(Vector3(57.5, 0, -28), true, [5.6]), "Erste Lücke (%s)" % _at())
+	check(_at().y > 14.8, "Oben geblieben (%s)" % _at())
+	check(await _walk(Vector3(43.5, 0, -28), true, [5.6]), "Zweite Lücke (%s)" % _at())
+	check(_at().y > 14.8, "Oben geblieben (%s)" % _at())
+	await _walk(Vector3(38.2, 0, -28), false, [], 300)
+	check(await _climb(20.0), "Eiswand zum Turm (%s)" % _at())
+	check(await _walk(Vector3(35.0, 0, -27.5)), "Zum Siegel")
+	check(await _use("Sonnensiegel"), "Siegel nehmen")
+	check(await _route([Vector3(33.4, 0, -29.7), Vector3(28.0, 0, -28)]), "Auf den Aufzug (%s)" % _at())
+	check(await _use("Aufzug"), "Aufzug nach unten")
+	await _frames(400)
+	check(_at().y < 0.5 and level.player.is_on_floor(), "Unten angekommen (%s)" % _at())
+	check(await _walk(Vector3(20, 0, -28)), "Zurück auf dem Platz (%s)" % _at())
+	# Von unten wieder hinauf
+	await _walk(Vector3(28, 0, -28))
+	await _frames(5)
+	check(await _use("nach oben"), "Aufzug fährt auch hinauf")
+	await _frames(400)
+	check(_at().y > 19.8, "Wieder oben (%s)" % _at())
+
+
+## Tastendruck als Aktion, unabhängig von der Belegung.
+func _tap(action: String) -> void:
+	for down in [true, false]:
+		var hit := InputEventAction.new()
+		hit.action = action
+		hit.pressed = down
+		Input.parse_input_event(hit)
+		await _frames(3)
+
+
+func _climb(top: float) -> bool:
+	for i in 40:
+		if level.player.is_on_floor() and _at().y > top - 0.3:
+			return true
+		await _tap("ice_axe")
+		await _frames(28)
+	return _at().y > top - 0.3
+
+
+func _guards() -> void:
+	print("--- waechter")
+	await _load()
+	var guard: Node3D = level.plaza.guard
+	check(not guard.is_awake(), "Ohne Schatz schlafen die Wächter")
+	_teleport(guard.global_position + Vector3(4.5, 0, 0.3))
+	await _frames(12)
+	await _tap("crouch")
+	guard.detection = 0.0
+	await _frames(45)
+	var slow: float = guard.detection
+	check(not guard.is_awake() and slow > 0.1 and slow < 0.5, "Geduckt sieht er Leo nur langsam (%.2f)" % slow)
+	await _tap("crouch")
+	await _frames(60)
+	check(guard.is_awake(), "Aufrecht im Blick weckt ihn")
+	guard.kick_hit(_at())
+	guard.spin_hit(_at())
+	check(guard.is_awake() and guard.collision_layer == 1, "Tritt und Wirbel prallen ab")
+	var before: float = guard.global_position.distance_to(_at())
+	await _frames(70)
+	check(guard.global_position.distance_to(_at()) < before - 0.3, "Er geht auf Leo zu")
+	state.lives = 3
+	for i in 400:
+		await _frames(1)
+		if state.lives < 3:
+			break
+	check(state.lives == 2, "Sein Schlag kostet ein Leben")
+	guard.blast_hit()
+	await _frames(3)
+	check(state.has_flag("l8_guard_plaza") and not guard.is_awake(), "Dynamit zerbricht ihn")
+	await _load(["temple_treasure_taken"])
+	var awake := 0
+	for node in get_nodes_in_group("stone_guard"):
+		awake += 1 if node.is_awake() else 0
+	check(awake == 4, "Mit Tempelschatz sind alle vier wach (%d)" % awake)
+
+
+const ALL_SEALS := ["l8_seal_water", "l8_seal_tomb", "l8_seal_terrace"]
+
+
+func _open_all() -> void:
+	for i in 3:
+		_teleport(level.plaza.PEDESTALS[i] + Vector3(0, 0, 1.3))
+		await _frames(4)
+		check(await _use("Siegel einsetzen"), "Siegel %d eingesetzt" % (i + 1))
+	for i in 900:
+		await _frames(1)
+		if state.has_flag("l8_slab_down") and not level.in_scene and not level._busy:
+			break
+
+
+func _gate() -> void:
+	print("--- tor")
+	await _load(ALL_SEALS + ["james_followed"])
+	await _open_all()
+	check(state.has_flag("l8_gate_open") and state.has_flag("l8_slab_down"), "Tor offen, Platte gefallen")
+	check(state.checkpoint_id == "l8_tor", "Checkpoint am Tor")
+	check(await _walk(Vector3(0, 0, -50)), "In die Vorhalle (%s)" % _at())
+	await _walk(Vector3(0, 0, -56), false, [], 100)
+	check(_at().z > -53, "Platte hält (%s)" % _at())
+	level.plaza.slab.blast()
+	await _frames(40)
+	check(await _walk(Vector3(0, 0, -56.6)), "Durch die gesprengte Platte (%s)" % _at())
+	check(state.checkpoint_id == "l8_pyramide", "Checkpoint vor dem Portal")
+	check(state.has_flag("l8_inside"), "In der Pyramide")
+
+
+func _side_way() -> void:
+	print("--- seitengang")
+	await _load(ALL_SEALS + ["james_refused", "james_wounded"])
+	await _open_all()
+	state.lives = 3
+	for node in level.plaza.find_children("*", "Node3D", true, false):
+		if "beat" in node:
+			node.active = false
+	check(await _route([Vector3(0, 0, -45), Vector3(0, 0, -43.4), Vector3(9.9, 0, -43.4), Vector3(9.9, 0, -57.5), Vector3(4, 0, -57.5)]), "Seitengang führt um die Platte (%s)" % _at())
+	check(state.has_flag("l8_inside") and not state.has_flag("l8_slab_blasted"), "Drinnen ohne Sprengung")
+
+
+func _pins() -> void:
+	print("--- sichern")
+	await _load(["l8_james_water"])
+	state._capture_level_start("level_8", false)
+	_teleport(Vector3(-80, -5, -44))
+	await _frames(5)
+	check(await _use("Sonnensiegel"), "Siegel nehmen")
+	check(state.restore_level_start(), "Game Over: Levelanfang wiederhergestellt")
+	check(state.has_flag("l8_seal_water"), "Siegel bleibt nach Game Over")
+	await _load([], true)
+	check(not level.water.seal.visible, "Siegel liegt nicht wieder da")
+	await _load(["l8_gate_open"] + ALL_SEALS)
+	check(state.has_flag("l8_slab_down") and level.plaza.slab.visible, "Abbruch in der Torszene: Platte liegt")

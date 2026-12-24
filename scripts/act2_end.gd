@@ -1,5 +1,5 @@
 extends Node
-## Vorläufiges Ende: So weit ist die Geschichte gebaut (seit Akt 3 nach Level 7, scenes/level_7_end.tscn). Eine Taste oder der Knopf bringt ins Hauptmenü.
+## Vorläufiges Ende: So weit ist die Geschichte gebaut (nach Level 8, scenes/level_8_end.tscn). Eine Taste oder der Knopf bringt ins Hauptmenü.
 ## Der Spielstand bleibt, bis dort „Spiel starten“ reset() ruft.
 
 const MENU := "res://scenes/main_menu.tscn"

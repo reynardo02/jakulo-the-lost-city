@@ -151,7 +151,7 @@ func _basics() -> void:
 	check(state.level_index("level_7") == state.level_index("level_6") + 1, "LEVELS: Level 7 nach Level 6")
 	check(FileAccess.get_file_as_string("res://scenes/level_6.tscn").contains('next_scene = "res://scenes/level_7.tscn"'), "Portal von Level 6 führt in Level 7")
 	await _load()
-	check(level.get_node("MagicPortal").next_scene == "res://scenes/level_7_end.tscn", "Portal führt zum Zwischenende")
+	check(level.get_node("MagicPortal").next_scene == "res://scenes/level_8.tscn", "Portal führt nach Level 8")
 	var coins := 0
 	var jewels := 0
 	for node in level.find_children("*", "", true, false):

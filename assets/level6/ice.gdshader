@@ -8,6 +8,7 @@ uniform vec3 deep_color : source_color = vec3(0.12, 0.42, 0.68);
 uniform vec3 surface_color : source_color = vec3(0.62, 0.86, 0.97);
 uniform float glow : hint_range(0.0, 1.0) = 0.18;
 uniform float bump_strength = 0.35;
+uniform vec3 snow_color = vec3(0.9, 0.94, 0.98);   // Schnee auf waagrechten Flächen
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -28,7 +29,7 @@ void fragment() {
 	vec3 col = mix(deep_color, surface_color, clamp(0.25 + 0.45 * n + 0.25 * streak + 0.4 * fres, 0.0, 1.0));
 	col = mix(col, vec3(0.92, 0.97, 1.0), crack * 0.75);
 	// Oberseiten tragen etwas Schnee
-	col = mix(col, vec3(0.9, 0.94, 0.98), smoothstep(0.7, 0.95, world_normal.y) * 0.7);
+	col = mix(col, snow_color, smoothstep(0.7, 0.95, world_normal.y) * 0.7);
 	ALBEDO = col;
 	ROUGHNESS = 0.06 + 0.25 * n + crack * 0.3;
 	SPECULAR = 0.75;

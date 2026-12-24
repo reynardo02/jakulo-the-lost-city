@@ -80,12 +80,16 @@ func _strip(area: Rect2, color: Color, lift: float, shiny := false) -> void:
 	add_child(node)
 
 
-## Viele gleiche Modelle als MultiMesh, je Fläche des Modells eines.
 func _crowd(scene: PackedScene, spots: Array[Transform3D], tint := Color.WHITE) -> void:
+	crowd(self, scene, spots, tint)
+
+
+## Viele gleiche Modelle als MultiMesh, je Fläche des Modells eines.
+static func crowd(parent: Node3D, scene: PackedScene, spots: Array[Transform3D], tint := Color.WHITE) -> void:
 	if spots.is_empty():
 		return
 	var model := scene.instantiate() as Node3D
-	add_child(model)
+	parent.add_child(model)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var local := model.global_transform.affine_inverse() * mesh.global_transform
 		if mesh.mesh == null or not mesh.visible:
@@ -106,7 +110,7 @@ func _crowd(scene: PackedScene, spots: Array[Transform3D], tint := Color.WHITE) 
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(node)
+		parent.add_child(node)
 	model.free()
 
 
