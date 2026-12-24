@@ -1,7 +1,7 @@
 extends SceneTree
 ## Spielt Level 8 mit einer Laufhilfe durch (echte Eingaben, echte Physik): Viertel, Rätsel, Wächter,
 ## Siegel, Ende und Neustart. Teile einzeln startbar: grund | priester | kanal | schleusen | spiegel | gruft |
-## garten | aquaedukt | waechter | tor | seitengang | sichern. Ohne Angabe: alles.
+## glyphen | haeuser | garten | aquaedukt | waechter | tor | seitengang | sichern. Ohne Angabe: alles.
 ## Aufruf: godot --headless --fixed-fps 60 --path . -s res://tools/test_level_8.gd -- kanal
 
 const SCENE := "res://scenes/level_8.tscn"
@@ -24,7 +24,7 @@ func check(ok: bool, label: String) -> void:
 func _run() -> void:
 	state = root.get_node("GameState")
 	var parts := OS.get_cmdline_user_args()
-	var all := {"grund": _basics, "priester": _priest, "kanal": _canal, "schleusen": _sluices, "spiegel": _mirrors, "gruft": _crypt, "garten": _garden, "aquaedukt": _aqueduct, "waechter": _guards, "tor": _gate, "seitengang": _side_way, "sichern": _pins}
+	var all := {"grund": _basics, "priester": _priest, "kanal": _canal, "schleusen": _sluices, "spiegel": _mirrors, "gruft": _crypt, "glyphen": _glyphs, "haeuser": _homes, "garten": _garden, "aquaedukt": _aqueduct, "waechter": _guards, "tor": _gate, "seitengang": _side_way, "sichern": _pins}
 	for part: String in all:
 		if parts.is_empty() or part in parts:
 			await (all[part] as Callable).call()
@@ -242,16 +242,34 @@ func _sluices() -> void:
 	var lives: int = state.lives
 	await _walk(Vector3(-63, 0, -22), false, [], 200)
 	check(state.lives == lives - 1 and _at().z > -14, "Voller Graben: kein Durchkommen (%s)" % _at())
+	var gem_y: float = -4.9
+	check(water.niche_water.position.y < gem_y - 0.2, "Juwel liegt schon vor der Schleuse über dem Wasser")
+	for plane: MeshInstance3D in water.lake.get_children():
+		var half: Vector2 = plane.mesh.size / 2
+		var dry: bool = absf(plane.position.x + 68.3) > half.x or absf(plane.position.z + 16.0) > half.y
+		check(dry, "Kein Seewasser über dem Juwel")
 	check(water.sluices[0].can_be_hit(), "Erster Riegel ist Ziel der Schlinge")
 	water.sluices[0].sling_hit()
 	await _frames(240)
 	check(await _walk(Vector3(-63, 0, -16)), "Graben ist trocken")
-	check(await _walk(Vector3(-68.0, 0, -16)), "Nische erreichbar")
+	check(await _walk(Vector3(-68.2, 0, -16)), "Nische erreichbar (%s)" % _at())
 	await _frames(5)
 	check(state.has_flag("jewel_l8_1"), "Juwel im Graben")
 	check(await _route([Vector3(-63, 0, -16), Vector3(-63, 0, -21.5)]), "Drüben wieder hinauf")
 	await _frames(100)
 	check(water.archers[0].active, "Bogenschützen schießen")
+	# Hinter dem Steinblock kommt kein Pfeil durch, er bleibt davor stecken
+	_teleport(Vector3(-61.4, -5, -33.9))
+	lives = state.lives
+	var stuck := 0
+	var farthest := -99.0
+	for i in 420:
+		await _frames(1)
+		for dart: Dictionary in water.archers[1]._darts:
+			stuck += 1 if dart.has("stuck") else 0
+			farthest = maxf(farthest, dart.node.global_position.z)
+	check(state.lives == lives, "Hinter dem Block trifft kein Pfeil")
+	check(stuck > 0 and farthest < -35.2, "Pfeile stecken im Block (bis z %.1f)" % farthest)
 	_teleport(Vector3(-61.6, -5, -39))
 	lives = state.lives
 	for i in 240:
@@ -269,16 +287,40 @@ func _sluices() -> void:
 	await _frames(280)
 	lives = state.lives
 	check(await _walk(Vector3(-69.6, 0, -41.1)), "Steg aufgetaucht (%s)" % _at())
-	check(await _hop([Vector3(-72.6, 0, -41.6), Vector3(-75.8, 0, -42.6)]), "Lücke im Steg")
-	check(await _walk(Vector3(-80.0, 0, -44.2)), "Auf der Insel (%s)" % _at())
+	check(await _stones([0, 1, 2]), "Über die tanzenden Steine (%s)" % _at())
+	check(await _walk(Vector3(-80.0, 0, -44.2), false, [2.6]), "Auf der Insel (%s)" % _at())
 	check(state.lives == lives, "Ohne Verlust")
 	check(await _use("Sonnensiegel"), "Siegel nehmen")
 	check(state.has_flag("l8_seal_water") and state._seal_label.text.contains("1 von 3"), "Wassersiegel zählt")
+	check(await _stones([2, 1, 0]), "Über die Steine zurück (%s)" % _at())
+	check(await _walk(Vector3(-68.6, 0, -41.1), false, [3.0]), "Wieder auf dem Steg (%s)" % _at())
 	_teleport(Vector3(-57, -5, -44))
 	check(await _walk(Vector3(-26.4, 0, -44)), "Rückweg hinauf")
 	check(await _use("Tor entriegeln"), "Tor von innen")
 	await _frames(160)
 	check(await _walk(Vector3(-20, 0, -44)), "Zurück auf dem Platz")
+
+
+## Von Stein zu Stein. Springt, wenn der nächste etwa auf gleicher Höhe ist.
+func _stones(order: Array) -> bool:
+	for i: int in order:
+		var stone: Node3D = level.water.stones[i]
+		for k in 400:
+			if absf(stone.global_position.y - _at().y) < 0.75:
+				break
+			await _frames(1)
+		_look(stone.global_position)
+		var flat := Vector2(_at().x - stone.global_position.x, _at().z - stone.global_position.z).length()
+		if not await _walk(stone.global_position, false, [flat - 0.35], 120):
+			return false
+		for k in 40:
+			if level.player.is_on_floor():
+				break
+			await _frames(1)
+		if _at().y < -7.6:
+			print("   im See vor Stein ", i)
+			return false
+	return true
 
 
 func _turn_to(i: int, step: int) -> void:
@@ -365,10 +407,89 @@ func _crypt() -> void:
 	check(state.has_flag("baro_helped") and state.has_item("shrine_water") and state.has_note("jakulo_shrine"), "Baro geholfen, Schale, Notiz")
 	check(await _walk(Vector3(84, 0, -61)), "Zum Siegel")
 	check(await _use("Sonnensiegel"), "Siegel nehmen")
-	check(await _route([Vector3(80, 0, -55), Vector3(40, 0, -55), Vector3(27, 0, -55.4), Vector3(27, 0, -44), Vector3(26.4, 0, -42)]), "Langer Gang zurück (%s)" % _at())
+	check(await _route([Vector3(80, 0, -55), Vector3(63, 0, -55)]), "Gang zurück bis zum Glyphenboden (%s)" % _at())
+	check(await _route(_glyph_way()), "Über die richtigen Glyphen (%s)" % _at())
+	await _frames(5)
+	check(state.has_flag("l8_glyphs") and state.has_note("glyph_floor"), "Glyphenboden geschafft")
+	check(await _route([Vector3(40, 0, -55), Vector3(27, 0, -55.4), Vector3(27, 0, -44), Vector3(26.4, 0, -42)]), "Langer Gang zurück (%s)" % _at())
 	check(await _use("Tor entriegeln"), "Tor von innen")
 	await _frames(160)
 	check(await _walk(Vector3(20, 0, -42)), "Zurück auf dem Platz (%s)" % _at())
+
+
+## Mitten der sicheren Platten von Osten nach Westen.
+func _glyph_way() -> Array:
+	var way := []
+	for plate: Dictionary in level.tombs.glyphs.plates:
+		if plate.good:
+			way.append(plate.body.global_position)
+	way.append(Vector3(48.6, 0, -55))
+	return way
+
+
+func _glyphs() -> void:
+	print("--- glyphen")
+	await _load(["l8_james_tomb", "l8_seal_tomb"])
+	_teleport(Vector3(63.6, -12, -55))
+	await _frames(10)
+	var lives: int = state.lives
+	await _walk(Vector3(61.2, 0, -56.9), false, [], 150)
+	await _frames(90)
+	check(state.lives == lives - 1, "Falsche Platte kostet ein Leben (%d)" % state.lives)
+	check(_at().distance_to(Vector3(63.6, -12, -55)) < 2.0, "Zurück an den Rand (%s)" % _at())
+	var gone := 0
+	for plate: Dictionary in level.tombs.glyphs.plates:
+		gone += 1 if plate.shape.disabled else 0
+	check(gone == 1, "Genau eine Platte ist weg (%d)" % gone)
+	check(await _route(_glyph_way()), "Richtige Reihenfolge trägt (%s)" % _at())
+	check(state.lives == lives - 1, "Ohne weiteren Verlust")
+	await _frames(5)
+	check(state.has_flag("l8_glyphs"), "Überquerung gemerkt")
+	await _load(["l8_glyphs"])
+	gone = 0
+	for plate: Dictionary in level.tombs.glyphs.plates:
+		gone += 1 if plate.shape.disabled else 0
+	check(gone == 12, "Danach liegt nur noch der sichere Weg (%d)" % gone)
+	_teleport(Vector3(48.4, -12, -55))
+	var back := _glyph_way()
+	back.reverse()
+	check(await _route(back.slice(1) + [Vector3(63.6, 0, -55)]), "Auch von Westen (%s)" % _at())
+
+
+func _homes() -> void:
+	print("--- haeuser")
+	await _load(["letter_embers"])
+	var plaza: Node3D = level.plaza
+	_teleport(Vector3(-12.6, 0, -34))
+	check(await _route([Vector3(-15.2, 0, -31.9), plaza.home_point(Vector3(1.7, 0, 1.2))]), "Durch die Tür zu Jori und Mara (%s)" % _at())
+	check(await _walk(plaza.home_point(Vector3(0.6, 0, -0.3))), "Zu den beiden (%s)" % _at())
+	check(await _use("Mit Jori und Mara"), "Ansprechen")
+	for i in 900:
+		await _frames(1)
+		if not level._busy:
+			break
+	check(state.has_flag("l8_siblings") and state.has_note("letter_home"), "Kennengelernt, letzter Brief im Buch")
+	check(level.player.is_physics_processing() and not level.in_scene, "Leo kann weiterlaufen")
+	var seen := {}
+	for i in 3:
+		seen[level._tip()[1]] = true
+	check(seen.size() == 3, "Drei verschiedene Tipps (%d)" % seen.size())
+	state.lives = 1
+	_teleport(plaza.home_point(plaza.SOUP + Vector3(1.2, 0, 0)))
+	await _frames(4)
+	check(await _use("Suppe"), "Suppe essen")
+	check(state.lives == state.max_lives and _label() != "Suppe essen", "Leben voll, Suppe nur einmal je Siegel")
+	check(await _route([plaza.home_point(Vector3(1.7, 0, 1.2)), Vector3(-14.8, 0, -31.9)]), "Wieder hinaus (%s)" % _at())
+	var coins: int = state.coins
+	_teleport(Vector3(-39.6, -5, -2))
+	check(await _route([Vector3(-37.6, 0, 0.6), Vector3(-37.4, 0, 4.8), Vector3(-38.6, 0, 6.2)]), "Ins Haus des Fischers (%s)" % _at())
+	check(await _use("Truhe"), "Truhe des Fischers")
+	check(state.coins == coins + 5 and state.has_note("jakulo_fisher"), "Münzen und Notiz")
+	check(await _route([Vector3(-37.6, 0, 3.4), Vector3(-37.6, 0, -1.0)]), "Wieder hinaus (%s)" % _at())
+	await _load(["l8_james_terrace", "l8_jaguar", "l8_guard_terrace"])
+	_teleport(Vector3(74.6, 8.7, -18.6))
+	check(await _route([Vector3(78.6, 0, -18.6), Vector3(81.0, 0, -17.8)]), "Ins Haus der Weberin (%s)" % _at())
+	check(await _use("Truhe") and state.has_note("jakulo_weavers"), "Truhe und Notiz der Weberin")
 
 
 func _garden() -> void:
@@ -407,20 +528,59 @@ func _super(from: Vector3, to: Vector3) -> bool:
 
 func _aqueduct() -> void:
 	print("--- aquaedukt")
-	await _load(["l8_james_terrace", "l8_jaguar", "l8_guard_terrace", "l8_wicht_1", "l8_wicht_2"])
-	_teleport(Vector3(72, 8.7, -21))
-	await _frames(5)
-	await _walk(Vector3(72, 0, -23.6), false, [], 200)
-	check(await _climb(15.0), "Eiswand zum Aquädukt (%s)" % _at())
-	check(await _walk(Vector3(72, 0, -28)), "In der Rinne")
+	await _load(["l8_james_terrace", "l8_jaguar", "l8_guard_terrace"])
+	var terraces: Node3D = level.terraces
+	check(terraces.find_children("Eis*", "", true, false).is_empty(), "Kein Eis mehr in der Stadt")
+	_teleport(Vector3(76.4, 8.7, -21.9))
+	await _frames(90)
+	check(terraces.wheel.speed == 0.0, "Rad steht ohne Wasser")
+	check(await _use("Wasser auf das Rad"), "Hebel ziehen")
+	check(await _ride_wheel(), "Mit dem Rad auf den Aquädukt (%s)" % _at())
+	check(await _walk(Vector3(73.6, 0, -27.6), false, [], 200), "In der Rinne (%s)" % _at())
 	await _frames(5)
 	check(state.checkpoint_id == "l8_aquaedukt", "Checkpoint Aquädukt")
-	check(await _walk(Vector3(57.5, 0, -28), true, [5.6]), "Erste Lücke (%s)" % _at())
+	# Welle trifft, wer in der Rinne steht
+	state.lives = 3
+	_teleport(Vector3(71.4, 15.0, -28))
+	for i in 700:
+		await _frames(1)
+		if state.lives < 3:
+			break
+	check(state.lives == 2, "Flutwelle reißt Leo mit")
+	await _frames(100)
+	_teleport(Vector3(68.4, 15.95, -27.1))
+	var waves: int = terraces.surge.waves
+	for i in 1500:
+		await _frames(1)
+		if terraces.surge.waves >= waves + 2 and not terraces.surge._running:
+			break
+	check(state.lives == 2 and _at().y > 15.7, "Auf dem Stein bleibt er trocken (%s)" % _at())
+	state.lives = 3
+	check(await _walk(Vector3(58.8, 0, -27.6), true, [4.4]), "Erste Lücke (%s)" % _at())
 	check(_at().y > 14.8, "Oben geblieben (%s)" % _at())
-	check(await _walk(Vector3(43.5, 0, -28), true, [5.6]), "Zweite Lücke (%s)" % _at())
-	check(_at().y > 14.8, "Oben geblieben (%s)" % _at())
-	await _walk(Vector3(38.2, 0, -28), false, [], 300)
-	check(await _climb(20.0), "Eiswand zum Turm (%s)" % _at())
+	# Ohne Gong ist die zweite Lücke zu weit
+	_teleport(Vector3(53.0, 15.9, -27.0))
+	state.lives = 3
+	await _walk(Vector3(43.0, 0, -27.6), true, [7.9], 95)
+	await _frames(40)
+	check(state.lives == 2 and _at().x > 50.0, "Ohne Gong zu weit: ein Leben, zurück (%s)" % _at())
+	_teleport(Vector3(52.3, 15.9, -27.9))
+	await _frames(4)
+	check(await _use("Gong schlagen"), "Erster Gong")
+	await _walk(Vector3(51.4, 0, -27.4))
+	check(await _leap(terraces.gongs[0].slabs) and await _jump_to(Vector3(41.4, 15.0, -27.6)), "Über die goldenen Steine (%s)" % _at())
+	check(_at().y > 14.8 and _at().y < 15.4, "Drüben in der Rinne (%s)" % _at())
+	_teleport(Vector3(41.2, 15.0, -27.9))
+	await _frames(4)
+	check(await _use("Gong schlagen"), "Zweiter Gong")
+	await _walk(Vector3(40.8, 0, -26.6))
+	check(await _leap(terraces.gongs[1].slabs) and await _jump_to(Vector3(35.4, 20.0, -29.6)), "Goldene Treppe am Turm (%s)" % _at())
+	check(_at().y > 19.8, "Auf dem Turm (%s)" % _at())
+	await _frames(600)
+	check(terraces.gongs[1]._shapes[0].disabled and not terraces.gongs[1].is_ringing(), "Steine verschwinden wieder")
+	terraces.gongs[0].sling_hit()
+	await _frames(3)
+	check(terraces.gongs[0].is_ringing(), "Auch die Schlinge schlägt den Gong")
 	check(await _walk(Vector3(35.0, 0, -27.5)), "Zum Siegel")
 	check(await _use("Sonnensiegel"), "Siegel nehmen")
 	check(await _route([Vector3(33.4, 0, -29.7), Vector3(28.0, 0, -28)]), "Auf den Aufzug (%s)" % _at())
@@ -446,13 +606,68 @@ func _tap(action: String) -> void:
 		await _frames(3)
 
 
-func _climb(top: float) -> bool:
-	for i in 40:
-		if level.player.is_on_floor() and _at().y > top - 0.3:
-			return true
-		await _tap("ice_axe")
-		await _frames(28)
-	return _at().y > top - 0.3
+## Wartet unten am Rad auf einen Tritt, fährt hinauf und geht oben hinüber in die Rinne.
+func _ride_wheel() -> bool:
+	var wheel: Node3D = level.terraces.wheel
+	_teleport(Vector3(72.0, 8.7, -22.6))
+	await _frames(200)
+	var step: Node3D = null
+	for i in 900:
+		for body: Node3D in wheel.steps:
+			var at: Vector3 = body.global_position
+			# Der Tritt, der gleich ganz unten ist und danach steigt
+			if absf(at.x - 72.0) < 0.35 and at.y < 9.4:
+				step = body
+		if step:
+			break
+		await _frames(1)
+	if step == null:
+		print("   kein Tritt kam unten vorbei")
+		return false
+	await _walk(step.global_position + Vector3(0.3, 0, 0), false, [1.3], 60)
+	for i in 1200:
+		await _frames(1)
+		if _at().y > 15.0 and _at().x < 73.0:
+			break
+	if _at().y < 14.9:
+		print("   vom Rad gefallen: ", _at())
+		return false
+	return await _walk(Vector3(72.0, 0, -27.4), false, [], 150)
+
+
+## Springt über eine Reihe von Trittsteinen.
+func _leap(slabs: Array) -> bool:
+	for slab: Node3D in slabs:
+		if not await _jump_to(slab.global_position):
+			return false
+	return true
+
+
+## Ein kurzer Sprung aus dem Stand oder Lauf, in der Luft so gelenkt, dass er auf `to` endet.
+func _jump_to(to: Vector3) -> bool:
+	_look(to)
+	Input.action_press("move_forward")
+	await _frames(3)
+	_press("jump")
+	await _frames(4)
+	for i in 90:
+		var fall: float = level.player.velocity.y
+		var left := (fall + sqrt(maxf(0.0, fall * fall + 19.6 * (_at().y - to.y)))) / 9.8
+		var rest := Vector2(to.x - _at().x, to.z - _at().z)
+		var pace: Vector3 = level.player.air_momentum
+		var ahead := rest.dot(Vector2(pace.x, pace.z).normalized()) - Vector2(pace.x, pace.z).length() * left
+		for action: String in ["move_forward", "move_backward"]:
+			Input.action_release(action)
+		if level.player.is_on_floor():
+			break
+		if absf(ahead) > 0.1:
+			Input.action_press("move_forward" if ahead > 0.0 else "move_backward")
+		await _frames(1)
+	await _frames(6)
+	if absf(_at().y - to.y) > 0.35:
+		print("   daneben: ", _at(), " statt ", to)
+		return false
+	return true
 
 
 func _guards() -> void:

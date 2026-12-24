@@ -2,9 +2,14 @@ extends "res://scripts/act3/ruins_kit.gd"
 ## Level 8 „Die verlorene Stadt“ nach dem Akt-3-Plan (Version 2). Das einzige offene Level: ein
 ## Platz vor der Pyramide (city_plaza.gd) und drei Viertel in beliebiger Reihenfolge.
 ##
-## - Wasserviertel (city_water.gd): Schlinge, Schild. Siegel auf der Insel unter dem Wasserfall.
-## - Grabviertel (city_tombs.gd): Fackel, Dynamit, Gasmaske, Lichtspiegel. Siegel und Jaguarschrein.
-## - Hohe Terrassen (city_terraces.gd): Supersprung, Eispickel. Siegel auf dem Turm.
+## - Wasserviertel (city_water.gd): Schlinge, Schild, tanzende Steine. Siegel auf der Insel.
+## - Grabviertel (city_tombs.gd): Fackel, Dynamit, Gasmaske, Lichtspiegel, Glyphenboden. Siegel
+##   und Jaguarschrein.
+## - Hohe Terrassen (city_terraces.gd): Supersprung, Wasserrad, Flutwellen, Sonnengong. Siegel auf
+##   dem Turm.
+##
+## Drei Häuser stehen offen (city_part.gd, _home). In dem am Platz wohnen Jori und Mara, die
+## Geschwister aus der Feldpost (visit_siblings()).
 ##
 ## Drei Siegel in die Sockel am Pyramidentor, dann geht es auf. James schießt die Kette der
 ## Steinplatte durch und rennt hinein; Leo sprengt die Platte oder nimmt den Seitengang mit den
@@ -38,6 +43,7 @@ var _dark := 0.0
 var _busy := false
 var _safe := Vector3.ZERO
 var _fall_lock := false
+var _tip_turn := -1
 
 
 func _ready() -> void:
@@ -152,7 +158,9 @@ func _progress() -> void:
 ## Ins Wasser gefallen: ein Leben, und zurück auf das letzte sichere Ufer.
 func _fall(text: String) -> void:
 	_fall_lock = true
-	sound(player.global_position, preload("res://assets/music/sounds/stone_splash.wav"), 0.0)
+	# In der Gruft und unter dem Aquädukt liegt Stein statt Wasser
+	var wet := player.global_position.x < 0.0
+	sound(player.global_position, preload("res://assets/music/sounds/stone_splash.wav") if wet else STONE, 0.0)
 	GameState.hurt(player, text)
 	if GameState.lives > 0 and player.is_physics_processing():
 		player.global_position = _safe
@@ -292,6 +300,77 @@ func _freeze(on: bool) -> void:
 	for part in parts:
 		if part.visible:
 			part.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+
+
+# ---------- Jori und Mara ----------
+
+## Gespräch im Haus der Geschwister. Beim ersten Mal lernen sie sich kennen, danach gibt es
+## Tipps, je nachdem, welches Siegel noch fehlt.
+func visit_siblings() -> void:
+	_busy = true
+	_freeze(true)
+	await _scene_begin()
+	player.global_position = plaza.home_point(Vector3(1.7, 0.1, 0.9))
+	_face_player(plaza.home_point(Vector3(0.2, 0, -1.4)))
+	var first := not GameState.has_flag("l8_siblings")
+	GameState.set_flag("l8_siblings")
+	for line: Array in _first_visit() if first else [_tip()]:
+		_sibling_cam(line[0])
+		plaza.sibling_talks(line[0])
+		await _say(line[0], line[1], line[2])
+	plaza.sibling_talks("")
+	await _scene_end()
+	_freeze(false)
+	if first:
+		GameState.unlock_note("letter_home")
+		pin()
+	_busy = false
+
+
+func _first_visit() -> Array:
+	var lines := [
+		["Leo", "Dreimal kurz, zweimal lang. Ist jemand zu Hause?", 2.8],
+		["Jori", "Mara, hast du das gehört? Das ist unser Klopfzeichen!", 3.0],
+		["Mara", "Dann ist er ein Freund. Ich bin Mara. Der mit dem Löffel am Gürtel ist mein Bruder Jori.", 4.0],
+	]
+	if GameState.has_note("letter_embers"):
+		lines.append(["Leo", "Leo Hunter. Ich habe deinen Brief vor der Glut gefunden, Jori. Und die Schuhe.", 3.8])
+		lines.append(["Jori", "Du hast sie angezogen? Und du hast noch alle Zehen? Respekt.", 3.2])
+	else:
+		lines.append(["Leo", "Leo Hunter. Das Zeichen habe ich unterwegs an den Rohren gehört.", 3.4])
+		lines.append(["Jori", "Das war ich. Mit dem Löffel. Wochenlang.", 2.8])
+	lines.append_array([
+		["Mara", "Er hat mir von überall geschrieben. Und dann stand er hier in der Tür und hatte Hunger.", 4.0],
+		["Jori", "Wir bleiben, bis das Tal uns wieder hergibt. Setz dich, nimm dir Suppe. Und frag uns, wenn du nicht weiterkommst.", 4.8],
+	])
+	return lines
+
+
+## Ein Tipp, der gerade passt.
+func _tip() -> Array:
+	if GameState.has_flag("l8_slab_down"):
+		return ["Mara", "Dein Bekannter mit der roten Feder ist in die Pyramide gerannt. Pass auf dich auf, Leo.", 3.8]
+	if seals_found() == 3:
+		return ["Jori", "Alle drei Siegel? Dann ab damit in die Sockel am Tor. Ich halte dir die Suppe warm.", 3.8]
+	var tips := []
+	if not GameState.has_flag("l8_seal_water"):
+		tips.append(["Mara", "Im Wasserviertel tanzen Steine auf den Fontänen. Spring los, wenn der nächste gerade so hoch ist wie deiner.", 4.4])
+	if not GameState.has_flag("l8_seal_tomb"):
+		tips.append(["Jori", "Tief in den Gräbern liegt ein Boden voller Zeichen. Sonne, Wasser, Auge, dann von vorn. Frag nicht, woher ich das weiß.", 4.6])
+	if not GameState.has_flag("l8_seal_terrace"):
+		tips.append(["Mara", "Oben auf dem Aquädukt hängen zwei Gongs. Solange sie klingen, tragen die goldenen Steine. Danach nicht mehr.", 4.4])
+	_tip_turn += 1
+	return tips[_tip_turn % tips.size()]
+
+
+func _sibling_cam(who: String) -> void:
+	match who:
+		"Jori":
+			_cam(plaza.home_point(Vector3(1.3, 1.75, 0.7)), plaza.home_point(plaza.JORI + Vector3.UP * 1.35))
+		"Mara":
+			_cam(plaza.home_point(Vector3(0.9, 1.75, 0.9)), plaza.home_point(plaza.MARA + Vector3.UP * 1.3))
+		_:
+			_cam(plaza.home_point(Vector3(-1.2, 1.9, -0.9)), plaza.home_point(Vector3(1.7, 1.35, 0.9)))
 
 
 # ---------- James aus der Ferne ----------

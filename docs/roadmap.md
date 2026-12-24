@@ -72,9 +72,14 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
   aktiv, wenn Leo in der Nähe ist. Drei Sonnensiegel öffnen das Pyramidentor.
 - Neue Bausteine: Lichtspiegel (`light_mirror.gd`, `sun_beam.gd`), Steinwächter (`stone_guard.gd`, schläft, außer der
   Tempelschatz aus Level 7 wurde genommen), Aufzug (`stone_lift.gd`), Priester mit Laden und Stadtkarte (`city_priest.gd`).
+- Nach Pauls Rückmeldung vom 24.12.: Die Terrassen haben kein Eis mehr. Dafür Wasserrad (`water_wheel.gd`), Flutwellen in
+  der Rinne (`channel_surge.gd`) und Sonnengongs, die Steinplatten für kurze Zeit erscheinen lassen (`sun_gong.gd`).
+  Neu im Wasserviertel: tanzende Steine (`dancing_stone.gd`), im Grabviertel: Glyphenboden (`glyph_floor.gd`).
+  Drei Häuser zum Betreten: Jori und Mara am Platz (reden, Suppe füllt die Leben, letzter Brief `letter_home`),
+  Fischer und Weberin mit je einer Truhe. Pfeile aus `dart_trap.gd` bleiben jetzt in allen Leveln an Wänden stecken.
 - Entscheidung: Schale Schreinwasser für Baro setzt `baro_helped`. Fortschritt (`l8_...`) bleibt auch nach Game Over.
 - Test `tools/test_level_8.gd` (Teile: grund, priester, kanal, schleusen, spiegel, gruft, garten, aquaedukt, waechter,
-  tor, seitengang, sichern), Bilder `tools/preview_level_8.gd`. Das Portal führt bis Level 9 zu `scenes/level_8_end.tscn`.
+  tor, seitengang, sichern, glyphen, haeuser), Bilder `tools/preview_level_8.gd`. Das Portal führt bis Level 9 zu `scenes/level_8_end.tscn`.
 - Meshy-Modelle kommen nach `assets/props/level8/<id>.glb`. Fehlt eins, baut das Level einen Platzhalter.
 
 ### **Level 9 – Finale**

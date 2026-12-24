@@ -34,9 +34,19 @@ const STANDS := [
 	["32_garten_nord", Vector3(46, 5.2, -4), 0, 6, false],
 	["33_absatz", Vector3(55.5, 5.2, 3), -90, 6, false],
 	["34_terrasse2", Vector3(64, 8.9, 2.5), -40, -4, false],
-	["35_eiswand", Vector3(71.5, 8.9, -19), 0, 10, false],
-	["36_rinne", Vector3(74, 15.2, -28), 90, -8, false],
-	["37_turmwand", Vector3(43.5, 15.2, -28), 90, 4, false],
+	["35_wasserrad", Vector3(74.5, 8.9, -17), 10, 6, false],
+	["36_rinne", Vector3(74.4, 16.0, -28.9), 90, -8, false],
+	["37_grosse_luecke", Vector3(53.2, 16.0, -27.4), 90, -6, false],
+	["39_turmtreppe", Vector3(41.8, 15.2, -26.8), 80, 6, false],
+	["60_haus_jori_mara", Vector3(-11.5, 0.2, -33.4), 100, -4, false],
+	["61_bei_jori_mara", Vector3(-17.4, 0.2, -31.9), 70, -4, false],
+	["62_haus_fischer", Vector3(-39, -4.8, -4.5), 190, -4, false],
+	["63_beim_fischer", Vector3(-37.6, -4.8, 3.2), 180, -6, false],
+	["64_haus_weberin", Vector3(71.5, 8.9, -18.6), -90, -2, false],
+	["65_bei_der_weberin", Vector3(78.4, 8.9, -18.6), -90, -4, false],
+	["66_tanzende_steine", Vector3(-68.6, -6.6, -41.1), 80, -6, false],
+	["67_nische", Vector3(-63.4, -6.3, -16), 90, -6, false],
+	["68_glyphen", Vector3(65.6, -11.8, -55), 80, -10, true],
 	["38_turm", Vector3(35.6, 20.2, -26.2), 100, -12, false],
 ]
 ## Freie Kamera: [Name, Ort, Ziel]
@@ -56,6 +66,10 @@ const VIEWS := [
 	["53_leerer_fuss", Vector3(79.0, -7.4, -28.8), Vector3(77, -8.2, -31)],
 	["54_loser_spiegel", Vector3(48.4, -7.2, -8.4), Vector3(47, -8.2, -6.6)],
 	["55_haeuser", Vector3(71.5, 11.2, -22.5), Vector3(80.9, 10.8, -18.6)],
+	["70_geschwister", Vector3(-18.2, 1.8, -31.4), Vector3(-22.0, 1.2, -30.4)],
+	["71_haus_aussen", Vector3(-9.0, 4.2, -38.0), Vector3(-19, 1.8, -31)],
+	["72_wimpel", Vector3(0, 6.5, -32.0), Vector3(0, 2.0, 2)],
+	["73_steine_seite", Vector3(-71.0, -3.2, -34.5), Vector3(-74.8, -6.0, -42)],
 	["46_priester", Vector3(10.5, 1.8, -14.6), Vector3(15, 1.2, -17.2)],
 ]
 
@@ -81,7 +95,7 @@ func _run() -> void:
 		state.set_flag(flag)
 	if args.size() > 2 and args[2] == "offen":
 		for flag in ["l8_sluice_1", "l8_sluice_2", "l8_eye_1", "l8_eye_2", "l8_mirror_taken", "l8_mirror_set", "l8_fire", "l8_tomb_blasted", "l8_gate_open", "l8_slab_down",
-				"l8_seal_water_set", "l8_seal_tomb_set", "l8_seal_terrace_set", "l8_jaguar"]:
+				"l8_wheel", "l8_seal_water_set", "l8_seal_tomb_set", "l8_seal_terrace_set", "l8_jaguar"]:
 			state.set_flag(flag)
 	var began := Time.get_ticks_msec()
 	level = (load("res://scenes/level_8.tscn") as PackedScene).instantiate()
