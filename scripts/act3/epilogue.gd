@@ -378,10 +378,9 @@ func _mesh(mesh: Mesh, at: Vector3, mat: Material, turn := Vector3.ZERO, size :=
 
 
 func _golden_eye(at: Vector3, size: float) -> void:
-	for side in [0.0, PI]:
-		var half := prop("props/level9/golden_eye", at, size, side)
-		half.scale.z *= 2.2
-		half.position = at
+	var eye := prop("props/level9/golden_eye", at, size, 0.5)
+	eye.position = at
+	preload("res://scripts/act3/guardian_hall.gd").dress_eye(eye)
 	light(at + Vector3(0, 0.3, 0.4), Color(1.0, 0.72, 0.3), 5.0, 2.0)
 
 

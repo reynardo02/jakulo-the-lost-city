@@ -300,17 +300,9 @@ func _build_altar() -> void:
 	eye.name = "Auge"
 	eye.position = eye_home()
 	add_child(eye)
-	for side in [0.0, PI]:
-		var half := prop("props/level9/golden_eye", Vector3.ZERO, 0.62, side, eye)
-		half.scale.z *= 2.2
-		half.position = Vector3.ZERO
-		for mesh: MeshInstance3D in half.find_children("*", "MeshInstance3D", true, false):
-			for s in mesh.mesh.get_surface_count():
-				var mat := mesh.mesh.surface_get_material(s).duplicate() as StandardMaterial3D
-				mat.emission_enabled = true
-				mat.emission = Color(1.0, 0.62, 0.16)
-				mat.emission_energy_multiplier = 0.55
-				mesh.set_surface_override_material(s, mat)
+	var model := prop("props/level9/golden_eye", Vector3.ZERO, 0.66, 0.0, eye)
+	model.position = Vector3.ZERO
+	dress_eye(model)
 	eye_light = OmniLight3D.new()
 	eye_light.light_color = Color(1.0, 0.72, 0.3)
 	eye_light.omni_range = 11.0
@@ -319,6 +311,22 @@ func _build_altar() -> void:
 	eye.add_child(eye_light)
 	if not GameState.has_flag("jewel_l9_2"):
 		_jewel(ground(171.0, 21.8) + Vector3(0, 0.1, 0), "jewel_l9_2")
+
+
+## Der Bernstein in der Mitte leuchtet von innen (Textur aus tools/meshy/eye_glow.py), das Gold kaum.
+## Meshy hat die Kugel flach gebaut, darum wird sie in der Tiefe gestreckt (Blick nach +z).
+static func dress_eye(model: Node3D) -> void:
+	model.scale.z *= 1.3
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for s in mesh.mesh.get_surface_count():
+			var mat := mesh.mesh.surface_get_material(s).duplicate() as StandardMaterial3D
+			mat.metallic = 0.75
+			mat.emission_enabled = true
+			mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			mat.emission_texture = load("res://assets/props/level9/golden_eye_glow.jpg")
+			mat.emission = Color(1.0, 0.82, 0.55)
+			mat.emission_energy_multiplier = 1.9
+			mesh.set_surface_override_material(s, mat)
 
 
 static func eye_home() -> Vector3:

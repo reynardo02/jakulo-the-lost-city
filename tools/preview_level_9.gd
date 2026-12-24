@@ -245,6 +245,7 @@ func _james() -> void:
 
 func _wahl() -> void:
 	level.player.global_position = Hall.CENTER + Vector3(0, 0.1, 3.4)
+	await _view("wahl_0_nah", level.hall.eye.position + Vector3(0.45, 0.55, 1.25), level.hall.eye.position, 20)
 	await _view("wahl_1_auge", Hall.CENTER + Vector3(3.0, 2.0, 4.6), Hall.CENTER + Vector3(-0.6, 0.4, 0), 30)
 	await _frames(60)
 	level._ask()
