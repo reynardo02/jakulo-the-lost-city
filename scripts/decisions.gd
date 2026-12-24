@@ -21,7 +21,7 @@ class_name Decisions
 ## `james_followed()` / `james_refused()`: Wahl in der Schaltkammer (siehe Konstanten unten).
 ##
 ## Akt 3: `temple_treasure_taken` / `temple_treasure_left` (Level 7, weckt die Steinwächter in
-## Level 8), `baro_helped` (Level 8), `james_freed`, `james_secret` und `eye_choice_*` (Level 9).
+## Level 8), `baro_helped` (Level 8), `james_freed` / `james_left`, `james_secret` und `eye_choice_*` (Level 9).
 ##
 ## `trust()` zählt, was für das geheime Ende nötig ist: Amaru befreit, Baro geholfen, James'
 ## Geheimnis bekannt (Akt-3-Plan, Version 2). Der Kapitän zählt nicht mehr, er stirbt in Level 5.
@@ -44,6 +44,7 @@ const TREASURE_TAKEN := "temple_treasure_taken"
 const TREASURE_LEFT := "temple_treasure_left"
 const BARO_HELPED := "baro_helped"
 const JAMES_FREED := "james_freed"
+const JAMES_LEFT := "james_left"
 const JAMES_SECRET := "james_secret"
 ## Wahl am goldenen Auge: "eye_choice_taken", "eye_choice_returned" oder "eye_choice_given".
 const EYE_CHOICE := "eye_choice_"
@@ -108,6 +109,18 @@ static func choose_treasure(take: bool) -> bool:
 	if treasure_decided():
 		return false
 	_state().set_flag(TREASURE_TAKEN if take else TREASURE_LEFT)
+	return true
+
+
+static func james_rescue_decided() -> bool:
+	return _state().has_flag(JAMES_FREED) or _state().has_flag(JAMES_LEFT)
+
+
+## Merkt sich in Level 9, ob Leo James unter der Säule hervorholt. Ein zweites Mal ändert nichts mehr.
+static func choose_james_rescue(free: bool) -> bool:
+	if james_rescue_decided():
+		return false
+	_state().set_flag(JAMES_FREED if free else JAMES_LEFT)
 	return true
 
 

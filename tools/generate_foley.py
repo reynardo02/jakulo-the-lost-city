@@ -6,6 +6,7 @@ python tools/generate_foley.py --stones-only   # Schritte + Steinwurf der Affen
 python tools/generate_foley.py --bird-only     # nur Schneegeier (Schrei, Schneeball-Aufprall)
 python tools/generate_foley.py --wraith-only   # nur Eiswicht (Knurren beim Ausholen, Bodenschlag)
 python tools/generate_foley.py --jaguar-only   # nur Jaguar (Knurren vor dem Sprung, Fauchen im Sprung)
+python tools/generate_foley.py --shout-only    # nur James' Schrei beim Knüppelschlag (Level 9)
 python tools/generate_foley.py --cry-only      # nur Kampfschrei der Bogenschützen (Rückkehr zum Baum)
 """
 from pathlib import Path
@@ -347,6 +348,48 @@ def war_cry_effects():
     voice('war_cry_2', 265, 83)
 
 
+def shout_effects():
+    """James swinging his club (level 9): one short, wordless, strained shout ("Haaa!").
+
+    Same formant voice as above, but deep and rough: a breath of "h", then an open "a" whose
+    pitch jumps up and falls off again, with the mouth closing a little at the end.
+    """
+    def lerp(points, t):
+        for (t0, a), (t1, b) in zip(points, points[1:]):
+            if t <= t1:
+                return a + (b - a) * max(0.0, (t - t0) / (t1 - t0))
+        return points[-1][1]
+
+    def voice(name, base, length, seed):
+        pitch = [(0, .8), (.09, 1.35), (.2, 1.5), (.62 * length, 1.25), (length, .72)]
+        loud = [(0, 0), (.05, .25), (.1, 1.0), (.55 * length, .85), (.8 * length, .4), (length, 0)]
+        air = [(0, 0), (.025, .9), (.09, .35), (.6 * length, .25), (length, 0)]
+        form = [[(0, 620), (.1, 800), (.6 * length, 760), (length, 560)],
+                [(0, 1150), (.1, 1280), (.6 * length, 1200), (length, 1000)],
+                [(0, 2450), (length, 2500)], [(0, 3400), (length, 3350)]]
+        state = {'phase': 0.0, 'jit': 0.0, 'filters': None}
+
+        def sample(t, rng):
+            if state['filters'] is None or int(t * RATE) % 32 == 0:
+                state['jit'] = state['jit'] * .8 + rng.uniform(-1, 1) * .2
+                new = [Biquad('band', lerp(f, t), q) for f, q in zip(form, (4, 6, 8, 8))]
+                if state['filters']:
+                    for o, n in zip(state['filters'], new):
+                        n.x1, n.x2, n.y1, n.y2 = o.x1, o.x2, o.y1, o.y2
+                state['filters'] = new
+            state['phase'] += math.tau * base * lerp(pitch, t) * (1 + .035 * state['jit']) / RATE
+            ph = state['phase']
+            top = int(5200 / (base * 1.5))
+            src = sum(math.sin(ph * h) / h ** .9 for h in range(1, top + 1))
+            src *= 1 + .4 * math.sin(ph * .5) + .3 * state['jit']   # growl in the throat
+            x = src * lerp(loud, t) + rng.uniform(-1, 1) * 1.6 * lerp(air, t) * (.6 + .4 * math.sin(ph))
+            return math.tanh(1.3 * sum(f(x) * g for f, g in zip(state['filters'], (1, .8, .45, .25))))
+        effect(name, length, sample, seed)
+
+    voice('james_shout', 128, .62, 91)
+    voice('james_shout_2', 140, .5, 92)
+
+
 def write(name, seconds, sample):
     rng = random.Random(731)
     data = bytearray()
@@ -373,6 +416,9 @@ if __name__ == "__main__":
     if '--cry-only' in sys.argv:
         war_cry_effects()
         sys.exit(0)
+    if '--shout-only' in sys.argv:
+        shout_effects()
+        sys.exit(0)
     for surface in ['earth', 'wood', 'stone', 'water']:
         for variant in range(3):
             foley(surface, variant)
@@ -386,5 +432,6 @@ if __name__ == "__main__":
     wraith_effects()
     jaguar_effects()
     war_cry_effects()
+    shout_effects()
     write("jungle_call", 1.4, lambda t, r: math.sin(math.tau*(1600*t+95*math.sin(t*18))) * max(0, math.sin(t*13))**8 * math.sin(math.pi*t/1.4)**2 * .14)
     write("water_flow", 4.0, lambda t, r: r.uniform(-1,1)*.18*(.75+.15*math.sin(t*3)+.1*math.sin(t*7)))

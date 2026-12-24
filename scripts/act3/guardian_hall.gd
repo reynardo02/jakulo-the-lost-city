@@ -496,14 +496,26 @@ static func side_of_column() -> Vector3:
 	return Vector3(cos(a), 0, -sin(a))
 
 
-## James liegt quer unter der Säule, der Oberkörper schaut an der Seite heraus.
+## James liegt auf dem Bauch quer unter der Säule: Sie drückt ihm auf die Beine, der Oberkörper
+## schaut an der Seite heraus (der Punkt ist seine Hüfte).
 static func james_spot() -> Vector3:
-	return ground(JAMES_PILLAR * 22.5, 17.2) - side_of_column() * 0.95
+	return ground(JAMES_PILLAR * 22.5, 17.2) - side_of_column() * 0.62
 
 
-## Hier steht Leo zum Schieben: auf James' Seite.
+## James stemmt sich gegen die Säule: Sie ruckt, Staub rieselt.
+func strain_column() -> void:
+	if not visible or not column.visible:
+		return
+	sound(james_spot(), STONE, -16.0)
+	dust(james_spot() + side_of_column() * 0.35 + Vector3.UP * 0.55, 7, 1.1)
+	var tween := create_tween()
+	for k in [1.0, -0.6, 0.8, -0.4, 0.0]:
+		tween.tween_property(column, "rotation:z", deg_to_rad(0.5) * k, 0.14)
+
+
+## Hier steht Leo zum Schieben: auf James' Seite, neben ihm.
 static func push_spot() -> Vector3:
-	return ground(JAMES_PILLAR * 22.5, 18.7) - side_of_column() * 1.25
+	return ground(JAMES_PILLAR * 22.5, 18.7) - side_of_column() * 1.05
 
 
 # ---------- Steinschlag ----------
