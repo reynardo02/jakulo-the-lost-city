@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/act2_end.gd" id="1_end"]
+
+[node name="Level8Ende" type="Node"]
+script = ExtResource("1_end")
+title_text = "Das Pyramidentor ist offen"
+body_text = "Drei Sonnensiegel, und James ist wieder einen Schritt voraus. Im Herzen der Pyramide wartet das goldene Auge.
+Level 9 folgt später."

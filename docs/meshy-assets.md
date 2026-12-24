@@ -812,3 +812,65 @@ Deko (Vorschau 20, Refine 10 mit 2k und PBR, von Paul freigegeben), unter `asset
 - Animationen auf dem Dorfbewohner-Rig `01a1dfec-06bb-7338-8ce5-0c4ab7ca6d6d`, je 3 Credits: action 255 "Angry Ground Stomp" `01a2a523-075c-70e7-87c3-f0db378208a2` → `lava_stomp.res`, 16 "RunFast" `01a2a523-0739-706c-8a43-70ecb9dd53c5` → `lava_run.res` (Schleife), 417 "Hop with Arms Raised" `01a2a523-0752-7298-af6a-8357a9455c62` → `burn_hop.res`. Mit `tools/ice_climb_anim/retarget.gd ... strip` übertragen, genutzt von `scripts/lava_boots.gd`.
 - Gesäubert mit `tools/blender/clean_meshy_prop.py` (3.000 bis 16.000 Dreiecke, Texturen 1k). Winde und Schuhe mit `tools/blender/split_level7_props.py` in Teile getrennt.
 - Guthaben vorher 612, danach 393.
+
+## 24.12.2026 · Level 8 · Vorschauen · 200 Credits
+
+- Meshy CLI 0.4.0, text-to-3d preview, je 20 Credits. Refine erst nach Freigabe von Paul. Ziel: `assets/props/level8/<id>.glb`.
+  - `stone_guardian`: Vorschau `01a2a578-1e2a-7760-8a6d-64791181d96c`. "Ancient stone guardian statue warrior, massive humanoid golem carved from pale weathered limestone, broad shoulders, square carved face with closed heavy brow and large round golden eyes, feather headdress carved in stone, stone belt with almond eye relief, moss in the cracks, thick arms and legs clearly separated, empty hands, full body, realistic, game asset, isolated character"
+  - `guardian_priest`: Vorschau `01a2a578-2e40-713a-bf66-db7a6d2a0c4e`. "Old wise jungle temple priest, thin elderly man with weathered brown skin, long grey braided hair, teal and cream woven robe down to the knees, jade necklace with golden eye pendant, short feather headband in turquoise, bare arms with bronze bracelets, sandals, calm face, empty hands, full body, realistic, game asset, isolated character"
+  - `sun_seal`: Vorschau `01a2a578-3ee6-76c3-ab75-ae9ab5ed0884`. "Ancient golden sun seal, thick round medallion disc, carved sun rays around the rim, large almond shaped eye relief in the center with jade inlay, worn gold and pale limestone, flat back, front view, realistic, game asset, isolated object"
+  - `bronze_mirror`: Vorschau `01a2a578-4ecd-7594-bc29-96c914c22b57`. "Ancient temple light mirror, large round polished bronze disc mirror held upright in a bronze ring frame with two side pivots, standing on a carved round limestone pedestal with a wooden turning handle, glyph band around the base, realistic, game asset, isolated object"
+  - `jaguar_shrine`: Vorschau `01a2a578-5e73-71af-823c-0d2b1ce584b1`. "Ancient jungle shrine, large sitting stone jaguar statue behind a round shallow stone water basin, jaguar with golden eyes and open mouth, stepped limestone platform, carved glyphs, jade inlays, moss, symmetrical, realistic, game asset, isolated object"
+  - `city_house`: Vorschau `01a2a578-6f4f-742f-86b7-8ba34541203d`. "Ruined ancient terraced city house, two storey pale limestone block building with flat partly collapsed roof, dark trapezoid doorway, small square windows, carved cornice band with eye symbols, ferns and vines hanging from the roof, abandoned, realistic, game asset, isolated building"
+  - `aqueduct_arch`: Vorschau `01a2a578-7ebd-7462-999b-1061866ca51d`. "Single modular segment of an ancient limestone aqueduct, one tall narrow corbelled arch between two thick square block pillars, flat open water channel running straight along the top, dry stone masonry, moss and vines, straight flat ends that can be repeated, realistic, game asset, isolated object"
+  - `market_stall`: Vorschau `01a2a578-8f41-7539-b352-c7d558e04dc3`. "Abandoned ancient market stall, low pale limestone counter with clay jars, woven baskets, jade beads and small bottles, four carved wooden posts holding a faded torn turquoise cloth canopy, jungle city, realistic, game asset, isolated object"
+  - `archer_statue`: Vorschau `01a2a578-a103-77f3-ab02-405d3cf02912`. "Ancient stone archer statue trap, kneeling limestone warrior statue drawing a stone bow, square pedestal, carved feather headdress, dark round hole in the chest where darts shoot out, cracked weathered stone with golden eyes, moss, realistic, game asset, isolated object"
+  - `pyramid_gate`: Vorschau `01a2a578-b0a6-7735-a11b-04f8943601a6`. "Monumental ancient pyramid gate, wide limestone portal with thick stepped frame, closed double stone door carved with a huge almond shaped eye, three empty round sockets in a row on the lintel above the door, gold inlays, front facing, flat back, realistic, game asset, isolated object"
+- `stone_guardian` und `guardian_priest` mit `--pose-mode a-pose` für das Rigging.
+- Guthaben danach 1193.
+
+## 24.12.2026 · Level 8 · Einfärben · 100 Credits
+
+- Refine der zehn Vorschauen (je 10 Credits, PBR), von Paul freigegeben. Bereinigt mit `tools/blender/clean_meshy_prop.py`, Texturen 1024 px, Ziel `assets/props/level8/`.
+  - `stone_guardian`: Refine `01a2a59d-4d0f-7457-a079-957aeed088e1`, 14000 Dreiecke
+  - `guardian_priest`: Refine `01a2a59d-4cc5-71a2-a10c-c06ef5dec241`, 12000 Dreiecke
+  - `sun_seal`: Refine `01a2a59d-4cbf-74d9-b932-2435d9a2f2af`, 5000 Dreiecke
+  - `bronze_mirror`: Refine `01a2a59d-5425-730a-aa89-dc0f6b69cf8b`, 7000 Dreiecke
+  - `jaguar_shrine`: Refine `01a2a59d-548f-716c-b05c-d1b433f84bf1`, 12000 Dreiecke
+  - `city_house`: Refine `01a2a59d-5498-72a5-bfa8-02150962d7eb`, 38000 Dreiecke (Rohmodell 6,9 Mio., für Blender zu groß: zuerst `gltf-transform simplify --ratio 0.002 --error 0.01`)
+  - `aqueduct_arch`: Refine `01a2a59d-5b90-74d9-864b-5804e08b92d7`, 8000 Dreiecke
+  - `market_stall`: Refine `01a2a59d-5bd5-72a2-ad91-330c2a199291`, 14000 Dreiecke
+  - `archer_statue`: Refine `01a2a59d-5c36-7364-b10e-9c944e9b82c8`, 9000 Dreiecke
+  - `pyramid_gate`: Refine `01a2a59d-61fc-73c9-9a66-cedb1a2add49`, 12000 Dreiecke
+- `tools/blender/split_level8_props.py` trennt `bronze_mirror` in "Fuss" und "Scheibe" und `pyramid_gate` in "Rahmen" und "Tor".
+- Guthaben danach 1093.
+
+## 24.12.2026 · Level 8 · Animationen · 25 Credits
+
+- Von Paul freigegeben. Rig aus den bereinigten GLBs (je 5 Credits), Animationen je 3 Credits, zusammengeführt mit `tools/blender/merge_meshy_anims.py`.
+  - `stone_guardian`: Rig `01a2a5b6-e47f-721b-8337-c59eaf570a8c` (2,9 m), 0 "Idle" → Idle `01a2a5b7-7565-719b-bd65-d58e8cb2f1ef`, 119 "Slow Orc Walk" → Walk `01a2a5b7-753d-7033-9fdd-6bc0e7cbd2ee`, 127 "Charged Ground Slam" → Slam `01a2a5b7-753c-7073-8fe6-3c73ddee8c17` (Faust trifft bei 1,8 s)
+  - `guardian_priest`: Rig `01a2a5b6-e45d-72c1-9c82-d5586b0399be` (1,75 m), 0 "Idle" → Idle `01a2a5b7-790b-7591-8534-447c438c3602`, 313 "Talk with Hands Open" → Talk `01a2a5b7-7540-7678-b5c1-c651b7605dc9` (beim Ansprechen)
+- Guthaben danach 1068.
+
+## 24.12.2026 · Level 8 · Häuser, Jori und Mara, Deko · 442 Credits
+
+- Meshy CLI 0.4.0, text-to-3d preview (14 × 20) und refine (14 × 10, PBR, 2k), Einfärben und Animieren von Paul freigegeben. Ziel: `assets/props/level8/<id>.glb`.
+  - `jori`: Vorschau `01a2a5d2-698d-75e8-915a-650e082c05c6`, Refine `01a2a5dc-49ca-76d1-b925-54c6c98c7d2e`, 26000 Dreiecke. "Friendly young explorer man in his twenties, tousled brown hair, short stubble, wide brimmed worn straw hat, rolled up cream linen shirt, brown suspenders, olive trousers with patched knees, leather boots, a big metal soup spoon tucked in the belt, small leather satchel, empty hands, full body, realistic, game asset, isolated character"
+  - `mara`: Vorschau `01a2a5d2-69a3-72c4-b34b-dd1556dcf1b7`, Refine `01a2a5dc-4a3e-7512-8319-993f46a13d8f`, 26000 Dreiecke. "Kind young explorer woman in her twenties, long brown braid over the shoulder, rust red woven shawl, cream blouse, long practical dark green travel trousers, brown leather boots, leather mail bag at the hip with folded letters, empty hands, full body, realistic, game asset, isolated character"
+  - `round_house`: Vorschau `01a2a5d2-69b6-758f-b6ce-8f085450d7d8`, Refine `01a2a5dc-49c7-707e-9996-d1756781359c`, 26000 Dreiecke. "Ancient Mesoamerican round stone house, circular pale limestone walls with a painted teal and ochre band, tall conical thatched palm roof, dark trapezoid doorway with carved stone frame, small flower garlands, moss at the base, realistic, game asset, isolated building"
+  - `palace_house`: Vorschau `01a2a5d2-79b6-73a9-bfe8-329e283f7da1`, Refine `01a2a5dc-51ec-7170-91e3-606f237ab8fa`, 36000 Dreiecke. "Ancient Mesoamerican noble palace house, two storeys, lower floor of pale limestone with square columns and a shaded arcade, smaller upper floor with roof terrace, painted red and teal frieze with sun symbols, clay pots and hanging plants on the terrace, realistic, game asset, isolated building"
+  - `water_wheel`: Vorschau `01a2a5d2-7a8d-77b9-920d-4342ca374acb`, Refine `01a2a5dc-5240-777e-b2f0-32aceca687b1`, 14000 Dreiecke. "Large ancient wooden water wheel seen exactly from the side, perfectly round, eight sturdy spokes, thick double rim, bronze hub with sun emblem, weathered dark wood with bronze fittings, no stand, no building, single wheel, realistic, game asset, isolated object"
+  - `sun_gong`: Vorschau `01a2a5d2-79f1-76fa-9eed-4f6d220c9351`, Refine `01a2a5dc-5296-70ae-94e5-932920f65840`, 12000 Dreiecke. "Ancient temple gong, large round polished bronze disc with embossed sun face hanging from two ropes inside a sturdy carved limestone frame with two square pillars and a lintel, front view, realistic, game asset, isolated object"
+  - `serpent_fountain`: Vorschau `01a2a5d2-8879-730b-8882-29e4d12381bb`, Refine `01a2a5dc-59df-728e-b3eb-eaf773a1e43c`, 24000 Dreiecke. "Ancient stone fountain with a coiled feathered serpent statue rising from a round basin, open mouth as water spout, pale limestone with jade eyes and traces of turquoise paint, moss, realistic, game asset, isolated object"
+  - `reed_boat`: Vorschau `01a2a5d2-88ef-7070-bf48-86318d927ab8`, Refine `01a2a5dc-5a2d-7200-bbfd-4b77012f8c4f`, 14000 Dreiecke. "Ancient long wooden canal boat, flat bottom, raised carved bow with jaguar head, painted teal and red pattern, filled with woven baskets of fruit and clay jars, no people, no water, realistic, game asset, isolated object"
+  - `loom`: Vorschau `01a2a5d2-8987-705c-a89c-c375821655f8`, Refine `01a2a5dc-5a6c-7779-892e-dc6fca36c971`, 14000 Dreiecke. "Ancient Mesoamerican wooden standing weaving loom with a half finished colorful woven cloth in red, teal and ochre geometric pattern, yarn balls in a basket at the foot, realistic, game asset, isolated object"
+  - `clay_pots`: Vorschau `01a2a5d2-9879-715b-a9a0-3dc6a274521f`, Refine `01a2a5dc-619d-76bf-847b-fd85eeb93ad3`, 14000 Dreiecke. "Group of five ancient painted clay pots and jars of different sizes standing close together, terracotta with red and black geometric patterns, one with dried corn cobs, one with flowers, realistic, game asset, isolated object"
+  - `stone_hearth`: Vorschau `01a2a5d2-988a-721a-bee1-c9332ac67df4`, Refine `01a2a5dc-61db-76c3-973c-001d5083d880`, 14000 Dreiecke. "Ancient round stone cooking hearth with a bubbling clay cooking pot on three stones, firewood, flat stone with corn tortillas, small bowls beside it, realistic, game asset, isolated object"
+  - `sleeping_mat`: Vorschau `01a2a5d2-990f-75d5-bdfc-e9e8af9f29d5`, Refine `01a2a5dc-6224-72e5-85ca-bc87e62da32a`, 10000 Dreiecke. "Low wooden bed frame with woven reed mat, colorful folded wool blankets in red and teal and a small pillow, ancient Mesoamerican style, realistic, game asset, isolated object"
+  - `wall_shelf`: Vorschau `01a2a5d2-a758-7651-96aa-c2884ffc55e8`, Refine `01a2a5dc-690b-7019-bb5c-f72e10e2caf7`, 18000 Dreiecke. "Wooden standing shelf with three boards filled with painted clay bowls, woven baskets, gourds, rolled papers and small carved stone figures, ancient Mesoamerican style, front view, flat back, realistic, game asset, isolated object"
+  - `flower_arch`: Vorschau `01a2a5d2-a832-741f-a9c9-c5a714170fd9`, Refine `01a2a5dc-698b-7624-81e9-9b77c83e69d2`, 32000 Dreiecke. "Festive stone garden arch, two carved limestone pillars and a curved lintel overgrown with bright magenta and orange tropical flowers and hanging vines, front view, realistic, game asset, isolated object"
+- Zuerst mit `gltf-transform simplify --error 0.02` vorreduziert, dann `tools/blender/clean_meshy_prop.py`, Texturen 1024 px.
+- Rig je 5, Animationen je 3 Credits, zusammengeführt mit `tools/blender/merge_meshy_anims.py`:
+  - `jori`: Rig `01a2a5e0-4f0e-711c-9036-0227d10c0e6b` (1,78 m), 0 "Idle" → Idle `01a2a5e0-8f7a-75ee-899c-ecadd518d61a`, 308 "Talk Passionately" → Talk `01a2a5e0-a6aa-708f-a58c-1464af21e33a`
+  - `mara`: Rig `01a2a5e0-4f5e-7056-b80d-bb860ebbed4a` (1,68 m), 0 "Idle" → Idle `01a2a5e0-8afd-70cc-8870-a3a5856a2675`, 313 "Talk with Hands Open" → Talk `01a2a5e0-a32d-7586-bdb8-f49680cc130b`
+- Guthaben danach 254. Darin stecken auch 372 Credits für Level 9 aus derselben Stunde.

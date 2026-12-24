@@ -30,6 +30,7 @@ const MIN_DIST := 3.2                     # näher als das schießt die Falle ni
 ## am Pfeil und ein kurzes Aufglühen im Maul des Steinkopfs, bevor er schießt.
 const GLOW_COLOR := Color(1.0, 0.22, 0.05)    # leuchtendes Rot-Orange
 const TRAIL_LENGTH := 2.4
+const STUCK_TIME := 1.6                   # so lange steckt ein Pfeil in der Wand
 const WARN_TIME := 0.35                   # so lange glüht das Maul vor dem Schuss auf
 ## Pfeil-Modell (Meshy), Spitze zeigt nach lokal -z. Fehlt es, gibt es einen einfachen Stab.
 const DART_MODEL := "res://assets/traps/dart.glb"
@@ -228,17 +229,47 @@ func _move_darts(delta: float) -> void:
 				node.queue_free()
 				_darts.erase(d)
 			continue
+		if d.has("stuck"):
+			d.stuck -= delta
+			if d.stuck <= 0.0:
+				node.queue_free()
+				_darts.erase(d)
+			continue
 		var step := speed * delta
 		d.dist += step
 		node.position = _dart_point(d, d.dist)
 		var ahead := _dart_point(d, d.dist + 0.3)
 		node.look_at(to_global(ahead), Vector3.UP)
+		if _hits_wall(d, to_global(ahead)):
+			continue
 		if _player != null and _hits_player(node.global_position):
 			_on_hit(d)
 			continue
 		if d.dist > range:
 			node.queue_free()
 			_darts.erase(d)
+
+
+## Fels und Mauern halten den Pfeil auf: Er bleibt kurz stecken. Geprüft wird von der letzten
+## Spitze bis zur neuen, damit auch schnelle Pfeile nicht durch dünne Wände rutschen.
+func _hits_wall(d: Dictionary, tip: Vector3) -> bool:
+	var from: Vector3 = d.get("tip", to_global(MUZZLE))
+	d.tip = tip
+	var query := PhysicsRayQueryParameters3D.create(from, tip, 1)
+	if _player is CollisionObject3D:
+		query.exclude = [(_player as CollisionObject3D).get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return false
+	var node := d.node as Node3D
+	node.global_position = hit.position - (tip - from).normalized() * 0.2
+	for child in node.get_children():
+		if child.name in [&"Leuchtspur", &"Pfeillicht", &"Leuchtspitze"]:
+			child.queue_free()
+	d.stuck = STUCK_TIME
+	_sound.pitch_scale = randf_range(0.8, 1.0)
+	_sound.play()
+	return true
 
 
 ## Ort eines Pfeils nach `dist` Metern Flug (lokal): gerade Linie von der Mündung zum Ziel

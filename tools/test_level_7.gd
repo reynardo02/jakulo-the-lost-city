@@ -151,7 +151,7 @@ func _basics() -> void:
 	check(state.level_index("level_7") == state.level_index("level_6") + 1, "LEVELS: Level 7 nach Level 6")
 	check(FileAccess.get_file_as_string("res://scenes/level_6.tscn").contains('next_scene = "res://scenes/level_7.tscn"'), "Portal von Level 6 führt in Level 7")
 	await _load()
-	check(level.get_node("MagicPortal").next_scene == "res://scenes/level_7_end.tscn", "Portal führt zum Zwischenende")
+	check(level.get_node("MagicPortal").next_scene == "res://scenes/level_8.tscn", "Portal führt nach Level 8")
 	var coins := 0
 	var jewels := 0
 	for node in level.find_children("*", "", true, false):
@@ -652,6 +652,20 @@ func _corridor() -> void:
 		print("   Fledermäuse %s, Angriffe %d, z %.1f" % [level.bats.state, level.bats.attacks, _at().z])
 		check((level.bats.attacks > 0) == torch, "Fledermäuse %s" % ("fliegen im Fackellicht auf" if torch else "schlafen ohne Licht"))
 		check(there, "Durch den Gang gekommen")
+		if torch:
+			check(not state.is_torch_lit(), "Fledermäuse haben die Fackel gelöscht")
+			check(state.lives == 3, "Angriff im Vorbeigehen kostet kein Leben")
+			check(state.toggle_torch() and state.is_torch_lit(), "Fackel lässt sich wieder anzünden")
+
+
+	# Am Rand des Schwarms stehen bleiben: Der Stoß reicht nicht bis in die Stacheln
+	await _load(OPEN)
+	state.torch_on = true
+	_teleport(Vector3(0, 0, -204.8))
+	await _frames(400)
+	print("   Nach dem Stoß bei z %.2f" % _at().z)
+	check(level.bats.attacks == 1 and not state.is_torch_lit(), "Ein Angriff, Fackel aus")
+	check(state.lives == 3, "Stoß endet vor den Stacheln (%d)" % state.lives)
 
 
 func _levers() -> void:

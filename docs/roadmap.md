@@ -54,7 +54,7 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
 - Stand 23.12.2026: Gebaut nach dem Akt-3-Plan, Version 2 (`scenes/level_7.tscn`, Ablauf `scripts/act3/level_7.gd`,
   Gelände `level_7_valley.gd`, Bausteine in `scripts/act3/`). Test `tools/test_level_7.gd` (Teile: weg, tor, halle, nische,
   gang, hebel, altar, treppe), Bilder `tools/preview_level_7.gd`. Winde, Augenplatten, Kugel, Schlangen, Altar
-  und Lavaschuhe sind Meshy-Modelle (`assets/props/level7/`). Das Portal führt bis Level 8 zum Zwischenende `scenes/level_7_end.tscn`.
+  und Lavaschuhe sind Meshy-Modelle (`assets/props/level7/`). Das Portal führt zu Level 8.
 - Stand 24.12.2026, zweite Runde: Eisgolem auf der Schneequerung (`ice_golem.gd`, baut auf `ice_wraith.gd` auf, 4 Tritte
   oder 3 Pickel-Wirbel). Schwarzer Panther am Lager (`panther.gd`), Ast und Liane aus Level 2 am Bach, Tempel
   fast schwarz mit Handfackel, neue Pfeile (`arrow.gd`). Hinter den Hebeln liegen die Glutkammern: Lavaschuhe
@@ -66,6 +66,21 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
 
 - Größeres, offeneres Areal statt eines Pfads. Dafür passt die Third-Person-Kamera gut.
 - Alle Items werden kombiniert gebraucht.
+- Stand 24.12.2026: Gebaut nach dem Akt-3-Plan, Version 2 (`scenes/level_8.tscn`, Ablauf `scripts/act3/level_8.gd`).
+  Platz `city_plaza.gd`, Wasserviertel `city_water.gd`, Grabviertel `city_tombs.gd`, Hohe Terrassen `city_terraces.gd`,
+  gemeinsame Bauteile `city_part.gd` und `ruins_kit.gd`. Die Viertel gehen in beliebiger Reihenfolge und sind nur
+  aktiv, wenn Leo in der Nähe ist. Drei Sonnensiegel öffnen das Pyramidentor.
+- Neue Bausteine: Lichtspiegel (`light_mirror.gd`, `sun_beam.gd`), Steinwächter (`stone_guard.gd`, schläft, außer der
+  Tempelschatz aus Level 7 wurde genommen), Aufzug (`stone_lift.gd`), Priester mit Laden und Stadtkarte (`city_priest.gd`).
+- Nach Pauls Rückmeldung vom 24.12.: Die Terrassen haben kein Eis mehr. Dafür Wasserrad (`water_wheel.gd`), Flutwellen in
+  der Rinne (`channel_surge.gd`) und Sonnengongs, die Steinplatten für kurze Zeit erscheinen lassen (`sun_gong.gd`).
+  Neu im Wasserviertel: tanzende Steine (`dancing_stone.gd`), im Grabviertel: Glyphenboden (`glyph_floor.gd`).
+  Drei Häuser zum Betreten: Jori und Mara am Platz (reden, Suppe füllt die Leben, letzter Brief `letter_home`),
+  Fischer und Weberin mit je einer Truhe. Pfeile aus `dart_trap.gd` bleiben jetzt in allen Leveln an Wänden stecken.
+- Entscheidung: Schale Schreinwasser für Baro setzt `baro_helped`. Fortschritt (`l8_...`) bleibt auch nach Game Over.
+- Test `tools/test_level_8.gd` (Teile: grund, priester, kanal, schleusen, spiegel, gruft, garten, aquaedukt, waechter,
+  tor, seitengang, sichern, glyphen, haeuser, fledermaus), Bilder `tools/preview_level_8.gd`. Das Portal führt bis Level 9 zu `scenes/level_8_end.tscn`.
+- Meshy-Modelle kommen nach `assets/props/level8/<id>.glb`. Fehlt eins, baut das Level einen Platzhalter.
 
 ### **Level 9 – Finale**
 

@@ -70,7 +70,7 @@ Level 7 ist der bewachte Eingang der Stadt: ein Abstieg vom Schnee in den Dschun
 ### Gegner und Fallen
 
 - **Schlangen:** liegen in Vasen und im hohen Gras, zischen, bevor sie zubeißen (roter Ring wie beim Eiswicht). Schlinge oder Tritt verscheucht sie. Ein Biss kostet ein Leben.
-- **Fledermäuse:** ein Schwarm in der Fallenhalle, der bei Fackellicht auffliegt und den Spieler kurz blendet und zurückstößt. Lehrt: in manchen Ecken Fackel aus.
+- **Fledermäuse:** ein Schwarm in der Fallenhalle, der bei Fackellicht auffliegt und den Spieler kurz blendet, zurückstößt und die Fackel löscht (danach neu anzünden). Lehrt: in manchen Ecken Fackel aus.
 - **Fallen:** Pfeilwände, Bodenstacheln mit Takt, die Steinkugel. Keine neuen Skorpione, damit Level 7 sich anders anfühlt als die Höhlen.
 
 ### Items
@@ -102,7 +102,7 @@ Level 8 ist das einzige offene Level: ein Platz vor der Pyramide und drei Vierte
 | --- | --- | --- | --- | --- |
 | Wasserviertel (unten) | Kanäle, Stege, Wasserfall | Schlinge | Krokodile, Seerosen, Treibholz wie in Akt 1, aber verbunden; Schlinge öffnet Schleusen und senkt den Wasserstand | auf einer Insel unter dem Wasserfall |
 | Grabviertel (dunkel) | Grüfte unter den Terrassen | Fackel und Dynamit | Lichtspiegel: Sonnenlicht durch ein eingestürztes Dach mit drehbaren Bronzespiegeln bis zu einer Augen-Tür lenken; verschüttete Gänge sprengen | in der tiefsten Gruft |
-| Hohe Terrassen (oben) | Gärten, Aquädukt, vereister Wasserlauf vom Gletscher | Eispickel und Wirbel | Eiswände am gefrorenen Aquädukt hochklettern, Jaguare auf den Gärten | auf der Spitze des Aquädukts |
+| Hohe Terrassen (oben) | Gärten, Aquädukt mit fließendem Wasser | Schlinge und Wirbel | Mit dem Wasserrad hochfahren, Flutwellen ausweichen, Sonnengongs schlagen, Jaguare auf den Gärten (geändert 24.12.: kein Eis mehr in der Stadt) | auf der Spitze des Aquädukts |
 
 Jedes Viertel braucht etwa 6 bis 8 Minuten. Aus jedem Viertel führt eine Abkürzung zurück zum Platz, die sich erst von innen öffnet (Hebel, Liane oder Winde), damit man nie den ganzen Weg zurückläuft.
 
@@ -124,7 +124,7 @@ Jedes Viertel braucht etwa 6 bis 8 Minuten. Aus jedem Viertel führt eine Abkür
 ### Optik und Stimmung
 
 - Heller Mittag, hoher Sonnenstand, kurze Schatten, Dunst über den Kanälen. Die Pyramide mit Goldspitze ist von überall sichtbar.
-- Jedes Viertel hat einen eigenen Ton: Wasserviertel türkis und kühl, Grabviertel dunkel mit Lichtstrahlen, Terrassen grün mit weißem Eis am Aquädukt.
+- Jedes Viertel hat einen eigenen Ton: Wasserviertel türkis und kühl, Grabviertel dunkel mit Lichtstrahlen, Terrassen grün mit klarem Wasser im Aquädukt.
 - Größe: Platz etwa 40 m, jedes Viertel etwa 50 × 60 m. Das ist kleiner als eine echte Stadt, aber größer als jedes bisherige Level. Die Kulisse am Kesselrand ist nur Fernbild ohne Kollision.
 
 ## Level 9: Das Finale
@@ -173,7 +173,7 @@ Sechs Fragen bestimmen, wie Akt 3 sich anfühlt. Für jede steht ein Vorschlag i
 | Wozu dienen die Juwelen? | Entschieden (15.12.): Bonus, sie machen den Boss leichter und zählen für das geheime Ende | Pflicht: ohne genug Juwelen öffnet sich das Stadttor nicht |
 | Wie offen ist Level 8? | Platz plus drei Viertel in freier Reihenfolge | Ein geführter Weg durch die Stadt wie in den anderen Leveln |
 | Was ist unter dem einstürzenden Boden im Bosskampf? | Wasser aus den Kanälen (passt zur Stadt) | Lava oder ein tiefer Abgrund |
-| Geht die Feldpost von Mara und Jori weiter? | Ja, zwei Briefe in Level 7 und 8, der letzte in der Artefaktkammer schließt die Geschichte | Sie endet mit Level 6 |
+| Geht die Feldpost von Mara und Jori weiter? | Ja, ein Brief in Level 7. In Level 8 wohnen Jori und Mara, sie sind Geschwister, in einem Haus am Platz; dort liegt der letzte Brief und schließt die Geschichte (geändert 24.12.) | Sie endet mit Level 6 |
 
 ## Umsetzung
 

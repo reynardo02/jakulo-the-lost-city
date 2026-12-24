@@ -26,6 +26,8 @@ const ITEM_NAMES := {
 	"ice_axe": "Eispickel",
 	"super_jump": "Supersprung",
 	"lava_boots": "Lavaschuhe",
+	"city_map": "Stadtkarte von Jakulo",
+	"shrine_water": "Schale mit Schreinwasser",
 }
 
 const MISSION_TEXT := """[font_size=26][b]Die Lost City[/b][/font_size]
@@ -300,8 +302,10 @@ func _goals_text() -> String:
 		["Den Dschungelpfad durchqueren", GameState.has_flag("book_found") or level_1_done],
 		["Das alte Buch in der Ruine finden", GameState.has_flag("book_found")],
 		["Durch das Portal reisen", level_1_done],
-		["Die Lost City erreichen", false],
+		["Die Lost City erreichen", GameState.is_level_unlocked("level_8")],
 	]
+	if GameState.is_level_unlocked("level_8"):
+		goals.append(["Drei Sonnensiegel für das Pyramidentor finden", GameState.is_level_unlocked("level_9")])
 	var text := ""
 	for g in goals:
 		text += "%s  %s\n" % ["[color=#2f6b1f]☑[/color]" if g[1] else "☐", g[0]]
@@ -710,6 +714,9 @@ class MapView extends Control:
 		if pages.size() < 2 or levels.is_empty():
 			return
 		var current := GameState.current_level_index()
+		if current >= 0 and levels[current].id == "level_8" and GameState.has_item("city_map"):
+			_draw_city()
+			return
 		var per_page := ceili(levels.size() / 2.0)
 		var row := pages[0].size.y / per_page
 		var radius := minf(row * 0.36, 18.0)
@@ -736,6 +743,54 @@ class MapView extends Control:
 			for segment_part: PackedVector2Array in segments:
 				_draw_path(segment_part, unlocked)
 		_draw_stations(points, per_page, radius, font_size, current)
+
+	## Stadtkarte des Priesters (Level 8): links die Stadt von oben (Norden oben), rechts die Legende.
+	func _draw_city() -> void:
+		var font := get_theme_default_font()
+		var page := pages[0]
+		# Weltausschnitt: x -96..96, z -68..32
+		var k := minf(page.size.x / 192.0, page.size.y / 130.0)
+		var mid := page.get_center()
+		var at := func(x: float, z: float) -> Vector2: return mid + Vector2(x, z + 18.0) * k
+		var box := func(x0: float, z0: float, x1: float, z1: float, fill: Color) -> void:
+			var a: Vector2 = at.call(x0, z0)
+			var b: Vector2 = at.call(x1, z1)
+			draw_rect(Rect2(a, b - a), fill)
+			draw_rect(Rect2(a, b - a), INK, false, 1.5, true)
+		box.call(-92, -56, -34, 9, Color(0.2, 0.55, 0.55, 0.35))
+		box.call(34, -37, 84, 10, Color(0.35, 0.5, 0.2, 0.3))
+		box.call(38, -66, 93, -38, Color(0.3, 0.24, 0.2, 0.3))
+		box.call(-24, -46, 24, 4, Color(0.85, 0.7, 0.4, 0.35))
+		box.call(-6, 4, 6, 28, Color(0.85, 0.7, 0.4, 0.2))
+		var tip: Vector2 = at.call(0, -66)
+		var left: Vector2 = at.call(-18, -47)
+		var right: Vector2 = at.call(18, -47)
+		draw_colored_polygon(PackedVector2Array([left, tip, right]), Color(GOLD, 0.6))
+		draw_polyline(PackedVector2Array([left, tip, right, left]), INK, 1.5, true)
+		for way: Array in [[-24, -12.5, -34, -12.5], [24, -8.5, 34, -8.5], [24, -34, 38, -40]]:
+			draw_line(at.call(way[0], way[1]), at.call(way[2], way[3]), INK, 3.0, true)
+		# Abkürzungen: gestrichelt, bis Leo sie von innen geöffnet hat
+		for way: Array in [[-24, -44, -59, -44, "l8_door_water"], [24, -42, 40, -52, "l8_door_tomb"], [24, -28, 34, -28, "l8_lift"]]:
+			if GameState.has_flag(way[4]):
+				draw_line(at.call(way[0], way[1]), at.call(way[2], way[3]), GOLD, 3.0, true)
+			else:
+				draw_dashed_line(at.call(way[0], way[1]), at.call(way[2], way[3]), INK_FADED, 2.0, 5.0)
+		var seals := [["Wasserviertel", -82, -45, "l8_seal_water"], ["Grabviertel (unten)", 84, -61, "l8_seal_tomb"], ["Hohe Terrassen (oben)", 40, -28, "l8_seal_terrace"]]
+		for i in seals.size():
+			var p: Vector2 = at.call(seals[i][1], seals[i][2])
+			draw_circle(p, 8.0, GOLD if GameState.has_flag(seals[i][3]) else PAPER)
+			draw_circle(p, 8.0, INK, false, 1.5, true)
+			draw_string(font, p + Vector2(-3.5, 5.0), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
+		var player := get_tree().get_first_node_in_group("player") as Node3D
+		if player:
+			var me: Vector2 = at.call(clampf(player.global_position.x, -94, 94), clampf(player.global_position.z, -68, 32))
+			draw_circle(me, 5.0, Color(0.75, 0.12, 0.08))
+			draw_arc(me, 9.0, 0.0, TAU, 20, Color(0.75, 0.12, 0.08), 1.5, true)
+		var y := pages[1].position.y + 30.0
+		for line: Array in [["Jakulo", 26], ["", 10], ["1  Wasserviertel", 18], ["2  Grabviertel, unter den Terrassen", 18], ["3  Hohe Terrassen und Aquädukt", 18], ["", 10],
+				["Goldene Kreise: Siegel gefunden", 16], ["Gestrichelt: Abkürzung, öffnet sich von innen", 16], ["Roter Punkt: hier bist du", 16]]:
+			draw_string(font, Vector2(pages[1].position.x + 6.0, y), line[0], HORIZONTAL_ALIGNMENT_LEFT, pages[1].size.x - 6.0, line[1], INK)
+			y += line[1] * 1.7
 
 	func _draw_path(segment: PackedVector2Array, unlocked: bool) -> void:
 		for j in segment.size() - 1:

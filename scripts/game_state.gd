@@ -7,6 +7,8 @@ extends Node
 signal lives_changed(lives: int)
 signal bottle_changed(is_full: bool)
 signal torch_changed(is_lit: bool)
+## Etwas hat die brennende Fackel gelöscht (Fledermäuse). Kommt nach torch_changed(false).
+signal torch_snuffed
 signal coins_changed(coins: int)
 signal score_changed(score: int)
 signal items_changed(items: Dictionary)
@@ -120,8 +122,8 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"id": "level_8",
 		"name": "Die verlorene Stadt",
-		"scene": "",
-		"description": "Das weite Herz der Lost City.",
+		"scene": "res://scenes/level_8.tscn",
+		"description": "Jakulo: ein Platz vor der Pyramide und drei Viertel in beliebiger Reihenfolge. In jedem liegt ein Sonnensiegel, und nur alle drei öffnen das Tor.",
 	},
 	{
 		"id": "level_9",
@@ -363,6 +365,74 @@ const NOTES := {
 		"title": "Tempelschlangen",
 		"text": "Sie liegen im hohen Gras und in alten Krügen. Erst zischen sie, dann zeigt ein roter Ring, wohin sie beißen: raus da oder wegrollen. Ein Treffer mit der Schlinge oder ein Tritt verscheucht sie. Ein Biss kostet ein Leben.",
 	},
+	"jakulo": {
+		"title": "Jakulo",
+		"text": "Ich stehe in der verlorenen Stadt. Ein Platz, eine Pyramide mit goldener Spitze und drei Viertel ringsum: eins am Wasser, eins unter der Erde, eins oben in den Gärten. Hier wächst Mais in den Beeten, und die Brunnen laufen noch. Verloren war Jakulo nie. Nur vergessen.",
+	},
+	"pyramid_gate": {
+		"title": "Das Tor der Pyramide",
+		"text": "Drei leere Sockel, jeder mit einem Zeichen: Wasser, Auge, Sonne. In jedem Viertel lag früher ein Sonnensiegel, und nur alle drei zusammen öffnen das Tor. Im Stein sind frische Kratzer. Jemand hat es mit dem Messer versucht. Daneben liegt eine rote Feder.",
+	},
+	"city_priest": {
+		"title": "Der Wächter-Priester",
+		"text": "Er sitzt allein auf dem Markt und verkauft, was die Stadt noch hergibt. Er gehört zu Amarus Volk, dessen Vorfahren Jakulo gebaut haben. »Wir bewachen keinen Schatz«, sagt er. »Wir bewachen den Schlaf darunter.«",
+	},
+	"jakulo_people": {
+		"title": "Die Menschen von Jakulo",
+		"text": "Auf einem Tonscherben am Markt: »Als das Eis das Tal verschloss, verlernten wir den Winter. Wer hier geboren wurde, hat nie Schnee gesehen. Wenn die Pyramide warm bleibt, bleibt auch das Tal grün. Gebt dem Auge, was ihm gehört, und geht leise.«",
+	},
+	"jakulo_water": {
+		"title": "Das Wasserviertel",
+		"text": "Das Schmelzwasser vom Pass läuft hier durch die Kanäle, bevor es unter der Pyramide verschwindet. Zwei Schleusen hielten den Stand. Die Riegel hängen an Ketten, damit man sie im Notfall mit einem einzigen Stein lösen kann.",
+	},
+	"jakulo_gardens": {
+		"title": "Die Gärten von Jakulo",
+		"text": "Mais, Bohnen und Kürbis wachsen auf den Terrassen noch immer in denselben Reihen. Das Wasser dafür bringt der Aquädukt vom Berg, in Schüben, als würde oben jemand Eimer ausleeren. Der Priester sagt, das Schmelzwasser werde jedes Jahr weniger.",
+	},
+	"letter_home": {
+		"title": "Feldpost · Angekommen",
+		"text": "Mara, das ist mein letzter Brief, und ich gebe ihn dir selbst in die Hand. Ich bin durch Eis, Dampf und Glut gegangen, immer dem Klopfen nach. Heute Morgen habe ich an eine Tür in einer Stadt geklopft, die es nicht geben soll. Dreimal kurz, zweimal lang. Du hast aufgemacht, bevor ich fertig war.\n\nVater glaubt uns kein Wort. Die Suppe ist gut. Der Löffel hat gehalten.\n\n— Jori",
+	},
+	"dancing_stones": {
+		"title": "Die tanzenden Steine",
+		"text": "Unter dem See drückt das Schmelzwasser durch Rohre nach oben. Fällt der Spiegel, heben Fontänen runde Steine aus dem Grund und lassen sie wieder sinken, jeden in seinem eigenen Takt. Am leichtesten springt es sich, wenn zwei auf gleicher Höhe sind.",
+	},
+	"jakulo_fisher": {
+		"title": "Das Haus des Fischers",
+		"text": "Auf dem Boden liegt eine Liste, mit Kohle geschrieben: »Drei Boote verkauft, zwei verschenkt. Die Krokodile bekommen ihren Anteil, sonst holen sie ihn. Wenn der See fällt, nicht auf die Steine setzen. Mein Bruder hat dort zu Mittag gegessen und ist nass nach Hause gekommen.«",
+	},
+	"glyph_floor": {
+		"title": "Der Glyphenboden",
+		"text": "Ein Fries an der Wand: Sonne, Wasser, Auge, und dann wieder von vorn. Davor liegt ein Boden aus Platten, jede mit einem der drei Zeichen. In jeder Reihe trägt nur eine. Wer liest, kommt hinüber. Wer rät, fällt.",
+	},
+	"water_wheel": {
+		"title": "Das Wasserrad",
+		"text": "Früher schleppten die Gärtner ihre Körbe nicht, sie fuhren damit. Zieht man den Hebel, fällt Wasser aus dem Aquädukt auf das Rad, und seine Tritte tragen alles nach oben, was unten aufsteigt.",
+	},
+	"sun_gong": {
+		"title": "Der Sonnengong",
+		"text": "Schlägt man ihn, treten goldene Steine aus der Luft und tragen, solange er klingt. Wird das Ticken schneller, bleibt noch ein Sprung. Die Schlinge trifft ihn auch aus der Ferne.",
+	},
+	"jakulo_weavers": {
+		"title": "Das Haus der Weberin",
+		"text": "Auf dem Webstuhl hängt ein halb fertiges Tuch. Das Muster wiederholt drei Zeichen: Sonne, Wasser, Auge. Sie hat den Kindern so die Reihenfolge beigebracht, in der man bei den Ahnen auftreten darf.",
+	},
+	"jakulo_shrine": {
+		"title": "Der Ursprungsschrein",
+		"text": "In der tiefsten Gruft steht der erste Jaguarschrein. Hier haben die Priester gelernt, ein Tier zu werden, und auch den Weg zurück. Ich habe eine Schale von dem Wasser mitgenommen. Wenn einer sie braucht, dann Baro: Er war einmal ein Mensch und will es wieder sein.",
+	},
+	"light_mirrors": {
+		"title": "Die Lichtspiegel",
+		"text": "Die Gruftbauer von Jakulo arbeiteten bei Sonnenlicht. Durch ein Loch in der Decke fällt ein Strahl auf Bronzespiegel, und jeder Spiegel schickt ihn dorthin, wohin er schaut. Trifft das Licht das Auge auf einer Tür, geht sie auf. Der kleine Zeiger am Fuß zeigt die Richtung.",
+	},
+	"stone_guards": {
+		"title": "Die Steinwächter",
+		"text": "Statuen mit goldenen Augen. Solange sie schlafen, sehen sie nur, was sich in ihrem Blick bewegt, und wer schleicht, ist fast hindurch. Sind sie wach, gehen sie langsam, aber sie hören nicht auf. Tritte prallen ab. Dynamit nicht.",
+	},
+	"stone_archers": {
+		"title": "Die Bogenschützen",
+		"text": "Zwei Steinfiguren am Ende der Galerie schießen den ganzen Weg entlang, immer abwechselnd. Der Schild hält die Pfeile ab, und hinter den Steinblöcken kann man durchatmen.",
+	},
 	"lost_city_glimpse": {
 		"title": "Die Stadt",
 		"text": "Im Tal, hinter dem Nebel, stehen die Tore. Vom Pass führt ein Serpentinenpfad hinunter.",
@@ -387,7 +457,8 @@ var bottle_full: bool:
 ## Portal nach Level 2 ohne Flasche: kein stilles Nachreichen beim direkten Laden von Level 3.
 var _skip_debug_bottle := false
 ## Fackel: Ausrüstung wie die Flasche, der Dorfbewohner gibt sie am Anfang von Level 4 (noch aus).
-## torch_on ist der Schalter des Spielers. Sie geht nie von selbst aus und wird nicht nass.
+## torch_on ist der Schalter des Spielers. Sie geht nicht von selbst aus und wird nicht nass,
+## nur Fledermäuse löschen sie (snuff_torch), danach zündet der Spieler sie neu an.
 ## Besitz und Schalter bleiben über Tod und Levelwechsel.
 var has_torch := false
 var torch_on := false
@@ -490,6 +561,8 @@ var _mask_box: HBoxContainer
 var _mask_label: Label
 var _boots_box: HBoxContainer
 var _boots_label: Label
+var _seal_box: HBoxContainer
+var _seal_label: Label
 var _flash_id := 0
 var _seen_hints: Dictionary = {}
 var _info_label: Label
@@ -684,6 +757,16 @@ func toggle_torch() -> bool:
 	return true
 
 
+## Löscht die brennende Fackel. Sie bleibt aus, bis der Spieler sie wieder anzündet.
+func snuff_torch() -> bool:
+	if not is_torch_lit():
+		return false
+	torch_on = false
+	_emit_torch()
+	torch_snuffed.emit()
+	return true
+
+
 func _emit_torch() -> void:
 	torch_changed.emit(is_torch_lit())
 	_update_torch_hud()
@@ -747,6 +830,8 @@ const GAS_MASK_ITEM := "gas_mask"
 const SUPER_JUMP_ITEM := "super_jump"
 ## Lavaschuhe aus dem Tempel in Level 7 (scripts/lava_boots.gd): tragen kurz über Lava.
 const LAVA_BOOTS_ITEM := "lava_boots"
+## Sonnensiegel der drei Viertel von Jakulo (Level 8, scripts/act3/level_8.gd).
+const CITY_SEALS := ["l8_seal_water", "l8_seal_tomb", "l8_seal_terrace"]
 const BLOCK_COS := 0.35   # etwa 70° zu jeder Seite
 
 ## Münzen aus einer Entscheidung (Tempelschatz, Level 7): Sie bleiben auch nach einem Tod, weil
@@ -888,7 +973,7 @@ func return_gear() -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("log_") or id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret", "james_map", "golden_eye"]
+	return id.begins_with("log_") or id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret", "james_map", "golden_eye", "jakulo", "pyramid_gate", "city_priest", "jakulo_people", "jakulo_water", "jakulo_gardens", "jakulo_shrine", "jakulo_fisher", "jakulo_weavers"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
@@ -1776,6 +1861,19 @@ func _build_hud() -> void:
 	_mask_label = _mask_box.get_child(1) as Label
 	_boots_box = _item_box(layer, LavaBootsIcon.new(), Color(1.0, 0.62, 0.3))
 	_boots_label = _boots_box.get_child(1) as Label
+	_seal_box = _item_box(layer, SealIcon.new(), Color(1.0, 0.82, 0.4))
+	_seal_label = _seal_box.get_child(1) as Label
+
+
+## Goldene Scheibe mit Strahlen (Sonnensiegel in Level 8).
+class SealIcon extends Control:
+	func _draw() -> void:
+		var c := Vector2(13, 24)
+		for i in 8:
+			var ray := Vector2.from_angle(TAU * i / 8)
+			draw_line(c + ray * 8.0, c + ray * 13.0, Color(0.95, 0.7, 0.2), 3.0)
+		draw_circle(c, 8.0, Color(0.95, 0.7, 0.2))
+		draw_circle(c, 4.0, Color(0.55, 0.32, 0.08))
 
 
 ## Schwarzer Stiefel mit glühender Sohle (Lavaschuhe).
@@ -1847,7 +1945,7 @@ func _update_hud() -> void:
 ## Schlinge, Dynamit und Eispickel: sichtbar, sobald man sie hat; rücken unter Flasche und
 ## Fackel nach oben. Schlinge und Dynamit hält man zum Zielen, den Pickel drückt man je Zug.
 func _update_item_hud() -> void:
-	if _sling_box == null or _dynamite_box == null or _ice_axe_box == null or _shield_box == null or _mask_box == null or _boots_box == null:
+	if _sling_box == null or _dynamite_box == null or _ice_axe_box == null or _shield_box == null or _mask_box == null or _boots_box == null or _seal_box == null:
 		return
 	var top := 142.0
 	for entry in [[_sling_box, _sling_label, "sling", "Schlinge", "halten"],
@@ -1868,6 +1966,14 @@ func _update_item_hud() -> void:
 		box.offset_top = top
 		box.offset_bottom = top + 58.0
 		top += 64.0
+	# Level 8: wie viele der drei Sonnensiegel schon gefunden sind
+	var index := current_level_index()
+	_seal_box.visible = index >= 0 and LEVELS[index].id == "level_8"
+	if _seal_box.visible:
+		var found := CITY_SEALS.filter(func(flag: String) -> bool: return has_flag(flag)).size()
+		_seal_label.text = "Sonnensiegel\n%d von %d" % [found, CITY_SEALS.size()]
+		_seal_box.offset_top = top
+		_seal_box.offset_bottom = top + 58.0
 
 
 func _on_node_added(node: Node) -> void:
@@ -2005,7 +2111,7 @@ func flash_event(text: String, duration: float = 2.0) -> void:
 
 ## In diesen Leveln stehen Hinweise und Zurufe unten, nicht in der Bildmitte (Paul, 23.12.).
 ## Game Over und "Level geschafft" bleiben groß in der Mitte.
-const BOTTOM_MESSAGE_LEVELS := ["switch_chamber", "cave_factory", "level_7"]
+const BOTTOM_MESSAGE_LEVELS := ["switch_chamber", "cave_factory", "level_7", "level_8"]
 
 
 func _place_message_label() -> void:
