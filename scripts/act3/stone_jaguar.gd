@@ -4,10 +4,10 @@ extends AnimatableBody3D
 ## stellt Boden und Säulen, level_9.gd die Szenen und Checkpoints dazwischen.
 ##
 ## Phase 1  Ansprung: schleicht um Leo herum, duckt sich, roter Ring, Sprung. Danach kurz
-##          benommen, die Goldadern liegen offen: Schlinge. 4 Treffer, mit dem Juwelenauge 2.
+##          benommen, die Goldadern liegen offen: Schlinge. 5 Treffer, mit dem Juwelenauge 3.
 ## Phase 2  Säulen: springt von Säule zu Säule, wirft Brocken aus der Kuppel und stürzt sich auf
-##          Leo, wobei Bodenfelder wegbrechen. Dynamit an die Säule, auf der er sitzt, dreimal.
-## Phase 3  Nahkampf: angeschlagen und langsam. Prankenhiebe und Stampfer mit Ring, danach eine
+##          Leo, wobei Bodenfelder wegbrechen. Dynamit an die Säule, auf der er sitzt, viermal.
+## Phase 3  Nahkampf: angeschlagen, er hinkt. Prankenhiebe und Stampfer mit Ring, danach eine
 ##          Pause: Tritt (1) und Wirbel (2). Hilft James, treffen auch seine Pfeile (1).
 ##
 ## Er bewegt sich ohne Physik: Der Boden ist flach, Löcher meidet er (hall.firm()).
@@ -27,20 +27,22 @@ const CRACK := preload("res://assets/music/sounds/stone_hit_2.wav")
 const SLAM := preload("res://assets/music/sounds/wraith_slam.wav")
 const LOOPS := ["Idle", "Walk", "Run", "Limp", "Stunned", "Perch", "Fall"]
 
-const HITS_1 := 4
-const HITS_1_EYE := 2
-const HITS_2 := 3
-const HITS_3 := 8
+const HITS_1 := 5
+const HITS_1_EYE := 3
+const HITS_2 := 4
+const HITS_3 := 11
 const RING := 2.5             ## Ring des Ansprungs (m)
 const LOCK := 0.22            ## so lange vor dem Absprung folgt der Ring nicht mehr
-const CROUCH_TIME := 0.95
-const LEAP_TIME := 0.62
-const STUN_TIME := 3.4
-const PERCH_TIME := 8.5
-const ROCK_EVERY := 2.3
-const PAUSE_TIME := 2.3
-const SWIPE := {"clips": ["SwipeL", "SwipeR"], "hit": 0.86, "ring": 2.0, "ahead": 2.1, "end": 1.35}
-const STOMP := {"clips": ["Slam"], "hit": 1.22, "ring": 3.1, "ahead": 1.3, "end": 1.85}
+const CROUCH_TIME := 0.8
+const LEAP_TIME := 0.53
+const STUN_TIME := 2.7
+const PILLAR_TIME := 0.8       ## Sprung auf eine Säule
+const PERCH_TIME := 7.5
+const ROCK_EVERY := 2.0
+const PAUSE_TIME := 2.0
+const STRIKE_SPEED := 1.15     ## so viel schneller laufen die Clips der Hiebe, passend zu hit und end
+const SWIPE := {"clips": ["SwipeL", "SwipeR"], "hit": 0.75, "ring": 2.0, "ahead": 2.1, "end": 1.17}
+const STOMP := {"clips": ["Slam"], "hit": 1.06, "ring": 3.1, "ahead": 1.3, "end": 1.6}
 const LIMIT := 10.6           ## Phase 3: so weit von der Mitte geht er zu Fuß (dahinter Löcher)
 
 var hall: Node3D
@@ -163,7 +165,7 @@ static func max_hits(which: int) -> int:
 	return HITS_3
 
 
-## Alle 24 Juwelen: Das Auge zeigt die Adern, zwei Treffer reichen.
+## Alle 24 Juwelen: Das Auge zeigt die Adern, drei Treffer reichen.
 static func has_eye() -> bool:
 	var state := (Engine.get_main_loop() as SceneTree).root.get_node("GameState")
 	return state.has_flag("jewel_eye") or state.jewel_count() >= 24
@@ -207,7 +209,7 @@ func _physics_process(delta: float) -> void:
 			if _time > (STUN_TIME if phase != 2 else 1.5):
 				_recover()
 		State.TO_PILLAR:
-			var k := clampf(_time / 0.95, 0.0, 1.0)
+			var k := clampf(_time / PILLAR_TIME, 0.0, 1.0)
 			global_position = _from.lerp(_to, k) + Vector3.UP * sin(k * PI) * 3.0
 			if k >= 1.0:
 				_perch()
@@ -232,7 +234,7 @@ func _physics_process(delta: float) -> void:
 				glow(0.6)
 				_go(State.CLOSE_IN)
 		State.HURT:
-			if _time > 0.7:
+			if _time > 0.55:
 				_recover()
 
 
@@ -269,22 +271,22 @@ func _stalk(to: Vector3, delta: float) -> void:
 	elif d < 5.5:
 		way = (way - dir * 1.4).normalized()
 	var fast := d > 11.0
-	var pace := 5.2 if fast else 2.6
+	var pace := 6.4 if fast else 3.3
 	var next := global_position + way * pace * delta
 	var firm: Vector3 = hall.firm(next + way * 1.2)
 	if (firm - next - way * 1.2).length() > 0.3:
 		_side = -_side
 		next = global_position
 	global_position = next
-	_turn(way.lerp(dir, 0.35), delta, 3.6)
-	play("Run" if fast else "Walk", 0.25, 1.15 if fast else 2.4)
-	if _time > (1.5 if hp < max_hits(phase) else 2.2) and d < 14.0:
+	_turn(way.lerp(dir, 0.35), delta, 4.4)
+	play("Run" if fast else "Walk", 0.25, 1.4 if fast else 3.0)
+	if _time > (1.1 if hp < max_hits(phase) else 1.7) and d < 14.0:
 		_crouch()
 
 
 func _crouch() -> void:
 	_go(State.CROUCH)
-	replay("Crouch")
+	replay("Crouch", 1.15)
 	voice(GROWL, 4.0, 0.7)
 	glow(1.1)
 	_ring = WarnRing.make(RING)
@@ -306,7 +308,7 @@ func _aim(to: Vector3, delta: float) -> void:
 		_from = global_position
 		_leave_pillar()
 		_go(State.LEAP)
-		play("Leap", 0.08)
+		play("Leap", 0.08, 1.15)
 		voice(ROAR, 2.0, 0.85)
 
 
@@ -377,7 +379,7 @@ func _to_pillar() -> void:
 	_to = next.global_position + Vector3.UP * Hall.PILLAR_HIGH
 	var way := _to - _from
 	global_rotation.y = atan2(way.x, way.z)
-	replay("Leap", 0.7)
+	replay("Leap", 0.83)
 	voice(GROWL, 2.0, 0.8)
 	_go(State.TO_PILLAR)
 
@@ -452,16 +454,16 @@ func _close_in(to: Vector3, delta: float) -> void:
 	if d > 8.0 or Hall.radius_of(global_position) > LIMIT + 0.3 or Hall.radius_of(_player.global_position) > LIMIT + 2.6:
 		play("Limp")
 		_turn(to, delta, 2.5)
-		if _time > 1.4:
+		if _time > 1.1:
 			_crouch()
 		return
-	_turn(to, delta, 2.6)
+	_turn(to, delta, 3.1)
 	if d > 2.9:
-		var next := global_position + forward() * 2.1 * delta
+		var next := global_position + forward() * 2.9 * delta
 		if Hall.radius_of(next) < LIMIT:
 			global_position = next
-		play("Limp", 0.25, 1.35)
-	elif _time > 0.4 and forward().dot(to / maxf(d, 0.01)) > 0.7:
+		play("Limp", 0.25, 1.85)
+	elif _time > 0.3 and forward().dot(to / maxf(d, 0.01)) > 0.7:
 		_begin_strike()
 
 
@@ -475,7 +477,7 @@ func _begin_strike() -> void:
 func _strike_start() -> void:
 	_go(State.STRIKE)
 	_landed = false
-	replay(_attack.clips[_swing % _attack.clips.size()])
+	replay(_attack.clips[_swing % _attack.clips.size()], STRIKE_SPEED)
 	voice(GROWL, 2.0, 0.85)
 	glow(1.1)
 	_clear_ring()
@@ -489,7 +491,7 @@ func _strike(delta: float) -> void:
 		_ring.grow(_time / _attack.hit)
 		# In der ersten Hälfte dreht er sich noch mit
 		if _time < _attack.hit * 0.45:
-			_turn((_player.global_position - global_position) * Vector3(1, 0, 1), delta, 1.6)
+			_turn((_player.global_position - global_position) * Vector3(1, 0, 1), delta, 1.9)
 			_ring.global_position = global_position + forward() * _attack.ahead + Vector3.UP * 0.08
 		if _time >= _attack.hit:
 			_landed = true
