@@ -345,7 +345,8 @@
   "id": "james/aber_das_auge_teile_ich_nicht_mit",
   "who": "james",
   "text": "Aber das Auge teile ich nicht. Mit keinem. Auch nicht mit dir.",
-  "spoken": "Aber das Auge teile ich nicht. Mit keinem. Auch nicht mit dir."
+  "spoken": "Aber das Auge teile ich nicht. Mit keinem. Auch nicht mit dir.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/aber_ich_bin_ein_stueck",
@@ -369,13 +370,15 @@
   "id": "james/bleib_weg_von_mir",
   "who": "james",
   "text": "Bleib weg von mir!",
-  "spoken": "Bleib weg von mir!"
+  "spoken": "Bleib weg von mir!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/bleib_wo_du_bist_du_machst_die_arbeit",
   "who": "james",
   "text": "Bleib, wo du bist! Du machst die Arbeit, ich hole mir den Ruhm. So war es immer!",
-  "spoken": "Bleib, wo du bist! Du machst die Arbeit, ich hole mir den Ruhm. So war es immer!"
+  "spoken": "Bleib, wo du bist! Du machst die Arbeit, ich hole mir den Ruhm. So war es immer!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/da_vorn_siehst_du_die_tuer_dahinter",
@@ -387,19 +390,22 @@
   "id": "james/danke_leo_wie_immer_machst_du_die",
   "who": "james",
   "text": "Danke, Leo. Wie immer machst du die Arbeit, und ich hole mir den Ruhm.",
-  "spoken": "Danke, Leo. Wie immer machst du die Arbeit, und ich hole mir den Ruhm."
+  "spoken": "Danke, Leo. Wie immer machst du die Arbeit, und ich hole mir den Ruhm.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/dann_eben_allein_wie_immer",
   "who": "james",
   "text": "Dann eben... allein. Wie immer!",
-  "spoken": "Dann eben... allein. Wie immer!"
+  "spoken": "Dann eben... allein. Wie immer!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/das_auge_gehoert_mir",
   "who": "james",
   "text": "Das Auge gehört mir!",
-  "spoken": "Das Auge gehört mir!"
+  "spoken": "Das Auge gehört mir!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/das_band_laeuft_ab_jetzt_andersherum",
@@ -411,25 +417,29 @@
   "id": "james/das_ist_ein_fehler_du_wirst_schon",
   "who": "james",
   "text": "Das ist ein Fehler. Du wirst schon sehen.",
-  "spoken": "Das ist ein Fehler. Du wirst schon sehen."
+  "spoken": "Das ist ein Fehler. Du wirst schon sehen.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/das_mit_dem_gedaechtnis_gespielt_ich",
   "who": "james",
   "text": "Das mit dem Gedächtnis? Gespielt. Ich weiß sehr genau, wie ich hergekommen bin.",
-  "spoken": "Das mit dem Gedächtnis? Gespielt. Ich weiß sehr genau, wie ich hergekommen bin."
+  "spoken": "Das mit dem Gedächtnis? Gespielt. Ich weiß sehr genau, wie ich hergekommen bin.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/das_wirst_du_bereuen",
   "who": "james",
   "text": "Das wirst du bereuen!",
-  "spoken": "Das wirst du bereuen!"
+  "spoken": "Das wirst du bereuen!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/das_wirst_du_gleich_merken",
   "who": "james",
   "text": "Das wirst du gleich merken.",
-  "spoken": "Das wirst du gleich merken."
+  "spoken": "Das wirst du gleich merken.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/das_zahnrad_liegt_ganz_oben_viel",
@@ -465,7 +475,8 @@
   "id": "james/diesmal_nicht_jakulo_gehoert_mir",
   "who": "james",
   "text": "Diesmal nicht. Jakulo gehört mir.",
-  "spoken": "Diesmal nicht. Jakulo gehört mir."
+  "spoken": "Diesmal nicht. Jakulo gehört mir.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/drei_werke_halten_dieses_tor_leo_und",
@@ -477,7 +488,8 @@
   "id": "james/du_bist_losgelaufen_und_ich_bin_dir",
   "who": "james",
   "text": "Du bist losgelaufen, und ich bin dir nur hinterher. Das Schiff, der Kapitän... das war alles ich.",
-  "spoken": "Du bist losgelaufen, und ich bin dir nur hinterher. Das Schiff, der Kapitän... das war alles ich."
+  "spoken": "Du bist losgelaufen, und ich bin dir nur hinterher. Das Schiff, der Kapitän... das war alles ich.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/du_bist_mir_doch_immer_gefolgt_leo",
@@ -489,49 +501,57 @@
   "id": "james/du_bist_zurueckgekommen_um_mich_unter",
   "who": "james",
   "text": "Du bist zurückgekommen, um mich unter der Säule rauszuziehen. Ich hätte das nie für dich getan.",
-  "spoken": "Du bist zurückgekommen, um mich unter der Säule rauszuziehen. Ich hätte das nie für dich getan."
+  "spoken": "Du bist zurückgekommen, um mich unter der Säule rauszuziehen. Ich hätte das nie für dich getan.",
+  "ref": "james_leise"
  },
  {
   "id": "james/du_du_hast_mich_rausgezogen",
   "who": "james",
   "text": "Du... du hast mich rausgezogen.",
-  "spoken": "Du... du hast mich rausgezogen."
+  "spoken": "Du... du hast mich rausgezogen.",
+  "ref": "james_leise"
  },
  {
   "id": "james/du_haettest_auf_mich_hoeren_sollen",
   "who": "james",
   "text": "Du hättest auf mich hören sollen, Leo.",
-  "spoken": "Du hättest auf mich hören sollen, Leo."
+  "spoken": "Du hättest auf mich hören sollen, Leo.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/du_hast_immer_alles_bekommen",
   "who": "james",
   "text": "Du hast immer alles bekommen!",
-  "spoken": "Du hast immer alles bekommen!"
+  "spoken": "Du hast immer alles bekommen!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/du_hast_mich_rausgezogen_das_vergesse",
   "who": "james",
   "text": "Du hast mich rausgezogen. Das vergesse ich dir nicht, Leo.",
-  "spoken": "Du hast mich rausgezogen. Das vergesse ich dir nicht, Leo."
+  "spoken": "Du hast mich rausgezogen. Das vergesse ich dir nicht, Leo.",
+  "ref": "james_leise"
  },
  {
   "id": "james/du_hast_mich_schreien_hoeren_du_hast",
   "who": "james",
   "text": "Du hast mich schreien hören! Du hast mich da liegen lassen!",
-  "spoken": "Du hast mich schreien hören! Du hast mich da liegen lassen!"
+  "spoken": "Du hast mich schreien hören! Du hast mich da liegen lassen!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/du_hast_mir_nie_getraut_hat_dir_auch",
   "who": "james",
   "text": "Du hast mir nie getraut. Hat dir auch nichts gebracht.",
-  "spoken": "Du hast mir nie getraut. Hat dir auch nichts gebracht."
+  "spoken": "Du hast mir nie getraut. Hat dir auch nichts gebracht.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/du_hast_mir_vertraut_wie_immer",
   "who": "james",
   "text": "Du hast mir vertraut. Wie immer.",
-  "spoken": "Du hast mir vertraut. Wie immer."
+  "spoken": "Du hast mir vertraut. Wie immer.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/du_kommst_genau_richtig_leo_ich",
@@ -561,19 +581,27 @@
   "id": "james/fall_endlich_um_leo",
   "who": "james",
   "text": "Fall endlich um, Leo!",
-  "spoken": "Fall endlich um, Leo!"
+  "spoken": "Fall endlich um, Leo!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/freunde_du_warst_immer_der_held_leo",
   "who": "james",
   "text": "Freunde? Du warst immer der Held, Leo. Jede Expedition, jede Zeitung, jeder Trinkspruch galt dir.",
-  "spoken": "Freunde? Du warst immer der Held, Leo. Jede Expedition, jede Zeitung, jeder Trinkspruch galt dir."
+  "spoken": "Freunde? Du warst immer der Held, Leo. Jede Expedition, jede Zeitung, jeder Trinkspruch galt dir.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/genug_gespielt",
   "who": "james",
   "text": "Genug gespielt!",
   "spoken": "Genug gespielt!"
+ },
+ {
+  "id": "james/glueckwunsch_mein_freund_das_haette",
+  "who": "james",
+  "text": "Glückwunsch, mein Freund! Das hätte kein anderer geschafft als du!",
+  "spoken": "Glückwunsch, mein Freund! Das hätte kein anderer geschafft als du!"
  },
  {
   "id": "james/gut_bleib_dicht_hinter_mir",
@@ -597,25 +625,29 @@
   "id": "james/hoer_auf_mir_befehle_zu_geben_hoer",
   "who": "james",
   "text": "Hör auf, mir Befehle zu geben! Hör endlich auf damit!",
-  "spoken": "Hör auf, mir Befehle zu geben! Hör endlich auf damit!"
+  "spoken": "Hör auf, mir Befehle zu geben! Hör endlich auf damit!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/hoer_auf_mir_zu_folgen_leo",
   "who": "james",
   "text": "Hör auf, mir zu folgen, Leo!",
-  "spoken": "Hör auf, mir zu folgen, Leo!"
+  "spoken": "Hör auf, mir zu folgen, Leo!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/ich_habe_das_schiff_auf_die_klippen",
   "who": "james",
   "text": "Ich habe das Schiff auf die Klippen gesteuert. Ein Dreh am Kompass, mehr brauchte es nicht.",
-  "spoken": "Ich habe das Schiff auf die Klippen gesteuert. Ein Dreh am Kompass, mehr brauchte es nicht."
+  "spoken": "Ich habe das Schiff auf die Klippen gesteuert. Ein Dreh am Kompass, mehr brauchte es nicht.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/ich_habe_die_karten_gelesen_und_die",
   "who": "james",
   "text": "Ich habe die Karten gelesen und die Routen gefunden. Und wer bekam die Anerkennung? Du. Immer du.",
-  "spoken": "Ich habe die Karten gelesen und die Routen gefunden. Und wer bekam die Anerkennung? Du. Immer du."
+  "spoken": "Ich habe die Karten gelesen und die Routen gefunden. Und wer bekam die Anerkennung? Du. Immer du.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/ich_halte_die_platte_leg_du_den_hebel",
@@ -633,13 +665,15 @@
   "id": "james/ich_hoffe_du_verrottest_hier_drin_leo",
   "who": "james",
   "text": "Ich hoffe, du verrottest hier drin, Leo.",
-  "spoken": "Ich hoffe, du verrottest hier drin, Leo."
+  "spoken": "Ich hoffe, du verrottest hier drin, Leo.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/ich_komme_hier_raus_leo_und_dann",
   "who": "james",
   "text": "Ich komme hier raus, Leo. Und dann komme ich zu dir!",
-  "spoken": "Ich komme hier raus, Leo. Und dann komme ich zu dir!"
+  "spoken": "Ich komme hier raus, Leo. Und dann komme ich zu dir!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/ja_halt_ihn_fest_genau_so",
@@ -648,22 +682,32 @@
   "spoken": "Ja! Halt ihn fest, genau so …"
  },
  {
+  "id": "james/jetzt_da_der_steinjaguar_tot_ist",
+  "who": "james",
+  "text": "Jetzt, da der Steinjaguar tot ist, gehört das Auge mir.",
+  "spoken": "Jetzt, da der Steinjaguar tot ist, gehört das Auge mir.",
+  "ref": "james_bitter"
+ },
+ {
   "id": "james/jetzt_gehoert_es_mir_und_du_kommst",
   "who": "james",
   "text": "Jetzt gehört es mir. Und du kommst hier nicht mehr raus!",
-  "spoken": "Jetzt gehört es mir. Und du kommst hier nicht mehr raus!"
+  "spoken": "Jetzt gehört es mir. Und du kommst hier nicht mehr raus!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/jetzt_reicht_s",
   "who": "james",
   "text": "Jetzt reicht's.",
-  "spoken": "Jetzt reicht's."
+  "spoken": "Jetzt reicht's.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/keinen_schritt_naeher_diesmal_war_ich",
   "who": "james",
   "text": "Keinen Schritt näher! Diesmal war ich schneller!",
-  "spoken": "Keinen Schritt näher! Diesmal war ich schneller!"
+  "spoken": "Keinen Schritt näher! Diesmal war ich schneller!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/kommst_du_wir_haben_nicht_ewig_zeit",
@@ -681,13 +725,15 @@
   "id": "james/lass_mich_in_ruhe_ich_war_zuerst_hier",
   "who": "james",
   "text": "Lass mich in Ruhe! Ich war zuerst hier!",
-  "spoken": "Lass mich in Ruhe! Ich war zuerst hier!"
+  "spoken": "Lass mich in Ruhe! Ich war zuerst hier!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/leo_bleib_endlich_weg_von_mir",
   "who": "james",
   "text": "Leo?! Bleib endlich weg von mir!",
-  "spoken": "Leo?! Bleib endlich weg von mir!"
+  "spoken": "Leo?! Bleib endlich weg von mir!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/leo_dem_himmel_sei_dank_ein_bekanntes",
@@ -713,13 +759,15 @@
   "id": "james/leo_ich_war_neidisch_mein_ganzes",
   "who": "james",
   "text": "Leo... ich war neidisch. Mein ganzes Leben lang.",
-  "spoken": "Leo... ich war neidisch. Mein ganzes Leben lang."
+  "spoken": "Leo... ich war neidisch. Mein ganzes Leben lang.",
+  "ref": "james_leise"
  },
  {
   "id": "james/leo_leo_das_zahle_ich_dir_heim",
   "who": "james",
   "text": "Leo? Leo! Das zahle ich dir heim!",
-  "spoken": "Leo? Leo! Das zahle ich dir heim!"
+  "spoken": "Leo? Leo! Das zahle ich dir heim!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/leo_meine_beine_ich_komme_hier_nicht",
@@ -727,6 +775,12 @@
   "text": "Leo! Meine Beine! Ich komme hier nicht raus!",
   "spoken": "Leo! Meine Beine! Ich komme hier nicht raus!",
   "ref": "james_flehend"
+ },
+ {
+  "id": "james/leo_wir_haben_es_geschafft_der",
+  "who": "james",
+  "text": "Leo! Wir haben es geschafft! Der Steinjaguar ist besiegt!",
+  "spoken": "Leo! Wir haben es geschafft! Der Steinjaguar ist besiegt!"
  },
  {
   "id": "james/leo_zaeh_bist_du_ja_aber_die",
@@ -738,13 +792,15 @@
   "id": "james/meine_beine_du_elender_feigling",
   "who": "james",
   "text": "Meine Beine! Du elender Feigling!",
-  "spoken": "Meine Beine! Du elender Feigling!"
+  "spoken": "Meine Beine! Du elender Feigling!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/meine_karte_im_dorf_von_amarus_volk",
   "who": "james",
   "text": "Meine Karte. Im Dorf von Amarus Volk gibt es eine zweite Fassung. Auch von dort wärmt das Auge das Tal.",
-  "spoken": "Meine Karte. Im Dorf von Amarus Volk gibt es eine zweite Fassung. Auch von dort wärmt das Auge das Tal."
+  "spoken": "Meine Karte. Im Dorf von Amarus Volk gibt es eine zweite Fassung. Auch von dort wärmt das Auge das Tal.",
+  "ref": "james_leise"
  },
  {
   "id": "james/na_warte",
@@ -774,7 +830,8 @@
   "id": "james/schon_wieder_du_verschwinde_aus",
   "who": "james",
   "text": "Schon wieder du? Verschwinde aus meiner Stadt!",
-  "spoken": "Schon wieder du? Verschwinde aus meiner Stadt!"
+  "spoken": "Schon wieder du? Verschwinde aus meiner Stadt!",
+  "ref": "james_bitter"
  },
  {
   "id": "james/schwimm_schoen_leo_ich_nehme_den",
@@ -792,25 +849,35 @@
   "id": "james/und_der_kapitaen_hat_zu_viel",
   "who": "james",
   "text": "Und der Kapitän hat zu viel herausgefunden. Ein Pfeil, und er war still.",
-  "spoken": "Und der Kapitän hat zu viel herausgefunden. Ein Pfeil, und er war still."
+  "spoken": "Und der Kapitän hat zu viel herausgefunden. Ein Pfeil, und er war still.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/und_du_haettest_mich_rausziehen",
   "who": "james",
   "text": "Und du hättest mich rausziehen können. Aber ich... hätte es auch nicht getan.",
-  "spoken": "Und du hättest mich rausziehen können. Aber ich... hätte es auch nicht getan."
+  "spoken": "Und du hättest mich rausziehen können. Aber ich... hätte es auch nicht getan.",
+  "ref": "james_leise"
  },
  {
   "id": "james/und_hier_dein_geld_ich_habe_nie_eine",
   "who": "james",
   "text": "Und hier. Dein Geld. Ich habe nie eine Münze davon ausgegeben.",
-  "spoken": "Und hier. Dein Geld. Ich habe nie eine Münze davon ausgegeben."
+  "spoken": "Und hier. Dein Geld. Ich habe nie eine Münze davon ausgegeben.",
+  "ref": "james_leise"
  },
  {
   "id": "james/vorsicht_die_lasten_haengen_locker",
   "who": "james",
   "text": "Vorsicht, die Lasten hängen locker! Ich hab nachgeholfen!",
   "spoken": "Vorsicht, die Lasten hängen locker! Ich hab nachgeholfen!"
+ },
+ {
+  "id": "james/weil_ich_klueger_als_du_bin_weil_ich",
+  "who": "james",
+  "text": "Weil ich klüger als du bin, weil ich stärker als du bin und weil ich es verdient habe, endlich meinen Ruhm zu erlangen, der mir zusteht.",
+  "spoken": "Weil ich klüger als du bin, weil ich stärker als du bin und weil ich es verdient habe, endlich meinen Ruhm zu erlangen, der mir zusteht.",
+  "ref": "james_bitter"
  },
  {
   "id": "james/wie_frueher_was_du_und_ich_quer_durch",
@@ -900,49 +967,57 @@
   "id": "leo/aber_unten_im_tal_liegt_jakulo_in_der",
   "who": "leo",
   "text": "Aber unten im Tal liegt Jakulo in der Morgensonne, warm und grün. Niemand wird je erfahren, wo es steht.",
-  "spoken": "Aber unten im Tal liegt Jakulo in der Morgensonne, warm und grün. Niemand wird je erfahren, wo es steht."
+  "spoken": "Aber unten im Tal liegt Jakulo in der Morgensonne, warm und grün. Niemand wird je erfahren, wo es steht.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/amaru_fragt_mich_warum_der_winter_so",
   "who": "leo",
   "text": "Amaru fragt mich, warum der Winter so früh kommt. Ich sage nichts.",
-  "spoken": "Amaru fragt mich, warum der Winter so früh kommt. Ich sage nichts."
+  "spoken": "Amaru fragt mich, warum der Winter so früh kommt. Ich sage nichts.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/amaru_steht_vor_seinem_neuen_alten",
   "who": "leo",
   "text": "Amaru steht vor seinem neuen alten Haus. Willkommen daheim, Leo Hunter.",
-  "spoken": "Amaru steht vor seinem neuen alten Haus. Willkommen daheim, Leo Hunter."
+  "spoken": "Amaru steht vor seinem neuen alten Haus. Willkommen daheim, Leo Hunter.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/amaru_weiss_als_einziger_was_ich",
   "who": "leo",
   "text": "Amaru weiß als Einziger, was ich getan habe. Unser Feuer ist immer auch deins, Leo Hunter.",
-  "spoken": "Amaru weiß als Einziger, was ich getan habe. Unser Feuer ist immer auch deins, Leo Hunter."
+  "spoken": "Amaru weiß als Einziger, was ich getan habe. Unser Feuer ist immer auch deins, Leo Hunter.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/amarus_volk_soll_wieder_eine_heimat",
   "who": "leo",
   "text": "Amarus Volk soll wieder eine Heimat haben.",
-  "spoken": "Amarus Volk soll wieder eine Heimat haben."
+  "spoken": "Amarus Volk soll wieder eine Heimat haben.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/baro_hat_das_wasser_aus_dem_schrein",
   "who": "leo",
   "text": "Baro hat das Wasser aus dem Schrein getrunken. Er geht wieder auf zwei Beinen.",
-  "spoken": "Baro hat das Wasser aus dem Schrein getrunken. Er geht wieder auf zwei Beinen."
+  "spoken": "Baro hat das Wasser aus dem Schrein getrunken. Er geht wieder auf zwei Beinen.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/bleib_wach_james_james",
   "who": "leo",
   "text": "Bleib wach, James. James?",
-  "spoken": "Bleib wach, James. James?"
+  "spoken": "Bleib wach, James. James?",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/boote_auf_dem_kanal_kinder_auf_den",
   "who": "leo",
   "text": "Boote auf dem Kanal, Kinder auf den Treppen. Eine Stadt ist kein Schatz. Sie ist ein Zuhause.",
-  "spoken": "Boote auf dem Kanal, Kinder auf den Treppen. Eine Stadt ist kein Schatz. Sie ist ein Zuhause."
+  "spoken": "Boote auf dem Kanal, Kinder auf den Treppen. Eine Stadt ist kein Schatz. Sie ist ein Zuhause.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/das_beben_laesst_nach_nur_der_eingang",
@@ -960,19 +1035,22 @@
   "id": "leo/das_goldene_auge_liegt_neben_mir_im",
   "who": "leo",
   "text": "Das goldene Auge liegt neben mir im Schnee. Hinter mir ist es still geworden.",
-  "spoken": "Das goldene Auge liegt neben mir im Schnee. Hinter mir ist es still geworden."
+  "spoken": "Das goldene Auge liegt neben mir im Schnee. Hinter mir ist es still geworden.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/das_goldene_auge_und_davor_steht",
   "who": "leo",
   "text": "Das goldene Auge. Und davor steht James.",
-  "spoken": "Das goldene Auge. Und davor steht James."
+  "spoken": "Das goldene Auge. Und davor steht James.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/die_verlorene_stadt_sie_ist_gar_nicht",
   "who": "leo",
   "text": "Die verlorene Stadt. Sie ist gar nicht verloren. Sie blüht.",
-  "spoken": "Die verlorene Stadt. Sie ist gar nicht verloren. Sie blüht."
+  "spoken": "Die verlorene Stadt. Sie ist gar nicht verloren. Sie blüht.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/diese_platte_haelt_nicht_ewig",
@@ -990,13 +1068,15 @@
   "id": "leo/du_hast_mich_auch_liegen_lassen_james",
   "who": "leo",
   "text": "Du hast mich auch liegen lassen, James.",
-  "spoken": "Du hast mich auch liegen lassen, James."
+  "spoken": "Du hast mich auch liegen lassen, James.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/du_kommst_mit_mir",
   "who": "leo",
   "text": "Du kommst mit mir.",
-  "spoken": "Du kommst mit mir."
+  "spoken": "Du kommst mit mir.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/er_lahmt_der_stein_bricht_ihm_von_den",
@@ -1008,19 +1088,22 @@
   "id": "leo/er_stolpert_noch_genauso_oft",
   "who": "leo",
   "text": "Er stolpert noch genauso oft.",
-  "spoken": "Er stolpert noch genauso oft."
+  "spoken": "Er stolpert noch genauso oft.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/erst_fror_der_kanal_dann_die_gaerten",
   "who": "leo",
   "text": "Erst fror der Kanal. Dann die Gärten. Am Abend war Jakulo nur noch ein weißer Fleck im Tal.",
-  "spoken": "Erst fror der Kanal. Dann die Gärten. Am Abend war Jakulo nur noch ein weißer Fleck im Tal."
+  "spoken": "Erst fror der Kanal. Dann die Gärten. Am Abend war Jakulo nur noch ein weißer Fleck im Tal.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/es_ist_offen_nach_all_den_jahren",
   "who": "leo",
   "text": "Es ist offen. Nach all den Jahren.",
-  "spoken": "Es ist offen. Nach all den Jahren."
+  "spoken": "Es ist offen. Nach all den Jahren.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/es_wird_kalt_das_wasser_es_gefriert",
@@ -1032,13 +1115,15 @@
   "id": "leo/halt_still_ich_hab_dich",
   "who": "leo",
   "text": "Halt still. Ich hab dich.",
-  "spoken": "Halt still. Ich hab dich."
+  "spoken": "Halt still. Ich hab dich.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/hier_gehoerst_du_hin_halt_sie_warm",
   "who": "leo",
   "text": "Hier gehörst du hin. Halt sie warm.",
-  "spoken": "Hier gehörst du hin. Halt sie warm."
+  "spoken": "Hier gehörst du hin. Halt sie warm.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/hinter_dem_altar_zieht_luft_da_geht",
@@ -1050,7 +1135,8 @@
   "id": "leo/ich_bin_reich_reicher_als_jeder",
   "who": "leo",
   "text": "Ich bin reich, reicher als jeder König. Und jede Nacht träume ich vom Eis.",
-  "spoken": "Ich bin reich, reicher als jeder König. Und jede Nacht träume ich vom Eis."
+  "spoken": "Ich bin reich, reicher als jeder König. Und jede Nacht träume ich vom Eis.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/ich_will_ihn_aufhalten",
@@ -1062,7 +1148,8 @@
   "id": "leo/im_dorf_von_amarus_volk_wartete_eine",
   "who": "leo",
   "text": "Im Dorf von Amarus Volk wartete eine alte Fassung aus Stein. Das Auge passte, als wäre es nie fort gewesen.",
-  "spoken": "Im Dorf von Amarus Volk wartete eine alte Fassung aus Stein. Das Auge passte, als wäre es nie fort gewesen."
+  "spoken": "Im Dorf von Amarus Volk wartete eine alte Fassung aus Stein. Das Auge passte, als wäre es nie fort gewesen.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/james",
@@ -1074,7 +1161,8 @@
   "id": "leo/james_dein_geheimnis_ist_nicht",
   "who": "leo",
   "text": "James, dein Geheimnis ist nicht verloren.",
-  "spoken": "James, dein Geheimnis ist nicht verloren."
+  "spoken": "James, dein Geheimnis ist nicht verloren.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/james_die_halle_stuerzt_ein_leg_es",
@@ -1092,13 +1180,15 @@
   "id": "leo/james_war_einmal_mein_freund_ich",
   "who": "leo",
   "text": "James war einmal mein Freund. Ich hätte zu ihm gehen sollen.",
-  "spoken": "James war einmal mein Freund. Ich hätte zu ihm gehen sollen."
+  "spoken": "James war einmal mein Freund. Ich hätte zu ihm gehen sollen.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/james_war_mein_aeltester_freund_am",
   "who": "leo",
   "text": "James war mein ältester Freund. Am Ende war er es wieder.",
-  "spoken": "James war mein ältester Freund. Am Ende war er es wieder."
+  "spoken": "James war mein ältester Freund. Am Ende war er es wieder.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/lass_es_liegen_james_es_haelt_das_tal",
@@ -1122,25 +1212,35 @@
   "id": "leo/manche_schaetze_findet_man_um_sie",
   "who": "leo",
   "text": "Manche Schätze findet man, um sie liegen zu lassen.",
-  "spoken": "Manche Schätze findet man, um sie liegen zu lassen."
+  "spoken": "Manche Schätze findet man, um sie liegen zu lassen.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/mein_kopf_james",
   "who": "leo",
   "text": "Mein Kopf … James?",
-  "spoken": "Mein Kopf … James?"
+  "spoken": "Mein Kopf … James?",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/meine_haende_sind_leer_meine_taschen",
   "who": "leo",
   "text": "Meine Hände sind leer. Meine Taschen auch.",
-  "spoken": "Meine Hände sind leer. Meine Taschen auch."
+  "spoken": "Meine Hände sind leer. Meine Taschen auch.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/oh_nein",
   "who": "leo",
   "text": "Oh nein.",
   "spoken": "Oh nein."
+ },
+ {
+  "id": "leo/ohne_deine_pfeile_waere_ich_jetzt_tot",
+  "who": "leo",
+  "text": "Ohne deine Pfeile wäre ich jetzt tot. Danke, James.",
+  "spoken": "Ohne deine Pfeile wäre ich jetzt tot. Danke, James.",
+  "ref": "leo"
  },
  {
   "id": "leo/ohne_dich_waere_ich_nie_so_weit",
@@ -1158,13 +1258,15 @@
   "id": "leo/schlaf_weiter_alter_waechter",
   "who": "leo",
   "text": "Schlaf weiter, alter Wächter.",
-  "spoken": "Schlaf weiter, alter Wächter."
+  "spoken": "Schlaf weiter, alter Wächter.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/tief_unten_im_tal_liegt_sie_das_ist",
   "who": "leo",
   "text": "Tief unten im Tal liegt sie. Das ist Jakulo, die verlorene Stadt.",
-  "spoken": "Tief unten im Tal liegt sie. Das ist Jakulo, die verlorene Stadt."
+  "spoken": "Tief unten im Tal liegt sie. Das ist Jakulo, die verlorene Stadt.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/und_irgendwo_dahinter_liegt_el_dorado",
@@ -1182,13 +1284,15 @@
   "id": "leo/unter_den_steinen_der_pyramide_liegt",
   "who": "leo",
   "text": "Unter den Steinen der Pyramide liegt ein Bogen. Die roten Federn sind grau vom Staub.",
-  "spoken": "Unter den Steinen der Pyramide liegt ein Bogen. Die roten Federn sind grau vom Staub."
+  "spoken": "Unter den Steinen der Pyramide liegt ein Bogen. Die roten Federn sind grau vom Staub.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/von_dort_waermt_es_das_ganze_tal_und",
   "who": "leo",
   "text": "Von dort wärmt es das ganze Tal. Und eines Morgens stieg wieder Rauch über Jakulo auf.",
-  "spoken": "Von dort wärmt es das ganze Tal. Und eines Morgens stieg wieder Rauch über Jakulo auf."
+  "spoken": "Von dort wärmt es das ganze Tal. Und eines Morgens stieg wieder Rauch über Jakulo auf.",
+  "ref": "leo_leise"
  },
  {
   "id": "leo/warum_james_wir_waren_freunde",
@@ -1203,10 +1307,18 @@
   "spoken": "Was soll der Knüppel, James?"
  },
  {
+  "id": "leo/wieso_hast_du_mich_wieder_verraten",
+  "who": "leo",
+  "text": "Wieso hast du mich wieder verraten?",
+  "spoken": "Wieso hast du mich wieder verraten?",
+  "ref": "leo_leise"
+ },
+ {
   "id": "leo/wo_bin_ich",
   "who": "leo",
   "text": "Wo … bin ich?",
-  "spoken": "Wo … bin ich?"
+  "spoken": "Wo … bin ich?",
+  "ref": "leo_leise"
  },
  {
   "id": "mara/dann_ist_er_ein_freund_ich_bin_mara",

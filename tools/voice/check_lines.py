@@ -11,6 +11,7 @@ import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
+import numpy
 import sherpa_onnx
 import soundfile
 
@@ -31,7 +32,8 @@ def check(line):
             language="de", num_threads=1)
     wave, rate = soundfile.read(f"{wav_dir}/{line['id']}.wav", dtype="float32")
     stream = _rec.create_stream()
-    stream.accept_waveform(rate, wave)
+    # Whisper darf je Sekunde Ton nur wenige Wörter schreiben. Stille am Ende, sonst fehlt bei schnellen Zeilen der Schluss
+    stream.accept_waveform(rate, numpy.concatenate([wave, numpy.zeros(4 * rate, "float32")]))
     _rec.decode_stream(stream)
     want, got = plain(line["spoken"]), plain(stream.result.text)
     score = difflib.SequenceMatcher(None, want, got, autojunk=False).ratio()
