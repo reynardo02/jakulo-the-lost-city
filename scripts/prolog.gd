@@ -212,9 +212,19 @@ func hero_overboard() -> void:
 
 
 ## Untertitel für den Dialog ("" blendet aus). Wer spricht, spielt eine Gesprächsanimation.
+## Ist die Aufnahme zu lang für ihren Platz, läuft die Zeitleiste langsamer; reicht auch das nicht,
+## wartet sie, bis die Figur fertig ist.
 func say(speaker: String, text: String) -> void:
+	if VoiceOver.left() > 0.05 and _anim.is_playing():
+		_anim.pause()
+		while VoiceOver.left() > 0.0:
+			await get_tree().process_frame
+		if _leaving:
+			return   # inzwischen übersprungen
+		_anim.play()
 	_speaker.text = speaker
 	_line.text = text
+	VoiceOver.play_on_timeline(text, _anim)
 	var who: Node3D = {"James": _james, "Kapitän": _captain}.get(speaker)
 	if who:
 		_talk(who)
@@ -389,6 +399,7 @@ func _go_next() -> void:
 	if _leaving:
 		return
 	_leaving = true
+	VoiceOver.stop()
 	_anim.pause()
 	GameState.set_flag("prolog_seen")
 	var tween := create_tween()

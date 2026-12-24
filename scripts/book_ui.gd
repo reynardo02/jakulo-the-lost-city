@@ -306,6 +306,8 @@ func _goals_text() -> String:
 	]
 	if GameState.is_level_unlocked("level_8"):
 		goals.append(["Drei Sonnensiegel für das Pyramidentor finden", GameState.is_level_unlocked("level_9")])
+	if GameState.is_level_unlocked("level_9"):
+		goals.append(["Das goldene Auge vor James erreichen", GameState.has_flag("game_completed")])
 	var text := ""
 	for g in goals:
 		text += "%s  %s\n" % ["[color=#2f6b1f]☑[/color]" if g[1] else "☐", g[0]]

@@ -62,4 +62,4 @@ quiet = true
 position = Vector3(0, 0, -59.6)
 rock_half_width = 5.4
 open_view = true
-next_scene = "res://scenes/level_8_end.tscn"
+next_scene = "res://scenes/level_9.tscn"

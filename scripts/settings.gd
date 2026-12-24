@@ -18,6 +18,7 @@ const QUALITY_LOW := "low"
 var quality := QUALITY_HIGH
 var music_volume := 1.0    # 0 .. 1, relativ zur Abmischung im Bus-Layout
 var sound_volume := 1.0
+var voice_volume := 1.0
 var fullscreen := true
 
 var _bus_base_db := {}     # Bus -> Grundpegel aus default_bus_layout.tres
@@ -27,7 +28,7 @@ var _base_scale := 1.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_base_scale = float(ProjectSettings.get_setting("rendering/scaling_3d/scale", 1.0))
-	for bus in ["Music", "Sounds"]:
+	for bus in ["Music", "Sounds", "Voice"]:
 		var index := AudioServer.get_bus_index(bus)
 		if index >= 0:
 			_bus_base_db[bus] = AudioServer.get_bus_volume_db(index)
@@ -60,6 +61,12 @@ func set_music_volume(value: float) -> void:
 
 func set_sound_volume(value: float) -> void:
 	sound_volume = clampf(value, 0.0, 1.0)
+	_apply_audio()
+	_save()
+
+
+func set_voice_volume(value: float) -> void:
+	voice_volume = clampf(value, 0.0, 1.0)
 	_apply_audio()
 	_save()
 
@@ -157,7 +164,7 @@ func apply_grass(chunk: GeometryInstance3D) -> void:
 func _apply_audio() -> void:
 	for bus in _bus_base_db:
 		var index := AudioServer.get_bus_index(bus)
-		var volume := music_volume if bus == "Music" else sound_volume
+		var volume: float = {"Music": music_volume, "Sounds": sound_volume, "Voice": voice_volume}[bus]
 		AudioServer.set_bus_mute(index, volume <= 0.001)
 		AudioServer.set_bus_volume_db(index, _bus_base_db[bus] + linear_to_db(maxf(volume, 0.001)))
 
@@ -183,6 +190,7 @@ func _load() -> void:
 	fullscreen = bool(cfg.get_value("graphics", "fullscreen", fullscreen))
 	music_volume = float(cfg.get_value("audio", "music", music_volume))
 	sound_volume = float(cfg.get_value("audio", "sounds", sound_volume))
+	voice_volume = float(cfg.get_value("audio", "voice", voice_volume))
 
 
 func _save() -> void:
@@ -191,4 +199,5 @@ func _save() -> void:
 	cfg.set_value("graphics", "fullscreen", fullscreen)
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sounds", sound_volume)
+	cfg.set_value("audio", "voice", voice_volume)
 	cfg.save(PATH)

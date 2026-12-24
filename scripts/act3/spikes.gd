@@ -118,7 +118,7 @@ func _strike() -> void:
 		return
 	_hit = true
 	# Im Takt: zurück Richtung Eingang (+z). Platte: nur ein Hüpfer, sonst landet er auf der nächsten.
-	_player.stagger(Vector3(0, 0, 3.4 if beat > 0.0 else 0.2), 0.35)
+	_player.stagger(global_basis.z.normalized() * (3.4 if beat > 0.0 else 0.2), 0.35)
 	GameState.hurt(_player, "Stacheln!")
 
 

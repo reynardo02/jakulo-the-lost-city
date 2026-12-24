@@ -45,8 +45,11 @@ func play() -> void:
 	_camera.make_current()
 	_build_ui()
 	started.emit()
+	VoiceOver.stop()   # ein Zuruf von vorher soll die erste Zeile nicht aufhalten
+	_anim.speed_scale = 1.0
 	_anim.play(animation)
 	await _anim.animation_finished
+	await _finish_line()   # die letzte Zeile ausreden lassen
 	_end()
 
 
@@ -60,6 +63,7 @@ func _end() -> void:
 	if not is_playing:
 		return
 	is_playing = false
+	VoiceOver.stop()
 	if is_instance_valid(_previous_camera):
 		_previous_camera.make_current()
 	if is_instance_valid(_player):
@@ -72,11 +76,25 @@ func _end() -> void:
 
 # ---------- für Methoden-Spuren der Zeitleiste ----------
 
-## Zeigt eine Zeile Untertitel. Leerer Sprecher = Erzähltext.
+## Zeigt eine Zeile Untertitel und spricht sie. Leerer Sprecher = Erzähltext.
+## Ist die Aufnahme zu lang für ihren Platz, läuft die Zeitleiste langsamer; reicht auch das nicht,
+## wartet sie, bis die Figur fertig ist.
 func say(speaker: String, text: String) -> void:
+	if VoiceOver.left() > 0.05 and _anim.is_playing():
+		_anim.pause()
+		await _finish_line()
+		if not is_playing:
+			return   # inzwischen übersprungen
+		_anim.play()
 	if _ui:
 		_speaker.text = speaker
 		_text.text = text
+		VoiceOver.play_on_timeline(text, _anim)
+
+
+func _finish_line() -> void:
+	while is_playing and VoiceOver.left() > 0.0:
+		await get_tree().process_frame
 
 
 func clear_text() -> void:

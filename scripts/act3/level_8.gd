@@ -13,7 +13,7 @@ extends "res://scripts/act3/ruins_kit.gd"
 ##
 ## Drei Siegel in die Sockel am Pyramidentor, dann geht es auf. James schießt die Kette der
 ## Steinplatte durch und rennt hinein; Leo sprengt die Platte oder nimmt den Seitengang mit den
-## Stacheln. Dahinter das Portal (bis Level 9: scenes/level_8_end.tscn).
+## Stacheln. Dahinter das Portal zu Level 9.
 ##
 ## Nach jedem Siegel hält pin() den Stand fest, auch über ein Game Over. Ferne Viertel sind
 ## unsichtbar und stehen still. Test: tools/test_level_8.gd, Bilder: tools/preview_level_8.gd.

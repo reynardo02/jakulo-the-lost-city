@@ -97,7 +97,11 @@ func _test_level_4() -> void:
 	check(not player.is_physics_processing(), "Level 4: Steuerung während der Cutscene gesperrt")
 	await _wait(1.0)
 	check((cut.get("_text").text as String).contains("wiedersehen") or (cut.get("_text").text as String).contains("wieder"), "Level 4: Dorfbewohner: \"%s\"" % cut.get("_text").text)
-	await _wait(10.5)
+	# Dauer hängt davon ab, wie lange Amaru spricht
+	for i in 40:
+		if not cut.get("is_playing"):
+			break
+		await _wait(0.5)
 	check(not cut.get("is_playing"), "Level 4: Begrüßung zu Ende")
 	check(state.has_torch and not state.torch_on, "Level 4: Fackel bekommen, noch aus")
 	check(state.has_note("torch"), "Level 4: Notiz Fackel")

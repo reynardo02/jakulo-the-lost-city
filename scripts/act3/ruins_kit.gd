@@ -185,7 +185,9 @@ func _say(who: String, text: String, seconds: float) -> void:
 	if speaker_label:
 		speaker_label.text = who
 		text_label.text = text
-	await _wait(seconds)
+	await _wait(maxf(seconds, 0.0 if skipping else VoiceOver.play(text) + 0.25))
+	if skipping:
+		VoiceOver.stop()
 	if speaker_label:
 		speaker_label.text = ""
 		text_label.text = ""

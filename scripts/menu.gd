@@ -35,6 +35,7 @@ var _quality_buttons := {}  # GameSettings.QUALITY_* -> Button
 var _quality_info: Label
 var _music_slider: HSlider
 var _sound_slider: HSlider
+var _voice_slider: HSlider
 var _fullscreen: CheckButton
 var _mouse_before := Input.MOUSE_MODE_CAPTURED
 var _theme: Theme
@@ -259,6 +260,7 @@ func _build() -> void:
 	options.add_child(_heading("Lautstärke"))
 	_music_slider = _slider(options, "Musik", func(v: float) -> void: GameSettings.set_music_volume(v))
 	_sound_slider = _slider(options, "Effekte", func(v: float) -> void: GameSettings.set_sound_volume(v))
+	_voice_slider = _slider(options, "Stimmen", func(v: float) -> void: GameSettings.set_voice_volume(v))
 	options.add_child(_back_button())
 
 	# Steuerung
@@ -386,6 +388,7 @@ func _sync_options() -> void:
 		if GameSettings.is_low() else "Hoch: alle Effekte, wie die Level gestaltet sind."
 	_music_slider.set_value_no_signal(GameSettings.music_volume)
 	_sound_slider.set_value_no_signal(GameSettings.sound_volume)
+	_voice_slider.set_value_no_signal(GameSettings.voice_volume)
 	_fullscreen.set_pressed_no_signal(GameSettings.fullscreen)
 
 
