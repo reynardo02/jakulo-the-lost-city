@@ -75,6 +75,8 @@ var stagger_left := 0.0
 ## Läuft gerade eine eigene Aktion (z. B. "Kick" aus kick_attack.gd), zeigt update_animation
 ## diesen Zustand statt Stehen/Gehen.
 var action_anim := ""
+## Während dieser Aktionen ruht die Steuerung.
+const LOCKED_ACTIONS := ["Kick", "HighKick", "SpinKick", "Greifen"]
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var spring_arm_3d: SpringArm3D = $CameraPivot/SpringArm3D
@@ -92,6 +94,7 @@ var _roll: Node
 var _shield: Node
 var _super_jump: Node
 var _lava_boots: Node
+var _moves: Node
 var _pad_combo_held := false
 
 const MOUSE_SENSITY = 0.003
@@ -122,6 +125,10 @@ func _ready() -> void:
 	var kick := preload("res://scripts/kick_attack.gd").new()
 	kick.name = "Tritt"
 	add_child(kick)
+	# Kampfhaltung, Trittfolge, Zusammenzucken, Schildstoß, Wurf (scripts/combat_moves.gd)
+	_moves = preload("res://scripts/combat_moves.gd").new()
+	_moves.name = "Kampf"
+	add_child(_moves)
 	# Greifen (z. B. Falter fangen, scripts/grab_action.gd)
 	var grab := preload("res://scripts/grab_action.gd").new()
 	grab.name = "Greifen"
@@ -206,7 +213,7 @@ func _physics_process(delta: float) -> void:
 		"move_right",
 		"move_forward",
 		"move_backward")
-	var staggered := stagger_left > 0.0 or action_anim in ["Kick", "Greifen"]
+	var staggered := stagger_left > 0.0 or action_anim in LOCKED_ACTIONS
 	if staggered:
 		stagger_left = maxf(0.0, stagger_left - delta)
 		input_dir = Vector2.ZERO
@@ -391,6 +398,7 @@ func is_blocking() -> bool:
 func block_impact(away: Vector3) -> void:
 	if _shield:
 		_shield.impact(away)
+	_moves.flash("ShieldPush")
 
 
 ## Zweites SPRINGEN: macht aus dem kurzen Sprung den weiten. Die Höhe bleibt, der Schwung
@@ -414,6 +422,7 @@ func knockback(push: Vector3) -> void:
 	velocity.y = 3.5
 	air_momentum = Vector3(push.x, 0.0, push.z)
 	jump_time = -1.0
+	_moves.flash("HitReact")
 
 
 ## Treffer, der umwirft: Rückstoß wie knockback, danach `time` Sekunden ohne Steuerung.
@@ -621,7 +630,7 @@ func blend_arm_ik(on: bool, instant := false) -> void:
 	
 func update_animation() -> void:
 	var target_state: String
-	if action_anim in ["Sturz", "Aufstehen"]:
+	if action_anim in ["Sturz", "Aufstehen", "HitReact"]:
 		target_state = action_anim
 	elif current_vine and (animation_tree.tree_root as AnimationNodeStateMachine).has_node(VINE_ANIM):
 		target_state = VINE_ANIM
@@ -639,7 +648,7 @@ func update_animation() -> void:
 		else:
 			target_state = "Walking"
 	else:
-		target_state = SNEAK_IDLE_ANIM if is_sneaking else "Idle_9"
+		target_state = SNEAK_IDLE_ANIM if is_sneaking else ("FightIdle" if _moves.guard else "Idle_9")
 
 	# Nur wechseln, wenn sich der State ändert – sonst startet die Animation jeden Frame neu
 	if playback.get_current_node() != target_state:

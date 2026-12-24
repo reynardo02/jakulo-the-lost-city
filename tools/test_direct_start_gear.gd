@@ -27,6 +27,7 @@ func _run() -> void:
 		["level_6", ["book", "torch", "dynamite", "mine_map", "super_jump"], ["ice_axe", "spin_attack"]],
 		["level_7", ["book", "torch", "dynamite", "ice_axe"], ["spin_attack"]],
 		["level_8", ["book", "torch", "sling", "shield", "gas_mask", "super_jump", "dynamite", "ice_axe", "lava_boots"], ["spin_attack"]],
+		["level_9", ["book", "torch", "sling", "shield", "gas_mask", "super_jump", "dynamite", "ice_axe", "lava_boots"], ["spin_attack"]],
 	]
 	for case in cases:
 		gs.reset()

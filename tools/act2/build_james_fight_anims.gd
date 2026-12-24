@@ -15,6 +15,23 @@ const SOURCES := {
 	"Sneak": ["res://_tmp_anims/Sneak.glb", "559 Sneaky Walk", true, true],
 	"Push": ["res://_tmp_anims/Push.glb", "261 Push and Walk Forward", true, true],
 	"Hop": ["res://_tmp_anims/Hop.glb", "466 Regular Jump", true, false],
+	# Level 9 (Endkampf): Bogen, Leiden, Verrat
+	"Draw": ["res://_tmp_anims/Draw.glb", "222 Draw and Shoot from Back", true, false],
+	"Aim": ["res://_tmp_anims/Aim.glb", "231 Archery Aim with Lateral Scan", true, true],
+	"BowBack": ["res://_tmp_anims/BowBack.glb", "230 Walk Backward with Bow Aimed", true, true],
+	"BowFwd": ["res://_tmp_anims/BowFwd.glb", "228 Walk Forward with Bow Aimed", true, true],
+	"HitBow": ["res://_tmp_anims/HitBow.glb", "150 Hit Reaction with Bow", true, false],
+	"Breath": ["res://_tmp_anims/Breath.glb", "31 Catching Breath", true, true],
+	"Combo": ["res://_tmp_anims/Combo.glb", "92 Double Combo Attack", true, false],
+	"FlyUp": ["res://_tmp_anims/FlyUp.glb", "7 BeHit FlyUp", true, false],
+	"Groan": ["res://_tmp_anims/Groan.glb", "265 Groan Holding Stomach in Sleep", true, true],
+	"Death": ["res://_tmp_anims/Death.glb", "188 Fall Dead from Abdominal Injury", false, false],
+	"Take": ["res://_tmp_anims/Take.glb", "284 Collect Object", true, false],
+	"Rage": ["res://_tmp_anims/Rage.glb", "311 Stand Talking Angry", true, true],
+	"Limp": ["res://_tmp_anims/Limp.glb", "111 Injured Walk", true, true],
+	# Unter der Säule: auf dem Bauch, streckt die Hand aus; kriecht hervor
+	"ProneHelp": ["res://_tmp_anims/ProneHelp.glb", "372 Prone Reach Help", true, true],
+	"CrawlBack": ["res://_tmp_anims/CrawlBack.glb", "340 Crawl and Look Back", true, true],
 }
 const OUT := "res://assets/prolog/james_fight_anims.res"
 

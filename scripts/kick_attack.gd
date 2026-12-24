@@ -6,6 +6,10 @@ extends Node
 ## der Spieler selbst (ROOT, aus retarget.gd ... strip). Im Moment des Treffers (IMPACT) trifft
 ## er alles der Gruppe "kick_target" um den Fuß (CONTACT): kick_hit(von). Ein Eiswicht
 ## braucht drei Tritte. Steht ein Ziel nah, dreht sich der Spieler so, dass der Fuß es trifft.
+##
+## Trittfolge: Wer kurz nach einem Tritt (CHAIN_WINDOW) wieder tritt, macht den hohen Tritt
+## (Zustand "HighKick"), danach den Sprungdrehkick ("SpinKick"), dann beginnt es von vorn. Ein
+## Druck nach dem Treffer wird gemerkt und schließt direkt an. Alle drei treffen gleich stark.
 ## (Der frühere "Spartan Kick" liegt noch in assets/character/anims/spartan_kick.res.)
 
 signal kicked(hit: bool)
@@ -21,17 +25,30 @@ const KICK_TIME := (SOURCE_LENGTH - TRIM) / SPEED
 const IMPACT := (SOURCE_IMPACT - TRIM) / SPEED
 const DODGE_FROM := IMPACT + 0.12
 const COOLDOWN := 0.15
+## So lange (s) nach dem Ende eines Tritts zählt der nächste zur Folge.
+const CHAIN_WINDOW := 0.5
 ## Waagrechter Hüftweg (m, Blick +z) alle 0,1 s der Originalzeit.
 const ROOT: Array[Vector2] = [Vector2(0.000, 0.000), Vector2(0.002, 0.016), Vector2(0.016, 0.048), Vector2(0.024, 0.070), Vector2(0.021, 0.078), Vector2(0.014, 0.063), Vector2(-0.010, 0.061), Vector2(-0.071, 0.103), Vector2(-0.183, 0.195), Vector2(-0.325, 0.323), Vector2(-0.470, 0.439), Vector2(-0.649, 0.552), Vector2(-0.872, 0.640), Vector2(-1.110, 0.670), Vector2(-1.279, 0.601), Vector2(-1.350, 0.630), Vector2(-1.448, 0.686), Vector2(-1.567, 0.714), Vector2(-1.630, 0.724), Vector2(-1.689, 0.761), Vector2(-1.746, 0.810), Vector2(-1.777, 0.867), Vector2(-1.766, 0.914), Vector2(-1.743, 0.949), Vector2(-1.757, 0.986), Vector2(-1.788, 1.021), Vector2(-1.807, 1.043), Vector2(-1.815, 1.056)]
 ## Wo der Fuß beim Treffer ist, vom Startpunkt aus (m, Blick +z), und wie weit er trifft.
 const CONTACT := Vector2(-1.52, 1.29)
 const CONTACT_RADIUS := 1.4
+## Die drei Tritte der Folge. root wie ROOT (alle 0,1 s der Originalzeit), contact wie CONTACT.
+const CHAIN := [
+	{"state": STATE, "trim": TRIM, "speed": SPEED, "time": KICK_TIME, "impact": IMPACT, "root": ROOT, "contact": CONTACT},
+	{"state": "HighKick", "trim": 0.45, "speed": 1.7, "time": 0.735, "impact": 0.38, "contact": Vector2(0.78, 1.05),
+		"root": [Vector2(0.000, 0.000), Vector2(-0.001, 0.001), Vector2(0.001, 0.005), Vector2(0.008, 0.012), Vector2(0.023, 0.041), Vector2(0.055, 0.094), Vector2(0.109, 0.183), Vector2(0.175, 0.284), Vector2(0.229, 0.366), Vector2(0.246, 0.461), Vector2(0.277, 0.542), Vector2(0.317, 0.601), Vector2(0.365, 0.664), Vector2(0.425, 0.734), Vector2(0.483, 0.773), Vector2(0.555, 0.814), Vector2(0.615, 0.858), Vector2(0.647, 0.894)]},
+	{"state": "SpinKick", "trim": 0.35, "speed": 1.75, "time": 0.748, "impact": 0.525, "contact": Vector2(0.75, 1.8),
+		"root": [Vector2(0.000, 0.000), Vector2(0.037, 0.058), Vector2(0.092, 0.143), Vector2(0.151, 0.227), Vector2(0.216, 0.315), Vector2(0.294, 0.414), Vector2(0.382, 0.518), Vector2(0.454, 0.652), Vector2(0.556, 0.827), Vector2(0.671, 0.963), Vector2(0.774, 1.105), Vector2(0.863, 1.196), Vector2(0.950, 1.236), Vector2(1.024, 1.259), Vector2(1.090, 1.277), Vector2(1.141, 1.228), Vector2(1.160, 1.174)]},
+]
 ## So weit dreht sich der Spieler zu einem Ziel (m), bevor er tritt.
 const AIM_RANGE := 3.0
 const WHOOSH := preload("res://assets/music/sounds/stone_whoosh.wav")
 const THUD := preload("res://assets/music/sounds/stone_hit.wav")
 
 var kicking := false
+var chain := 0          ## welcher Tritt der Folge läuft (0 bis 2)
+var _chain_left := 0.0
+var _queued := false
 var _t := 0.0
 var _cool := 0.0
 var _struck := false
@@ -118,30 +135,40 @@ func can_kick() -> bool:
 func _physics_process(delta: float) -> void:
 	_cool = maxf(0.0, _cool - delta)
 	if not kicking:
+		_chain_left = maxf(0.0, _chain_left - delta)
 		if Input.is_action_just_pressed("kick"):
 			start_kick()
 		return
 	_t += delta
-	var step := _root_at(TRIM + minf(_t, KICK_TIME) * SPEED) - _root_at(TRIM)
+	var data: Dictionary = CHAIN[chain]
+	if _struck and Input.is_action_just_pressed("kick"):
+		_queued = true
+	var step := _root_at(data.trim + minf(_t, data.time) * data.speed) - _root_at(data.trim)
 	var move := step - _moved
 	_moved = step
 	_player.move_and_collide(Basis(Vector3.UP, _yaw) * Vector3(move.x, 0.0, move.y))
 	_player.visuals.global_rotation.y = _yaw
-	if not _struck and _t >= IMPACT:
+	if not _struck and _t >= data.impact:
 		_struck = true
 		_strike()
-	if _t >= KICK_TIME:
+	if _t >= data.time:
+		var follow := _queued
 		finish_kick()
+		if follow:
+			_cool = 0.0
+			start_kick()
 
 
 ## Erst nach dem Treffer darf eine Rolle die Rückbewegung abkürzen.
 func can_follow_with_roll() -> bool:
-	return kicking and _struck and _t >= DODGE_FROM
+	return kicking and _struck and _t >= float(CHAIN[chain].impact) + 0.12
 
 
 func finish_kick() -> void:
 	kicking = false
+	_queued = false
 	_cool = COOLDOWN
+	_chain_left = CHAIN_WINDOW
 	_player.set("action_anim", "")
 
 
@@ -149,7 +176,12 @@ func finish_kick() -> void:
 func start_kick() -> bool:
 	if not can_kick():
 		return false
+	var moves := _player.get_node_or_null("Kampf")
+	chain = (chain + 1) % CHAIN.size() if _chain_left > 0.0 else 0
+	if chain > 0 and (moves == null or not moves.has_state(CHAIN[chain].state)):
+		chain = 0
 	kicking = true
+	_queued = false
 	_t = 0.0
 	_struck = false
 	_moved = Vector2.ZERO
@@ -157,12 +189,13 @@ func start_kick() -> bool:
 	_start = _player.global_position
 	_yaw = _player.visuals.global_rotation.y
 	if _ready_anim:
-		_player.set("action_anim", STATE)
+		var state: String = CHAIN[chain].state
+		_player.set("action_anim", state)
 		var playback = _player.get("playback")
 		if playback:
-			playback.travel(STATE, true)
+			playback.travel(state, true)
 	_sound.stream = WHOOSH
-	_sound.pitch_scale = 1.2
+	_sound.pitch_scale = 1.2 + 0.12 * chain
 	_sound.play()
 	return true
 
@@ -181,14 +214,16 @@ func _aim() -> void:
 			best = node
 	if best:
 		var flat := best.global_position - _player.global_position
-		# so drehen, dass der Fuß (CONTACT liegt links vorn) das Ziel trifft
-		_player.visuals.global_rotation.y = atan2(flat.x, flat.z) - atan2(CONTACT.x, CONTACT.y)
+		# so drehen, dass der Fuß (er trifft seitlich vorn) das Ziel trifft
+		var contact: Vector2 = CHAIN[chain].contact
+		_player.visuals.global_rotation.y = atan2(flat.x, flat.z) - atan2(contact.x, contact.y)
 
 
 func _root_at(time: float) -> Vector2:
-	var f := clampf(time / 0.1, 0.0, float(ROOT.size() - 1))
-	var i := mini(int(f), ROOT.size() - 2)
-	return ROOT[i].lerp(ROOT[i + 1], f - float(i))
+	var root: Array = CHAIN[chain].root
+	var f := clampf(time / 0.1, 0.0, float(root.size() - 1))
+	var i := mini(int(f), root.size() - 2)
+	return (root[i] as Vector2).lerp(root[i + 1], f - float(i))
 
 
 func _forward() -> Vector3:
@@ -198,7 +233,7 @@ func _forward() -> Vector3:
 
 ## Wo der Fuß beim Treffer ist (Welt).
 func contact_point() -> Vector3:
-	var local := CONTACT - _root_at(TRIM)
+	var local: Vector2 = CHAIN[chain].contact - _root_at(CHAIN[chain].trim)
 	return _start + Basis(Vector3.UP, _yaw) * Vector3(local.x, 0.0, local.y)
 
 

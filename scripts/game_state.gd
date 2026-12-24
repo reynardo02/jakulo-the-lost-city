@@ -128,7 +128,7 @@ const LEVELS: Array[Dictionary] = [
 	{
 		"id": "level_9",
 		"name": "Das Herz der Pyramide",
-		"scene": "",
+		"scene": "res://scenes/level_9.tscn",
 		"description": "Der Steinjaguar, James und die Entscheidung über das goldene Auge.",
 	},
 ]
@@ -417,6 +417,23 @@ const NOTES := {
 		"title": "Das Haus der Weberin",
 		"text": "Auf dem Webstuhl hängt ein halb fertiges Tuch. Das Muster wiederholt drei Zeichen: Sonne, Wasser, Auge. Sie hat den Kindern so die Reihenfolge beigebracht, in der man bei den Ahnen auftreten darf.",
 	},
+	# Level 9
+	"pyramid_reliefs": {
+		"title": "Die Bilder auf der Treppe",
+		"text": "Vier Bilder führen in die Tiefe. Das Eis kommt über die Berge. Ein ganzes Volk steigt mit Kindern und Feuer unter die Erde. Ein goldenes Auge taut das Tal auf. Und zuletzt bauen sie ihm einen Jaguar aus Stein, mit Gold in den Adern. Sie haben sich vor uns gefürchtet, lange bevor es uns gab.",
+	},
+	"pyramid_jaguar": {
+		"title": "Der Wächter erwacht",
+		"text": "James hat das Auge aus der Fassung gehoben, und der Steinjaguar hat die Augen geöffnet. Er springt, wohin ich gleich laufen will, also rolle ich erst im letzten Moment. Liegt er benommen da, scheint das Gold durch den Stein. Auf den Säulen hilft Dynamit, und wenn er erschöpft ist, spürt er sogar einen Tritt.",
+	},
+	"james_farewell": {
+		"title": "James' letztes Geheimnis",
+		"text": "Er war neidisch, sein ganzes Leben lang, und am Ende hat er es gesagt. Weil ich ihn unter der Säule hervorgezogen habe, hat er mir verraten, was auf seiner Karte steht: Im Dorf von Amarus Volk gibt es eine zweite Fassung für das Auge. Auch von dort würde es das Tal wärmen.",
+	},
+	"james_end": {
+		"title": "James",
+		"text": "Er lag unter der Säule und rief nach mir, und ich bin nicht zu ihm gegangen. Er hat sich selbst befreit und nach dem Auge gegriffen. Am Ende war er nur noch müde. Irgendetwas wollte er mir noch sagen. Ich werde nie erfahren, was es war.",
+	},
 	"jakulo_shrine": {
 		"title": "Der Ursprungsschrein",
 		"text": "In der tiefsten Gruft steht der erste Jaguarschrein. Hier haben die Priester gelernt, ein Tier zu werden, und auch den Weg zurück. Ich habe eine Schale von dem Wasser mitgenommen. Wenn einer sie braucht, dann Baro: Er war einmal ein Mensch und will es wieder sein.",
@@ -537,6 +554,7 @@ const ACTION_LABELS := {
 	"lava_boots": ["H", "STEUERKREUZ UNTEN"],
 }
 
+var hud_layer: CanvasLayer         # ganze Anzeige; Level 9 blendet sie in Szenen aus
 var _hud_label: Label
 var _status_label: Label
 var _detection_bar: ProgressBar
@@ -973,7 +991,7 @@ func return_gear() -> bool:
 
 ## Briefe und persönliche Erlebnisse gehören ins Tagebuch, Sachthemen ins Wissen.
 func is_journal_entry(id: String) -> bool:
-	return id.begins_with("log_") or id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret", "james_map", "golden_eye", "jakulo", "pyramid_gate", "city_priest", "jakulo_people", "jakulo_water", "jakulo_gardens", "jakulo_shrine", "jakulo_fisher", "jakulo_weavers"]
+	return id.begins_with("log_") or id.begins_with("letter_") or id in ["lost_city_story", "lost_city_glimpse", "rival", "captain_log", "shaman_hint", "stone_jaguar", "jewel_gates", "jewel_eye", "captain_log_2", "sk_numbers", "james_confession", "james_trail", "cf_james", "cf_foreman", "cf_secret", "james_map", "golden_eye", "jakulo", "pyramid_gate", "city_priest", "jakulo_people", "jakulo_water", "jakulo_gardens", "jakulo_shrine", "jakulo_fisher", "jakulo_weavers", "pyramid_reliefs", "pyramid_jaguar", "james_farewell", "james_end"]
 
 
 ## Schaltet eine Notiz frei. Gibt true zurück, wenn sie neu ist.
@@ -1718,6 +1736,7 @@ func _build_hud() -> void:
 	black_layer.add_child(_blackout)
 
 	var layer := CanvasLayer.new()
+	hud_layer = layer
 	layer.name = "HUD"
 	layer.layer = 10
 	add_child(layer)
@@ -2111,7 +2130,7 @@ func flash_event(text: String, duration: float = 2.0) -> void:
 
 ## In diesen Leveln stehen Hinweise und Zurufe unten, nicht in der Bildmitte (Paul, 23.12.).
 ## Game Over und "Level geschafft" bleiben groß in der Mitte.
-const BOTTOM_MESSAGE_LEVELS := ["switch_chamber", "cave_factory", "level_7", "level_8"]
+const BOTTOM_MESSAGE_LEVELS := ["switch_chamber", "cave_factory", "level_7", "level_8", "level_9"]
 
 
 func _place_message_label() -> void:

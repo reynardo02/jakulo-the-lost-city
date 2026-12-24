@@ -162,7 +162,7 @@ func _basics() -> void:
 	print("--- grund")
 	await _load()
 	check(state.level_index("level_8") == state.level_index("level_7") + 1, "LEVELS: Level 8 nach Level 7")
-	check(level.get_node("MagicPortal").next_scene == "res://scenes/level_8_end.tscn", "Portal führt zum Zwischenende")
+	check(level.get_node("MagicPortal").next_scene == "res://scenes/level_9.tscn", "Portal führt nach Level 9")
 	await _frames(30)
 	check(level.player.is_on_floor(), "Leo steht auf der Tempeltreppe")
 	check(await _route([Vector3(0, 5, 17), Vector3(0, 0, 0), Vector3(0, 0, -8)]), "Treppe hinunter auf den Platz")
