@@ -79,13 +79,26 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
   Fischer und Weberin mit je einer Truhe. Pfeile aus `dart_trap.gd` bleiben jetzt in allen Leveln an Wänden stecken.
 - Entscheidung: Schale Schreinwasser für Baro setzt `baro_helped`. Fortschritt (`l8_...`) bleibt auch nach Game Over.
 - Test `tools/test_level_8.gd` (Teile: grund, priester, kanal, schleusen, spiegel, gruft, garten, aquaedukt, waechter,
-  tor, seitengang, sichern, glyphen, haeuser), Bilder `tools/preview_level_8.gd`. Das Portal führt bis Level 9 zu `scenes/level_8_end.tscn`.
+  tor, seitengang, sichern, glyphen, haeuser), Bilder `tools/preview_level_8.gd`. Das Portal führt zu Level 9.
 - Meshy-Modelle kommen nach `assets/props/level8/<id>.glb`. Fehlt eins, baut das Level einen Platzhalter.
 
 ### **Level 9 – Finale**
 
-- Bossgegner: **Jaguar** mit Angriffsmustern (Ansprung, Rückzug) oder eine Wächterstatue, die erwacht.
-- Letzte Entscheidung über das Artefakt, danach eines von drei Enden.
+- Bossgegner: **Jaguar** aus Stein, der erwacht, danach James. Letzte Entscheidung über das goldene Auge, drei Enden.
+- Stand 24.12.2026: Gebaut nach dem Akt-3-Plan, Version 2, als „Das Herz der Pyramide“ (`scenes/level_9.tscn`, Ablauf
+  `scripts/act3/level_9.gd`). Wendeltreppe mit vier Reliefs und Fallen `pyramid_descent.gd`, Augenkammer mit Bodenfeldern,
+  die wegbrechen, `guardian_hall.gd`, Flucht nach oben `pyramid_escape.gd`, Wahl `eye_choice_dialog.gd`.
+- Steinjaguar (`stone_jaguar.gd`) in drei Phasen: Ansprung (Rolle, dann Schlinge auf die Goldadern), Säulen (Dynamit an die
+  Säule, auf der er sitzt), Nahkampf (ausweichen, dann Tritt oder Wirbel). Nach jeder Phase ein Checkpoint, auch nach Game Over.
+- James (`james_boss.gd`) liegt unter einer Säule. Wer sie wegdrückt, setzt `james_freed`: Er hilft mit Pfeilen gegen den
+  Jaguar, verrät Leo trotzdem und nennt im Sterben sein Geheimnis (`james_secret`). Sonst kommt er wütend und mit Knüppel.
+- Enden (`scenes/level_9_end.tscn`, `epilogue.gd`): `eye_choice_taken` Der Schatzjäger (alles vereist),
+  `eye_choice_returned` Der Hüter, `eye_choice_given` Die Heimkehr (nur mit `villager_freed`, `baro_helped`, `james_secret`).
+  Wer Level 9 neu betritt, entscheidet neu. Nach dem Abspann ist das Spiel durchgespielt (`game_completed`, Levelwahl).
+- Neue Kampfbewegungen für alle Level (`scripts/combat_moves.gd`): Trittfolge aus drei Tritten, neuer Pickel-Wirbel, Schildstoß,
+  Getroffen, Dynamitwurf; Kampfhaltung nahe einem Endgegner.
+- Test `tools/test_level_9.gd` (Teile: abstieg, fallen, kampf1, kampf2, befreien, kampf3, james, knueppel, wahl, flucht, eis,
+  sichern, enden), Bilder `tools/preview_level_9.gd`.
 
 ## **Systeme, die sich durch alle Level ziehen**
 

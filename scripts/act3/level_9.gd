@@ -60,7 +60,7 @@ var _help_wait := HELP_EVERY
 var _pushing := false
 var _call_wait := 0.0
 var _cold := 0.0
-var _flash: ColorRect
+var _glide_tween: Tween
 
 
 func _ready() -> void:
@@ -414,6 +414,41 @@ func _james_helps(delta: float) -> void:
 
 # ---------- Szenen ----------
 
+func _scene_begin() -> void:
+	await super()
+	GameState.hud_layer.hide()
+
+
+func _scene_end() -> void:
+	GameState.hud_layer.show()
+	await super()
+
+
+func _exit_tree() -> void:
+	GameState.hud_layer.show()
+
+
+## Kamerafahrt. Ein Schnitt (_cam) bricht sie ab, sonst zöge sie das neue Bild weiter mit.
+func _glide(to: Vector3, seconds: float) -> void:
+	if skipping:
+		return
+	_glide_tween = create_tween()
+	_glide_tween.tween_property(view, "global_position", to, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _cam(pos: Vector3, look: Vector3) -> void:
+	if _glide_tween:
+		_glide_tween.kill()
+	super(pos, look)
+
+
+## Blick auf James unter der Säule, von der Seite, auf der er herausschaut.
+func _cam_column() -> void:
+	var at := Hall.james_spot()
+	var inward := ((Hall.CENTER - at) * Vector3(1, 0, 1)).normalized()
+	_cam(at - Hall.side_of_column() * 3.6 + inward * 1.6 + Vector3.UP * 1.9, at + Vector3.UP * 0.35)
+
+
 func _quake(seconds: float) -> void:
 	sound(view.global_position if in_scene else player.global_position, RUMBLE, 3.0)
 	var tween := create_tween()
@@ -461,7 +496,7 @@ func _eye_scene() -> void:
 	_put_leo(Vector3(0, FLOOR, -36.0), Hall.CENTER)
 	_cam(Vector3(2.6, FLOOR + 2.2, -31.6), Vector3(-0.6, FLOOR + 1.9, -60))
 	_fade(0.0, 0.8)
-	_move(view, "global_position", Vector3(1.9, FLOOR + 2.0, -33.2), 5.0)
+	_glide(Vector3(0.9, FLOOR + 1.9, -57.0), 4.0)
 	await _wait(1.4)
 	await _say("Leo", "Das goldene Auge. Und davor steht James.", 2.8)
 	_cam(Vector3(3.4, FLOOR + 1.9, -67.6), Vector3(-0.2, FLOOR + 1.7, -72.4))
@@ -472,12 +507,20 @@ func _eye_scene() -> void:
 		await _say("James", "Keinen Schritt näher! Diesmal war ich schneller!", 3.0)
 	_cam(Vector3(-1.4, FLOOR + 1.6, -39.4), Vector3(0.1, FLOOR + 1.5, -36.2))
 	await _say("Leo", "Lass es liegen, James. Es hält das Tal warm. Du hast die Bilder auf der Treppe gesehen!", 4.2)
-	_cam(Vector3(-2.6, FLOOR + 1.5, -69.4), Vector3(0.3, FLOOR + 1.5, -72.2))
+	_cam(Vector3(-3.4, FLOOR + 1.7, -68.6), Vector3(0.1, FLOOR + 1.25, -71.0))
 	james.face(Hall.ALTAR)
-	james.play_from("Take", 0.6)
-	await _wait(1.3)
+	# Arme nach vorn, das Auge aus der Fassung und zwei Schritte zurück
+	james.play_from("Push", 1.3, 0.3)
+	await _wait(0.45)
+	james.anim.speed_scale = 0.0
+	await _wait(0.3)
 	sound(Hall.ALTAR, STONE, 0.0)
-	await _move(hall.eye, "position", Hall.ALTAR + Vector3(0, 1.95, 0.95), 0.7)
+	var held := Vector3(0, 1.32, -0.72)
+	await _move(hall.eye, "position", james.global_position + held, 0.8)
+	james.anim.speed_scale = -0.8
+	_move(hall.eye, "position", Hall.ALTAR + Vector3(0, 0, 2.9) + held, 1.2)
+	await _move(james, "global_position", Hall.ALTAR + Vector3(0, 0, 2.9), 1.2)
+	james.anim.speed_scale = 0.0
 	await _say("James", "Bilder! Es ist Gold, Leo. Mehr, als wir je tragen könnten.", 3.2)
 	# Beben: Die Statue öffnet die Augen
 	_quake(1.6)
@@ -485,13 +528,15 @@ func _eye_scene() -> void:
 	jaguar.state = Jaguar.State.WAIT
 	_cam(Vector3(1.9, FLOOR + 0.9, -73.4), Hall.STATUE + Vector3(0, 0.9, 1.4))
 	jaguar.play("Awaken", 0.0)
-	jaguar.glow(2.6)
-	await _move(view, "global_position", Vector3(2.6, FLOOR + 1.6, -72.2), 2.7)
+	jaguar.glow(1.8)
+	_glide(Vector3(2.6, FLOOR + 1.6, -72.2), 2.7)
+	await _wait(2.7)
 	jaguar.voice(Jaguar.ROAR, 8.0, 0.7)
 	_quake(1.4)
 	await _wait(1.6)
 	# Der Sprung über den Altar, der Prankenhieb
 	_cam(Vector3(5.4, FLOOR + 2.0, -65.6), Hall.ALTAR + Vector3(-0.8, 1.3, 1.6))
+	james.anim.speed_scale = 1.0
 	james.face(Hall.STATUE)
 	james.play("BowBack")
 	jaguar.play("Leap", 0.05)
@@ -507,7 +552,7 @@ func _eye_scene() -> void:
 	james.play_from("FlyUp", 0.0)
 	_roll_eye()
 	var foot := Hall.ground(Hall.JAMES_PILLAR * 22.5, Hall.PILLAR_R) - Hall.side_of_column() * 1.35
-	_cam(Vector3(-3.0, FLOOR + 2.4, -55.0), foot + Vector3.UP * 1.6)
+	_cam(Hall.james_spot() - Hall.side_of_column() * 4.2 + Vector3(6.0, 2.3, -2.0), foot + Vector3.UP * 1.7)
 	await _move(james, "global_position", foot + Vector3.UP * 0.9, 0.55)
 	sound(foot, STONE, 6.0)
 	await _move(james, "global_position", Hall.james_spot(), 0.35)
@@ -515,7 +560,8 @@ func _eye_scene() -> void:
 	await hall.topple(not skipping)
 	_quake(0.8)
 	await _wait(0.5)
-	await _say("Leo", "James!", 1.2)
+	_cam_column()
+	await _say("Leo", "James!", 1.6)
 	_cam(Vector3(-2.4, FLOOR + 1.9, -40.6), Vector3(0.4, FLOOR + 1.5, -56.0))
 	jaguar.play("Walk", 0.2, 2.0)
 	jaguar.global_position = Vector3(0, FLOOR, -67.0)
@@ -573,7 +619,7 @@ func _after_leap_phase() -> void:
 	jaguar.voice(Jaguar.ROAR, 8.0, 0.75)
 	_quake(1.3)
 	await _wait(1.5)
-	_cam(Hall.james_spot() + Vector3(4.2, 2.4, 2.6), Hall.james_spot() + Vector3(-0.4, 0.4, 0))
+	_cam_column()
 	await _say("James", "Leo! Meine Beine! Ich komme hier nicht raus!", 3.0)
 	await _say("James", "Hilf mir. Bitte!", 1.8)
 	_put_leo(FIGHT_SPOT, Hall.CENTER)
@@ -635,7 +681,7 @@ func _jaguar_falls() -> void:
 	_white_flash()
 	jaguar.voice(Jaguar.ROAR, 9.0, 0.6)
 	jaguar._shatter(40)
-	jaguar.glow(5.0)
+	jaguar.glow(2.4)
 	_quake(0.7)
 	jaguar.replay("Collapse")
 	await _wait(1.4)
@@ -656,7 +702,7 @@ func _jaguar_falls() -> void:
 		_cam(Hall.CENTER + Vector3(-1.0, 1.9, 5.4), Hall.CENTER + Vector3(-3.4, 1.2, 0.0))
 		james.bow_out(false)
 	else:
-		_cam(Hall.james_spot() + Vector3(4.4, 2.0, 2.4), Hall.james_spot() + Vector3.UP * 0.8)
+		_cam_column()
 		sound(Hall.james_spot(), STONE, 2.0)
 		_move(hall.column, "position", hall.column.position + Hall.side_of_column() * 2.2, 0.9)
 		await _say("James", "Dann eben... allein. Wie immer!", 2.4)
@@ -742,7 +788,7 @@ func _james_beaten() -> void:
 	_drop_james_fields()
 	_put_leo(lie + Vector3(1.35, 0, 0.9), lie)
 	_leo_shows("Kneel")
-	_cam(lie + Vector3(2.6, 1.35, 3.0), lie + Vector3(0.3, 0.55, 0.2))
+	_cam(lie + Vector3(0.9, 1.4, 3.3), lie + Vector3(0.35, 0.5, 0.2))
 	await _wait(0.8)
 	await _say("James", "Leo... ich war neidisch. Mein ganzes Leben lang.", 3.4)
 	await _say("James", "Du bist losgelaufen, und ich bin dir nur hinterher. Das Schiff, der Kapitän... das war alles ich.", 4.8)

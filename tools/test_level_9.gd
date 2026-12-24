@@ -264,6 +264,7 @@ func _descent() -> void:
 	state.lives = 20
 	check(level.stage == 0 and not level.hall.visible, "Start oben, die Halle wird noch nicht gezeichnet")
 	check(await _walk(Descent.at(6.0)) and await _stairs(6.0, 22.0, 10.8), "Vom Eingang auf die Treppe")
+	check(level.descent.has_node("Brunnen"), "Brunnen vor der Halle")
 	check(await _use("Relief"), "Erstes Relief ansehen")
 	await _frames(20)
 	check(state.has_flag("l9_relief_0") and not level.in_scene, "Relief gemerkt")

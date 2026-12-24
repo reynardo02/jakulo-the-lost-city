@@ -3,7 +3,7 @@ extends SceneTree
 ## Aufruf: godot --headless --fixed-fps 60 --path . -s res://tools/test_brunnen.gd -- level_4
 ## (ohne Angabe: alle; mit "bild" als letztem Wort und Vulkan: Bilder nach user://brunnen_*.png)
 
-const LEVELS := ["level_2", "level_4", "level_5", "cave_factory", "level_6", "level_7", "level_8"]
+const LEVELS := ["level_2", "level_4", "level_5", "cave_factory", "level_6", "level_7", "level_8", "level_9"]
 
 var failures := 0
 var state: Node

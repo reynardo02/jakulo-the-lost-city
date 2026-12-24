@@ -259,7 +259,10 @@ func _snow_ring() -> void:
 	mesh.radial_segments = 6
 	mesh.rings = 3
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.92, 0.96, 1.0)
+	# Im Schnee von Level 6 Flocken, auf Stein Staub
+	var level: int = GameState.current_level_index()
+	var snow: bool = level < 0 or GameState.LEVELS[level].id == "level_6"
+	mat.albedo_color = Color(0.92, 0.96, 1.0) if snow else Color(0.62, 0.52, 0.4)
 	mesh.material = mat
 	particles.mesh = mesh
 	particles.top_level = true

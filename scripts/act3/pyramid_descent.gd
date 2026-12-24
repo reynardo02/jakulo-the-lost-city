@@ -11,6 +11,7 @@ const PlateDartTrap := preload("res://scripts/act2/plate_dart_trap.gd")
 const Spikes := preload("res://scripts/act3/spikes.gd")
 const Winch := preload("res://scripts/act3/winch.gd")
 const Plaza := preload("res://scripts/act3/city_plaza.gd")
+const BRUNNEN := preload("res://scenes/brunnen.tscn")
 const SHAFT := preload("res://assets/cave/factory_stone/light_shaft.gdshader")
 
 const AXIS := Vector3(0, 0, -12.5)
@@ -19,9 +20,10 @@ const R_OUT := 12.4
 const R_MID := 9.5
 const DEPTH := 18.0
 const END := 540.0
+const LAST := 578.0            ## so weit reicht der Boden hinter dem Ausgang (Nische mit Brunnen)
 const TOP := 9.0              ## Decke des Schachts
 const PIT := -25.0            ## Wasser unten in der Mitte
-const FLATS := [Vector2(-20, 32), Vector2(112, 158), Vector2(236, 272), Vector2(338, 392), Vector2(474, 560)]
+const FLATS := [Vector2(-20, 32), Vector2(112, 158), Vector2(236, 272), Vector2(338, 392), Vector2(474, 590)]
 const GAP := Vector2(300, 318)          ## Hier ist die Treppe weggebrochen
 const WINCH_AT := 246.0
 const GATE_AT := 268.0
@@ -51,6 +53,7 @@ static func height(angle: float) -> float:
 
 ## So viele Grad schräge Treppe liegen vor diesem Winkel.
 static func _slope_before(angle: float) -> float:
+	angle = clampf(angle, 0.0, END)
 	var flat := 0.0
 	for f: Vector2 in FLATS:
 		flat += clampf(angle, 0.0, f.y) - clampf(angle, 0.0, maxf(f.x, 0.0)) if angle > f.x else 0.0
@@ -81,7 +84,7 @@ static func angle_of(p: Vector3) -> float:
 	var a := fposmod(rad_to_deg(atan2(p.x - AXIS.x, p.z - AXIS.z)), 360.0)
 	if a > 340.0 and p.y > -4.0:
 		return a - 360.0
-	return a + 360.0 if a + 360.0 <= END + 20.0 and absf(height(a + 360.0) - p.y) < absf(height(a) - p.y) else a
+	return a + 360.0 if a + 360.0 <= LAST + 6.0 and absf(height(a + 360.0) - p.y) < absf(height(a) - p.y) else a
 
 
 # ---------- Bau ----------
@@ -103,6 +106,12 @@ func build() -> void:
 	_block(Vector3(-2.95, 4.0, -0.7), Vector3(2.95, 9.0, 0.7), _wall_mat, true, lintel)
 	for side in [-1, 1]:
 		_block(Vector3(side * 2.95 - 0.35, 0, -0.95), Vector3(side * 2.95 + 0.35, 4.6, 0.95), _wall_mat, false, lintel)
+	# Brunnen vor dem Endkampf, gleich neben dem Ausgang zur Halle
+	var spring := BRUNNEN.instantiate() as Node3D
+	spring.name = "Brunnen"
+	spring.position = at(565.0, 9.7)
+	add_child(spring)
+	light(at(565.0, 9.7) + Vector3.UP * 2.2, Color("9fd8e0"), 5.0, 1.2)
 	for angle in [70.0, 84.0, 98.0, 176.0, 196.0, 216.0, 288.0, 410.0, 430.0, 450.0]:
 		_coin(at(angle, R_MID + sin(angle) * 1.2))
 	# Juwel auf einem Sims hoch über der Treppe: nur mit dem Supersprung
@@ -175,9 +184,9 @@ func _build_stairs() -> void:
 	var walk := SurfaceTool.new()
 	walk.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var angle: float = -14.0
-	while angle < END + 14.0:
+	while angle < LAST:
 		var sloped := height(angle + 0.1) != height(angle + 0.2)
-		var next := minf(angle + 4.0, END + 14.0)
+		var next := minf(angle + 4.0, LAST)
 		for f: Vector2 in FLATS:
 			for edge in [f.x, f.y]:
 				if edge > angle + 0.05 and edge < next:
@@ -209,7 +218,7 @@ func _build_stairs() -> void:
 	# Niedrige Brüstung zur Mitte, an der Lücke und hier und da weggebrochen
 	var wall := SurfaceTool.new()
 	wall.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for part: Vector2 in [Vector2(-14, 62), Vector2(70, 160), Vector2(166, 226), Vector2(234, 292), Vector2(326, 408), Vector2(416, 470), Vector2(476, 553)]:
+	for part: Vector2 in [Vector2(-14, 62), Vector2(70, 160), Vector2(166, 226), Vector2(234, 292), Vector2(326, 408), Vector2(416, 470), Vector2(476, 577)]:
 		var p := part.x
 		while p < part.y - 0.01:
 			var q := minf(p + 4.0, part.y)
@@ -403,7 +412,7 @@ func _look_at_relief(i: int) -> void:
 	await level._scene_begin()
 	var mid := at(data.at, R_OUT) + Vector3.UP * 2.0
 	level._cam(at(data.at - 7.0, R_OUT - 4.4) + Vector3.UP * 1.7, mid)
-	level._move(level.view, "global_position", at(data.at + 4.0, R_OUT - 3.9) + Vector3.UP * 1.8, 6.5)
+	level._glide(at(data.at + 4.0, R_OUT - 3.9) + Vector3.UP * 1.8, 6.5)
 	await level._say("Leo", data.text, 6.5)
 	await level._scene_end()
 	level._busy = false

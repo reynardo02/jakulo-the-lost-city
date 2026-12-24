@@ -5,6 +5,10 @@ extends SceneTree
 const HF := -18.0
 ## Stand -> Flags
 const STATES := {
+	"filmauge": [],
+	"filmjaguar": ["l9_eye_seen", "l9_p1", "l9_p2", "james_freed"],
+	"filmtod": ["l9_eye_seen", "l9_p1", "l9_p2", "l9_jaguar", "james_freed"],
+	"zuege": ["l9_eye_seen", "l9_p1", "l9_p2"],
 	"treppe": [],
 	"kampf1": ["l9_eye_seen"],
 	"kampf2": ["l9_eye_seen", "l9_p1"],
@@ -34,7 +38,7 @@ func _run() -> void:
 	out = args[0]
 	if args.size() > 1:
 		only = args[1].split(",")
-	root.size = Vector2i(1280, 720)
+	root.size = Vector2i(1920, 1080)
 	Descent = load("res://scripts/act3/pyramid_descent.gd")
 	Hall = load("res://scripts/act3/guardian_hall.gd")
 	state = root.get_node("GameState")
@@ -248,3 +252,73 @@ func _run_up(title: String) -> void:
 	level.escape._delay = 0.0
 	level.player.global_position = Vector3(0.6, -10, -109)
 	await _view(title + "_6_front", Vector3(-1.4, -8.3, -114.5), Vector3(0.3, -8.6, -100), 40)
+
+
+## Szene mitfilmen: Bilder nach `times` Sekunden, dazwischen wird nicht gezeichnet (--fixed-fps 60).
+func _film(id: String, times: Array) -> void:
+	var clock := 0.0
+	for t: float in times:
+		RenderingServer.render_loop_enabled = false
+		while clock < t:
+			await process_frame
+			clock += 1.0 / 60.0
+		RenderingServer.render_loop_enabled = true
+		await _shot("%s_%04.1f" % [id, t])
+
+
+func _filmauge() -> void:
+	level.player.global_position = Vector3(0, HF + 0.1, -34.0)
+	await _film("filmauge", [13.2, 14.4, 15.8, 23.6, 25.4, 26.4])
+
+
+func _filmjaguar() -> void:
+	await _frames(70)
+	level.jaguar.hold()
+	level._phase_done(3)
+	await _film("filmjaguar", [1.0, 1.6, 2.1, 2.6, 3.4, 4.6, 6.5, 9.6, 11.6, 13.0, 15.5, 19.5])
+
+
+func _filmtod() -> void:
+	await _frames(70)
+	level.james.stop_fight()
+	level._james_beaten()
+	await _film("filmtod", [1.0, 2.0, 3.2, 4.6, 8.0, 20.0, 30.0])
+
+
+## Leos Kampfbewegungen gegen den Jaguar
+func _zuege() -> void:
+	state.grant_purchase("spin_attack")
+	await _frames(70)
+	level.jaguar.hold("Stunned")
+	level.jaguar.global_position = Vector3(0, HF, -60)
+	level.player.global_position = Vector3(0, HF + 0.05, -56.9)
+	level._face_player(level.jaguar.global_position)
+	cam.global_position = Vector3(4.2, HF + 1.5, -57.2)
+	cam.look_at(Vector3(0, HF + 1.0, -57.9))
+	cam.make_current()
+	level.player.get_node("Kampf").show_state("FightIdle")
+	await _film("zuege_0_stand", [0.6])
+	level.player.reset_to_idle()
+	var kick: Node = level.player.get_node("Tritt")
+	for i in 3:
+		level.player.global_position = Vector3(0, HF + 0.02, -56.9)
+		level._face_player(level.jaguar.global_position)
+		kick.chain = i - 1
+		kick._chain_left = 0.4 if i > 0 else 0.0
+		kick.start_kick()
+		await _film("zuege_1_tritt%d" % kick.chain, [kick.CHAIN[kick.chain].impact])
+		await _frames(70)
+	await _frames(60)
+	level.player.global_position = Vector3(0, HF + 0.02, -57.2)
+	level.player.get_node("Wirbel").start_spin()
+	await _film("zuege_2_wirbel", [0.15, 0.35, 0.5])
+	await _frames(60)
+	level.player.stagger(Vector3(0, 0, 3), 0.4)
+	await _film("zuege_3_getroffen", [0.2])
+	await _frames(60)
+	level.player.get_node("Kampf").flash("PitchThrow")
+	await _film("zuege_4_wurf", [0.2, 0.4])
+	await _frames(60)
+	Input.action_press("block")
+	await _film("zuege_5_schild", [0.4])
+	Input.action_release("block")

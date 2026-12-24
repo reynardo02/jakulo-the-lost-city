@@ -551,6 +551,7 @@ const ACTION_LABELS := {
 	"lava_boots": ["H", "STEUERKREUZ UNTEN"],
 }
 
+var hud_layer: CanvasLayer         # ganze Anzeige; Level 9 blendet sie in Szenen aus
 var _hud_label: Label
 var _status_label: Label
 var _detection_bar: ProgressBar
@@ -1722,6 +1723,7 @@ func _build_hud() -> void:
 	black_layer.add_child(_blackout)
 
 	var layer := CanvasLayer.new()
+	hud_layer = layer
 	layer.name = "HUD"
 	layer.layer = 10
 	add_child(layer)
