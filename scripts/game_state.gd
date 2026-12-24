@@ -2,7 +2,8 @@ extends Node
 ## Spielstand über alle Level hinweg (Autoload "GameState").
 ## Hält Leben, Münzen, Punkte, Items, Notizen, freigeschaltete Level und den
 ## letzten Checkpoint, zeigt das HUD an und übernimmt Tod (Leben abziehen,
-## am Checkpoint neu starten), Game Over (Neustart am Anfang des Levels) und Levelwechsel.
+## am Checkpoint neu starten), Game Over (Standardmodus: weiter am Checkpoint, Hardmode:
+## Neustart am Anfang des Levels) und Levelwechsel.
 
 signal lives_changed(lives: int)
 signal bottle_changed(is_full: bool)
@@ -502,6 +503,12 @@ var level_time := 0.0
 ## Schon vergebene Juwel-Belohnungen (IDs aus JEWEL_REWARDS und "level_full_<id>").
 ## Bleiben auch nach Game Over, damit nichts doppelt vergeben wird.
 var jewel_rewards: Array[String] = []
+
+## Spielmodus, gewählt bei "Neues Spiel" und mit dem Spielstand gespeichert.
+## false = Standardmodus: Game Over füllt die Leben auf und startet am letzten Checkpoint.
+## true = Hardmode: Game Over startet das ganze Level neu (restore_level_start).
+## Bleibt bei reset() erhalten; das Menü und _apply_save() setzen ihn.
+var hard_mode := false
 
 # Letzter Checkpoint im aktuellen Level ("" = keiner, Start am Levelanfang)
 var checkpoint_id: String = ""
@@ -1141,7 +1148,11 @@ func _capture_level_start(level_id: String, count_visit := true) -> void:
 		save_game()
 
 
-## Game Over: zurück auf den Stand beim Betreten des aktuellen Levels. Leben voll,
+func mode_name() -> String:
+	return "Hardmode" if hard_mode else "Standardmodus"
+
+
+## Game Over im Hardmode: zurück auf den Stand beim Betreten des aktuellen Levels. Leben voll,
 ## Münzen, Punkte, Flasche, Fackel, Items (z. B. Dynamit) und Level-Flags wie damals,
 ## Zwischen-Checkpoints gelöscht. Notizen und freigeschaltete Level bleiben.
 ## false, wenn kein Levelanfang bekannt ist (dann Neustart bei Level 1).
@@ -1205,6 +1216,7 @@ func save_summary() -> Dictionary:
 	var flags_saved: Dictionary = data.get("flags", {})
 	return {
 		"level": LEVELS[index].name if index >= 0 else "",
+		"hard_mode": bool(data.get("hard_mode", false)),
 		"coins": int(data.get("coins", 0)),
 		"jewels": JewelSpots.all_flags().filter(func(f: String) -> bool: return bool(flags_saved.get(f, false))).size(),
 		"unlocked": (data.get("unlocked_levels", []) as Array).size(),
@@ -1242,6 +1254,7 @@ func save_game() -> bool:
 	var data := {
 		"version": SAVE_VERSION,
 		"level_id": _level_start_id,
+		"hard_mode": hard_mode,
 		"checkpoint_id": checkpoint_id,
 		"checkpoint_position": [_checkpoint_position.x, _checkpoint_position.y, _checkpoint_position.z],
 		"lives": lives,
@@ -1319,6 +1332,8 @@ func continue_game(level_id: String = "") -> bool:
 
 func _apply_save(data: Dictionary) -> void:
 	reset()
+	# Spielstände von vor der Moduswahl laufen im Standardmodus weiter.
+	hard_mode = bool(data.get("hard_mode", false))
 	max_lives = int(data.get("max_lives", MAX_LIVES))
 	lives = clampi(int(data.get("lives", max_lives)), 1, max_lives)
 	has_bottle = bool(data.get("has_bottle", false))
@@ -1587,8 +1602,9 @@ func try_block(player: Node3D, from: Vector3) -> bool:
 
 
 ## Spieler ist gestorben: ein Leben weniger, Level neu laden – der Spieler startet
-## dann am letzten Checkpoint. Ohne Leben: Game Over und Neustart am Anfang des
-## aktuellen Levels, mit vollen Leben und dem Stand von damals.
+## dann am letzten Checkpoint. Ohne Leben: Game Over. Im Standardmodus geht es danach mit
+## vollen Leben am letzten Checkpoint weiter (Flags und Items bleiben wie bei jedem Tod), im
+## Hardmode am Anfang des aktuellen Levels, mit vollen Leben und dem Stand von damals.
 func player_died(player: Node3D = null, delay: float = 0.5) -> void:
 	if _transitioning:
 		return
@@ -1605,7 +1621,12 @@ func player_died(player: Node3D = null, delay: float = 0.5) -> void:
 	if lives <= 0:
 		_show_message("Game Over")
 		await get_tree().create_timer(maxf(delay, 2.0)).timeout
-		if restore_level_start():
+		if not hard_mode:
+			lives = max_lives
+			lives_changed.emit(lives)
+			_update_hud()
+			_reload_behind_black()
+		elif restore_level_start():
 			_reload_behind_black()
 		else:
 			reset()
