@@ -14,7 +14,7 @@ const CityFar := preload("res://scripts/act3/city_far.gd")
 
 const START := Vector3(0, 5.15, 25.0)
 const GATE_Z := -46.6
-const GATE_HIGH := 5.4
+const GATE_HIGH := 6.6
 const SLAB_Z := -53.0
 const PEDESTALS := [Vector3(-5, 0, -41), Vector3(0, 0, -41), Vector3(5, 0, -41)]
 const PRIEST_POS := Vector3(14.5, 0, -17.0)
@@ -136,11 +136,26 @@ func _stall(pos: Vector3, yaw: float) -> void:
 
 func _gate() -> void:
 	gate = _stone_door(Vector3(0, 0, GATE_Z), 5.2, GATE_HIGH, true)
-	if _city_model("pyramid_gate", 9.6, Vector3(0, 0, GATE_Z + 0.75)) == null:
+	if _has_model("pyramid_gate"):
+		# Meshy-Tor: Rahmen vor der Mauer, das Torblatt versinkt mit `gate`
+		var frame := (load(MODELS + "pyramid_gate.glb") as PackedScene).instantiate() as Node3D
+		frame.position = Vector3(0, 0, GATE_Z + 1.2)
+		frame.scale.x = 1.15
+		add_child(frame)
+		for old in gate.get_children():
+			if old is MeshInstance3D:
+				old.hide()
+		var leaf := frame.find_child("Tor", true, false) as Node3D
+		leaf.get_parent().remove_child(leaf)
+		leaf.owner = null
+		leaf.position = Vector3(0, 0, 1.2)
+		leaf.scale = Vector3(1.15, 0.97, 1.0)
+		gate.add_child(leaf)
+	else:
 		for side in [-1, 1]:
 			_fitted(load("res://assets/temple/giant_statue.glb"), AABB(Vector3(-1.2, 0, -1), Vector3(2.4, 7.2, 2)), Vector3(side * 4.6, 0, GATE_Z + 1.6), 0.0, self, 0.0, true)
 	for side in [-1, 1]:
-		_solid(Vector3(side * 4.6, 2.5, GATE_Z + 1.5), Vector3(2.0, 5.0, 1.8))
+		_solid(Vector3(side * 4.2, 2.5, GATE_Z + 1.6), Vector3(3.7, 5.0, 2.1))
 	# Frische Kratzspuren von James' Messer auf dem Tor
 	var scar := StandardMaterial3D.new()
 	scar.albedo_color = Color(0.93, 0.88, 0.76)

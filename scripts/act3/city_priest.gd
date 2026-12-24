@@ -20,7 +20,17 @@ func open_shop() -> void:
 	if GameState.unlock_note("city_priest"):
 		GameState.flash_message("Neuer Tagebucheintrag: Der Wächter-Priester", 1.6)
 	GameState.show_message("")
+	_talk()
 	_shop.open(title, greeting, _offer_list())
+
+
+## Begrüßt mit offenen Händen und steht danach wieder ruhig.
+func _talk() -> void:
+	for player: AnimationPlayer in find_children("*", "AnimationPlayer", true, false):
+		if player.has_animation("Talk") and player.has_animation("Idle"):
+			player.process_mode = Node.PROCESS_MODE_ALWAYS  # der offene Laden hält das Spiel an
+			player.play("Talk", 0.3)
+			player.queue("Idle")
 
 
 func _show_hint() -> void:

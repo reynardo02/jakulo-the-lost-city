@@ -238,7 +238,7 @@ func _gallery() -> void:
 		archers.append(trap)
 		if _city_model("archer_statue", 2.6, Vector3(x, Y, -45.9)) == null:
 			prop("temple/giant_statue", Vector3(x, Y, -46.0), 2.7, 0.0)
-		_solid(Vector3(x, Y + 1.3, -46.0), Vector3(1.0, 2.6, 0.7))
+		_solid(Vector3(x, Y + 1.3, -46.1), Vector3(1.0, 2.6, 1.2))
 	# Zwei Steinblöcke zum Durchatmen
 	for p: Vector3 in [Vector3(-64.5, Y, -27.0), Vector3(-61.4, Y, -35.0)]:
 		_block(p + Vector3(-0.9, 0, -0.5), p + Vector3(0.9, 1.9, 0.5), _wall_mat)

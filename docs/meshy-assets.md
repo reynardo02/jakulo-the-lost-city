@@ -828,3 +828,26 @@ Deko (Vorschau 20, Refine 10 mit 2k und PBR, von Paul freigegeben), unter `asset
   - `pyramid_gate`: Vorschau `01a2a578-b0a6-7735-a11b-04f8943601a6`. "Monumental ancient pyramid gate, wide limestone portal with thick stepped frame, closed double stone door carved with a huge almond shaped eye, three empty round sockets in a row on the lintel above the door, gold inlays, front facing, flat back, realistic, game asset, isolated object"
 - `stone_guardian` und `guardian_priest` mit `--pose-mode a-pose` für das Rigging.
 - Guthaben danach 1193.
+
+## 24.12.2026 · Level 8 · Einfärben · 100 Credits
+
+- Refine der zehn Vorschauen (je 10 Credits, PBR), von Paul freigegeben. Bereinigt mit `tools/blender/clean_meshy_prop.py`, Texturen 1024 px, Ziel `assets/props/level8/`.
+  - `stone_guardian`: Refine `01a2a59d-4d0f-7457-a079-957aeed088e1`, 14000 Dreiecke
+  - `guardian_priest`: Refine `01a2a59d-4cc5-71a2-a10c-c06ef5dec241`, 12000 Dreiecke
+  - `sun_seal`: Refine `01a2a59d-4cbf-74d9-b932-2435d9a2f2af`, 5000 Dreiecke
+  - `bronze_mirror`: Refine `01a2a59d-5425-730a-aa89-dc0f6b69cf8b`, 7000 Dreiecke
+  - `jaguar_shrine`: Refine `01a2a59d-548f-716c-b05c-d1b433f84bf1`, 12000 Dreiecke
+  - `city_house`: Refine `01a2a59d-5498-72a5-bfa8-02150962d7eb`, 38000 Dreiecke (Rohmodell 6,9 Mio., für Blender zu groß: zuerst `gltf-transform simplify --ratio 0.002 --error 0.01`)
+  - `aqueduct_arch`: Refine `01a2a59d-5b90-74d9-864b-5804e08b92d7`, 8000 Dreiecke
+  - `market_stall`: Refine `01a2a59d-5bd5-72a2-ad91-330c2a199291`, 14000 Dreiecke
+  - `archer_statue`: Refine `01a2a59d-5c36-7364-b10e-9c944e9b82c8`, 9000 Dreiecke
+  - `pyramid_gate`: Refine `01a2a59d-61fc-73c9-9a66-cedb1a2add49`, 12000 Dreiecke
+- `tools/blender/split_level8_props.py` trennt `bronze_mirror` in "Fuss" und "Scheibe" und `pyramid_gate` in "Rahmen" und "Tor".
+- Guthaben danach 1093.
+
+## 24.12.2026 · Level 8 · Animationen · 25 Credits
+
+- Von Paul freigegeben. Rig aus den bereinigten GLBs (je 5 Credits), Animationen je 3 Credits, zusammengeführt mit `tools/blender/merge_meshy_anims.py`.
+  - `stone_guardian`: Rig `01a2a5b6-e47f-721b-8337-c59eaf570a8c` (2,9 m), 0 "Idle" → Idle `01a2a5b7-7565-719b-bd65-d58e8cb2f1ef`, 119 "Slow Orc Walk" → Walk `01a2a5b7-753d-7033-9fdd-6bc0e7cbd2ee`, 127 "Charged Ground Slam" → Slam `01a2a5b7-753c-7073-8fe6-3c73ddee8c17` (Faust trifft bei 1,8 s)
+  - `guardian_priest`: Rig `01a2a5b6-e45d-72c1-9c82-d5586b0399be` (1,75 m), 0 "Idle" → Idle `01a2a5b7-790b-7591-8534-447c438c3602`, 313 "Talk with Hands Open" → Talk `01a2a5b7-7540-7678-b5c1-c651b7605dc9` (beim Ansprechen)
+- Guthaben danach 1068.

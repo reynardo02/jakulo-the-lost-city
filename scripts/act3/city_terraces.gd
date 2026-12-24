@@ -148,7 +148,7 @@ func _upper() -> void:
 	_block(Vector3(79.4, HIGH, -4.4), Vector3(82.4, HIGH + 3.6, -1.4), _wall_mat)
 	_block(Vector3(79.2, HIGH + 3.35, -4.6), Vector3(82.6, HIGH + 3.62, -1.2), _floor_mat, false)
 	_jewel(Vector3(80.9, HIGH + 3.65, -2.9), "jewel_l8_3")
-	_coin(Vector3(81.6, HIGH, -21.0))
+	_coin(Vector3(81.6, HIGH, -23.2))
 	guard = StoneGuard.new()
 	guard.name = "WaechterTerrasse"
 	guard.flag_name = "l8_guard_terrace"
@@ -156,9 +156,8 @@ func _upper() -> void:
 	guard.position = Vector3(70.5, HIGH + 0.05, -17.6)
 	guard.rotation.y = -0.5
 	add_child(guard)
-	if not _has_model("city_house"):
-		return
-	_house(Vector3(78.5, HIGH, -31.5), 0.0, 5.6)
+	if _has_model("city_house"):
+		_house(Vector3(80.9, HIGH, -18.6), -PI / 2, 5.4)
 
 
 func _monkey(pos: Vector3, yaw: float) -> void:
@@ -189,15 +188,19 @@ func _aqueduct() -> void:
 	# Rinne: Steinboden, Eis darin, niedrige Ränder. Lücken zum Springen.
 	for part: Array in [[62.6, 84.0], [48.6, 59.2], [37.0, 45.2]]:
 		_channel(part[0], part[1])
-	var spots := [81.0, 70.0, 62.0 + 1.5, 57.0, 50.5, 43.0, 38.8]
+	# Meshy-Bögen tragen die Rinne, sonst schlichte Pfeiler
+	var arches := _has_model("aqueduct_arch")
+	for part: Array in [[37.0, 45.2], [48.6, 59.2], [62.6, 69.0], [75.0, 83.6]] if arches else []:
+		var foot := HIGH if part[0] > 60.0 else LOW
+		var wide: float = part[1] - part[0]
+		_fitted(load(MODELS + "aqueduct_arch.glb"), AABB(Vector3(-wide / 2, 0, -2.1), Vector3(wide, TOP - 0.85 - foot, 4.2)), Vector3((part[0] + part[1]) / 2, foot, AXIS), 0.0)
+		for x: float in [part[0] + wide * 0.12, part[1] - wide * 0.12]:
+			_solid(Vector3(x, (foot + TOP) / 2 - 0.5, AXIS), Vector3(wide * 0.22, TOP - 1.0 - foot, 3.8))
+	var spots := [] if arches else [81.0, 70.0, 63.5, 57.0, 50.5, 43.0, 38.8]
 	for x: float in spots:
 		var foot := HIGH if x > 60.0 else LOW
 		_block(Vector3(x - 1.0, foot - 0.2, AXIS - 1.9), Vector3(x + 1.0, TOP - 1.2, AXIS + 1.9), _wall_mat)
 		_block(Vector3(x - 1.3, TOP - 1.9, AXIS - 2.3), Vector3(x + 1.3, TOP - 1.1, AXIS + 2.3), _wall_mat, false)
-	if _has_model("aqueduct_arch"):
-		for x: float in [53.8, 41.0, 75.5]:
-			var foot := HIGH if x > 60.0 else LOW
-			_city_model("aqueduct_arch", TOP - 1.1 - foot, Vector3(x, foot, AXIS))
 	# Eiswand vom Garten hinauf
 	walls.append(_ice_wall(Vector3(72.0, HIGH, AXIS + 3.3), TOP - HIGH + 0.05, 6.0))
 	_block(Vector3(69.0, HIGH, AXIS + 0.9), Vector3(75.0, TOP, AXIS + 2.4), _wall_mat)

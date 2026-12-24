@@ -273,7 +273,7 @@ func _open_pyramid() -> void:
 	james.hide()
 	player.global_position = Vector3(1.0, 0.1, -49.6)
 	_face_player(Vector3(0, 0, -58))
-	_cam(Vector3(-2.3, 1.9, -46.4), Vector3(0.5, 1.7, -53))
+	_cam(Vector3(-1.5, 1.9, -46.2), Vector3(0.6, 1.7, -53))
 	if Decisions.james_followed():
 		await _say("James", "Danke, Leo. Wie immer machst du die Arbeit, und ich hole mir den Ruhm.", 4.2)
 	else:

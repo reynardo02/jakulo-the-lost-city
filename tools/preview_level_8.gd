@@ -47,6 +47,15 @@ const VIEWS := [
 	["43_pyramide", Vector3(0, 9, -6), Vector3(0, 16, -70)],
 	["44_aquaedukt", Vector3(47, 12, -2), Vector3(56, 13, -28)],
 	["45_wasserfall", Vector3(-70, 2, -34), Vector3(-84, 0, -52)],
+	["47_schrein", Vector3(85.0, -10.2, -56.4), Vector3(89.6, -10.8, -58)],
+	["48_bogenschuetzen", Vector3(-62.4, -3.2, -40.5), Vector3(-63, -3.8, -46)],
+	["49_waechter", Vector3(11.4, 1.8, -31.6), Vector3(15.6, 1.5, -34)],
+	["50_tor_nah", Vector3(-6, 3.0, -36.5), Vector3(0.6, 3.6, -46.6)],
+	["51_marktstand", Vector3(-8.0, 1.9, -1.0), Vector3(-10.5, 1.2, -5)],
+	["52_spiegel_nah", Vector3(45.2, -7.4, -39.6), Vector3(43, -7.8, -42)],
+	["53_leerer_fuss", Vector3(79.0, -7.4, -28.8), Vector3(77, -8.2, -31)],
+	["54_loser_spiegel", Vector3(48.4, -7.2, -8.4), Vector3(47, -8.2, -6.6)],
+	["55_haeuser", Vector3(71.5, 11.2, -22.5), Vector3(80.9, 10.8, -18.6)],
 	["46_priester", Vector3(10.5, 1.8, -14.6), Vector3(15, 1.2, -17.2)],
 ]
 
@@ -99,7 +108,10 @@ func _run() -> void:
 	for v: Array in VIEWS:
 		if not _wanted(v[0], only):
 			continue
-		level.player.global_position = Vector3(-39, -4.8, -8) if v[1].x < -15.0 else (Vector3(39, 5.2, -8.5) if v[1].x > 20.0 else Vector3(0, 0.2, 0))
+		var deep: bool = v[1].y < -5.0 and v[1].x > 20.0
+		state.torch_on = deep
+		state._emit_torch()
+		level.player.global_position = Vector3(v[1].x, v[2].y - 0.5, v[1].z) + (v[1] - v[2]).normalized() * 1.8 if deep else Vector3(-39, -4.8, -8) if v[1].x < -15.0 else (Vector3(39, 5.2, -8.5) if v[1].x > 20.0 else Vector3(0, 0.2, 0))
 		cam.global_position = v[1]
 		cam.look_at(v[2])
 		cam.make_current()

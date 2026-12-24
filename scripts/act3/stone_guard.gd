@@ -22,6 +22,8 @@ const REACH := 2.3        ## m, ab hier holt er aus
 const RING := 1.9
 const WINDUP := 1.15
 const RECOVER_TIME := 1.7
+const SLAM_HIT := 1.8     ## s, so spät trifft die Faust in "Slam" den Boden
+const WALK_TEMPO := 1.5   ## "Walk" an SPEED angepasst
 const CONE_STEPS := 24
 
 @export var flag_name := ""
@@ -87,7 +89,8 @@ func _build_figure() -> void:
 	var box := AABB()
 	var first := true
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		var part := model.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+		# Mit Skelett steht der Kasten schon in Metern, der Knoten selbst trägt nur den Meshy-Maßstab
+		var part := mesh.get_aabb() if mesh.skin else model.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
 		box = part if first else box.merge(part)
 		first = false
 	var k := HEIGHT / maxf(box.size.y, 0.01)
@@ -96,6 +99,9 @@ func _build_figure() -> void:
 	var players := model.find_children("*", "AnimationPlayer", true, false)
 	if not players.is_empty():
 		_anim = players[0]
+		for clip in ["Idle", "Walk"]:
+			if _anim.has_animation(clip):
+				_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	_eye_mat = StandardMaterial3D.new()
 	_eye_mat.albedo_color = Color(0.35, 0.25, 0.08)
 	_eye_mat.emission_enabled = true
@@ -125,6 +131,9 @@ func _look_awake(on: bool) -> void:
 	_cone.visible = not on
 	if not on:
 		_play("Idle")
+		if _anim:
+			_anim.seek(0.0, true)
+			_anim.pause()  # schlafend steht er still wie eine Statue
 
 
 func _play(clip: String, speed := 1.0) -> void:
@@ -278,7 +287,7 @@ func _walk(to: Vector3, delta: float) -> void:
 	velocity.z = dir.z * pace
 	_step += delta * pace
 	if _anim and _anim.has_animation("Walk"):
-		_play("Walk")
+		_play("Walk", WALK_TEMPO)
 	else:
 		_figure.rotation.z = sin(_step * 2.6) * 0.07
 		_figure.position.y = absf(sin(_step * 2.6)) * 0.08
@@ -294,7 +303,7 @@ func _begin_windup() -> void:
 	_ring = WarnRing.make(RING)
 	add_child(_ring)
 	_ring.global_position = global_position + _forward() * 1.7 + Vector3.UP * 0.1
-	_play("Slam", 1.0)
+	_play("Slam", SLAM_HIT / WINDUP)
 	_sound(RUMBLE, -6.0, 1.5)
 
 

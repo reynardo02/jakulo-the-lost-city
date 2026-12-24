@@ -27,12 +27,6 @@ func setup(at: Vector3, first_step: int, bronze: Material, stone: Material) -> v
 	shape.shape = cylinder
 	shape.position.y = 0.95
 	add_child(shape)
-	var foot := CylinderMesh.new()
-	foot.top_radius = 0.42
-	foot.bottom_radius = 0.6
-	foot.height = 0.45
-	foot.radial_segments = 8
-	_part(self, foot, Vector3(0, 0.22, 0), stone)
 	add_child(_head)
 	_head.rotation.y = step * PI / 4
 	_face_mat = StandardMaterial3D.new()
@@ -42,16 +36,21 @@ func setup(at: Vector3, first_step: int, bronze: Material, stone: Material) -> v
 	_face_mat.emission_enabled = true
 	_face_mat.emission = Color(1.0, 0.75, 0.35)
 	_face_mat.emission_energy_multiplier = 0.12
-	var post := CylinderMesh.new()
-	post.top_radius = 0.07
-	post.bottom_radius = 0.1
-	post.height = 0.5
-	_part(self, post, Vector3(0, 0.65, 0), bronze)
 	if ResourceLoader.exists(MODEL):
-		var model := (load(MODEL) as PackedScene).instantiate() as Node3D
-		_head.add_child(model)
-		_fit(model)
+		add_child(model_part("Fuss"))
+		_head.add_child(model_part("Scheibe"))
 	else:
+		var foot := CylinderMesh.new()
+		foot.top_radius = 0.42
+		foot.bottom_radius = 0.6
+		foot.height = 0.45
+		foot.radial_segments = 8
+		_part(self, foot, Vector3(0, 0.22, 0), stone)
+		var post := CylinderMesh.new()
+		post.top_radius = 0.07
+		post.bottom_radius = 0.1
+		post.height = 0.5
+		_part(self, post, Vector3(0, 0.65, 0), bronze)
 		var disc := CylinderMesh.new()
 		disc.top_radius = 0.56
 		disc.bottom_radius = 0.56
@@ -65,7 +64,7 @@ func setup(at: Vector3, first_step: int, bronze: Material, stone: Material) -> v
 	# Kleiner Zeiger am Fuß: zeigt auch von hinten, wohin der Spiegel blickt.
 	var needle := PrismMesh.new()
 	needle.size = Vector3(0.26, 0.4, 0.05)
-	_part(_head, needle, Vector3(0, 0.47, 0.42), _face_mat, Vector3(PI / 2, 0, 0))
+	_part(_head, needle, Vector3(0, 0.67, 0.27) if ResourceLoader.exists(MODEL) else Vector3(0, 0.47, 0.42), _face_mat, Vector3(PI / 2, 0, 0))
 	_audio.stream = GRIND
 	_audio.bus = &"Sounds"
 	_audio.volume_db = -8.0
@@ -74,17 +73,15 @@ func setup(at: Vector3, first_step: int, bronze: Material, stone: Material) -> v
 	_head.visible = present
 
 
-## Meshy-Modell: Scheibenmitte auf Strahlhöhe, 1,9 m hoch.
-func _fit(model: Node3D) -> void:
-	var box := AABB()
-	var first := true
-	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		var part := mesh.transform * mesh.get_aabb()
-		box = part if first else box.merge(part)
-		first = false
-	var k := 1.95 / maxf(box.size.y, 0.01)
-	model.scale = Vector3.ONE * k
-	model.position = Vector3(-box.get_center().x, -box.position.y, -box.get_center().z) * k
+## Teil des Meshy-Modells ("Fuss" oder "Scheibe"), Scheibenmitte auf Strahlhöhe.
+static func model_part(title: String) -> Node3D:
+	var model := (load(MODEL) as PackedScene).instantiate() as Node3D
+	var part := model.find_child(title, true, false) as Node3D
+	part.get_parent().remove_child(part)
+	part.owner = null
+	model.free()
+	part.scale = Vector3.ONE * BEAM_HEIGHT / 1.42
+	return part
 
 
 func _part(parent: Node3D, mesh: Mesh, at: Vector3, mat: Material, turn := Vector3.ZERO) -> void:
@@ -123,4 +120,4 @@ func is_lit() -> bool:
 
 func set_lit(on: bool) -> void:
 	_lit = on
-	_face_mat.emission_energy_multiplier = 2.6 if on else 0.12
+	_face_mat.emission_energy_multiplier = 1.1 if on else 0.12

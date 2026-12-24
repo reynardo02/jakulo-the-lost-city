@@ -252,6 +252,15 @@ func _sluices() -> void:
 	check(await _route([Vector3(-63, 0, -16), Vector3(-63, 0, -21.5)]), "Drüben wieder hinauf")
 	await _frames(100)
 	check(water.archers[0].active, "Bogenschützen schießen")
+	_teleport(Vector3(-61.6, -5, -39))
+	lives = state.lives
+	for i in 240:
+		await _frames(1)
+		if state.lives < lives:
+			break
+	check(state.lives == lives - 1, "Ihr Pfeil trifft ohne Schild")
+	state.lives = 3
+	_teleport(Vector3(-63, -5, -21.5))
 	for archer in water.archers:
 		archer.set_physics_process(false)   # der Weg selbst wird geprüft, nicht das Blocken
 	check(await _route([Vector3(-61.4, 0, -28), Vector3(-63.6, 0, -34), Vector3(-63, 0, -40.8)]), "Galerie bis zum Ende")

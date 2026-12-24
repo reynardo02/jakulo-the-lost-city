@@ -162,17 +162,23 @@ func _gas_crypt() -> void:
 	loose = Node3D.new()
 	loose.position = LOOSE_MIRROR + Vector3(0, 0.82, 0)
 	add_child(loose)
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.5
-	disc.bottom_radius = 0.5
-	disc.height = 0.08
-	var bronze := StandardMaterial3D.new()
-	bronze.albedo_color = Color(0.95, 0.68, 0.35)
-	bronze.metallic = 0.8
-	bronze.roughness = 0.2
-	bronze.emission_enabled = true
-	bronze.emission = Color(0.5, 0.3, 0.1)
-	_mesh_part(loose, disc, Vector3.ZERO, bronze, Vector3(0.15, 0, 0))
+	if _has_model("bronze_mirror"):
+		var mirror: Node3D = LightMirror.model_part("Scheibe")
+		loose.add_child(mirror)
+		mirror.rotation.x = -PI / 2 + 0.12
+		mirror.position = Vector3(0, 0.02, 1.35)
+	else:
+		var disc := CylinderMesh.new()
+		disc.top_radius = 0.5
+		disc.bottom_radius = 0.5
+		disc.height = 0.08
+		var bronze := StandardMaterial3D.new()
+		bronze.albedo_color = Color(0.95, 0.68, 0.35)
+		bronze.metallic = 0.8
+		bronze.roughness = 0.2
+		bronze.emission_enabled = true
+		bronze.emission = Color(0.5, 0.3, 0.1)
+		_mesh_part(loose, disc, Vector3.ZERO, bronze, Vector3(0.15, 0, 0))
 	loose.visible = not GameState.has_flag("l8_mirror_taken")
 	light(LOOSE_MIRROR + Vector3(0, 2.0, 0.4), GOLD, 4.0, 1.0)
 	_jewel(Vector3(56.6, Y, -5.4), "jewel_l8_2", true)
@@ -292,13 +298,17 @@ func _deep_crypt() -> void:
 	light(SEAL + Vector3(0, 2.8, 0.6), GOLD, 7.0, 1.3)
 	_symbol("sonne", self, SEAL + Vector3(0, 4.2, -2.35), 3.0, _gold_mat)
 	# Jaguarschrein mit der Schale Schreinwasser
-	if _city_model("jaguar_shrine", 3.4, SHRINE_POS, -PI / 2) == null:
+	var carved := _city_model("jaguar_shrine", 3.4, SHRINE_POS, -PI / 2) != null
+	if carved:
+		_solid(SHRINE_POS + Vector3(0.3, 1.0, 0), Vector3(3.6, 2.0, 3.5))
+	else:
 		_jade_mask(SHRINE_POS + Vector3(1.6, 2.6, 0), -PI / 2, 2.0)
-	_solid(SHRINE_POS + Vector3(0.6, 1.4, 0), Vector3(1.8, 2.8, 2.6))
+		_solid(SHRINE_POS + Vector3(0.6, 1.4, 0), Vector3(1.8, 2.8, 2.6))
+		_block(SHRINE_POS + Vector3(-1.75, 0, -0.45), SHRINE_POS + Vector3(-0.95, 0.75, 0.45), _wall_mat)
 	light(SHRINE_POS + Vector3(-1.4, 2.0, 0), JADE, 6.0, 1.6)
-	_block(SHRINE_POS + Vector3(-1.75, 0, -0.45), SHRINE_POS + Vector3(-0.95, 0.75, 0.45), _wall_mat)
 	bowl = Node3D.new()
-	bowl.position = SHRINE_POS + Vector3(-1.35, 0.78, 0)
+	# Die Schale schwimmt im Becken des Schreins
+	bowl.position = SHRINE_POS + (Vector3(-0.75, 1.12, 0) if carved else Vector3(-1.35, 0.78, 0))
 	add_child(bowl)
 	var dish := TorusMesh.new()
 	dish.inner_radius = 0.14
@@ -433,7 +443,7 @@ func _spots() -> Array[Spot]:
 	if not GameState.has_flag("l8_seal_tomb"):
 		list.append(_spot(SEAL, 2.4, "Sonnensiegel nehmen", func() -> void: level.take_seal(1, seal, Vector3(84, DEEP + 0.15, -59.5))))
 	if not GameState.has_flag("baro_helped"):
-		list.append(_spot(SHRINE_POS + Vector3(-1.4, 0, 0), 2.2, "Schale mit Schreinwasser nehmen", _take_bowl))
+		list.append(_spot(SHRINE_POS + Vector3(-1.6, 0, 0), 2.2, "Schale mit Schreinwasser nehmen", _take_bowl))
 	if not GameState.has_flag("l8_door_tomb"):
 		list.append(_spot(DOOR + Vector3(1.2, 0, 0), 2.4, "Tor entriegeln", _unlock))
 	return list
