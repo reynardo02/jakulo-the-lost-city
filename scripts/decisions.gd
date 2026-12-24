@@ -2,7 +2,7 @@ class_name Decisions
 ## Kleines Entscheidungs-System (Roadmap „Entscheidungen und Enden“).
 ##
 ## Jede Entscheidung liegt als Flag in _state().flags. Damit landet sie ohne eigenen Code im
-## Spielstand, und ein Game Over setzt sie wie alle Flags auf den Stand beim Betreten des Levels
+## Spielstand, und ein Game Over im Hardmode setzt sie wie alle Flags auf den Stand beim Betreten des Levels
 ## zurück. Dieses Skript bündelt nur die Namen und liest sie aus.
 ##
 ## Level 2 – der gefangene Dorfbewohner (Pauls Akt-1-Plan): Im Dorf liegt ein Schlüssel. Er

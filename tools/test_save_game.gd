@@ -70,11 +70,14 @@ func _run() -> void:
 	state.unlock_note("monkey")
 	state.add_coin(3)
 	state.lives = 2
+	state.hard_mode = true
 	state.set_checkpoint("l2_mitte", Vector3(4, 1, -20))
+	check(state.save_summary().hard_mode, "Menüinfo nennt den Hardmode")
 	check(state.save_summary().level == "Das Dorf im Dschungel", "Menüinfo nennt das Level")
 
 	# Spiel "neu starten": alles vergessen, dann Weiterspielen.
 	state.reset()
+	state.hard_mode = false
 	change_scene_to_file(MAIN_MENU)
 	await frames(4)
 	texts = menu_buttons(menu)
@@ -94,6 +97,7 @@ func _run() -> void:
 		"Items, Flags und Notizen geladen")
 	check(state.coins == 7 and state.score == 1200, "Münzen/Punkte wie beim Betreten (%d/%d)" % [state.coins, state.score])
 	check(state.lives == 2, "Leben geladen")
+	check(state.hard_mode, "Hardmode geladen")
 	check(state.level_visits.get("level_2", 0) == visits, "Weiterspielen zählt keinen neuen Besuch")
 	check(state.is_level_unlocked("level_2"), "Freigeschaltete Level geladen")
 
@@ -143,12 +147,31 @@ func _run() -> void:
 	check(state.lives == state.max_lives, "Levelwahl mit vollen Leben")
 	check(state._read_save().get("level_id") == "level_2", "Levelwahl speichert das gewählte Level")
 
-	# Neues Spiel startet sofort und löscht den Spielstand.
+	# Alter Spielstand ohne Modus: Standardmodus.
+	var old: Dictionary = state._read_save()
+	old.erase("hard_mode")
+	state._apply_save(old)
+	check(not state.hard_mode, "Alter Spielstand läuft im Standardmodus")
+
+	# Neues Spiel fragt nach dem Modus und löscht den Spielstand erst mit der Wahl.
 	menu.show_main_menu()
 	await frames(2)
 	(menu._main_buttons.get_child(0) as Button).pressed.emit()
 	await frames(4)
+	var modes: Array = menu._pages["modes"].get_children().filter(func(n: Node) -> bool: return n is Button)
+	check(menu._pages["modes"].visible and state.has_save(), "Neues Spiel zeigt die Moduswahl, Spielstand noch da")
+	check(modes[0].text == "Standardmodus" and modes[1].text == "Hardmode" and modes[0].has_focus(),
+		"Standardmodus steht oben und ist vorgewählt")
+	(modes[1] as Button).pressed.emit()
+	await frames(4)
+	check(state.hard_mode, "Hardmode gewählt")
 	check(not state.has_save(), "Neues Spiel löscht den Spielstand")
+
+	menu.show_main_menu()
+	menu._show_page("modes")
+	(modes[0] as Button).pressed.emit()
+	await frames(4)
+	check(not state.hard_mode, "Standardmodus gewählt")
 
 	state.delete_save()
 	print("FAILURES: %d" % failures)

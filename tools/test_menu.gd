@@ -52,6 +52,8 @@ func _run() -> void:
 	await shot("menu_main")
 	menu._show_page("options")
 	await shot("menu_options")
+	menu._show_page("modes")
+	await shot("menu_modes")
 	menu._show_page("main")
 
 	# Spiel starten führt zum Prolog

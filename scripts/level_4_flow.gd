@@ -8,7 +8,7 @@ extends Node
 ## _skip_debug_bottle und reicht die Flasche nicht nach. Level 4 steht in LEVELS.
 ##
 ## Die Cutscene läuft einmal: nach einem Tod hat der Spieler die Fackel schon (Flag bleibt).
-## Ein Game Over setzt auf den Stand beim Betreten zurück (ohne Fackel und Flag), die Notiz
+## Ein Game Over im Hardmode setzt auf den Stand beim Betreten zurück (ohne Fackel und Flag), die Notiz
 ## "torch" bleibt aber. Dann gibt es die Fackel ohne Cutscene, aus.
 
 const SEEN_FLAG := "l4_mouth_seen"

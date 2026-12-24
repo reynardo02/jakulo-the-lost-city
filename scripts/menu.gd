@@ -3,7 +3,8 @@ extends CanvasLayer
 ##
 ## - Hauptmenü (scenes/main_menu.tscn ruft show_main_menu() auf): Weiterspielen und Level
 ##   wählen (nur mit Spielstand, GameState.save_game; Levelwahl erst nach allen spielbaren Leveln),
-##   Neues Spiel (immer oben, ohne Rückfrage), Optionen, Steuerung, Beenden.
+##   Neues Spiel (immer oben, fragt nur nach dem Modus), Optionen, Steuerung, Beenden.
+## - Spielmodus: Standardmodus (Game Over → Checkpoint) oder Hardmode (Game Over → Levelanfang).
 ## - Pausenmenü: Esc bzw. die Options-Taste am Controller ("pause"). Fortsetzen, Optionen,
 ##   Steuerung, am Checkpoint neu starten, Hauptmenü, Beenden. Das Spiel ist solange pausiert.
 ## - Optionen: Grafik Niedrig/Hoch, Musik- und Effektlautstärke, Vollbild (Autoload GameSettings).
@@ -130,11 +131,12 @@ func _set_hud(visible_now: bool) -> void:
 
 # ---------- Aktionen ----------
 
-func _start_game() -> void:
+func _start_game(hard := false) -> void:
 	close()
 	_set_hud(true)
 	GameState.delete_save()
 	GameState.reset()
+	GameState.hard_mode = hard
 	get_tree().change_scene_to_file(START_SCENE)
 
 
@@ -279,6 +281,22 @@ func _build() -> void:
 	controls.add_child(text)
 	controls.add_child(_back_button())
 
+	# Spielmodus für ein neues Spiel
+	var modes := VBoxContainer.new()
+	modes.add_theme_constant_override("separation", 12)
+	column.add_child(modes)
+	_pages["modes"] = modes
+	modes.add_child(_heading("Spielmodus wählen"))
+	for entry in [
+		["Standardmodus", false, "Nach einem Game Over geht es mit vollen Leben am letzten Checkpoint weiter."],
+		["Hardmode", true, "Nach einem Game Over beginnt das ganze Level von vorn."]]:
+		var b := Button.new()
+		b.text = entry[0]
+		b.pressed.connect(_start_game.bind(entry[1]))
+		modes.add_child(b)
+		modes.add_child(_info(entry[2]))
+	modes.add_child(_back_button())
+
 	# Levelwahl (wird beim Öffnen gefüllt)
 	_level_list = VBoxContainer.new()
 	_level_list.add_theme_constant_override("separation", 12)
@@ -294,8 +312,9 @@ func _fill_main_buttons() -> void:
 		child.queue_free()
 	var entries: Array = []
 	if mode == Mode.MAIN:
-		# Neues Spiel steht immer oben und startet sofort (ein alter Spielstand wird gelöscht).
-		entries.append(["Neues Spiel", _start_game])
+		# Neues Spiel steht immer oben. Mit der Wahl des Modus startet es ohne weitere Rückfrage
+		# (ein alter Spielstand wird erst dann gelöscht).
+		entries.append(["Neues Spiel", _show_page.bind("modes")])
 		var summary := GameState.save_summary()
 		if not summary.is_empty():
 			entries.append(["Weiterspielen", _continue_game.bind("")])
@@ -317,13 +336,10 @@ func _fill_main_buttons() -> void:
 	if mode == Mode.MAIN:
 		var summary := GameState.save_summary()
 		if not summary.is_empty() and str(summary.level) != "":
-			var info := Label.new()
-			info.text = "Spielstand: %s  ·  %d Münzen  ·  %d Juwelen" % [summary.level, summary.coins, summary.jewels]
-			info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			info.custom_minimum_size = Vector2(440, 0)
-			info.add_theme_font_size_override("font_size", 18)
-			info.add_theme_color_override("font_color", Color(INK, 0.75))
-			_main_buttons.add_child(info)
+			_main_buttons.add_child(_info("Spielstand: %s  ·  %s  ·  %d Münzen  ·  %d Juwelen" % [
+				summary.level, "Hardmode" if summary.hard_mode else "Standardmodus", summary.coins, summary.jewels]))
+	else:
+		_main_buttons.add_child(_info("Spielmodus: " + GameState.mode_name()))
 
 
 ## Levelwahl: alle schon erreichten Level mit fertiger Szene. Man startet das Level von vorn
@@ -397,6 +413,17 @@ func _heading(text: String) -> Label:
 	label.text = text
 	label.add_theme_font_size_override("font_size", 26)
 	label.add_theme_color_override("font_color", INK)
+	return label
+
+
+## Kleiner, blasser Erklärtext unter einem Knopf.
+func _info(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(440, 0)
+	label.add_theme_font_size_override("font_size", 18)
+	label.add_theme_color_override("font_color", Color(INK, 0.75))
 	return label
 
 
