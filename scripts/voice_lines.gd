@@ -236,7 +236,12 @@ const EXACT := {
 	"Wenn du mir bei meiner Mission hilfst und fünf fängst, schenke ich dir den Schild. Aber nicht rennen: anschleichen!": "prinzessin/wenn_du_mir_bei_meiner_mission_hilfst",
 	"Die Kräuter für meine Tränke wachsen unter den Palmen. Wenn dir Münzen fehlen, versuch dein Glück am Schießstand!": "schamane/die_kraeuter_fuer_meine_traenke",
 	"Du kommst über den Pass? Dann brauchst du mehr als Pickel. Ich gebe dir, was ich habe, für Münzen der alten Stadt.": "schamane/du_kommst_ueber_den_pass_dann",
-	"Triff fünf Scheiben in 30 Sekunden und bleib am Stand.": "spielleiter/triff_fuenf_scheiben_in_30_sekunden",
+	"Das ist deine letzte Wiederholung.": "spielleiter/das_ist_deine_letzte_wiederholung",
+	"Du darfst das Spiel noch dreimal wiederholen.": "spielleiter/du_darfst_das_spiel_noch_dreimal",
+	"Du darfst das Spiel noch zweimal wiederholen.": "spielleiter/du_darfst_das_spiel_noch_zweimal",
+	"Du hast oft genug geschossen. Jetzt sind die anderen dran.": "spielleiter/du_hast_oft_genug_geschossen_jetzt",
+	"Triff in zwei Runden je fünf Scheiben. Für beide Runden zusammen hast du 30 Sekunden. Bleib am Stand.": "spielleiter/triff_in_zwei_runden_je_fuenf",
+	"Wenn du beide Runden schaffst, darfst du das Spiel noch dreimal wiederholen.": "spielleiter/wenn_du_beide_runden_schaffst_darfst",
 }
 
 const PATTERNS := {
