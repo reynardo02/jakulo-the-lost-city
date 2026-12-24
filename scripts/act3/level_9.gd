@@ -24,6 +24,7 @@ const Jaguar := preload("res://scripts/act3/stone_jaguar.gd")
 const JamesBoss := preload("res://scripts/act3/james_boss.gd")
 const EyeChoice := preload("res://scripts/act3/eye_choice_dialog.gd")
 const BossBar := preload("res://scripts/act3/boss_bar.gd")
+const RED_ARROW := preload("res://scenes/props/red_arrow.tscn")
 const HISS := preload("res://assets/music/sounds/steam_hiss.wav")
 const SPLASH := preload("res://assets/music/sounds/stone_splash.wav")
 const END_SCENE := "res://scenes/level_9_end.tscn"
@@ -32,6 +33,8 @@ enum Stage { DESCENT, BOSS_1, BOSS_2, BOSS_3, JAMES, CHOICE, ESCAPE, DONE }
 
 const FLOOR := Hall.FLOOR
 const FIGHT_SPOT := Vector3(0, FLOOR, -43.0)
+const BY_THE_EYE := Hall.CENTER + Vector3(-0.85, 0, 0.35)   ## hier greift James nach dem Auge
+const HIT_SPOT := Hall.CENTER + Vector3(1.35, 0, 2.2)       ## hier trifft sein Pfeil Leo
 const HELP_SPOT_ANGLE := 304.0       ## Von hier schießt James auf den Jaguar
 const HELP_EVERY := 6.5
 const BEG_FROM := 11.6             ## Ab hier streckt er in "ProneHelp" die Hand am weitesten aus
@@ -62,6 +65,7 @@ var _call_wait := 0.0
 var _calls := 0
 var _cold := 0.0
 var _glide_tween: Tween
+var _stuck: BoneAttachment3D         ## James' Pfeil in Leos Schulter
 
 
 func _ready() -> void:
@@ -805,31 +809,16 @@ func _jaguar_falls() -> void:
 	hall._rubble_pile(hall, jaguar.global_position, 9, 1.0)
 	_leo_shows("Victory")
 	await _say("Leo", "Schlaf weiter, alter Wächter.", 2.6)
-	_quake(1.8)
-	player.reset_to_idle()
-	# James
 	if freed:
-		_cam(Hall.CENTER + Vector3(-1.0, 1.9, 5.4), Hall.CENTER + Vector3(-3.4, 1.2, 0.0))
-		james.bow_out(false)
+		await _james_betrays()
 	else:
-		_cam_column()
-		sound(Hall.james_spot(), STONE, 2.0)
-		_roll_column(0.0, 1.0, 1.1)
-		james.play("CrawlBack", 0.5)
-		_move(james, "global_position", Hall.james_spot() - Hall.side_of_column() * 0.9, 2.2)
-		await _say("James", "Dann eben... allein. Wie immer!", 2.4)
-		_cam(Hall.CENTER + Vector3(-1.0, 1.9, 5.4), Hall.CENTER + Vector3(-3.4, 1.2, 0.0))
-	hall.push_column(1.0)
-	james.global_position = Hall.ground(292.0, 9.5)
-	james.face(Hall.CENTER)
-	james.play("Limp" if james.limping or not freed else "Walk")
-	await _move(james, "global_position", Hall.CENTER + Vector3(-0.85, 0, 0.35), 2.6)
-	_put_leo(Hall.CENTER + Vector3(1.2, 0, 4.6), Hall.CENTER)
+		await _james_breaks_free()
 	james.face(Hall.CENTER)
 	james.play_from("Take", 1.0)
 	await _wait(1.2)
 	sound(Hall.CENTER, CHIME, 2.0)
 	hall.eye.hide()
+	_quake(1.8)
 	await _wait(0.9)
 	_cam(Hall.CENTER + Vector3(2.6, 1.8, 5.9), Hall.CENTER + Vector3(-0.7, 1.45, 0.2))
 	james.face(player.global_position)
@@ -840,12 +829,16 @@ func _jaguar_falls() -> void:
 	else:
 		await _say("James", "Du hast mich schreien hören! Du hast mich da liegen lassen!", 3.4)
 		await _say("James", "Jetzt gehört es mir. Und du kommst hier nicht mehr raus!", 3.2)
+	if freed:
+		_leo_shows("KneelUp")
 	await _say("Leo", "James. Die Halle stürzt ein. Leg es zurück!", 2.6)
 	if Decisions.james_followed():
 		await _say("James", "Du bist mir doch immer gefolgt, Leo. Folg mir noch ein letztes Mal!", 3.4)
 	else:
 		await _say("James", "Hör auf, mir Befehle zu geben! Hör endlich auf damit!", 3.0)
 	_quake(1.0)
+	_pull_arrow()
+	player.reset_to_idle()
 	james.global_position = hall.fields["a4"].mid
 	james.face(FIGHT_SPOT)
 	_put_leo(Hall.CENTER + Vector3(0, 0, 8.5), Hall.CENTER)
@@ -855,6 +848,134 @@ func _jaguar_falls() -> void:
 	pin("l9_james_kampf", Hall.CENTER + Vector3(0, 0, 8.5))
 	_busy = false
 	_begin_james()
+
+
+## Nicht befreit: James wuchtet die Säule selbst weg und humpelt zum Auge.
+func _james_breaks_free() -> void:
+	_quake(1.8)
+	player.reset_to_idle()
+	_cam_column()
+	sound(Hall.james_spot(), STONE, 2.0)
+	_roll_column(0.0, 1.0, 1.1)
+	james.play("CrawlBack", 0.5)
+	_move(james, "global_position", Hall.james_spot() - Hall.side_of_column() * 0.9, 2.2)
+	await _say("James", "Dann eben... allein. Wie immer!", 2.4)
+	_cam(Hall.CENTER + Vector3(-1.0, 1.9, 5.4), Hall.CENTER + Vector3(-3.4, 1.2, 0.0))
+	hall.push_column(1.0)
+	james.global_position = Hall.ground(292.0, 9.5)
+	james.face(Hall.CENTER)
+	james.play("Limp")
+	await _move(james, "global_position", BY_THE_EYE, 2.6)
+	_put_leo(Hall.CENTER + Vector3(1.2, 0, 4.6), Hall.CENTER)
+
+
+## Befreit: James jubelt mit Leo und gratuliert ihm. Sobald Leo sich zum Auge dreht, schießt er.
+func _james_betrays() -> void:
+	var leo := Hall.CENTER + Vector3(0.75, 0, 4.4)
+	var friend := Hall.CENTER + Vector3(-0.75, 0, 4.7)
+	hall.push_column(1.0)
+	# Jubel
+	player.reset_to_idle()
+	james.anim.speed_scale = 1.0
+	james.bow_out(false)
+	james.global_position = Hall.CENTER + Vector3(-5.6, 0, 6.6)
+	james.face(friend)
+	james.play("Limp" if james.limping else "Run")
+	_put_leo(leo, james.global_position)
+	_cam(Hall.CENTER + Vector3(0.9, 1.6, 9.2), Hall.CENTER + Vector3(-0.5, 1.15, 4.4))
+	_glide(Hall.CENTER + Vector3(0.3, 1.5, 8.4), 5.0)
+	_move(james, "global_position", friend, 1.3)
+	_after(1.3, func() -> void:
+		james.face(Hall.CENTER + Vector3(0.6, 0, 8.4))
+		james.play_from("Cheer", 1.0)
+		_face_player(Hall.CENTER + Vector3(-0.6, 0, 8.4))
+		_leo_shows("Victory"))
+	_after(3.0, func() -> void: _leo_shows("Victory"))
+	await _say("James", "Leo! Wir haben es geschafft! Der Steinjaguar ist besiegt!", 4.6)
+	# Glückwunsch
+	_put_leo(leo, friend)
+	james.face(leo)
+	james.play_from("Praise", 1.6, 0.3)
+	_cam(Hall.CENTER + Vector3(2.3, 1.65, 6.6), friend + Vector3(0.35, 1.35, 0))
+	await _say("James", "Glückwunsch, mein Freund! Das hätte kein anderer geschafft als du!", 3.8)
+	_cam(Hall.CENTER + Vector3(-1.9, 1.65, 6.7), leo + Vector3(-0.2, 1.35, 0))
+	james.play_from("Cheer", 6.0, 0.4)
+	await _say("Leo", "Ohne deine Pfeile wäre ich jetzt tot. Danke, James.", 3.2)
+	# Leo geht zum Auge, James bleibt zurück und nimmt den Bogen vom Rücken
+	james.global_position = Hall.CENTER + Vector3(-0.9, 0, 7.4)
+	james.face(HIT_SPOT)
+	james.play_from("Cheer", 6.0, 0.0)
+	_cam(Hall.CENTER + Vector3(-0.1, 1.75, 9.3), Hall.CENTER + Vector3(0.5, 1.0, 0.6))
+	_face_player(HIT_SPOT)
+	player.playback.travel("Walking")
+	await _move(player, "global_position", HIT_SPOT + Vector3.UP * 0.02, 1.7)
+	player.reset_to_idle()
+	_face_player(Hall.CENTER)
+	await _wait(0.5)
+	james.take_aim(HIT_SPOT, 4.4)
+	_cam(james.global_position + Vector3(1.15, 1.35, -2.3), james.global_position + Vector3.UP * 1.45)
+	_glide(james.global_position + Vector3(0.95, 1.4, -1.75), 4.0)
+	await _say("James", "Jetzt, da der Steinjaguar tot ist, gehört das Auge mir.", 4.0)
+	# Der Schuss
+	_put_leo(HIT_SPOT, james.global_position)
+	_cam(HIT_SPOT + Vector3(2.7, 1.35, 0.9), HIT_SPOT + Vector3(-0.1, 1.05, 0.7))
+	await _wait(0.55)
+	james.release(HIT_SPOT + Vector3(0.12, 1.3, 0))
+	await _wait(0.2)
+	_white_flash()
+	_quake(0.35)
+	sound(HIT_SPOT, STONE, 5.0)
+	_stick_arrow()
+	_leo_shows("ArrowShot")
+	await _wait(0.6)
+	_leo_shows("KneelHurt")
+	await _wait(1.0)
+	_cam(HIT_SPOT + Vector3(-1.0, 1.0, 2.9), HIT_SPOT + Vector3(0.0, 0.85, 0))
+	_glide(HIT_SPOT + Vector3(-0.85, 0.98, 2.35), 3.0)
+	await _say("Leo", "Wieso hast du mich wieder verraten?", 3.0)
+	# Von unten, wie Leo ihn sieht
+	james.global_position = HIT_SPOT + Vector3(-1.2, 0, 2.7)
+	james.face(HIT_SPOT)
+	james.play_from("Rage", 1.0)
+	_cam(HIT_SPOT + Vector3(-0.1, 0.75, 0.5), james.global_position + Vector3.UP * 1.3)
+	_after(3.0, func() -> void: james.play_from("Taunt", 1.2, 0.3))
+	await _say("James", "Weil ich klüger als du bin, weil ich stärker als du bin und weil ich es verdient habe, endlich meinen Ruhm zu erlangen, der mir zusteht.", 8.6)
+	# An Leo vorbei zum Auge
+	james.bow_out(false)
+	james.play("Limp" if james.limping else "Walk")
+	james.face(BY_THE_EYE)
+	_cam(Hall.CENTER + Vector3(-3.9, 1.5, 3.4), Hall.CENTER + Vector3(0.1, 0.85, 1.2))
+	await _move(james, "global_position", BY_THE_EYE, 2.4)
+
+
+## Etwas später in einer Szene, während der Text weiterläuft. Beim Überspringen entfällt es.
+func _after(seconds: float, what: Callable) -> void:
+	await _wait(seconds)
+	if not skipping:
+		what.call()
+
+
+## James' Pfeil steckt in Leos Schulter, bis der Kampf beginnt.
+func _stick_arrow() -> void:
+	var skeletons := player.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty() or skipping:
+		return
+	var skeleton := skeletons[0] as Skeleton3D
+	_stuck = BoneAttachment3D.new()
+	_stuck.bone_name = "mixamorig_LeftArm"
+	skeleton.add_child(_stuck)
+	var arrow := RED_ARROW.instantiate() as Node3D
+	_stuck.add_child(arrow)
+	arrow.top_level = false
+	var at := HIT_SPOT + Vector3(0.12, 1.3, 0)
+	var way: Vector3 = (at - james.muzzle()).normalized()
+	arrow.global_transform = Transform3D(Basis.looking_at(way).scaled(Vector3.ONE * 1.1), _stuck.global_position + way * 0.08)
+
+
+func _pull_arrow() -> void:
+	if is_instance_valid(_stuck):
+		_stuck.queue_free()
+	_stuck = null
 
 
 # ---------- Kampf gegen James ----------
@@ -868,9 +989,9 @@ func _begin_james() -> void:
 
 func _james_wounded(left: int) -> void:
 	bar.set_left(left)
-	# Jeder Treffer nimmt dem Boden zwei Felder
+	# Die ersten beiden Treffer nehmen dem Boden je zwei Felder, die übrigen vier braucht James
 	if left > 0:
-		for id: String in [["a1", "a5"], ["a3", "a7"]][JamesBoss.HITS - 1 - left]:
+		for id: String in [["a1", "a5"], ["a3", "a7"], []][JamesBoss.HITS - 1 - left]:
 			hall.drop(id, 1.6)
 	hall.falling_rock(player.global_position + Vector3(rng.randf_range(-3, 3), 0, rng.randf_range(-3, 3)), 1.6)
 

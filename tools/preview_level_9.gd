@@ -294,7 +294,7 @@ func _filmjaguar() -> void:
 	await _frames(70)
 	level.jaguar.hold()
 	level._phase_done(3)
-	await _film("filmjaguar", [1.0, 1.6, 2.1, 2.6, 3.4, 4.6, 6.5, 9.6, 11.6, 13.0, 15.5, 19.5])
+	await _film("filmjaguar", [1.0, 1.6, 2.1, 2.6, 3.4, 4.6, 6.5, 9.6, 11.6, 13.0] + range(14, 62).map(func(t: int) -> float: return t))
 
 
 func _filmtod() -> void:

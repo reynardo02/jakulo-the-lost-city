@@ -32,6 +32,9 @@ const SOURCES := {
 	# Unter der Säule: auf dem Bauch, streckt die Hand aus; kriecht hervor
 	"ProneHelp": ["res://_tmp_anims/ProneHelp.glb", "372 Prone Reach Help", true, true],
 	"CrawlBack": ["res://_tmp_anims/CrawlBack.glb", "340 Crawl and Look Back", true, true],
+	"Cheer": ["res://_tmp_anims/Cheer.glb", "59 Victory Cheer", true, false],
+	"Praise": ["res://_tmp_anims/Praise.glb", "49 Motivational Cheer", true, false],
+	"Taunt": ["res://_tmp_anims/Taunt.glb", "88 Chest Pound Taunt", true, false],
 }
 const OUT := "res://assets/prolog/james_fight_anims.res"
 

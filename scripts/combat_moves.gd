@@ -10,6 +10,7 @@ extends Node
 ## - ShieldPush  Gegenstoß mit dem Schild nach einem geblockten Treffer
 ## - PitchThrow  Ausholen und Werfen beim Dynamit
 ## - JumpAttack, PushLow, Kneel, Victory   Szenen in Level 9 (show_state)
+## - ArrowShot, KneelHurt, KneelUp   vom Pfeil getroffen, auf einem Knie, wieder hoch (Level 9)
 ##
 ## "Weiche" Bewegungen (SOFT) enden, sobald der Spieler losläuft: Sie sperren die Steuerung nicht.
 
@@ -28,6 +29,9 @@ const STATES := {
 	"PushLow": ["push_low", 0.0, 2.6, 1.0, false, 0.45],
 	"Kneel": ["blade_spin", 2.2, 3.8, 0.8, true, 0.0],
 	"Victory": ["victory", 0.0, -1.0, 0.9, false, 0.0],
+	"ArrowShot": ["arrow_shot", 0.0, 0.75, 1.0, false, 0.0],
+	"KneelHurt": ["kneel_down", 0.0, 0.4, 0.25, true, 0.0],
+	"KneelUp": ["kneel_down", 0.35, 2.4, 1.0, false, 0.0],
 }
 const DIR := "res://assets/character/anims/"
 const SOFT := ["HitReact", "ShieldPush", "PitchThrow"]
@@ -89,7 +93,8 @@ func _link(machine: AnimationNodeStateMachine, from: String, to: String) -> void
 	if machine.has_transition(from, to):
 		return
 	var transition := AnimationNodeStateMachineTransition.new()
-	transition.xfade_time = 0.22 if "FightIdle" in [from, to] or "Kneel" in [from, to] else 0.1
+	var soft := ["FightIdle", "Kneel"].any(func(s: String) -> bool: return s in [from, to])
+	transition.xfade_time = 0.45 if to == "KneelHurt" else 0.22 if soft else 0.1
 	machine.add_transition(from, to, transition)
 
 

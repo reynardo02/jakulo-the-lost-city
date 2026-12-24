@@ -2,7 +2,7 @@ extends "res://scripts/act2/james_npc.gd"
 ## James in Level 9: Figur für die Szenen, Helfer in der dritten Jaguarphase (shoot_at) und am Ende
 ## selbst der Gegner (begin). Kampf: Er zieht den Bogen, zielt (rote Linie) und schießt. Schild
 ## oder Rolle halten den Pfeil auf. Nach ein paar Schüssen ringt er kurz nach Luft: Dann trifft der
-## Tritt. Jeder Treffer treibt ihn auf ein anderes Feld, und eines bricht weg. Drei Treffer, und mit
+## Tritt. Jeder Treffer treibt ihn auf ein anderes Feld, und eines bricht weg. Vier Treffer, und mit
 ## jedem spannt er schneller.
 ##
 ## Nicht befreit (`angry`): schießt schneller und öfter und schlägt in der Nähe mit dem Knüppel zu.
@@ -26,8 +26,11 @@ const TICK := preload("res://assets/music/sounds/tap.wav")
 const THUD := preload("res://assets/music/sounds/stone_hit.wav")
 const CRIES := [preload("res://assets/music/sounds/james_shout.wav"), preload("res://assets/music/sounds/james_shout_2.wav")]
 const LOOPS := ["Aim", "BowBack", "BowFwd", "Breath", "ProneHelp", "Rage", "Limp", "Run"]
-const HITS := 3
-const ARROW_SPEED := 19.0
+const HITS := 4
+const ARROW_SPEED := 21.0
+const FLEE_SPEED := 6.3
+const FLEE_LIMP := 3.8
+const HOP_SPEED := 5.8
 const NOCK := 3.35             ## s, ab hier legt er in "Draw" den Pfeil auf
 const RELEASE := 6.45          ## s, hier lässt er los
 ## Atempause (s): befreit, wütend, Zuschlag fürs Humpeln. Nur dann trifft der Tritt.
@@ -196,7 +199,7 @@ func _load_quiver() -> void:
 
 
 func draw_time() -> float:
-	return ((0.95 if angry else 1.3) + (0.3 if limping else 0.0)) * (1.0 - FASTER * (HITS - hp))
+	return ((0.82 if angry else 1.12) + (0.3 if limping else 0.0)) * (1.0 - FASTER * (HITS - hp))
 
 
 func breath_time() -> float:
@@ -223,10 +226,10 @@ func _go(next: Mode) -> void:
 				GameState.flash_event("Er ringt nach Luft! Jetzt zutreten (%s)." % GameState.action_label("kick"), 2.6)
 		Mode.MOVE:
 			play("Limp" if limping else "Run")
-			anim.speed_scale = 1.6 if limping else 1.25
+			anim.speed_scale = 1.9 if limping else 1.45
 		Mode.HOP:
 			play_from("BowBack")
-			anim.speed_scale = 1.5
+			anim.speed_scale = 1.75
 		Mode.SWING:
 			bow_out(false)
 			club.visible = true
@@ -262,11 +265,11 @@ func _physics_process(delta: float) -> void:
 				_load_quiver()
 				_go(Mode.DRAW)
 		Mode.HOP:
-			_walk_path(delta, 5.0)
+			_walk_path(delta, HOP_SPEED)
 		Mode.MOVE:
-			_walk_path(delta, 3.2 if limping else 5.4)
+			_walk_path(delta, FLEE_LIMP if limping else FLEE_SPEED)
 		Mode.HURT:
-			if _time > 0.95:
+			if _time > 0.8:
 				_retreat()
 		Mode.SWING:
 			_swing_step(to)
@@ -285,7 +288,8 @@ func _draw_step() -> void:
 			_nocked.hide()
 			shots += 1
 			shoot(aim + _player.velocity * Vector3(1, 0, 1) * 0.12)
-	elif _time > t + 0.45:
+	# Nach dem letzten Schuss etwas länger: Der Pfeil soll da sein, bevor er nach Luft ringt
+	elif _time > t + (0.6 if _left_shots <= 1 else 0.38):
 		_left_shots -= 1
 		if _left_shots <= 0:
 			_go(Mode.RELOAD)
@@ -450,6 +454,21 @@ func _fly_arrows(delta: float) -> void:
 			continue
 		if Hall.radius_of(node.global_position) > Hall.R - 0.2:
 			a.dir = Vector3.ZERO   # steckt in der Wand
+
+
+## Für Szenen: legt in `seconds` einen Pfeil auf und zielt. release() lässt ihn fliegen.
+func take_aim(target: Vector3, seconds: float) -> void:
+	face(target)
+	bow_out(true)
+	play_from("Draw", NOCK, 0.3)
+	anim.speed_scale = (RELEASE - NOCK) / seconds
+	_nocked.show()
+
+
+func release(target: Vector3) -> void:
+	_nocked.hide()
+	anim.speed_scale = 1.0
+	shoot(target, true)
 
 
 ## Hilfe gegen den Jaguar: zielen, schießen, der Pfeil steckt in den Adern.
