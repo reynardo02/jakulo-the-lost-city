@@ -463,7 +463,7 @@ const ACTION_LABELS := {
 	"dodge": ["V", "KREIS"],
 	"sprint": ["ALT", "L3"],
 	"gas_mask": ["M", "STEUERKREUZ OBEN"],
-	"lava_boots": ["H", "R1 + R2"],
+	"lava_boots": ["H", "STEUERKREUZ UNTEN"],
 }
 
 var _hud_label: Label
@@ -1816,6 +1816,7 @@ func _item_box(layer: CanvasLayer, icon: Control, color: Color) -> HBoxContainer
 	box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	box.offset_left = -210
 	box.offset_right = -18
+	box.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # lange Tastennamen wachsen nach links, nicht aus dem Bild
 	box.alignment = BoxContainer.ALIGNMENT_END
 	box.add_theme_constant_override("separation", 8)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE

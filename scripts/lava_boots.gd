@@ -1,6 +1,6 @@
 extends Node
 ## Lavaschuhe (Fund in Level 7, GameState.LAVA_BOOTS_ITEM). Hängt als Kind "Lavaschuhe" am Spieler.
-## Aktion "lava_boots" (H, Controller R1 + R2 schnell zusammen, siehe pad_buttons.gd): Leo
+## Aktion "lava_boots" (H, Controller Steuerkreuz unten): Leo
 ## stampft auf, die Sohlen glühen DURATION Sekunden und tragen ihn über Lava. Dort rennt er mit
 ## RUN_SPEED. Danach müssen sie auf Stein COOLDOWN Sekunden abkühlen. Ohne glühende Schuhe
 ## verbrennt Lava: Der Lavasee (scripts/act3/lava_pool.gd) ruft burn_to(), das kostet ein Leben.

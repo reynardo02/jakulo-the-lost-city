@@ -146,7 +146,7 @@ func _ready() -> void:
 	var mask := preload("res://scripts/gas_mask_hand.gd").new()
 	mask.name = "Gasmaske"
 	add_child(mask)
-	# Lavaschuhe aus dem Tempel (Level 7): H / R1 + R2
+	# Lavaschuhe aus dem Tempel (Level 7): H / Steuerkreuz unten
 	_lava_boots = preload("res://scripts/lava_boots.gd").new()
 	_lava_boots.name = "Lavaschuhe"
 	add_child(_lava_boots)

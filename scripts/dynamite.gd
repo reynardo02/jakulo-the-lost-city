@@ -55,16 +55,6 @@ func _ready() -> void:
 
 
 var _after_combo := false
-var _aim_time := 0.0
-## Mit Lavaschuhen (R1 + R2) wirft ein bloßes Antippen von R1 noch nichts.
-const TAP_TIME := 0.16
-
-
-## R1 gehörte zu R1 + R2: nicht werfen und erst nach dem Loslassen wieder zielen.
-func cancel_aim() -> void:
-	_after_combo = true
-	_stop_aiming()
-
 
 
 func _process(delta: float) -> void:
@@ -90,10 +80,8 @@ func _process(delta: float) -> void:
 		_start_aiming()
 	elif not held and is_aiming:
 		_stop_aiming()
-		if _aim_time >= TAP_TIME or not GameState.has_item(GameState.LAVA_BOOTS_ITEM):
-			_throw(player)
+		_throw(player)
 	if is_aiming:
-		_aim_time += delta
 		_aim_target = _target_under_crosshair(player)
 		_crosshair.modulate = Color(1.0, 0.45, 0.2) if _aim_target else Color(1, 1, 1, 0.85)
 		_crosshair.scale = Vector2.ONE * (1.25 if _aim_target else 1.0)
@@ -103,7 +91,6 @@ func _process(delta: float) -> void:
 
 func _start_aiming() -> void:
 	is_aiming = true
-	_aim_time = 0.0
 	GameState.show_message("")
 	_camera = get_viewport().get_camera_3d()
 	_ui.visible = true

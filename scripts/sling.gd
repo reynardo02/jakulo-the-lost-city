@@ -40,7 +40,6 @@ var is_aiming := false
 ## Die Hände sind gerade bei der Schleuder (Zielen und kurz nach dem Schuss). Solange legt der
 ## Spieler alles andere weg (Fackel: scripts/carried_prop.gd, Schild: scripts/shield_block.gd).
 var hands_busy := false
-var _after_combo := false
 
 var _cooldown := 0.0
 var _sound: AudioStreamPlayer
@@ -83,9 +82,6 @@ func _process(delta: float) -> void:
 		_stop_aiming()
 		return
 	var held := Input.is_action_pressed("sling")
-	_after_combo = _after_combo and held
-	if _after_combo:
-		return
 	if held and not is_aiming and _cooldown <= 0.0:
 		_start_aiming()
 	elif not held and is_aiming:
@@ -98,12 +94,6 @@ func _process(delta: float) -> void:
 
 
 # ---------- Zielmodus ----------
-
-## R2 gehörte zu R1 + R2 (Lavaschuhe): nicht schießen und erst nach dem Loslassen wieder zielen.
-func cancel_aim() -> void:
-	_after_combo = true
-	_stop_aiming()
-
 
 func _start_aiming() -> void:
 	var player := _player()

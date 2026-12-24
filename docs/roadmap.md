@@ -58,7 +58,7 @@ Level 1 steht als Dschungelpfad mit Tempeltor und Portal am Ende. Jedes weitere 
 - Stand 24.12.2026, zweite Runde: Eisgolem auf der Schneequerung (`ice_golem.gd`, baut auf `ice_wraith.gd` auf, 4 Tritte
   oder 3 Pickel-Wirbel). Schwarzer Panther am Lager (`panther.gd`), Ast und Liane aus Level 2 am Bach, Tempel
   fast schwarz mit Handfackel, neue Pfeile (`arrow.gd`). Hinter den Hebeln liegen die Glutkammern: Lavaschuhe
-  (`scripts/lava_boots.gd`, Taste H oder R1 + R2), drei Lava-Ebenen (`lava_pool.gd`), Feuersäulen (`lava_geyser.gd`)
+  (`scripts/lava_boots.gd`, Taste H oder Steuerkreuz unten), drei Lava-Ebenen (`lava_pool.gd`), Feuersäulen (`lava_geyser.gd`)
   und Joris Feldpost (`letter_embers`). Test-Teile dazu: golem, fackel, panther, glut. Nahaufnahmen: `tools/preview_level_7_action.gd`.
 - Entscheidung: `temple_treasure_taken` oder `temple_treasure_left` (`scripts/decisions.gd`). Level 8 fragt das ab.
 

@@ -54,7 +54,7 @@ Lavaschuhe (aus dem Tempel in Level 7): H, dann schnell über die Lava
 Im Buch: A / D Kapitel wechseln, W / S oder Mausrad blättern, E schließen
 
 [font_size=22][b]PS5-Controller[/b][/font_size]
-Laufen: linker Stick oder Steuerkreuz links/rechts/unten
+Laufen: linker Stick oder Steuerkreuz links/rechts
 Kamera: rechter Stick
 Springen, Liane loslassen, aus dem Maul befreien: Kreuz
 Weiter Sprung: im Laufen zweimal Kreuz
@@ -69,7 +69,7 @@ Schlinge: R2 halten = zielen, loslassen = schießen
 Dynamit: R1 halten = zielen, loslassen = werfen
 Eispickel: vor der Eiswand R3 (rechten Stick drücken), jeder Druck ein Zug nach oben, Kreuz lässt los
 Tritt: Viereck kurz          Pickel-Wirbel: Viereck lang halten          Ausweichrolle: Kreis (mit linkem Stick lenken)
-Lavaschuhe (aus dem Tempel in Level 7): R1 + R2 schnell zusammen drücken
+Lavaschuhe (aus dem Tempel in Level 7): Steuerkreuz unten, dann schnell über die Lava
 Im Buch: L1 / R1 Kapitel wechseln, linker oder rechter Stick oder Steuerkreuz blättern, Kreis schließen
 """
 
