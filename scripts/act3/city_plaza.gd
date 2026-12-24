@@ -10,7 +10,7 @@ const BlastWall := preload("res://scripts/blast_wall.gd")
 const BRUNNEN := preload("res://scenes/brunnen.tscn")
 const PYRAMID := preload("res://assets/temple/temple_pyramid.glb")
 const PRIEST_FALLBACK := preload("res://assets/village/chief.glb")
-const CityFar := preload("res://scripts/act3/city_far.gd")
+const CityModel := preload("res://scripts/act3/city_model.gd")
 
 const START := Vector3(0, 5.15, 25.0)
 const GATE_Z := -46.6
@@ -424,7 +424,7 @@ func _neighbours() -> void:
 	for i in 24:
 		var side := -1 if i % 2 else 1
 		trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.3)), Vector3(side * rng.randf_range(16, 40), -0.5, rng.randf_range(20, 48))))
-	CityFar.crowd(self, preload("res://assets/nature/tree_large.glb"), trees)
+	CityModel.crowd(self, preload("res://assets/nature/tree_large.glb"), trees)
 	# Falter über den Beeten
 	for p: Vector3 in [Vector3(-12, 1.6, -27), Vector3(11, 1.5, -27), Vector3(-20, 1.4, -21)]:
 		_flutter(p)

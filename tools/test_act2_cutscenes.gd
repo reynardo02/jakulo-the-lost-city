@@ -143,9 +143,9 @@ func _test_level_6() -> void:
 	await _wait(4.5)
 	check((cut.get("_caption").text as String) == "Tief unten im Tal liegt sie. Das ist Jakulo, die verlorene Stadt.", "Level 6: Text unverändert")
 	var cam := cut.get_node("Camera") as Camera3D
-	var to_city := ((level.get_node("StadtFerne/Tor") as Node3D).global_position - cam.global_position).normalized()
+	var to_city := ((level.get_node("StadtFerne/Stadt") as Node3D).global_position - cam.global_position).normalized()
 	await _wait(3.0)
-	to_city = ((level.get_node("StadtFerne/Tor") as Node3D).global_position - cam.global_position).normalized()
+	to_city = ((level.get_node("StadtFerne/Stadt") as Node3D).global_position - cam.global_position).normalized()
 	check(-cam.global_basis.z.dot(to_city) > 0.98, "Level 6: Kamera schwenkt auf die Stadt (%.3f)" % -cam.global_basis.z.dot(to_city))
 	await _hold_x(cut)
 	check(not cut.get("is_playing"), "Level 6: Stadtblick lässt sich überspringen")

@@ -21,9 +21,6 @@
 [ext_resource type="Script" uid="uid://bgly2ai7152ko" path="res://scripts/cutscene.gd" id="25_cutsc"]
 [ext_resource type="Script" uid="uid://8u4mo6ogvkd4" path="res://scripts/cutscene_trigger.gd" id="25_vhs4m"]
 [ext_resource type="Script" path="res://scripts/city_vista.gd" id="city_vista"]
-[ext_resource type="PackedScene" uid="uid://c3wvchm5cnor8" path="res://assets/ruins/gate_realistic.glb" id="26_d1h3c"]
-[ext_resource type="PackedScene" uid="uid://b0ua2evcshb8" path="res://assets/ruins/pillar.glb" id="27_85e71"]
-[ext_resource type="PackedScene" uid="uid://cj4u2bmgf7rta" path="res://assets/ruins/ruin_pillar_broken.glb" id="28_8ymrs"]
 [ext_resource type="PackedScene" path="res://scenes/ruins/magic_portal.tscn" id="29_sm3xw"]
 [ext_resource type="Script" uid="uid://du73gp67iiho8" path="res://scripts/snowball_bird.gd" id="31_5npx2"]
 [ext_resource type="PackedScene" path="res://scenes/level6/pass_dressing.tscn" id="32_2d7tp"]
@@ -2263,21 +2260,6 @@ libraries/ = SubResource("AnimationLibrary_l6blick")
 [node name="StadtFerne" type="Node3D" parent="." unique_id=1132401716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -45, -300)
 script = ExtResource("city_vista")
-
-[node name="Tor" parent="StadtFerne" unique_id=1395416646 instance=ExtResource("26_d1h3c")]
-transform = Transform3D(17.824825, 0, -2.505116, 0, 18, 0, 2.505116, 0, 17.824825, -15, 8.57, 0)
-
-[node name="SaeuleL1" parent="StadtFerne" unique_id=234211434 instance=ExtResource("27_85e71")]
-transform = Transform3D(3.391718, 0, 0.23717201, 0, 3.4, 0, -0.23717201, 0, 3.391718, -27, 0, 4)
-
-[node name="SaeuleR1" parent="StadtFerne" unique_id=1932000314 instance=ExtResource("27_85e71")]
-transform = Transform3D(3.3813746, 0, -0.35539678, 0, 3.4, 0, 0.35539678, 0, 3.3813746, 15, 0, -2)
-
-[node name="SaeuleL2" parent="StadtFerne" unique_id=836153812 instance=ExtResource("27_85e71")]
-transform = Transform3D(2.5431838, 0, 0.5405704, 0, 2.6, 0, -0.5405704, 0, 2.5431838, -36, 0, 10)
-
-[node name="SaeuleR2" parent="StadtFerne" unique_id=851613318 instance=ExtResource("28_8ymrs")]
-transform = Transform3D(9.396926, 0, -3.4202013, 0, 10, 0, 3.4202013, 0, 9.396926, 22, 4.76, 4)
 
 [node name="Tal" type="MeshInstance3D" parent="StadtFerne" unique_id=1029778592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -150)

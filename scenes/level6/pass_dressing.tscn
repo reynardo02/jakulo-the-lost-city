@@ -16,6 +16,10 @@
 [ext_resource type="PackedScene" path="res://scenes/props/stalagmites.tscn" id="14_tln8v"]
 [ext_resource type="PackedScene" path="res://scenes/props/cave_floor_rubble.tscn" id="15_180yb"]
 [ext_resource type="PackedScene" path="res://scenes/props/cave_wall_rock.tscn" id="16_nc0r5"]
+[ext_resource type="Material" path="res://assets/level6/snow_fill.tres" id="17_firn"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_firnboden.res" id="18_firn"]
+[ext_resource type="Material" path="res://assets/level6/ice_deep.tres" id="19_eis"]
+[ext_resource type="ArrayMesh" path="res://assets/cave/meshes/l6_spaltengrund.res" id="20_eis"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_oplbg"]
 size = Vector3(0.5, 13, 8.5)
@@ -227,6 +231,24 @@ visibility_range_end = 140.0
 visibility_range_end_margin = 6.0
 visibility_range_fade_mode = 1
 mesh = ExtResource("5_hikf8")
+
+[node name="Firnboden" type="MeshInstance3D" parent="Schalen" unique_id=843834447]
+material_override = ExtResource("17_firn")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 140.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("18_firn")
+
+[node name="Spaltengrund" type="MeshInstance3D" parent="Schalen" unique_id=267384716]
+material_override = ExtResource("19_eis")
+cast_shadow = 0
+extra_cull_margin = 0.6
+visibility_range_end = 140.0
+visibility_range_end_margin = 6.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("20_eis")
 
 [node name="Windfels1" type="MeshInstance3D" parent="Schalen" unique_id=53314182]
 material_override = ExtResource("2_e463o")
