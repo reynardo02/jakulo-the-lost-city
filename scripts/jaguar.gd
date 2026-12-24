@@ -182,7 +182,7 @@ func _stalk(delta: float, player: CharacterBody3D) -> void:
 		_target = player.global_position
 		_set_state(State.CROUCH)
 		_show_ring(_target)
-		GameState.flash_event("Jetzt rollen!  %s   ·   %d/%d" % [GameState.action_label("dodge"), dodges, REQUIRED_DODGES], crouch_time)
+		GameState.flash_event(_warn_text(), crouch_time)
 		_play(GROWL, 1.0)
 		return
 	_walk(_chase_direction(player, flat, delta), stalk_speed)
@@ -324,16 +324,29 @@ func _leap(delta: float, player: CharacterBody3D) -> void:
 	if (_t > 0.15 and is_on_floor()) or _t > leap_time * 2.5:
 		_halt()
 		if _rolled:
-			dodges += 1
-			GameState.flash_event("Ausgewichen!  %d/%d" % [dodges, REQUIRED_DODGES], recover_time)
+			_dodged()
 		_set_state(State.RECOVER)
+
+
+# Was Ausweichen bedeutet, überschreibt der Panther (scripts/act3/panther.gd): Den muss man treten.
+func _warn_text() -> String:
+	return "Jetzt rollen!  %s   ·   %d/%d" % [GameState.action_label("dodge"), dodges, REQUIRED_DODGES]
+
+
+func _dodged() -> void:
+	dodges += 1
+	GameState.flash_event("Ausgewichen!  %d/%d" % [dodges, REQUIRED_DODGES], recover_time)
+
+
+func _is_beaten() -> bool:
+	return dodges >= REQUIRED_DODGES
 
 
 func _recover(_delta: float, _player: Node3D) -> void:
 	_halt()
 	if _t < recover_time:
 		return
-	if dodges >= REQUIRED_DODGES:
+	if _is_beaten():
 		_give_up()
 	else:
 		_set_state(State.STALK)

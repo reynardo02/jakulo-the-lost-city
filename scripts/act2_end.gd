@@ -1,8 +1,11 @@
 extends Node
-## Abschluss von Akt 2. Eine Taste oder der Knopf bringt ins Hauptmenü.
+## Vorläufiges Ende: So weit ist die Geschichte gebaut (seit Akt 3 nach Level 7, scenes/level_7_end.tscn). Eine Taste oder der Knopf bringt ins Hauptmenü.
 ## Der Spielstand bleibt, bis dort „Spiel starten“ reset() ruft.
 
 const MENU := "res://scenes/main_menu.tscn"
+
+@export var title_text := "Akt 2 geschafft"
+@export_multiline var body_text := "Der Pass liegt hinter dir. Im Tal, hinter dem Nebel, steht Jakulo, die verlorene Stadt."
 
 
 func _ready() -> void:
@@ -37,12 +40,12 @@ func _build() -> void:
 	box.add_theme_constant_override("separation", 16)
 	layer.add_child(box)
 	var title := Label.new()
-	title.text = "Akt 2 geschafft"
+	title.text = title_text
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 42)
 	box.add_child(title)
 	var body := Label.new()
-	body.text = "Der Pass liegt hinter dir. Im Tal, hinter dem Nebel, steht Jakulo, die verlorene Stadt.\nLevel 7 folgt später."
+	body.text = body_text
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(body)

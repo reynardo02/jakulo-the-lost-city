@@ -20,6 +20,7 @@ const LEVEL_JEWELS := {
 	"level_5": ["jewel_l5_1", "jewel_l5_2"],
 	"cave_factory": ["jewel_cf_1", "jewel_cf_2"],
 	"level_6": ["jewel_l6_2", "jewel_l6_3"],
+	"level_7": ["jewel_l7_1", "jewel_l7_2"],
 }
 
 ## Akt 1 in Spielreihenfolge (ohne Rückkehr zum Baum: die nutzt die Karte von Level 3).

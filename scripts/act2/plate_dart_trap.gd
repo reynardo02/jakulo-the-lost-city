@@ -8,7 +8,9 @@ extends Node3D
 @export var wall := 2.35          ## Abstand der Wand zur Gangmitte (m)
 @export var plate_size := 1.6
 @export var active := true
+@export var push := 3.0           ## Rückstoß beim Treffer (Fallenhalle in Level 7: klein, sonst landet man auf der nächsten Platte)
 
+const Arrow := preload("res://scripts/act3/arrow.gd")
 const WARN := 0.45                ## Klick -> Schuss
 const REARM := 2.2
 const SPEED := 15.0
@@ -25,8 +27,6 @@ var _plain_slab: MeshInstance3D
 var _armed := true
 var _darts: Array[Dictionary] = []
 var _holes: Array[OmniLight3D] = []
-var _dart_mesh: CylinderMesh
-var _dart_mat: StandardMaterial3D
 var _hit_this_volley := false
 ## Für Tests: wie oft die Falle ausgelöst hat.
 var fired := 0
@@ -67,16 +67,6 @@ func _ready() -> void:
 		glow.light_energy = 0.0
 		add_child(glow)
 		_holes.append(glow)
-	_dart_mesh = CylinderMesh.new()
-	_dart_mesh.top_radius = 0.0
-	_dart_mesh.bottom_radius = 0.04
-	_dart_mesh.height = 0.7
-	_dart_mesh.radial_segments = 6
-	_dart_mat = StandardMaterial3D.new()
-	_dart_mat.albedo_color = Color(0.5, 0.36, 0.2)
-	_dart_mat.emission_enabled = true
-	_dart_mat.emission = GLOW
-	_dart_mat.emission_energy_multiplier = 4.0
 
 
 func _physics_process(delta: float) -> void:
@@ -124,8 +114,8 @@ func trigger() -> void:
 
 func _spawn(shot: Vector3) -> void:
 	var dart := MeshInstance3D.new()
-	dart.mesh = _dart_mesh
-	dart.material_override = _dart_mat
+	dart.mesh = Arrow.mesh()
+	dart.add_child(Arrow.trail())
 	dart.rotation.z = -PI / 2   # Spitze nach +x
 	dart.position = Vector3(-wall + 0.1, shot.y, shot.z)
 	dart.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -171,7 +161,7 @@ func _on_hit(d: Dictionary) -> void:
 	node.queue_free()
 	_darts.erase(d)
 	if _player.has_method("stagger"):
-		_player.call("stagger", global_transform.basis.x * 3.0, 0.3)
+		_player.call("stagger", global_transform.basis.x * push, 0.3)
 	GameState.hurt(_player, "Ein Pfeil aus der Wand!")
 
 

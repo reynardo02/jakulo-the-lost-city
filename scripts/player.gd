@@ -91,6 +91,7 @@ var arm_ik_tween: Tween
 var _roll: Node
 var _shield: Node
 var _super_jump: Node
+var _lava_boots: Node
 var _pad_combo_held := false
 
 const MOUSE_SENSITY = 0.003
@@ -145,6 +146,10 @@ func _ready() -> void:
 	var mask := preload("res://scripts/gas_mask_hand.gd").new()
 	mask.name = "Gasmaske"
 	add_child(mask)
+	# Lavaschuhe aus dem Tempel (Level 7): H / Steuerkreuz unten
+	_lava_boots = preload("res://scripts/lava_boots.gd").new()
+	_lava_boots.name = "Lavaschuhe"
+	add_child(_lava_boots)
 	
 func _unhandled_input(event: InputEvent) -> void:	
 	if event is InputEventMouseMotion and not fixed_camera:
@@ -250,6 +255,8 @@ func _physics_process(delta: float) -> void:
 		var speed := SPEED * (SNEAK_SPEED_FACTOR if is_sneaking else (SPRINT_FACTOR if is_sprinting else 1.0))
 		if is_blocking():
 			speed = SPEED * _shield.SPEED_FACTOR
+		if _lava_boots.is_running():
+			speed = _lava_boots.RUN_SPEED
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
 	
@@ -623,7 +630,9 @@ func update_animation() -> void:
 	elif action_anim != "":
 		target_state = action_anim
 	elif Vector2(velocity.x, velocity.z).length() > 0.1:
-		if is_sneaking:
+		if _lava_boots.is_running() and (animation_tree.tree_root as AnimationNodeStateMachine).has_node("LavaRun"):
+			target_state = "LavaRun"
+		elif is_sneaking:
 			target_state = SNEAK_WALK_ANIM
 		elif is_sprinting and (animation_tree.tree_root as AnimationNodeStateMachine).has_node(SPRINT_ANIM):
 			target_state = SPRINT_ANIM

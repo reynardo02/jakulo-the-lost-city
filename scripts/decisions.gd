@@ -20,8 +20,11 @@ class_name Decisions
 ##
 ## `james_followed()` / `james_refused()`: Wahl in der Schaltkammer (siehe Konstanten unten).
 ##
-## `trust()` zählt, wie oft der Spieler geholfen hat (Level 2, Kapitän in Level 5). Er ist für
-## die Enden in Akt 3 gedacht.
+## Akt 3: `temple_treasure_taken` / `temple_treasure_left` (Level 7, weckt die Steinwächter in
+## Level 8), `baro_helped` (Level 8), `james_freed`, `james_secret` und `eye_choice_*` (Level 9).
+##
+## `trust()` zählt, was für das geheime Ende nötig ist: Amaru befreit, Baro geholfen, James'
+## Geheimnis bekannt (Akt-3-Plan, Version 2). Der Kapitän zählt nicht mehr, er stirbt in Level 5.
 
 const VILLAGER_FREED := "villager_freed"
 const VILLAGER_LEFT := "villager_left"
@@ -36,6 +39,15 @@ const JAMES_FOLLOWED := "james_followed"
 const JAMES_REFUSED := "james_refused"
 const JAMES_WOUNDED := "james_wounded"
 
+## Akt 3
+const TREASURE_TAKEN := "temple_treasure_taken"
+const TREASURE_LEFT := "temple_treasure_left"
+const BARO_HELPED := "baro_helped"
+const JAMES_FREED := "james_freed"
+const JAMES_SECRET := "james_secret"
+## Wahl am goldenen Auge: "eye_choice_taken", "eye_choice_returned" oder "eye_choice_given".
+const EYE_CHOICE := "eye_choice_"
+
 ## Name des Gefangenen aus Level 2 (Paul 22.12.: eigener Name, graue Haare, blaues Tuch,
 ## Modell assets/village/villager_amaru.glb). Die anderen Dorfbewohner nutzen villager_a/b/c.
 const VILLAGER_NAME := "Amaru"
@@ -45,7 +57,7 @@ const CHEST_COINS := 20
 const FRIEND_DISCOUNT := 4
 
 ## Flags, die als „geholfen“ zählen.
-const HELPED := [VILLAGER_FREED, RIVAL_RESCUED]
+const HELPED := [VILLAGER_FREED, BARO_HELPED, JAMES_SECRET]
 
 
 static func villager_freed() -> bool:
@@ -84,6 +96,18 @@ static func choose_james(follow: bool) -> bool:
 	if james_followed() or james_refused():
 		return false
 	_state().set_flag(JAMES_FOLLOWED if follow else JAMES_REFUSED)
+	return true
+
+
+static func treasure_decided() -> bool:
+	return _state().has_flag(TREASURE_TAKEN) or _state().has_flag(TREASURE_LEFT)
+
+
+## Merkt sich die Wahl beim Tempelschatz. Ein zweites Mal ändert nichts mehr.
+static func choose_treasure(take: bool) -> bool:
+	if treasure_decided():
+		return false
+	_state().set_flag(TREASURE_TAKEN if take else TREASURE_LEFT)
 	return true
 
 

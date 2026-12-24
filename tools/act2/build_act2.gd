@@ -778,7 +778,7 @@ func _portal(parent: Node, pos: Vector3, next_scene: String, scene_path := "res:
 	gate.position = pos
 	gate.scale = scale
 	gate.set("next_scene", next_scene)
-	if next_scene == "res://scenes/act2_end.tscn":
+	if next_scene == "res://scenes/level_7.tscn":
 		gate.set("rock_half_width", 7.4)
 		gate.set("open_view", true)
 	parent.add_child(gate)
@@ -1524,7 +1524,7 @@ func _aussicht(root: Node) -> void:
 		[[".", 3.6, "say", ["", "Tief unten im Tal liegt sie. Das ist die verlorene Stadt."]],
 		[".", 8.8, "clear_text", []]])
 	_city_silhouette(root)
-	_portal(root, Vector3(0, VISTA_Y, -170), "res://scenes/act2_end.tscn", "res://scenes/ruins/magic_portal.tscn", Vector3(1.15, 1.15, 1.15))
+	_portal(root, Vector3(0, VISTA_Y, -170), "res://scenes/level_7.tscn", "res://scenes/ruins/magic_portal.tscn", Vector3(1.15, 1.15, 1.15))
 
 
 func _city_silhouette(parent: Node) -> void:
