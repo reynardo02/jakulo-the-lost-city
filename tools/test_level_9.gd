@@ -31,7 +31,7 @@ func _run() -> void:
 	Descent = load("res://scripts/act3/pyramid_descent.gd")
 	Hall = load("res://scripts/act3/guardian_hall.gd")
 	var parts := OS.get_cmdline_user_args()
-	var all := {"abstieg": _descent, "fallen": _traps, "abkuerzung": _shortcuts, "kampf1": _fight_1, "kampf2": _fight_2, "befreien": _free, "kampf3": _fight_3, "james": _james, "knueppel": _james_angry, "wahl": _choice, "flucht": _flight, "eis": _flight_ice, "sichern": _pins, "enden": _endings}
+	var all := {"abstieg": _descent, "fallen": _traps, "abkuerzung": _shortcuts, "kampf1": _fight_1, "kampf2": _fight_2, "befreien": _free, "kampf3": _fight_3, "verrat": _betrayal, "james": _james, "knueppel": _james_angry, "wahl": _choice, "flucht": _flight, "eis": _flight_ice, "sichern": _pins, "enden": _endings}
 	for part: String in all:
 		if parts.is_empty() or part in parts:
 			print("--- " + part)
@@ -612,10 +612,45 @@ func _beat_james() -> int:
 				_look(Hall.CENTER if Hall.radius_of(_at()) > 5.0 else james.global_position)
 				if way.length() > 6.5 or Hall.radius_of(_at()) > 6.0:
 					Input.action_press("move_forward")
+			elif level.player.get_visual_forward().dot(way.normalized()) < 0.7:
+				# Der Schild zeigt dahin, wohin Leo läuft: ein Schritt auf James zu
+				Input.action_press("move_forward")
 		await _frames(1)
 	for action in ["block", "move_forward"]:
 		Input.action_release(action)
 	return lives - state.lives
+
+
+## Der Verrat nach dem Jaguar, einmal ganz und ohne Überspringen: Jubel, Schuss, Leo auf dem Knie.
+func _betrayal() -> void:
+	await _load_at("l9_kampf3", level_spot(0, 5), ["l9_p1", "l9_p2", "james_freed"])
+	state.lives = 30
+	level.jaguar.hold()
+	level._phase_done(3)
+	var said: Array[String] = []
+	var clips: Array[String] = []
+	var stuck := false
+	for i in 9000:
+		await physics_frame
+		if level.stage == 4 and level.scene_free():
+			break
+		if level.text_label and level.text_label.text != "" and level.text_label.text not in said:
+			said.append(level.text_label.text)
+		var clip: String = level.james._current.get_file()
+		if clip not in clips:
+			clips.append(clip)
+		stuck = stuck or is_instance_valid(level._stuck)
+	var order := ["Leo! Wir haben", "Glückwunsch", "Ohne deine", "Jetzt, da der", "Wieso hast du", "Weil ich klüger", "Du hast mich raus"]
+	var at := -1
+	var right := true
+	for start: String in order:
+		var found := said.find_custom(func(t: String) -> bool: return t.begins_with(start))
+		right = right and found > at
+		at = found
+	check(right, "Jubel, Glückwunsch, Schuss, Frage und Antwort kommen in dieser Reihenfolge (%d Zeilen)" % said.size())
+	check("Cheer" in clips and "Praise" in clips and "Draw" in clips and "Taunt" in clips and stuck, "James jubelt, gratuliert und schießt, der Pfeil steckt in Leos Schulter")
+	check(level.stage == 4 and not is_instance_valid(level._stuck) and state.lives == 30, "Danach beginnt der Kampf, der Schuss kostet kein Leben")
+	check(level.james.hp == 4 and level.james.anim.speed_scale > 0.0 and level.player.playback.get_current_node() != &"KneelHurt", "Leo steht wieder, James hat vier Leben")
 
 
 func _james() -> void:
@@ -623,12 +658,12 @@ func _james() -> void:
 	state.lives = 90
 	state.add_item("james_coin_bag", 12)
 	var james: Node3D = level.james
-	check(level.stage == 4 and james.hp == 3 and not james.angry, "Kampf gegen James beginnt, befreit ist er nicht so wütend")
+	check(level.stage == 4 and james.hp == 4 and not james.angry, "Kampf gegen James beginnt, befreit ist er nicht so wütend")
 	james.kick_hit(_at())
-	check(james.hp == 3, "Beim Spannen weicht er dem Tritt aus")
+	check(james.hp == 4, "Beim Spannen weicht er dem Tritt aus")
 	check(james.breath_time() < 2.0, "Er ringt nur kurz nach Luft (%.2f s)" % james.breath_time())
 	var lost := await _beat_james()
-	check(james.hp <= 0, "Drei Tritte besiegen James (%d Leben verloren)" % lost)
+	check(james.hp <= 0, "Vier Tritte besiegen James (%d Leben verloren)" % lost)
 	check(lost <= 6, "Schild und Rolle halten die Pfeile auf")
 	var coins: int = state.coins
 	check(await _until(func() -> bool: return level.stage == 5 and level.scene_free(), 1500), "James stirbt, danach die Entscheidung")

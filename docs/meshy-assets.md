@@ -902,3 +902,9 @@ Deko (Vorschau 20, Refine 10 mit 2k und PBR, von Paul freigegeben), unter `asset
 - Animationen auf dem Rig von James `01a29f60-4cab-747a-84ee-64149c964796`, je 3 Credits: 372 "Prone Reach Help" → ProneHelp `01a2a7a0-ef20-7429-bd25-7c1fcca3645c`, 340 "Crawl and Look Back" → CrawlBack `01a2a7a0-ef3a-758e-91be-8fe9c985ee7a`. 367 "Sidelying Reach Help" `01a2a7a0-ef40-70eb-9117-8146c6e40035` ist nicht eingebaut. Über ProneHelp legt `Strain` in `james_boss.gd` das Hochstemmen und den Blick zu Leo.
 - Entwürfe fürs Auge (Text zu Bild, nano-banana-pro, je 9): A Katzenauge `01a2a7a6-cc4b-7169-b1c3-51d40c7710e4`, B Lider mit Strahlen `01a2a7a6-cc1c-7793-90b0-6df8ce875e2e`, C Jaguarköpfe `01a2a7a6-cc1a-726a-95a9-f8e3b64391be`.
 - Paul hat A gewählt. Bild zu 3D (30 Credits) `01a2a7aa-9e93-74aa-9241-26ef3e168889`, Remesh auf 9000 Dreiecke (5 Credits) `01a2a7ab-fc44-77d1-8838-2f495dc84a8f`, eingebaut als `assets/props/level9/golden_eye.glb`. Die Iris schaut nach +z. `golden_eye_glow.jpg` (nur der Bernstein leuchtet) kommt aus `tools/meshy/eye_glow.py`, `dress_eye()` in `guardian_hall.gd` streckt die flache Rückseite und setzt das Leuchten.
+
+## 24.12.2026 · Level 9 · Verrat von James · 15 Credits
+
+- Paul: James soll erst mit Leo jubeln und ihm gratulieren, dann mit dem Bogen auf ihn schießen. 5 Animationen (je 3 Credits) auf dem Rig von James `01a29f60-4cab-747a-84ee-64149c964796`. Guthaben vorher 183, danach 168.
+  - James (`assets/prolog/james_fight_anims.res`): Cheer (59) `01a2a810-d4fd-72f2-aead-f832d2b1a4c3`, Praise (49) `01a2a810-d4b7-702b-b891-ba651b2d737d`, Taunt (88) `01a2a810-d4fc-77c3-8420-b8f9a9008b4b`
+  - Leo (übertragen nach `assets/character/anims/`): `arrow_shot` (177) `01a2a810-d43c-7762-9ba0-43890107cf7d`, `kneel_down` (365) `01a2a810-d4d8-75be-a387-ba849ea689a9`
