@@ -17,6 +17,8 @@ signal finished
 @export var bar_height: float = 90.0   ## Höhe der schwarzen Balken oben und unten
 
 @onready var _camera: Camera3D = $Camera
+const PageNote := preload("res://scripts/page_note.gd")
+
 @onready var _anim: AnimationPlayer = $AnimationPlayer
 
 var is_playing := false
@@ -24,8 +26,7 @@ var is_playing := false
 var _player: Node3D
 var _previous_camera: Camera3D
 var _ui: CanvasLayer
-var _speaker: Label
-var _text: Label
+var _caption: PageNote
 
 
 ## Startet die Cutscene. Kehrt sofort zurück; das Ende meldet das Signal `finished`.
@@ -87,8 +88,7 @@ func say(speaker: String, text: String) -> void:
 			return   # inzwischen übersprungen
 		_anim.play()
 	if _ui:
-		_speaker.text = speaker
-		_text.text = text
+		_caption.show_line(speaker, text)
 		VoiceOver.play_on_timeline(text, _anim)
 
 
@@ -117,29 +117,12 @@ func _build_ui() -> void:
 		bar.size.y = bar_height
 		_ui.add_child(bar)
 
-	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	box.offset_bottom = -bar_height - 18.0
-	box.alignment = BoxContainer.ALIGNMENT_END
+	var box := PageNote.bottom_stack(56)
 	_ui.add_child(box)
-	_speaker = _make_label(26, Color(1.0, 0.85, 0.45))
-	_text = _make_label(32, Color.WHITE)
-	box.add_child(_speaker)
-	box.add_child(_text)
+	_caption = PageNote.new(27)
+	box.add_child(_caption)
 
 	if skippable:
 		var skip := preload("res://scripts/cutscene_skip.gd").new()
 		skip.requested.connect(_skip)
 		_ui.add_child(skip)
-
-
-func _make_label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 10)
-	return label

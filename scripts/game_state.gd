@@ -19,6 +19,7 @@ signal flag_set(id: String)
 signal input_device_changed(gamepad: bool)
 
 const MAX_LIVES := 3
+const PageNote := preload("res://scripts/page_note.gd")
 const JewelSpots := preload("res://scripts/jewel_spots.gd")
 const DRINK_SOUND := preload("res://assets/music/sounds/land_water.wav")
 const DENY_SOUND := preload("res://assets/music/sounds/tap.wav")
@@ -560,7 +561,9 @@ var _status_label: Label
 var _detection_bar: ProgressBar
 var _detections := {}   # Wache (Instanz-ID) -> Entdeckungsanzeige 0 .. 1
 var _player_status := ""
-var _message_label: Label
+var _message_label: PageNote   # Hinweise und Zurufe unten im Bild
+var _banner: PageNote          # "Level geschafft", "Game Over" groß in der Mitte
+var _hint_stack: VBoxContainer
 var _bottle_box: HBoxContainer
 var _bottle_icon: BottleIcon
 var _bottle_label: Label
@@ -583,7 +586,7 @@ var _seal_box: HBoxContainer
 var _seal_label: Label
 var _flash_id := 0
 var _seen_hints: Dictionary = {}
-var _info_label: Label
+var _info_label: PageNote
 var _info_timer: Timer
 
 const BLACKOUT_PHYSICS_FRAMES := 3
@@ -933,9 +936,9 @@ func use_item(id: String, amount: int = 1) -> bool:
 
 ## Nimmt dem Spieler die Ausrüstung weg (Schaltkammer: James sperrt sie in eine Truhe).
 ## Fähigkeiten aus dem Laden (Wirbel, Supersprung) bleiben, sie sind keine Gegenstände.
-## Mit coin_share > 0 nimmt James auch diesen Anteil der Münzen; die liegen als Item
+## Mit `with_coins` nimmt James auch alle Münzen (Paul, 24.12.); die liegen als Item
 ## "james_coin_bag" (Anzahl = Münzen) im Gepäck von James und kommen nicht in die Truhe.
-func take_gear(coin_share := 0.0) -> void:
+func take_gear(with_coins := false) -> void:
 	if not stashed_gear.is_empty():
 		return
 	var kept := {}
@@ -953,11 +956,10 @@ func take_gear(coin_share := 0.0) -> void:
 		"torch_on": torch_on,
 	}
 	items = kept
-	var bag := int(floor(coins * coin_share))
-	if bag > 0:
-		coins -= bag
-		_level_start_coins = mini(_level_start_coins, coins)
-		items["james_coin_bag"] = int(items.get("james_coin_bag", 0)) + bag
+	if with_coins and coins > 0:
+		items["james_coin_bag"] = int(items.get("james_coin_bag", 0)) + coins
+		coins = 0
+		_level_start_coins = 0
 		coins_changed.emit(coins)
 	has_bottle = false
 	bottle_charges = 0
@@ -1785,37 +1787,22 @@ func _build_hud() -> void:
 	_detection_bar.add_theme_stylebox_override("background", back)
 	detection_box.add_child(_detection_bar)
 
-	_message_label = Label.new()
-	_message_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_message_label.offset_left = 48
-	_message_label.offset_right = -48
-	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_message_label.add_theme_font_size_override("font_size", 64)
-	_message_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_message_label.add_theme_constant_override("outline_size", 14)
-	_message_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(_message_label)
-
+	# Eingeblendete Texte stehen auf Seiten aus dem alten Buch (Paul, 24.12.). Unten gestapelt,
+	# damit das Papier weder Leo noch eine zweite Meldung verdeckt.
+	_hint_stack = PageNote.bottom_stack(52)
+	layer.add_child(_hint_stack)
+	_message_label = PageNote.new(25)
+	_hint_stack.add_child(_message_label)
 	# Kurze Infos bleiben getrennt von Interaktionen und zeitkritischen Warnungen.
-	_info_label = Label.new()
+	_info_label = PageNote.new(22)
 	_info_label.name = "Info"
-	_info_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_info_label.offset_left = 48
-	_info_label.offset_right = -48
-	_info_label.offset_top = -126
-	_info_label.offset_bottom = -30
-	_info_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_info_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_info_label.add_theme_font_size_override("font_size", 23)
-	_info_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_info_label.add_theme_constant_override("outline_size", 6)
-	_info_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_info_label.hide()
-	layer.add_child(_info_label)
+	_hint_stack.add_child(_info_label)
+	var middle := CenterContainer.new()
+	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(middle)
+	_banner = PageNote.new()
+	middle.add_child(_banner)
 	_info_timer = Timer.new()
 	_info_timer.one_shot = true
 	_info_timer.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -2095,7 +2082,7 @@ func _update_torch_hud() -> void:
 			"font_color", Color(1.0, 0.72, 0.35) if lit else Color(0.82, 0.82, 0.82))
 
 
-## Zeigt einen Hinweis in der Bildschirmmitte ("" blendet ihn aus).
+## Zeigt einen Hinweis unten im Bild ("" blendet ihn aus).
 func show_message(text: String) -> void:
 	_flash_id += 1
 	if not _transitioning:
@@ -2114,7 +2101,6 @@ func flash_message(text: String, duration: float = 2.0) -> void:
 	if _transitioning or not first_hint(text):
 		return
 	_info_label.text = text
-	_info_label.show()
 	_info_timer.start(maxf(duration, VoiceOver.play_message(text) + 0.3))
 
 
@@ -2128,36 +2114,21 @@ func flash_event(text: String, duration: float = 2.0) -> void:
 		show_message("")
 
 
-## In diesen Leveln stehen Hinweise und Zurufe unten, nicht in der Bildmitte (Paul, 23.12.).
-## Game Over und "Level geschafft" bleiben groß in der Mitte.
-const BOTTOM_MESSAGE_LEVELS := ["switch_chamber", "cave_factory", "level_7", "level_8", "level_9"]
-
-
-func _place_message_label() -> void:
-	var index := current_level_index()
-	var bottom: bool = not _transitioning and index >= 0 and LEVELS[index].id in BOTTOM_MESSAGE_LEVELS
-	if bottom:
-		_message_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-		_message_label.offset_top = -190
-		_message_label.offset_bottom = -72
-		_message_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_message_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	else:
-		_message_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_message_label.offset_top = 0
-		_message_label.offset_bottom = 0
-		_message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_message_label.offset_left = 48
-	_message_label.offset_right = -48
-
-
 func _show_message(text: String) -> void:
-	if _message_label:
-		_place_message_label()
-		var long_message := text.length() > 28
-		_message_label.add_theme_font_size_override("font_size", (32 if long_message else 64) if _transitioning else 26)
-		_message_label.add_theme_constant_override("outline_size", (8 if long_message else 14) if _transitioning else 7)
-		_message_label.text = text
+	if _message_label == null:
+		return
+	_message_label.text = "" if _transitioning else text
+	_banner.text = text if _transitioning else ""
+	if _transitioning:
+		_banner.set_font(PageNote.FONT_TITLE, 34 if text.length() > 28 else 58)
+
+
+## Nimmt eine Anzeige des Levels (z. B. die Runde am Schießstand) in den Stapel der Hinweise auf,
+## damit sie sich nicht überdecken. Die Seite geht mit `owner_node`.
+func add_hint_page(note: PageNote, owner_node: Node) -> void:
+	_hint_stack.add_child(note)
+	_hint_stack.move_child(note, 0)
+	owner_node.tree_exiting.connect(note.queue_free)
 
 
 ## Kleine Flasche oben rechts: Leder und Korken wie die prozedurale Flasche, Wasser nur wenn voll.

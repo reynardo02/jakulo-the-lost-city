@@ -5,7 +5,7 @@ extends "res://tools/preview_switch_chamber.gd"
 
 func _wait_text(part: String) -> void:
 	for i in 4000:
-		if level.text_label and str(level.text_label.text).contains(part):
+		if level.caption and str(level.caption.text).contains(part):
 			return
 		await process_frame
 

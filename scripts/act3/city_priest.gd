@@ -11,6 +11,8 @@ const MAP_ITEM := "city_map"
 func _init() -> void:
 	offers = PackedStringArray(["city_map", "bottle_potion", "life_potion"])
 	title = "Der Wächter-Priester"
+	bottle_price = 10
+	life_price = 20
 	discount = 0
 
 

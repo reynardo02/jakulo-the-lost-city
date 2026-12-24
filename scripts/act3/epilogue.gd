@@ -10,6 +10,7 @@ extends "res://scripts/act1/landscape.gd"
 ## Die Schauplätze: der Pass über dem Tal (city_vista.gd wie in Level 6), die Trümmer (RUBBLE)
 ## und das Dorf am Kanal (SHORE), weit auseinander.
 
+const PageNote := preload("res://scripts/page_note.gd")
 const Vista := preload("res://scripts/city_vista.gd")
 const MENU := "res://scenes/main_menu.tscn"
 const LEO := preload("res://assets/character/Meshy_AI_Adventure_Scout_All_Animations(1).glb")
@@ -45,7 +46,7 @@ var _cam := Camera3D.new()
 var _env: Environment
 var _sun := DirectionalLight3D.new()
 var _black: ColorRect
-var _text: Label
+var _text: PageNote
 var _ui := CanvasLayer.new()
 var _skip: Node
 var _snow_mat: StandardMaterial3D
@@ -215,13 +216,10 @@ func _build_ui() -> void:
 		if not top:
 			bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		_ui.add_child(bar)
-	_text = _label("", 30, Color.WHITE)
-	_text.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_text.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_text.offset_bottom = -100
-	_text.offset_left = 80
-	_text.offset_right = -80
-	_ui.add_child(_text)
+	var box := PageNote.bottom_stack(56)
+	_ui.add_child(box)
+	_text = PageNote.new(27)
+	box.add_child(_text)
 	_skip = preload("res://scripts/cutscene_skip.gd").new()
 	_skip.requested.connect(func() -> void: skipping = true)
 	_ui.add_child(_skip)

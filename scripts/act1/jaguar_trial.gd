@@ -20,7 +20,8 @@ var remaining := 0.0
 var tutorial_left := 0.0
 @onready var cat: CharacterBody3D = $Jaguar
 @onready var camera: Camera3D = $Camera
-@onready var hint: Label = $Overlay/Hint
+const PageNote := preload("res://scripts/page_note.gd")
+var hint := PageNote.new(21)
 
 
 class Meadow extends "res://scripts/grass_field.gd":
@@ -34,6 +35,9 @@ class Meadow extends "res://scripts/grass_field.gd":
 
 func _ready() -> void:
 	GameState.get_node("HUD").hide()
+	var stack := PageNote.bottom_stack(38)
+	$Overlay.add_child(stack)
+	stack.add_child(hint)
 	if GameState.first_hint("jaguar_controls"):
 		tutorial_left = 6.0
 	rng.seed = 934
@@ -278,7 +282,7 @@ func _physics_process(delta: float) -> void:
 	hint.text = objective
 	if tutorial_left > 0:
 		tutorial_left -= delta
-		hint.text += "\n%s  Springen	 %s  Krallenhieb	 %s  Abbrechen" % [
+		hint.text += "\n%s: Springen   ·   %s: Krallenhieb   ·   %s: Abbrechen" % [
 			GameState.action_label("jump"), GameState.action_label("kick"), GameState.action_label("dodge")]
 
 func _unhandled_input(event: InputEvent) -> void:

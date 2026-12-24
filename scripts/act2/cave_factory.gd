@@ -40,6 +40,9 @@ const NoteTrigger := preload("res://scripts/note_trigger.gd")
 const BRUNNEN := preload("res://scenes/brunnen.tscn")
 const JEWEL := preload("res://scenes/pickups/jewel.tscn")
 const COIN := preload("res://scenes/coin.tscn")
+## So viel liegt noch in James' Beutel. Fest, damit die Preise des Schamanen am Pass aufgehen
+## (tools/test_shaman_shop.gd); den Rest der gestohlenen Münzen trägt James bis Level 9.
+const BAG_COINS := 5
 const LANTERN := preload("res://scenes/props/wall_lantern.tscn")
 const SAND_SHADER := preload("res://assets/cave/quicksand.gdshader")
 const STONE := preload("res://assets/music/sounds/stone_hit.wav")
@@ -266,7 +269,7 @@ func _restore() -> void:
 		_run_sluice()
 	elif GameState.has_flag("cf_bar_pulled"):
 		jam_bar.hide()
-	if GameState.has_flag("cf_coin_bag") or GameState.get_item_count("james_coin_bag") <= 0:
+	if GameState.has_flag("cf_coin_bag"):
 		coin_bag.hide()
 	# Spielstände von vor James' Sabotage-Szenen: Wer schon an den Werken war, hat sie hinter sich.
 	for flag in ["cf_gear_taken", "cf_fix_gears", "cf_fix_steam", "cf_fix_sand", "cf_bar_pulled"]:
@@ -659,14 +662,14 @@ func _update_valves(check: bool) -> void:
 
 
 func _take_coin_bag() -> void:
-	var bag := GameState.get_item_count("james_coin_bag")
 	coin_bag.hide()
 	GameState.set_flag("cf_coin_bag")
-	if bag > 0:
-		GameState.use_item("james_coin_bag", bag)
-		GameState.add_coin(bag)
+	var stolen := GameState.get_item_count("james_coin_bag")
+	if stolen > 0:
+		GameState.use_item("james_coin_bag", mini(BAG_COINS, stolen))
+	GameState.add_coin(BAG_COINS)
 	sound(player.global_position, CHIME)
-	GameState.flash_event("James' Münzbeutel! Er hat ihn hier liegen lassen. (+%d Münzen)" % bag, 3.5)
+	GameState.flash_event("James' Münzbeutel, fast leer! Den Rest hat er noch bei sich. (+%d Münzen)" % BAG_COINS, 3.5)
 
 
 func _pull_bar() -> void:

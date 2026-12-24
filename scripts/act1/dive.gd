@@ -14,7 +14,7 @@ var tutorial := false
 var immunity := 0.0
 var camera := Camera3D.new()
 var original: Camera3D
-var meter := Label.new()
+var meter := preload("res://scripts/page_note.gd").new(21)
 var pearls: Array[Node3D] = []
 var eels: Array[Node3D] = []
 var previous_mode: ProcessMode
@@ -61,14 +61,7 @@ func _ready() -> void:
 		eel.set_script(preload("res://scripts/act1/river_eel.gd"))
 		add_child(eel)
 		eels.append(eel)
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	layer.add_child(meter)
-	meter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	meter.offset_top = -115
-	meter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	meter.add_theme_font_size_override("font_size",22)
-	meter.add_theme_constant_override("outline_size",6)
+	GameState.add_hint_page(meter, self)
 	sound(camera.position,preload("res://assets/music/sounds/land_water.wav"))
 
 func _sphere(parent: Node3D, color: Color, glow: float) -> MeshInstance3D:

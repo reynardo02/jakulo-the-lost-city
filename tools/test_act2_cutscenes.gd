@@ -83,7 +83,7 @@ func _test_level_3() -> void:
 		check(has_fourth, "Level 3 (befreit=%s): Abschluss-Cutscene spielt Zeile 4" % freed)
 		cut.call("_build_ui")
 		level.get_node("Ablauf").call("villager_say", 3)
-		var line: String = cut.get("_text").text
+		var line: String = cut.get("_caption").text
 		check(line.contains("Wir sehen uns wieder"), "Level 3 (befreit=%s): \"%s\"" % [freed, line])
 
 
@@ -96,7 +96,7 @@ func _test_level_4() -> void:
 	check(not state.has_torch, "Level 4: am Anfang noch keine Fackel")
 	check(not player.is_physics_processing(), "Level 4: Steuerung während der Cutscene gesperrt")
 	await _wait(1.0)
-	check((cut.get("_text").text as String).contains("wiedersehen") or (cut.get("_text").text as String).contains("wieder"), "Level 4: Dorfbewohner: \"%s\"" % cut.get("_text").text)
+	check((cut.get("_caption").text as String).contains("wiedersehen") or (cut.get("_caption").text as String).contains("wieder"), "Level 4: Dorfbewohner: \"%s\"" % cut.get("_caption").text)
 	# Dauer hängt davon ab, wie lange Amaru spricht
 	for i in 40:
 		if not cut.get("is_playing"):
@@ -141,7 +141,7 @@ func _test_level_6() -> void:
 	await process_frame
 	check(cut.get("is_playing"), "Level 6: Stadtblick startet an der Aussicht")
 	await _wait(4.5)
-	check((cut.get("_text").text as String) == "Tief unten im Tal liegt sie. Das ist Jakulo, die verlorene Stadt.", "Level 6: Text unverändert")
+	check((cut.get("_caption").text as String) == "Tief unten im Tal liegt sie. Das ist Jakulo, die verlorene Stadt.", "Level 6: Text unverändert")
 	var cam := cut.get_node("Camera") as Camera3D
 	var to_city := ((level.get_node("StadtFerne/Tor") as Node3D).global_position - cam.global_position).normalized()
 	await _wait(3.0)

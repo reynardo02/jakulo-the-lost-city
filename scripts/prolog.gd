@@ -20,6 +20,7 @@ extends Node3D
 ## (Untertitel über say()). Beim Untergang springen James und der Kapitän über Bord
 ## (jump_overboard()). Beide sind geriggte Meshy-Modelle mit den Animationen Idle, Talk, Jump.
 
+const PageNote := preload("res://scripts/page_note.gd")
 const NEXT_SCENE := "res://scenes/level_1.tscn"
 const ANIMATION := &"prolog"
 const BEACH_TIME := 57.01   # ab hier zeigt die Kamera den Strand (Schwarzblende)
@@ -74,8 +75,7 @@ var _ui: CanvasLayer
 var _fade: ColorRect
 var _flash_rect: ColorRect
 var _title: Label
-var _speaker: Label
-var _line: Label
+var _caption: PageNote
 var _talk_count := 0
 var _hud_was_visible := true
 
@@ -222,8 +222,7 @@ func say(speaker: String, text: String) -> void:
 		if _leaving:
 			return   # inzwischen übersprungen
 		_anim.play()
-	_speaker.text = speaker
-	_line.text = text
+	_caption.show_line(speaker, text)
 	VoiceOver.play_on_timeline(text, _anim)
 	var who: Node3D = {"James": _james, "Kapitän": _captain}.get(speaker)
 	if who:
@@ -444,19 +443,10 @@ func _build_ui() -> void:
 	_ui.add_child(_title)
 
 	# Untertitel unten: Name und Satz
-	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	box.offset_bottom = -60.0
-	box.offset_left = 120.0
-	box.offset_right = -120.0
-	box.alignment = BoxContainer.ALIGNMENT_END
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := PageNote.bottom_stack(56)
 	_ui.add_child(box)
-	_speaker = _subtitle_label(26, Color(1.0, 0.85, 0.45))
-	_line = _subtitle_label(32, Color.WHITE)
-	box.add_child(_speaker)
-	box.add_child(_line)
+	_caption = PageNote.new(27)
+	box.add_child(_caption)
 
 	_fade = ColorRect.new()
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -467,17 +457,6 @@ func _build_ui() -> void:
 	var skip := preload("res://scripts/cutscene_skip.gd").new()
 	skip.requested.connect(_go_next)
 	_ui.add_child(skip)
-
-
-func _subtitle_label(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 10)
-	return label
 
 
 # ---------- Geräusche: Meer, Regen, Donner, Vögel ----------

@@ -112,7 +112,7 @@ func _check_cutscene(voice: Node) -> void:
 	scene.connect("finished", func() -> void: state.done = true)
 	scene.call("play")
 	await create_timer(2.0).timeout
-	var label: Label = scene.get("_text")
+	var label: Control = scene.get("_caption")
 	check(label != null and label.text == first, "erste Zeile steht noch, solange James spricht")
 	var waited := 0.0
 	while label and is_instance_valid(label) and label.text == first and waited < 20.0:
