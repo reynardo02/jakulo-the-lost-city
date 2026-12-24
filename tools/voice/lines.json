@@ -1,0 +1,1406 @@
+[
+ {
+  "id": "amaru/aber_glaub_nicht_dass_du_mich_los",
+  "who": "amaru",
+  "text": "Aber glaub nicht, dass du mich los bist. Wir sehen uns wieder.",
+  "spoken": "Aber glaub nicht, dass du mich los bist. Wir sehen uns wieder."
+ },
+ {
+  "id": "amaru/da_bist_du_ja_ich_habe_doch_gesagt",
+  "who": "amaru",
+  "text": "Da bist du ja. Ich habe doch gesagt, wir sehen uns wieder.",
+  "spoken": "Da bist du ja. Ich habe doch gesagt, wir sehen uns wieder."
+ },
+ {
+  "id": "amaru/danke_fremder_ich_bin_amaru_das_werde",
+  "who": "amaru",
+  "text": "Danke, Fremder! Ich bin Amaru. Das werde ich dir nicht vergessen.",
+  "spoken": "Danke, Fremder! Ich bin Amaru. Das werde ich dir nicht vergessen."
+ },
+ {
+  "id": "amaru/das_portal_steht_offen_die",
+  "who": "amaru",
+  "text": "Das Portal steht offen. Die Trinkflasche liegt auf dem Podest.",
+  "spoken": "Das Portal steht offen. Die Trinkflasche liegt auf dem Podest."
+ },
+ {
+  "id": "amaru/das_wasser_hat_zwischen_den_wurzeln",
+  "who": "amaru",
+  "text": "Das Wasser hat zwischen den Wurzeln einen alten Gang freigespült.",
+  "spoken": "Das Wasser hat zwischen den Wurzeln einen alten Gang freigespült."
+ },
+ {
+  "id": "amaru/die_stufen_fuehren_in_die_dunkelheit",
+  "who": "amaru",
+  "text": "Die Stufen führen in die Dunkelheit. Warte unten auf mein Licht!",
+  "spoken": "Die Stufen führen in die Dunkelheit. Warte unten auf mein Licht!"
+ },
+ {
+  "id": "amaru/die_truhe_war_dir_also_wichtiger_geh",
+  "who": "amaru",
+  "text": "Die Truhe war dir also wichtiger. Geh nur, Fremder.",
+  "spoken": "Die Truhe war dir also wichtiger. Geh nur, Fremder."
+ },
+ {
+  "id": "amaru/du_du_hast_mich_im_kaefig_sitzen",
+  "who": "amaru",
+  "text": "Du … du hast mich im Käfig sitzen lassen. Ich kam auch allein heraus.",
+  "spoken": "Du … du hast mich im Käfig sitzen lassen. Ich kam auch allein heraus."
+ },
+ {
+  "id": "amaru/du_hast_mich_im_dorf_befreit_und_ich",
+  "who": "amaru",
+  "text": "Du hast mich im Dorf befreit – und ich halte mein Wort.",
+  "spoken": "Du hast mich im Dorf befreit – und ich halte mein Wort."
+ },
+ {
+  "id": "amaru/er_fuehrt_tief_unter_den_dschungel",
+  "who": "amaru",
+  "text": "Er führt tief unter den Dschungel. Dort beginnt der Weg zur Stadt. Viel Glück!",
+  "spoken": "Er führt tief unter den Dschungel. Dort beginnt der Weg zur Stadt. Viel Glück!"
+ },
+ {
+  "id": "amaru/fremder_hier_oben_nimm_die_liane",
+  "who": "amaru",
+  "text": "Fremder! Hier oben – nimm die Liane!",
+  "spoken": "Fremder! Hier oben – nimm die Liane!"
+ },
+ {
+  "id": "amaru/fremder_ohne_dich_saesse_ich_immer",
+  "who": "amaru",
+  "text": "Fremder! Ohne dich säße ich immer noch in diesem Käfig.",
+  "spoken": "Fremder! Ohne dich säße ich immer noch in diesem Käfig."
+ },
+ {
+  "id": "amaru/geh_schon_was_dich_da_unten_erwartet",
+  "who": "amaru",
+  "text": "Geh schon. Was dich da unten erwartet, ist nicht mehr meine Sache.",
+  "spoken": "Geh schon. Was dich da unten erwartet, ist nicht mehr meine Sache."
+ },
+ {
+  "id": "amaru/hier_nimm_meine_fackel_sie_geht_nicht",
+  "who": "amaru",
+  "text": "Hier, nimm meine Fackel. Sie geht nicht aus.",
+  "spoken": "Hier, nimm meine Fackel. Sie geht nicht aus."
+ },
+ {
+  "id": "amaru/hinter_dem_tor_liegt_die_fallenhalle",
+  "who": "amaru",
+  "text": "Hinter dem Tor liegt die Fallenhalle. Tritt nur auf das Auge.",
+  "spoken": "Hinter dem Tor liegt die Fallenhalle. Tritt nur auf das Auge."
+ },
+ {
+  "id": "amaru/hoerst_du_das_hinter_den_wurzeln",
+  "who": "amaru",
+  "text": "Hörst du das? Hinter den Wurzeln antwortet etwas aus der Tiefe.",
+  "spoken": "Hörst du das? Hinter den Wurzeln antwortet etwas aus der Tiefe."
+ },
+ {
+  "id": "amaru/ich_habe_dem_schamanen_von_dir",
+  "who": "amaru",
+  "text": "Ich habe dem Schamanen von dir erzählt. Bei ihm zahlst du jetzt weniger.",
+  "spoken": "Ich habe dem Schamanen von dir erzählt. Bei ihm zahlst du jetzt weniger."
+ },
+ {
+  "id": "amaru/ich_komme_hier_auch_ohne_dich_heraus",
+  "who": "amaru",
+  "text": "Ich komme hier auch ohne dich heraus.",
+  "spoken": "Ich komme hier auch ohne dich heraus."
+ },
+ {
+  "id": "amaru/ich_warte_hier_unter_der_erde_kenne",
+  "who": "amaru",
+  "text": "Ich warte hier, unter der Erde kenne ich mich nicht aus.",
+  "spoken": "Ich warte hier, unter der Erde kenne ich mich nicht aus."
+ },
+ {
+  "id": "amaru/leo_du_hast_mich_aus_dem_kaefig",
+  "who": "amaru",
+  "text": "Leo! Du hast mich aus dem Käfig geholt, also hör zu.",
+  "spoken": "Leo! Du hast mich aus dem Käfig geholt, also hör zu."
+ },
+ {
+  "id": "amaru/mein_volk_hat_jakulo_gebaut_als_das",
+  "who": "amaru",
+  "text": "Mein Volk hat Jakulo gebaut. Als das Eis kam, gingen sie hinunter, nicht hinauf.",
+  "spoken": "Mein Volk hat Jakulo gebaut. Als das Eis kam, gingen sie hinunter, nicht hinauf."
+ },
+ {
+  "id": "amaru/schau_nicht_so_ich_habe_doch_gesagt",
+  "who": "amaru",
+  "text": "Schau nicht so. Ich habe doch gesagt, wir sehen uns wieder.",
+  "spoken": "Schau nicht so. Ich habe doch gesagt, wir sehen uns wieder."
+ },
+ {
+  "id": "amaru/trotzdem_zwischen_den_wurzeln_liegt",
+  "who": "amaru",
+  "text": "Trotzdem: Zwischen den Wurzeln liegt jetzt ein Gang frei.",
+  "spoken": "Trotzdem: Zwischen den Wurzeln liegt jetzt ein Gang frei."
+ },
+ {
+  "id": "amaru/wir_sehen_uns_wieder_fremder_darauf",
+  "who": "amaru",
+  "text": "Wir sehen uns wieder, Fremder. Darauf kannst du dich verlassen.",
+  "spoken": "Wir sehen uns wieder, Fremder. Darauf kannst du dich verlassen."
+ },
+ {
+  "id": "baro/aber_vorsicht_sie_schuetzen_ihn_mit",
+  "who": "baro",
+  "text": "Aber Vorsicht: Sie schützen ihn mit Pfeilfallen. Halte den Schild hoch und geh den Pfeilen entgegen.",
+  "spoken": "Aber Vorsicht: Sie schützen ihn mit Pfeilfallen. Halte den Schild hoch und geh den Pfeilen entgegen."
+ },
+ {
+  "id": "baro/blubb_alles_in_ordnung_ich_wollte_nur",
+  "who": "baro",
+  "text": "Blubb … alles in Ordnung … ich wollte nur die Wassertemperatur prüfen!",
+  "spoken": "Blubb … alles in Ordnung … ich wollte nur die Wassertemperatur prüfen!"
+ },
+ {
+  "id": "baro/da_hinten_wartet_die_prinzessin_die",
+  "who": "baro",
+  "text": "Da hinten wartet die Prinzessin, die Tochter des Häuptlings. Sei höflich zu ihr.",
+  "spoken": "Da hinten wartet die Prinzessin, die Tochter des Häuptlings. Sei höflich zu ihr."
+ },
+ {
+  "id": "baro/die_dorfleute_haben_einen_geheimen",
+  "who": "baro",
+  "text": "Die Dorfleute haben einen geheimen Pfad zu ihrem Dorf, hinter den Ranken in der Felswand.",
+  "spoken": "Die Dorfleute haben einen geheimen Pfad zu ihrem Dorf, hinter den Ranken in der Felswand."
+ },
+ {
+  "id": "baro/die_dorfleute_haben_mich_geschnappt",
+  "who": "baro",
+  "text": "Die Dorfleute haben mich geschnappt, als ich ihren Weg zum Dorf ausgekundschaftet habe.",
+  "spoken": "Die Dorfleute haben mich geschnappt, als ich ihren Weg zum Dorf ausgekundschaftet habe."
+ },
+ {
+  "id": "baro/erst_der_hebel_sonst_ertrinken_wir",
+  "who": "baro",
+  "text": "Erst der Hebel! Sonst ertrinken wir beide in diesem Käfig!",
+  "spoken": "Erst der Hebel! Sonst ertrinken wir beide in diesem Käfig!"
+ },
+ {
+  "id": "baro/folge_mir_und_wenn_ich_ins_wasser",
+  "who": "baro",
+  "text": "Folge mir! Und wenn ich ins Wasser falle: Das war Absicht.",
+  "spoken": "Folge mir! Und wenn ich ins Wasser falle: Das war Absicht."
+ },
+ {
+  "id": "baro/frei_ich_koennte_dich_kuessen_mache",
+  "who": "baro",
+  "text": "Frei! Ich könnte dich küssen. Mache ich aber nicht, Pumas küssen nicht.",
+  "spoken": "Frei! Ich könnte dich küssen. Mache ich aber nicht, Pumas küssen nicht."
+ },
+ {
+  "id": "baro/geschafft_am_bluetenpfad_links",
+  "who": "baro",
+  "text": "Geschafft! Am Blütenpfad links rauscht ein Wasserfall. Schau mal dahinter!",
+  "spoken": "Geschafft! Am Blütenpfad links rauscht ein Wasserfall. Schau mal dahinter!"
+ },
+ {
+  "id": "baro/hier_riechst_du_das_nein_pumanasen",
+  "who": "baro",
+  "text": "Hier! Riechst du das? Nein? Pumanasen sind eben besser.",
+  "spoken": "Hier! Riechst du das? Nein? Pumanasen sind eben besser."
+ },
+ {
+  "id": "baro/hinter_den_ranken_beginnt_der_pfad",
+  "who": "baro",
+  "text": "Hinter den Ranken beginnt der Pfad der Dorfleute. Er führt zum Dorf der Prinzessin.",
+  "spoken": "Hinter den Ranken beginnt der Pfad der Dorfleute. Er führt zum Dorf der Prinzessin."
+ },
+ {
+  "id": "baro/ich_bin_baro_frueher_war_ich_ein",
+  "who": "baro",
+  "text": "Ich bin Baro. Früher war ich ein Mensch, bis mich ein Zauber in diesen Pelz gesteckt hat.",
+  "spoken": "Ich bin Baro. Früher war ich ein Mensch, bis mich ein Zauber in diesen Pelz gesteckt hat."
+ },
+ {
+  "id": "baro/ich_laufe_voraus_und_suche_den_weg_zu",
+  "who": "baro",
+  "text": "Ich laufe voraus und suche den Weg zu ihrem Dorf. Was soll schon schiefgehen?",
+  "spoken": "Ich laufe voraus und suche den Weg zu ihrem Dorf. Was soll schon schiefgehen?"
+ },
+ {
+  "id": "baro/ich_nehme_den_weg_oben_ueber_die",
+  "who": "baro",
+  "text": "Ich nehme den Weg oben über die Felsen und warte am Ende auf dich.",
+  "spoken": "Ich nehme den Weg oben über die Felsen und warte am Ende auf dich."
+ },
+ {
+  "id": "baro/mach_den_riegel_auf_dann_zeige_ich",
+  "who": "baro",
+  "text": "Mach den Riegel auf, dann zeige ich dir einen Pfad, den kein Mensch kennt!",
+  "spoken": "Mach den Riegel auf, dann zeige ich dir einen Pfad, den kein Mensch kennt!"
+ },
+ {
+  "id": "baro/psst_hier_drueben_ja_im_kaefig_nein",
+  "who": "baro",
+  "text": "Psst! Hier drüben! Ja, im Käfig. Nein, ich mache hier keinen Urlaub.",
+  "spoken": "Psst! Hier drüben! Ja, im Käfig. Nein, ich mache hier keinen Urlaub."
+ },
+ {
+  "id": "baro/psst_ja_du_keine_angst_ich_beisse",
+  "who": "baro",
+  "text": "Psst! Ja, du! Keine Angst, ich beiße nicht. Meistens.",
+  "spoken": "Psst! Ja, du! Keine Angst, ich beiße nicht. Meistens."
+ },
+ {
+  "id": "baro/pumas_hassen_wasser_menschen",
+  "who": "baro",
+  "text": "Pumas hassen Wasser. Menschen übrigens auch, wenn sie im Pelz stecken.",
+  "spoken": "Pumas hassen Wasser. Menschen übrigens auch, wenn sie im Pelz stecken."
+ },
+ {
+  "id": "baro/schau_genau_hin_so_springt_ein_echter",
+  "who": "baro",
+  "text": "Schau genau hin. So springt ein echter Puma!",
+  "spoken": "Schau genau hin. So springt ein echter Puma!"
+ },
+ {
+  "id": "baro/siehst_du_kein_kratzer_na_gut_ein",
+  "who": "baro",
+  "text": "Siehst du? Kein Kratzer. Na gut, ein paar. Hinter dem Portal geht es zum Dorf der Prinzessin. Ich bin direkt hinter dir!",
+  "spoken": "Siehst du? Kein Kratzer. Na gut, ein paar. Hinter dem Portal geht es zum Dorf der Prinzessin. Ich bin direkt hinter dir!"
+ },
+ {
+  "id": "baro/ta_daa_kein_kratzer_komm_hier_entlang",
+  "who": "baro",
+  "text": "Ta-daa! Kein Kratzer. Komm, hier entlang!",
+  "spoken": "Ta-daa! Kein Kratzer. Komm, hier entlang!"
+ },
+ {
+  "id": "baro/ueber_den_see_finde_ich_den_weg_im",
+  "who": "baro",
+  "text": "Über den See finde ich den Weg im Schlaf. Graue Steine tragen, Seerosen sinken, wenn man trödelt.",
+  "spoken": "Über den See finde ich den Weg im Schlaf. Graue Steine tragen, Seerosen sinken, wenn man trödelt."
+ },
+ {
+  "id": "baro/weiter_so_das_treibholz_traegt_die",
+  "who": "baro",
+  "text": "Weiter so! Das Treibholz trägt, die Liane schwingt. Ich nehme die Abkürzung.",
+  "spoken": "Weiter so! Das Treibholz trägt, die Liane schwingt. Ich nehme die Abkürzung."
+ },
+ {
+  "id": "baro/wir_sehen_uns_unten_ich_nehme_die",
+  "who": "baro",
+  "text": "Wir sehen uns unten. Ich nehme die Abkürzung!",
+  "spoken": "Wir sehen uns unten. Ich nehme die Abkürzung!"
+ },
+ {
+  "id": "haeuptling/als_jakulo_die_verlorene_stadt_im",
+  "who": "haeuptling",
+  "text": "Als Jakulo, die verlorene Stadt, im Dschungel versank, blieb ein Wächter zurück: der Steinjaguar.",
+  "spoken": "Als Jakulo, die verlorene Stadt, im Dschungel versank, blieb ein Wächter zurück: der Steinjaguar."
+ },
+ {
+  "id": "haeuptling/der_geheimgang_beginnt_am_westrand",
+  "who": "haeuptling",
+  "text": "Der Geheimgang beginnt am Westrand, hinter dem Laden.",
+  "spoken": "Der Geheimgang beginnt am Westrand, hinter dem Laden."
+ },
+ {
+  "id": "haeuptling/der_weg_dorthin_fuehrt_durch_unseren",
+  "who": "haeuptling",
+  "text": "Der Weg dorthin führt durch unseren Geheimgang hinter dem Laden. Er ist voller Giftnebel.",
+  "spoken": "Der Weg dorthin führt durch unseren Geheimgang hinter dem Laden. Er ist voller Giftnebel."
+ },
+ {
+  "id": "haeuptling/du_hast_meiner_tochter_geholfen_dann",
+  "who": "haeuptling",
+  "text": "Du hast meiner Tochter geholfen. Dann sollst du auch die Wahrheit hören.",
+  "spoken": "Du hast meiner Tochter geholfen. Dann sollst du auch die Wahrheit hören."
+ },
+ {
+  "id": "haeuptling/du_hast_meiner_tochter_geholfen_dass",
+  "who": "haeuptling",
+  "text": "Du hast meiner Tochter geholfen. Dass du unseren Bruder im Käfig gelassen hast, vergesse ich nicht. Trotzdem sollst du die Wahrheit hören.",
+  "spoken": "Du hast meiner Tochter geholfen. Dass du unseren Bruder im Käfig gelassen hast, vergesse ich nicht. Trotzdem sollst du die Wahrheit hören."
+ },
+ {
+  "id": "haeuptling/du_hast_meiner_tochter_geholfen_und",
+  "who": "haeuptling",
+  "text": "Du hast meiner Tochter geholfen und unseren Bruder aus dem Käfig geholt. Dann sollst du auch die Wahrheit hören.",
+  "spoken": "Du hast meiner Tochter geholfen und unseren Bruder aus dem Käfig geholt. Dann sollst du auch die Wahrheit hören."
+ },
+ {
+  "id": "haeuptling/man_sagt_er_erwacht_wenn_jemand_die",
+  "who": "haeuptling",
+  "text": "Man sagt, er erwacht, wenn jemand die Stadt betritt.",
+  "spoken": "Man sagt, er erwacht, wenn jemand die Stadt betritt."
+ },
+ {
+  "id": "haeuptling/nimm_diese_maske_setz_sie_auf_bevor",
+  "who": "haeuptling",
+  "text": "Nimm diese Maske. Setz sie auf, bevor du hineingehst.",
+  "spoken": "Nimm diese Maske. Setz sie auf, bevor du hineingehst."
+ },
+ {
+  "id": "haeuptling/setz_die_maske_auf_bevor_du_in_den",
+  "who": "haeuptling",
+  "text": "Setz die Maske auf, bevor du in den Nebel gehst. Am Ende wartet das Tor zur Schwefelklamm.",
+  "spoken": "Setz die Maske auf, bevor du in den Nebel gehst. Am Ende wartet das Tor zur Schwefelklamm."
+ },
+ {
+  "id": "james/aber_das_auge_teile_ich_nicht_mit",
+  "who": "james",
+  "text": "Aber das Auge teile ich nicht. Mit keinem. Auch nicht mit dir.",
+  "spoken": "Aber das Auge teile ich nicht. Mit keinem. Auch nicht mit dir."
+ },
+ {
+  "id": "james/aber_ich_bin_ein_stueck",
+  "who": "james",
+  "text": "Aber ich bin ein Stück vorausgegangen. Da hinten liegt eine alte Kammer, und dahinter ein Weg nach Jakulo, in die verlorene Stadt!",
+  "spoken": "Aber ich bin ein Stück vorausgegangen. Da hinten liegt eine alte Kammer, und dahinter ein Weg nach Jakulo, in die verlorene Stadt!"
+ },
+ {
+  "id": "james/an_den_ventilen_hab_ich_auch_gedreht",
+  "who": "james",
+  "text": "An den Ventilen hab ich auch gedreht. Und der Sand ist wie Wasser, nur schlimmer!",
+  "spoken": "An den Ventilen hab ich auch gedreht. Und der Sand ist wie Wasser, nur schlimmer!"
+ },
+ {
+  "id": "james/bilder_es_ist_gold_leo_mehr_als_wir",
+  "who": "james",
+  "text": "Bilder! Es ist Gold, Leo. Mehr, als wir je tragen könnten.",
+  "spoken": "Bilder! Es ist Gold, Leo. Mehr, als wir je tragen könnten."
+ },
+ {
+  "id": "james/bleib_weg_von_mir",
+  "who": "james",
+  "text": "Bleib weg von mir!",
+  "spoken": "Bleib weg von mir!"
+ },
+ {
+  "id": "james/bleib_wo_du_bist_du_machst_die_arbeit",
+  "who": "james",
+  "text": "Bleib, wo du bist! Du machst die Arbeit, ich hole mir den Ruhm. So war es immer!",
+  "spoken": "Bleib, wo du bist! Du machst die Arbeit, ich hole mir den Ruhm. So war es immer!"
+ },
+ {
+  "id": "james/da_vorn_siehst_du_die_tuer_dahinter",
+  "who": "james",
+  "text": "Da vorn. Siehst du die Tür? Dahinter geht es weiter.",
+  "spoken": "Da vorn. Siehst du die Tür? Dahinter geht es weiter."
+ },
+ {
+  "id": "james/danke_leo_wie_immer_machst_du_die",
+  "who": "james",
+  "text": "Danke, Leo. Wie immer machst du die Arbeit, und ich hole mir den Ruhm.",
+  "spoken": "Danke, Leo. Wie immer machst du die Arbeit, und ich hole mir den Ruhm."
+ },
+ {
+  "id": "james/dann_eben_allein_wie_immer",
+  "who": "james",
+  "text": "Dann eben... allein. Wie immer!",
+  "spoken": "Dann eben... allein. Wie immer!"
+ },
+ {
+  "id": "james/das_auge_gehoert_mir",
+  "who": "james",
+  "text": "Das Auge gehört mir!",
+  "spoken": "Das Auge gehört mir!"
+ },
+ {
+  "id": "james/das_band_laeuft_ab_jetzt_andersherum",
+  "who": "james",
+  "text": "Das Band läuft ab jetzt andersherum, Leo. Gern geschehen!",
+  "spoken": "Das Band läuft ab jetzt andersherum, Leo. Gern geschehen!"
+ },
+ {
+  "id": "james/das_ist_ein_fehler_du_wirst_schon",
+  "who": "james",
+  "text": "Das ist ein Fehler. Du wirst schon sehen.",
+  "spoken": "Das ist ein Fehler. Du wirst schon sehen."
+ },
+ {
+  "id": "james/das_mit_dem_gedaechtnis_gespielt_ich",
+  "who": "james",
+  "text": "Das mit dem Gedächtnis? Gespielt. Ich weiß sehr genau, wie ich hergekommen bin.",
+  "spoken": "Das mit dem Gedächtnis? Gespielt. Ich weiß sehr genau, wie ich hergekommen bin."
+ },
+ {
+  "id": "james/das_wirst_du_bereuen",
+  "who": "james",
+  "text": "Das wirst du bereuen!",
+  "spoken": "Das wirst du bereuen!"
+ },
+ {
+  "id": "james/das_wirst_du_gleich_merken",
+  "who": "james",
+  "text": "Das wirst du gleich merken.",
+  "spoken": "Das wirst du gleich merken."
+ },
+ {
+  "id": "james/das_zahnrad_liegt_ganz_oben_viel",
+  "who": "james",
+  "text": "Das Zahnrad liegt ganz oben. Viel Spaß beim Klettern!",
+  "spoken": "Das Zahnrad liegt ganz oben. Viel Spaß beim Klettern!"
+ },
+ {
+  "id": "james/deine_ausruestung_kommt_in_die_truhe",
+  "who": "james",
+  "text": "Deine Ausrüstung kommt in die Truhe. Und die Münzen nehme ich als Lohn für die Führung.",
+  "spoken": "Deine Ausrüstung kommt in die Truhe. Und die Münzen nehme ich als Lohn für die Führung."
+ },
+ {
+  "id": "james/deine_ausruestung_kommt_in_die_truhe_2",
+  "who": "james",
+  "text": "Deine Ausrüstung kommt in die Truhe. Den Schlüssel? Gibt es nicht. Nur ein Zahlenschloss.",
+  "spoken": "Deine Ausrüstung kommt in die Truhe. Den Schlüssel? Gibt es nicht. Nur ein Zahlenschloss."
+ },
+ {
+  "id": "james/den_sperrzahn_habe_ich_euch_hoch_an",
+  "who": "james",
+  "text": "Den Sperrzahn habe ich euch hoch an die Mauer gehängt. Viel Spaß beim Kurbeln!",
+  "spoken": "Den Sperrzahn habe ich euch hoch an die Mauer gehängt. Viel Spaß beim Kurbeln!"
+ },
+ {
+  "id": "james/die_steinkoepfe_schiessen_nur_wenn",
+  "who": "james",
+  "text": "Die Steinköpfe schießen nur, wenn man den Mechanismus weckt. Glaub ich.",
+  "spoken": "Die Steinköpfe schießen nur, wenn man den Mechanismus weckt. Glaub ich."
+ },
+ {
+  "id": "james/diesmal_nicht_jakulo_gehoert_mir",
+  "who": "james",
+  "text": "Diesmal nicht. Jakulo gehört mir.",
+  "spoken": "Diesmal nicht. Jakulo gehört mir."
+ },
+ {
+  "id": "james/drei_werke_halten_dieses_tor_leo_und",
+  "who": "james",
+  "text": "Drei Werke halten dieses Tor, Leo. Und alle drei stehen gleich still!",
+  "spoken": "Drei Werke halten dieses Tor, Leo. Und alle drei stehen gleich still!"
+ },
+ {
+  "id": "james/du_bist_losgelaufen_und_ich_bin_dir",
+  "who": "james",
+  "text": "Du bist losgelaufen, und ich bin dir nur hinterher. Das Schiff, der Kapitän... das war alles ich.",
+  "spoken": "Du bist losgelaufen, und ich bin dir nur hinterher. Das Schiff, der Kapitän... das war alles ich."
+ },
+ {
+  "id": "james/du_bist_mir_doch_immer_gefolgt_leo",
+  "who": "james",
+  "text": "Du bist mir doch immer gefolgt, Leo. Folg mir noch ein letztes Mal!",
+  "spoken": "Du bist mir doch immer gefolgt, Leo. Folg mir noch ein letztes Mal!"
+ },
+ {
+  "id": "james/du_bist_zurueckgekommen_um_mich_unter",
+  "who": "james",
+  "text": "Du bist zurückgekommen, um mich unter der Säule rauszuziehen. Ich hätte das nie für dich getan.",
+  "spoken": "Du bist zurückgekommen, um mich unter der Säule rauszuziehen. Ich hätte das nie für dich getan."
+ },
+ {
+  "id": "james/du_du_hast_mich_rausgezogen_ich_halte",
+  "who": "james",
+  "text": "Du... du hast mich rausgezogen. Ich halte dir den Rücken frei!",
+  "spoken": "Du... du hast mich rausgezogen. Ich halte dir den Rücken frei!"
+ },
+ {
+  "id": "james/du_haettest_auf_mich_hoeren_sollen",
+  "who": "james",
+  "text": "Du hättest auf mich hören sollen, Leo.",
+  "spoken": "Du hättest auf mich hören sollen, Leo."
+ },
+ {
+  "id": "james/du_hast_immer_alles_bekommen",
+  "who": "james",
+  "text": "Du hast immer alles bekommen!",
+  "spoken": "Du hast immer alles bekommen!"
+ },
+ {
+  "id": "james/du_hast_mich_rausgezogen_das_vergesse",
+  "who": "james",
+  "text": "Du hast mich rausgezogen. Das vergesse ich dir nicht, Leo.",
+  "spoken": "Du hast mich rausgezogen. Das vergesse ich dir nicht, Leo."
+ },
+ {
+  "id": "james/du_hast_mich_schreien_hoeren_du_hast",
+  "who": "james",
+  "text": "Du hast mich schreien hören! Du hast mich da liegen lassen!",
+  "spoken": "Du hast mich schreien hören! Du hast mich da liegen lassen!"
+ },
+ {
+  "id": "james/du_hast_mir_nie_getraut_hat_dir_auch",
+  "who": "james",
+  "text": "Du hast mir nie getraut. Hat dir auch nichts gebracht.",
+  "spoken": "Du hast mir nie getraut. Hat dir auch nichts gebracht."
+ },
+ {
+  "id": "james/du_hast_mir_vertraut_wie_immer",
+  "who": "james",
+  "text": "Du hast mir vertraut. Wie immer.",
+  "spoken": "Du hast mir vertraut. Wie immer."
+ },
+ {
+  "id": "james/du_kommst_genau_richtig_leo_ich",
+  "who": "james",
+  "text": "Du kommst genau richtig, Leo. Ich wollte, dass du das siehst.",
+  "spoken": "Du kommst genau richtig, Leo. Ich wollte, dass du das siehst."
+ },
+ {
+  "id": "james/ehrlich_gesagt_ich_weiss_nicht_wie",
+  "who": "james",
+  "text": "Ehrlich gesagt … ich weiß nicht, wie ich hergekommen bin. Alles seit dem Sturm ist weg.",
+  "spoken": "Ehrlich gesagt … ich weiß nicht, wie ich hergekommen bin. Alles seit dem Sturm ist weg."
+ },
+ {
+  "id": "james/eine_ganze_stadt_aus_gold_tempel",
+  "who": "james",
+  "text": "Eine ganze Stadt aus Gold! Tempel, Statuen, Juwelen so groß wie Fäuste …",
+  "spoken": "Eine ganze Stadt aus Gold! Tempel, Statuen, Juwelen so groß wie Fäuste …"
+ },
+ {
+  "id": "james/er_lahmt_leo_geh_ran_ich_ziele_auf",
+  "who": "james",
+  "text": "Er lahmt, Leo! Geh ran, ich ziele auf das Gold!",
+  "spoken": "Er lahmt, Leo! Geh ran, ich ziele auf das Gold!"
+ },
+ {
+  "id": "james/fall_endlich_um_leo",
+  "who": "james",
+  "text": "Fall endlich um, Leo!",
+  "spoken": "Fall endlich um, Leo!"
+ },
+ {
+  "id": "james/freunde_du_warst_immer_der_held_leo",
+  "who": "james",
+  "text": "Freunde? Du warst immer der Held, Leo. Jede Expedition, jede Zeitung, jeder Trinkspruch galt dir.",
+  "spoken": "Freunde? Du warst immer der Held, Leo. Jede Expedition, jede Zeitung, jeder Trinkspruch galt dir."
+ },
+ {
+  "id": "james/genug_gespielt",
+  "who": "james",
+  "text": "Genug gespielt!",
+  "spoken": "Genug gespielt!"
+ },
+ {
+  "id": "james/gut_bleib_dicht_hinter_mir",
+  "who": "james",
+  "text": "Gut. Bleib dicht hinter mir.",
+  "spoken": "Gut. Bleib dicht hinter mir."
+ },
+ {
+  "id": "james/halbe_halbe_auf_el_dorado",
+  "who": "james",
+  "text": "Halbe-halbe. Auf El Dorado!",
+  "spoken": "Halbe-halbe. Auf El Dorado!"
+ },
+ {
+  "id": "james/hier_unten_riecht_es_nach_dir_leo",
+  "who": "james",
+  "text": "Hier unten riecht es nach dir, Leo. Nach Verlierer.",
+  "spoken": "Hier unten riecht es nach dir, Leo. Nach Verlierer."
+ },
+ {
+  "id": "james/hilf_mir_bitte",
+  "who": "james",
+  "text": "Hilf mir. Bitte!",
+  "spoken": "Hilf mir. Bitte!",
+  "ref": "james_flehend"
+ },
+ {
+  "id": "james/hoer_auf_mir_befehle_zu_geben_hoer",
+  "who": "james",
+  "text": "Hör auf, mir Befehle zu geben! Hör endlich auf damit!",
+  "spoken": "Hör auf, mir Befehle zu geben! Hör endlich auf damit!"
+ },
+ {
+  "id": "james/hoer_auf_mir_zu_folgen_leo",
+  "who": "james",
+  "text": "Hör auf, mir zu folgen, Leo!",
+  "spoken": "Hör auf, mir zu folgen, Leo!"
+ },
+ {
+  "id": "james/ich_habe_das_schiff_auf_die_klippen",
+  "who": "james",
+  "text": "Ich habe das Schiff auf die Klippen gesteuert. Ein Dreh am Kompass, mehr brauchte es nicht.",
+  "spoken": "Ich habe das Schiff auf die Klippen gesteuert. Ein Dreh am Kompass, mehr brauchte es nicht."
+ },
+ {
+  "id": "james/ich_habe_die_karten_gelesen_und_die",
+  "who": "james",
+  "text": "Ich habe die Karten gelesen und die Routen gefunden. Und wer bekam die Anerkennung? Du. Immer du.",
+  "spoken": "Ich habe die Karten gelesen und die Routen gefunden. Und wer bekam die Anerkennung? Du. Immer du."
+ },
+ {
+  "id": "james/ich_halte_die_platte_leg_du_den_hebel",
+  "who": "james",
+  "text": "Ich halte die Platte. Leg du den Hebel da drüben um, allein schaffe ich das nicht!",
+  "spoken": "Ich halte die Platte. Leg du den Hebel da drüben um, allein schaffe ich das nicht!"
+ },
+ {
+  "id": "james/ich_hoffe_du_verrottest_hier_drin_leo",
+  "who": "james",
+  "text": "Ich hoffe, du verrottest hier drin, Leo.",
+  "spoken": "Ich hoffe, du verrottest hier drin, Leo."
+ },
+ {
+  "id": "james/ja_halt_ihn_fest_genau_so",
+  "who": "james",
+  "text": "Ja! Halt ihn fest, genau so …",
+  "spoken": "Ja! Halt ihn fest, genau so …"
+ },
+ {
+  "id": "james/jetzt_gehoert_es_mir_und_du_kommst",
+  "who": "james",
+  "text": "Jetzt gehört es mir. Und du kommst hier nicht mehr raus!",
+  "spoken": "Jetzt gehört es mir. Und du kommst hier nicht mehr raus!"
+ },
+ {
+  "id": "james/jetzt_reicht_s",
+  "who": "james",
+  "text": "Jetzt reicht's.",
+  "spoken": "Jetzt reicht's."
+ },
+ {
+  "id": "james/keinen_schritt_naeher_diesmal_war_ich",
+  "who": "james",
+  "text": "Keinen Schritt näher! Diesmal war ich schneller!",
+  "spoken": "Keinen Schritt näher! Diesmal war ich schneller!"
+ },
+ {
+  "id": "james/kommst_du_wir_haben_nicht_ewig_zeit",
+  "who": "james",
+  "text": "Kommst du? Wir haben nicht ewig Zeit.",
+  "spoken": "Kommst du? Wir haben nicht ewig Zeit."
+ },
+ {
+  "id": "james/langsam_wie_immer_leo_die_stadt",
+  "who": "james",
+  "text": "Langsam wie immer, Leo. Die Stadt wartet nicht auf dich.",
+  "spoken": "Langsam wie immer, Leo. Die Stadt wartet nicht auf dich."
+ },
+ {
+  "id": "james/lass_mich_in_ruhe_ich_war_zuerst_hier",
+  "who": "james",
+  "text": "Lass mich in Ruhe! Ich war zuerst hier!",
+  "spoken": "Lass mich in Ruhe! Ich war zuerst hier!"
+ },
+ {
+  "id": "james/lass_mich_nicht_hier_liegen",
+  "who": "james",
+  "text": "Lass mich nicht hier liegen!",
+  "spoken": "Lass mich nicht hier liegen!",
+  "ref": "james_flehend"
+ },
+ {
+  "id": "james/leo_bitte_die_saeule",
+  "who": "james",
+  "text": "Leo, bitte! Die Säule!",
+  "spoken": "Leo, bitte! Die Säule!",
+  "ref": "james_flehend"
+ },
+ {
+  "id": "james/leo_bleib_endlich_weg_von_mir",
+  "who": "james",
+  "text": "Leo?! Bleib endlich weg von mir!",
+  "spoken": "Leo?! Bleib endlich weg von mir!"
+ },
+ {
+  "id": "james/leo_dem_himmel_sei_dank_ein_bekanntes",
+  "who": "james",
+  "text": "Leo?! Dem Himmel sei Dank, ein bekanntes Gesicht!",
+  "spoken": "Leo?! Dem Himmel sei Dank, ein bekanntes Gesicht!"
+ },
+ {
+  "id": "james/leo_ich_flehe_dich_an_rette_mich",
+  "who": "james",
+  "text": "Leo, ich flehe dich an. Rette mich. Bitte!",
+  "spoken": "Leo... ich flehe dich an! Rette mich! Bitte!",
+  "ref": "james_flehend"
+ },
+ {
+  "id": "james/leo_ich_war_neidisch_mein_ganzes",
+  "who": "james",
+  "text": "Leo... ich war neidisch. Mein ganzes Leben lang.",
+  "spoken": "Leo... ich war neidisch. Mein ganzes Leben lang."
+ },
+ {
+  "id": "james/leo_meine_beine_ich_komme_hier_nicht",
+  "who": "james",
+  "text": "Leo! Meine Beine! Ich komme hier nicht raus!",
+  "spoken": "Leo! Meine Beine! Ich komme hier nicht raus!",
+  "ref": "james_flehend"
+ },
+ {
+  "id": "james/leo_meine_beine_zieh_mich_hier_raus",
+  "who": "james",
+  "text": "Leo! Meine Beine! Zieh mich hier raus!",
+  "spoken": "Leo! Meine Beine! Zieh mich hier raus!",
+  "ref": "james_flehend"
+ },
+ {
+  "id": "james/leo_zaeh_bist_du_ja_aber_die",
+  "who": "james",
+  "text": "Leo! Zäh bist du ja. Aber die Maschinen hier unten hören jetzt auf mich.",
+  "spoken": "Leo! Zäh bist du ja. Aber die Maschinen hier unten hören jetzt auf mich."
+ },
+ {
+  "id": "james/meine_karte_im_dorf_von_amarus_volk",
+  "who": "james",
+  "text": "Meine Karte. Im Dorf von Amarus Volk gibt es eine zweite Fassung. Auch von dort wärmt das Auge das Tal.",
+  "spoken": "Meine Karte. Im Dorf von Amarus Volk gibt es eine zweite Fassung. Auch von dort wärmt das Auge das Tal."
+ },
+ {
+  "id": "james/na_warte",
+  "who": "james",
+  "text": "Na warte!",
+  "spoken": "Na warte!"
+ },
+ {
+  "id": "james/nicht_auf_die_hellen_platten_treten",
+  "who": "james",
+  "text": "Nicht auf die hellen Platten treten. Und siehst du Fugen quer im Boden: drüberspringen, da ist es hohl.",
+  "spoken": "Nicht auf die hellen Platten treten. Und siehst du Fugen quer im Boden: drüberspringen, da ist es hohl."
+ },
+ {
+  "id": "james/riechst_du_das_leo_morgen_frueh_sehen",
+  "who": "james",
+  "text": "Riechst du das, Leo? Morgen früh sehen wir Land.",
+  "spoken": "Riechst du das, Leo? Morgen früh sehen wir Land."
+ },
+ {
+  "id": "james/schoene_aussicht_von_hier_oben_schade",
+  "who": "james",
+  "text": "Schöne Aussicht von hier oben. Schade, dass du unten stehst.",
+  "spoken": "Schöne Aussicht von hier oben. Schade, dass du unten stehst."
+ },
+ {
+  "id": "james/schon_wieder_du_verschwinde_aus",
+  "who": "james",
+  "text": "Schon wieder du? Verschwinde aus meiner Stadt!",
+  "spoken": "Schon wieder du? Verschwinde aus meiner Stadt!"
+ },
+ {
+  "id": "james/schwimm_schoen_leo_ich_nehme_den",
+  "who": "james",
+  "text": "Schwimm schön, Leo! Ich nehme den trockenen Weg.",
+  "spoken": "Schwimm schön, Leo! Ich nehme den trockenen Weg."
+ },
+ {
+  "id": "james/tut_mir_leid_alter_freund_eigentlich",
+  "who": "james",
+  "text": "Tut mir leid, alter Freund. Eigentlich nicht.",
+  "spoken": "Tut mir leid, alter Freund. Eigentlich nicht."
+ },
+ {
+  "id": "james/und_der_kapitaen_hat_zu_viel",
+  "who": "james",
+  "text": "Und der Kapitän hat zu viel herausgefunden. Ein Pfeil, und er war still.",
+  "spoken": "Und der Kapitän hat zu viel herausgefunden. Ein Pfeil, und er war still."
+ },
+ {
+  "id": "james/und_du_haettest_mich_rausziehen",
+  "who": "james",
+  "text": "Und du hättest mich rausziehen können. Aber ich... hätte es auch nicht getan.",
+  "spoken": "Und du hättest mich rausziehen können. Aber ich... hätte es auch nicht getan."
+ },
+ {
+  "id": "james/und_hier_dein_geld_ich_habe_nie_eine",
+  "who": "james",
+  "text": "Und hier. Dein Geld. Ich habe nie eine Münze davon ausgegeben.",
+  "spoken": "Und hier. Dein Geld. Ich habe nie eine Münze davon ausgegeben."
+ },
+ {
+  "id": "james/vorsicht_die_lasten_haengen_locker",
+  "who": "james",
+  "text": "Vorsicht, die Lasten hängen locker! Ich hab nachgeholfen!",
+  "spoken": "Vorsicht, die Lasten hängen locker! Ich hab nachgeholfen!"
+ },
+ {
+  "id": "james/wie_frueher_was_du_und_ich_quer_durch",
+  "who": "james",
+  "text": "Wie früher, was? Du und ich, quer durch jeden Dschungel und jede Höhle.",
+  "spoken": "Wie früher, was? Du und ich, quer durch jeden Dschungel und jede Höhle."
+ },
+ {
+  "id": "jori/alle_drei_siegel_dann_ab_damit_in_die",
+  "who": "jori",
+  "text": "Alle drei Siegel? Dann ab damit in die Sockel am Tor. Ich halte dir die Suppe warm.",
+  "spoken": "Alle drei Siegel? Dann ab damit in die Sockel am Tor. Ich halte dir die Suppe warm."
+ },
+ {
+  "id": "jori/das_war_ich_mit_dem_loeffel",
+  "who": "jori",
+  "text": "Das war ich. Mit dem Löffel. Wochenlang.",
+  "spoken": "Das war ich. Mit dem Löffel. Wochenlang."
+ },
+ {
+  "id": "jori/du_hast_sie_angezogen_und_du_hast",
+  "who": "jori",
+  "text": "Du hast sie angezogen? Und du hast noch alle Zehen? Respekt.",
+  "spoken": "Du hast sie angezogen? Und du hast noch alle Zehen? Respekt."
+ },
+ {
+  "id": "jori/mara_hast_du_das_gehoert_das_ist",
+  "who": "jori",
+  "text": "Mara, hast du das gehört? Das ist unser Klopfzeichen!",
+  "spoken": "Mara, hast du das gehört? Das ist unser Klopfzeichen!"
+ },
+ {
+  "id": "jori/tief_in_den_graebern_liegt_ein_boden",
+  "who": "jori",
+  "text": "Tief in den Gräbern liegt ein Boden voller Zeichen. Sonne, Wasser, Auge, dann von vorn. Frag nicht, woher ich das weiß.",
+  "spoken": "Tief in den Gräbern liegt ein Boden voller Zeichen. Sonne, Wasser, Auge, dann von vorn. Frag nicht, woher ich das weiß."
+ },
+ {
+  "id": "jori/wir_bleiben_bis_das_tal_uns_wieder",
+  "who": "jori",
+  "text": "Wir bleiben, bis das Tal uns wieder hergibt. Setz dich, nimm dir Suppe. Und frag uns, wenn du nicht weiterkommst.",
+  "spoken": "Wir bleiben, bis das Tal uns wieder hergibt. Setz dich, nimm dir Suppe. Und frag uns, wenn du nicht weiterkommst."
+ },
+ {
+  "id": "kapitaen/ich_weiss_jetzt_wer_es_war_nimm_dich",
+  "who": "kapitaen",
+  "text": "Ich weiß jetzt, wer es war. Nimm dich in Acht vor …",
+  "spoken": "Ich weiß jetzt, wer es war. Nimm dich in Acht vor …"
+ },
+ {
+  "id": "kapitaen/komm_her_schnell_ich_bin_schwer",
+  "who": "kapitaen",
+  "text": "Komm her, schnell. Ich bin schwer verletzt … hier komme ich nicht mehr heraus.",
+  "spoken": "Komm her, schnell. Ich bin schwer verletzt … hier komme ich nicht mehr heraus."
+ },
+ {
+  "id": "kapitaen/mister_hunter_james_genug_getraeumt",
+  "who": "kapitaen",
+  "text": "Mr. Hunter, James, genug geträumt! Da hinten braut sich etwas zusammen. Alle Mann an Deck!",
+  "spoken": "Mister Hunter, James, genug geträumt! Da hinten braut sich etwas zusammen. Alle Mann an Deck!"
+ },
+ {
+  "id": "kapitaen/nimm_mein_dynamit_siehst_du_das_rote",
+  "who": "kapitaen",
+  "text": "Nimm mein Dynamit. Siehst du das rote Kreuz dort? Dahinter ist Luft, spreng dir einen Weg frei!",
+  "spoken": "Nimm mein Dynamit. Siehst du das rote Kreuz dort? Dahinter ist Luft, spreng dir einen Weg frei!"
+ },
+ {
+  "id": "kapitaen/und_hoer_mir_gut_zu_der_schiffbruch",
+  "who": "kapitaen",
+  "text": "Und hör mir gut zu. Der Schiffbruch war kein Unglück. Jemand hat uns absichtlich auf die Riffe gesteuert.",
+  "spoken": "Und hör mir gut zu. Der Schiffbruch war kein Unglück. Jemand hat uns absichtlich auf die Riffe gesteuert."
+ },
+ {
+  "id": "kapitaen/und_nimm_meine_karte_von_der_mine_ich",
+  "who": "kapitaen",
+  "text": "Und nimm meine Karte von der Mine. Ich habe eingezeichnet, was ich gefunden habe.",
+  "spoken": "Und nimm meine Karte von der Mine. Ich habe eingezeichnet, was ich gefunden habe."
+ },
+ {
+  "id": "kapitaen/wer_ist_da_ach_du_bist_es_dem_himmel",
+  "who": "kapitaen",
+  "text": "Wer ist da? … Ach, du bist es. Dem Himmel sei Dank!",
+  "spoken": "Wer ist da? … Ach, du bist es. Dem Himmel sei Dank!"
+ },
+ {
+  "id": "leo/aber_unten_im_tal_liegt_jakulo_in_der",
+  "who": "leo",
+  "text": "Aber unten im Tal liegt Jakulo in der Morgensonne, warm und grün. Niemand wird je erfahren, wo es steht.",
+  "spoken": "Aber unten im Tal liegt Jakulo in der Morgensonne, warm und grün. Niemand wird je erfahren, wo es steht."
+ },
+ {
+  "id": "leo/amaru_fragt_mich_warum_der_winter_so",
+  "who": "leo",
+  "text": "Amaru fragt mich, warum der Winter so früh kommt. Ich sage nichts.",
+  "spoken": "Amaru fragt mich, warum der Winter so früh kommt. Ich sage nichts."
+ },
+ {
+  "id": "leo/amaru_steht_vor_seinem_neuen_alten",
+  "who": "leo",
+  "text": "Amaru steht vor seinem neuen alten Haus. Willkommen daheim, Leo Hunter.",
+  "spoken": "Amaru steht vor seinem neuen alten Haus. Willkommen daheim, Leo Hunter."
+ },
+ {
+  "id": "leo/amaru_weiss_als_einziger_was_ich",
+  "who": "leo",
+  "text": "Amaru weiß als Einziger, was ich getan habe. Unser Feuer ist immer auch deins, Leo Hunter.",
+  "spoken": "Amaru weiß als Einziger, was ich getan habe. Unser Feuer ist immer auch deins, Leo Hunter."
+ },
+ {
+  "id": "leo/amarus_volk_soll_wieder_eine_heimat",
+  "who": "leo",
+  "text": "Amarus Volk soll wieder eine Heimat haben.",
+  "spoken": "Amarus Volk soll wieder eine Heimat haben."
+ },
+ {
+  "id": "leo/baro_hat_das_wasser_aus_dem_schrein",
+  "who": "leo",
+  "text": "Baro hat das Wasser aus dem Schrein getrunken. Er geht wieder auf zwei Beinen.",
+  "spoken": "Baro hat das Wasser aus dem Schrein getrunken. Er geht wieder auf zwei Beinen."
+ },
+ {
+  "id": "leo/bleib_wach_james_james",
+  "who": "leo",
+  "text": "Bleib wach, James. James?",
+  "spoken": "Bleib wach, James. James?"
+ },
+ {
+  "id": "leo/boote_auf_dem_kanal_kinder_auf_den",
+  "who": "leo",
+  "text": "Boote auf dem Kanal, Kinder auf den Treppen. Eine Stadt ist kein Schatz. Sie ist ein Zuhause.",
+  "spoken": "Boote auf dem Kanal, Kinder auf den Treppen. Eine Stadt ist kein Schatz. Sie ist ein Zuhause."
+ },
+ {
+  "id": "leo/das_beben_laesst_nach_nur_der_eingang",
+  "who": "leo",
+  "text": "Das Beben lässt nach. Nur der Eingang ist verschüttet.",
+  "spoken": "Das Beben lässt nach. Nur der Eingang ist verschüttet."
+ },
+ {
+  "id": "leo/das_gold_ist_mir_fast_egal_denk_an",
+  "who": "leo",
+  "text": "Das Gold ist mir fast egal. Denk an die Abenteuer, die da drüben auf uns warten!",
+  "spoken": "Das Gold ist mir fast egal. Denk an die Abenteuer, die da drüben auf uns warten!"
+ },
+ {
+  "id": "leo/das_goldene_auge_liegt_neben_mir_im",
+  "who": "leo",
+  "text": "Das goldene Auge liegt neben mir im Schnee. Hinter mir ist es still geworden.",
+  "spoken": "Das goldene Auge liegt neben mir im Schnee. Hinter mir ist es still geworden."
+ },
+ {
+  "id": "leo/das_goldene_auge_und_davor_steht",
+  "who": "leo",
+  "text": "Das goldene Auge. Und davor steht James.",
+  "spoken": "Das goldene Auge. Und davor steht James."
+ },
+ {
+  "id": "leo/die_verlorene_stadt_sie_ist_gar_nicht",
+  "who": "leo",
+  "text": "Die verlorene Stadt. Sie ist gar nicht verloren. Sie blüht.",
+  "spoken": "Die verlorene Stadt. Sie ist gar nicht verloren. Sie blüht."
+ },
+ {
+  "id": "leo/diese_platte_haelt_nicht_ewig",
+  "who": "leo",
+  "text": "Diese Platte hält nicht ewig.",
+  "spoken": "Diese Platte hält nicht ewig."
+ },
+ {
+  "id": "leo/dreimal_kurz_zweimal_lang_ist_jemand",
+  "who": "leo",
+  "text": "Dreimal kurz, zweimal lang. Ist jemand zu Hause?",
+  "spoken": "Dreimal kurz, zweimal lang. Ist jemand zu Hause?"
+ },
+ {
+  "id": "leo/du_kommst_mit_mir",
+  "who": "leo",
+  "text": "Du kommst mit mir.",
+  "spoken": "Du kommst mit mir."
+ },
+ {
+  "id": "leo/er_lahmt_der_stein_bricht_ihm_von_den",
+  "who": "leo",
+  "text": "Er lahmt. Der Stein bricht ihm von den Rippen.",
+  "spoken": "Er lahmt. Der Stein bricht ihm von den Rippen."
+ },
+ {
+  "id": "leo/er_stolpert_noch_genauso_oft",
+  "who": "leo",
+  "text": "Er stolpert noch genauso oft.",
+  "spoken": "Er stolpert noch genauso oft."
+ },
+ {
+  "id": "leo/erst_fror_der_kanal_dann_die_gaerten",
+  "who": "leo",
+  "text": "Erst fror der Kanal. Dann die Gärten. Am Abend war Jakulo nur noch ein weißer Fleck im Tal.",
+  "spoken": "Erst fror der Kanal. Dann die Gärten. Am Abend war Jakulo nur noch ein weißer Fleck im Tal."
+ },
+ {
+  "id": "leo/es_ist_offen_nach_all_den_jahren",
+  "who": "leo",
+  "text": "Es ist offen. Nach all den Jahren.",
+  "spoken": "Es ist offen. Nach all den Jahren."
+ },
+ {
+  "id": "leo/es_wird_kalt_das_wasser_es_gefriert",
+  "who": "leo",
+  "text": "Es wird kalt. Das Wasser... es gefriert!",
+  "spoken": "Es wird kalt. Das Wasser... es gefriert!"
+ },
+ {
+  "id": "leo/hier_gehoerst_du_hin_halt_sie_warm",
+  "who": "leo",
+  "text": "Hier gehörst du hin. Halt sie warm.",
+  "spoken": "Hier gehörst du hin. Halt sie warm."
+ },
+ {
+  "id": "leo/hinter_dem_altar_zieht_luft_da_geht",
+  "who": "leo",
+  "text": "Hinter dem Altar zieht Luft. Da geht es nach oben!",
+  "spoken": "Hinter dem Altar zieht Luft. Da geht es nach oben!"
+ },
+ {
+  "id": "leo/ich_bin_reich_reicher_als_jeder",
+  "who": "leo",
+  "text": "Ich bin reich, reicher als jeder König. Und jede Nacht träume ich vom Eis.",
+  "spoken": "Ich bin reich, reicher als jeder König. Und jede Nacht träume ich vom Eis."
+ },
+ {
+  "id": "leo/ich_will_ihn_aufhalten",
+  "who": "leo",
+  "text": "Ich will ihn aufhalten.",
+  "spoken": "Ich will ihn aufhalten."
+ },
+ {
+  "id": "leo/im_dorf_von_amarus_volk_wartete_eine",
+  "who": "leo",
+  "text": "Im Dorf von Amarus Volk wartete eine alte Fassung aus Stein. Das Auge passte, als wäre es nie fort gewesen.",
+  "spoken": "Im Dorf von Amarus Volk wartete eine alte Fassung aus Stein. Das Auge passte, als wäre es nie fort gewesen."
+ },
+ {
+  "id": "leo/james",
+  "who": "leo",
+  "text": "James!",
+  "spoken": "James!"
+ },
+ {
+  "id": "leo/james_dein_geheimnis_ist_nicht",
+  "who": "leo",
+  "text": "James, dein Geheimnis ist nicht verloren.",
+  "spoken": "James, dein Geheimnis ist nicht verloren."
+ },
+ {
+  "id": "leo/james_die_halle_stuerzt_ein_leg_es",
+  "who": "leo",
+  "text": "James. Die Halle stürzt ein. Leg es zurück!",
+  "spoken": "James. Die Halle stürzt ein. Leg es zurück!"
+ },
+ {
+  "id": "leo/james_du_lebst_ich_dachte_das_meer",
+  "who": "leo",
+  "text": "James! Du lebst! Ich dachte, das Meer hätte dich geholt.",
+  "spoken": "James! Du lebst! Ich dachte, das Meer hätte dich geholt."
+ },
+ {
+  "id": "leo/james_war_einmal_mein_freund_ich",
+  "who": "leo",
+  "text": "James war einmal mein Freund. Ich hätte zu ihm gehen sollen.",
+  "spoken": "James war einmal mein Freund. Ich hätte zu ihm gehen sollen."
+ },
+ {
+  "id": "leo/james_war_mein_aeltester_freund_am",
+  "who": "leo",
+  "text": "James war mein ältester Freund. Am Ende war er es wieder.",
+  "spoken": "James war mein ältester Freund. Am Ende war er es wieder."
+ },
+ {
+  "id": "leo/lass_es_liegen_james_es_haelt_das_tal",
+  "who": "leo",
+  "text": "Lass es liegen, James. Es hält das Tal warm. Du hast die Bilder auf der Treppe gesehen!",
+  "spoken": "Lass es liegen, James. Es hält das Tal warm. Du hast die Bilder auf der Treppe gesehen!"
+ },
+ {
+  "id": "leo/leo_hunter_das_zeichen_habe_ich",
+  "who": "leo",
+  "text": "Leo Hunter. Das Zeichen habe ich unterwegs an den Rohren gehört.",
+  "spoken": "Leo Hunter. Das Zeichen habe ich unterwegs an den Rohren gehört."
+ },
+ {
+  "id": "leo/leo_hunter_ich_habe_deinen_brief_vor",
+  "who": "leo",
+  "text": "Leo Hunter. Ich habe deinen Brief vor der Glut gefunden, Jori. Und die Schuhe.",
+  "spoken": "Leo Hunter. Ich habe deinen Brief vor der Glut gefunden, Jori. Und die Schuhe."
+ },
+ {
+  "id": "leo/manche_schaetze_findet_man_um_sie",
+  "who": "leo",
+  "text": "Manche Schätze findet man, um sie liegen zu lassen.",
+  "spoken": "Manche Schätze findet man, um sie liegen zu lassen."
+ },
+ {
+  "id": "leo/mein_kopf_james",
+  "who": "leo",
+  "text": "Mein Kopf … James?",
+  "spoken": "Mein Kopf … James?"
+ },
+ {
+  "id": "leo/meine_haende_sind_leer_meine_taschen",
+  "who": "leo",
+  "text": "Meine Hände sind leer. Meine Taschen auch.",
+  "spoken": "Meine Hände sind leer. Meine Taschen auch."
+ },
+ {
+  "id": "leo/oh_nein",
+  "who": "leo",
+  "text": "Oh nein.",
+  "spoken": "Oh nein."
+ },
+ {
+  "id": "leo/ohne_dich_waere_ich_nie_so_weit",
+  "who": "leo",
+  "text": "Ohne dich wäre ich nie so weit gekommen, alter Freund. Wir teilen alles, wie immer.",
+  "spoken": "Ohne dich wäre ich nie so weit gekommen, alter Freund. Wir teilen alles, wie immer."
+ },
+ {
+  "id": "leo/rote_federn_james",
+  "who": "leo",
+  "text": "Rote Federn. James!",
+  "spoken": "Rote Federn. James!"
+ },
+ {
+  "id": "leo/schlaf_weiter_alter_waechter",
+  "who": "leo",
+  "text": "Schlaf weiter, alter Wächter.",
+  "spoken": "Schlaf weiter, alter Wächter."
+ },
+ {
+  "id": "leo/tief_unten_im_tal_liegt_sie_das_ist",
+  "who": "leo",
+  "text": "Tief unten im Tal liegt sie. Das ist Jakulo, die verlorene Stadt.",
+  "spoken": "Tief unten im Tal liegt sie. Das ist Jakulo, die verlorene Stadt."
+ },
+ {
+  "id": "leo/und_irgendwo_dahinter_liegt_el_dorado",
+  "who": "leo",
+  "text": "Und irgendwo dahinter liegt El Dorado. Laut der Karte nur ein paar Tage durch den Dschungel.",
+  "spoken": "Und irgendwo dahinter liegt El Dorado. Laut der Karte nur ein paar Tage durch den Dschungel."
+ },
+ {
+  "id": "leo/und_neben_dem_tor_zieht_luft_aus",
+  "who": "leo",
+  "text": "Und neben dem Tor zieht Luft aus einem Gang.",
+  "spoken": "Und neben dem Tor zieht Luft aus einem Gang."
+ },
+ {
+  "id": "leo/unter_den_steinen_der_pyramide_liegt",
+  "who": "leo",
+  "text": "Unter den Steinen der Pyramide liegt ein Bogen. Die roten Federn sind grau vom Staub.",
+  "spoken": "Unter den Steinen der Pyramide liegt ein Bogen. Die roten Federn sind grau vom Staub."
+ },
+ {
+  "id": "leo/von_dort_waermt_es_das_ganze_tal_und",
+  "who": "leo",
+  "text": "Von dort wärmt es das ganze Tal. Und eines Morgens stieg wieder Rauch über Jakulo auf.",
+  "spoken": "Von dort wärmt es das ganze Tal. Und eines Morgens stieg wieder Rauch über Jakulo auf."
+ },
+ {
+  "id": "leo/warum_james_wir_waren_freunde",
+  "who": "leo",
+  "text": "Warum, James? Wir waren Freunde!",
+  "spoken": "Warum, James? Wir waren Freunde!"
+ },
+ {
+  "id": "leo/was_soll_der_knueppel_james",
+  "who": "leo",
+  "text": "Was soll der Knüppel, James?",
+  "spoken": "Was soll der Knüppel, James?"
+ },
+ {
+  "id": "leo/wo_bin_ich",
+  "who": "leo",
+  "text": "Wo … bin ich?",
+  "spoken": "Wo … bin ich?"
+ },
+ {
+  "id": "mara/dann_ist_er_ein_freund_ich_bin_mara",
+  "who": "mara",
+  "text": "Dann ist er ein Freund. Ich bin Mara. Der mit dem Löffel am Gürtel ist mein Bruder Jori.",
+  "spoken": "Dann ist er ein Freund. Ich bin Mara. Der mit dem Löffel am Gürtel ist mein Bruder Jori."
+ },
+ {
+  "id": "mara/dein_bekannter_mit_der_roten_feder",
+  "who": "mara",
+  "text": "Dein Bekannter mit der roten Feder ist in die Pyramide gerannt. Pass auf dich auf, Leo.",
+  "spoken": "Dein Bekannter mit der roten Feder ist in die Pyramide gerannt. Pass auf dich auf, Leo."
+ },
+ {
+  "id": "mara/er_hat_mir_von_ueberall_geschrieben",
+  "who": "mara",
+  "text": "Er hat mir von überall geschrieben. Und dann stand er hier in der Tür und hatte Hunger.",
+  "spoken": "Er hat mir von überall geschrieben. Und dann stand er hier in der Tür und hatte Hunger."
+ },
+ {
+  "id": "mara/im_wasserviertel_tanzen_steine_auf",
+  "who": "mara",
+  "text": "Im Wasserviertel tanzen Steine auf den Fontänen. Spring los, wenn der nächste gerade so hoch ist wie deiner.",
+  "spoken": "Im Wasserviertel tanzen Steine auf den Fontänen. Spring los, wenn der nächste gerade so hoch ist wie deiner."
+ },
+ {
+  "id": "mara/oben_auf_dem_aquaedukt_haengen_zwei",
+  "who": "mara",
+  "text": "Oben auf dem Aquädukt hängen zwei Gongs. Solange sie klingen, tragen die goldenen Steine. Danach nicht mehr.",
+  "spoken": "Oben auf dem Aquädukt hängen zwei Gongs. Solange sie klingen, tragen die goldenen Steine. Danach nicht mehr."
+ },
+ {
+  "id": "priester/bis_hierher_und_nicht_weiter_fremder",
+  "who": "priester",
+  "text": "Bis hierher und nicht weiter, Fremder!",
+  "spoken": "Bis hierher und nicht weiter, Fremder!"
+ },
+ {
+  "id": "priester/das_sagen_sie_alle_von_mir_erfaehrst",
+  "who": "priester",
+  "text": "Das sagen sie alle. Von mir erfährst du nichts.",
+  "spoken": "Das sagen sie alle. Von mir erfährst du nichts."
+ },
+ {
+  "id": "priester/du_hast_amaru_aus_dem_kaefig_geholt",
+  "who": "priester",
+  "text": "Du hast Amaru aus dem Käfig geholt. Dann gehörst du zu uns, fast. Womit kann ich dir helfen?",
+  "spoken": "Du hast Amaru aus dem Käfig geholt. Dann gehörst du zu uns, fast. Womit kann ich dir helfen?"
+ },
+ {
+  "id": "priester/noch_ein_fremder_der_mit_den_roten",
+  "who": "priester",
+  "text": "Noch ein Fremder. Der mit den roten Federn war schon einer zu viel.",
+  "spoken": "Noch ein Fremder. Der mit den roten Federn war schon einer zu viel."
+ },
+ {
+  "id": "priester/noch_ein_fremder_in_der_stadt_der",
+  "who": "priester",
+  "text": "Noch ein Fremder in der Stadt der Ahnen. Wer zahlt, wird bedient. Wer Gold stiehlt, wird begraben.",
+  "spoken": "Noch ein Fremder in der Stadt der Ahnen. Wer zahlt, wird bedient. Wer Gold stiehlt, wird begraben."
+ },
+ {
+  "id": "priester/schaltet_ihn_aus_bevor_er_den",
+  "who": "priester",
+  "text": "Schaltet ihn aus, bevor er den Geheimweg findet! Macht schnell!",
+  "spoken": "Schaltet ihn aus, bevor er den Geheimweg findet! Macht schnell!"
+ },
+ {
+  "id": "prinzessin/das_portal_hinter_mir_fuehrt_zum",
+  "who": "prinzessin",
+  "text": "Das Portal hinter mir führt zum großen Baum. Und grüß Baro, wenn du ihn siehst.",
+  "spoken": "Das Portal hinter mir führt zum großen Baum. Und grüß Baro, wenn du ihn siehst."
+ },
+ {
+  "id": "prinzessin/der_schild_hat_meiner_mutter_gehoert",
+  "who": "prinzessin",
+  "text": "Der Schild hat meiner Mutter gehört. Pass gut auf dich auf, Fremder.",
+  "spoken": "Der Schild hat meiner Mutter gehört. Pass gut auf dich auf, Fremder."
+ },
+ {
+  "id": "prinzessin/dieser_schild_hat_meiner_mutter",
+  "who": "prinzessin",
+  "text": "Dieser Schild hat meiner Mutter gehört. Es hält Steine, Stiche und Hiebe ab, wenn sie von vorn kommen.",
+  "spoken": "Dieser Schild hat meiner Mutter gehört. Es hält Steine, Stiche und Hiebe ab, wenn sie von vorn kommen."
+ },
+ {
+  "id": "prinzessin/du_hast_amaru_aus_dem_kaefig_geholt",
+  "who": "prinzessin",
+  "text": "Du hast Amaru aus dem Käfig geholt? Danke, Fremder. Hier, 3 Münzen für unterwegs.",
+  "spoken": "Du hast Amaru aus dem Käfig geholt? Danke, Fremder. Hier, drei Münzen für unterwegs."
+ },
+ {
+  "id": "prinzessin/du_hast_es_geschafft_erinnerst_du",
+  "who": "prinzessin",
+  "text": "Du hast es geschafft! Erinnerst du dich an die blauen Falter?",
+  "spoken": "Du hast es geschafft! Erinnerst du dich an die blauen Falter?"
+ },
+ {
+  "id": "prinzessin/fremde_haben_leute_aus_unserem_dorf",
+  "who": "prinzessin",
+  "text": "Fremde haben Leute aus unserem Dorf gefangen. Ich will sie heimlich befreien, und die blauen Falter leuchten mir den Weg.",
+  "spoken": "Fremde haben Leute aus unserem Dorf gefangen. Ich will sie heimlich befreien, und die blauen Falter leuchten mir den Weg."
+ },
+ {
+  "id": "prinzessin/frueher_tanzten_hier_hunderte_die",
+  "who": "prinzessin",
+  "text": "Früher tanzten hier hunderte. Die letzten verstecken sich in den Seitenwegen links und rechts.",
+  "spoken": "Früher tanzten hier hunderte. Die letzten verstecken sich in den Seitenwegen links und rechts."
+ },
+ {
+  "id": "prinzessin/fuenf_sieh_nur_wie_sie_leuchten",
+  "who": "prinzessin",
+  "text": "Fünf! Sieh nur, wie sie leuchten.",
+  "spoken": "Fünf! Sieh nur, wie sie leuchten."
+ },
+ {
+  "id": "prinzessin/halt_fremder_du_stehst_mitten_in",
+  "who": "prinzessin",
+  "text": "Halt, Fremder! Du stehst mitten in meinem Blütengarten.",
+  "spoken": "Halt, Fremder! Du stehst mitten in meinem Blütengarten."
+ },
+ {
+  "id": "prinzessin/huete_dich_vor_den_aalen_folge_unter",
+  "who": "prinzessin",
+  "text": "Hüte dich vor den Aalen! Folge unter Wasser den Luftblasen. Wenn du durch sie schwimmst, kannst du wieder Atem holen.",
+  "spoken": "Hüte dich vor den Aalen! Folge unter Wasser den Luftblasen. Wenn du durch sie schwimmst, kannst du wieder Atem holen."
+ },
+ {
+  "id": "prinzessin/ich_bin_die_tochter_des_haeuptlings",
+  "who": "prinzessin",
+  "text": "Ich bin die Tochter des Häuptlings. Unser Dorf liegt hinter dem großen Baum.",
+  "spoken": "Ich bin die Tochter des Häuptlings. Unser Dorf liegt hinter dem großen Baum."
+ },
+ {
+  "id": "prinzessin/kannst_du_ein_geheimnis_bewahren_ich",
+  "who": "prinzessin",
+  "text": "Kannst du ein Geheimnis bewahren? Ich bin auf einer geheimen Mission. Mein Vater darf nichts davon wissen.",
+  "spoken": "Kannst du ein Geheimnis bewahren? Ich bin auf einer geheimen Mission. Mein Vater darf nichts davon wissen."
+ },
+ {
+  "id": "prinzessin/links_vom_sonnenhaus_stuerzt_wasser",
+  "who": "prinzessin",
+  "text": "Links vom Sonnenhaus stürzt Wasser über den Fels. Dahinter liegt eine geflutete Kammer voller Gold.",
+  "spoken": "Links vom Sonnenhaus stürzt Wasser über den Fels. Dahinter liegt eine geflutete Kammer voller Gold."
+ },
+ {
+  "id": "prinzessin/man_erzaehlt_du_haettest_einen_von",
+  "who": "prinzessin",
+  "text": "Man erzählt, du hättest einen von uns im Käfig gelassen … Hilf mir trotzdem.",
+  "spoken": "Man erzählt, du hättest einen von uns im Käfig gelassen … Hilf mir trotzdem."
+ },
+ {
+  "id": "prinzessin/noch_drei_blaue_falter_und_nicht",
+  "who": "prinzessin",
+  "text": "Noch 3 blaue Falter. Und nicht rennen, sonst fliegen sie weg!",
+  "spoken": "Noch drei blaue Falter. Und nicht rennen, sonst fliegen sie weg!"
+ },
+ {
+  "id": "prinzessin/noch_ein_blauer_falter_und_nicht",
+  "who": "prinzessin",
+  "text": "Noch 1 blaue Falter. Und nicht rennen, sonst fliegen sie weg!",
+  "spoken": "Noch ein blauer Falter. Und nicht rennen, sonst fliegt er weg!"
+ },
+ {
+  "id": "prinzessin/noch_fuenf_blaue_falter_und_nicht",
+  "who": "prinzessin",
+  "text": "Noch 5 blaue Falter. Und nicht rennen, sonst fliegen sie weg!",
+  "spoken": "Noch fünf blaue Falter. Und nicht rennen, sonst fliegen sie weg!"
+ },
+ {
+  "id": "prinzessin/noch_vier_blaue_falter_und_nicht",
+  "who": "prinzessin",
+  "text": "Noch 4 blaue Falter. Und nicht rennen, sonst fliegen sie weg!",
+  "spoken": "Noch vier blaue Falter. Und nicht rennen, sonst fliegen sie weg!"
+ },
+ {
+  "id": "prinzessin/noch_zwei_blaue_falter_und_nicht",
+  "who": "prinzessin",
+  "text": "Noch 2 blaue Falter. Und nicht rennen, sonst fliegen sie weg!",
+  "spoken": "Noch zwei blaue Falter. Und nicht rennen, sonst fliegen sie weg!"
+ },
+ {
+  "id": "prinzessin/wenn_du_mir_bei_meiner_mission_hilfst",
+  "who": "prinzessin",
+  "text": "Wenn du mir bei meiner Mission hilfst und fünf fängst, schenke ich dir den Schild. Aber nicht rennen: anschleichen!",
+  "spoken": "Wenn du mir bei meiner Mission hilfst und fünf fängst, schenke ich dir den Schild. Aber nicht rennen: anschleichen!"
+ },
+ {
+  "id": "schamane/die_kraeuter_fuer_meine_traenke",
+  "who": "schamane",
+  "text": "Die Kräuter für meine Tränke wachsen unter den Palmen. Wenn dir Münzen fehlen, versuch dein Glück am Schießstand!",
+  "spoken": "Die Kräuter für meine Tränke wachsen unter den Palmen. Wenn dir Münzen fehlen, versuch dein Glück am Schießstand!"
+ },
+ {
+  "id": "schamane/du_kommst_ueber_den_pass_dann",
+  "who": "schamane",
+  "text": "Du kommst über den Pass? Dann brauchst du mehr als Pickel. Ich gebe dir, was ich habe, für Münzen der alten Stadt.",
+  "spoken": "Du kommst über den Pass? Dann brauchst du mehr als Pickel. Ich gebe dir, was ich habe, für Münzen der alten Stadt."
+ },
+ {
+  "id": "spielleiter/halten_zum_zielen_loslassen_zum",
+  "who": "spielleiter",
+  "text": "Halte * zum Zielen und lass zum Schießen los. Für den ersten Sieg jeder Runde gibt es fünf Münzen.",
+  "spoken": "Halten zum Zielen, loslassen zum Schießen. Für den ersten Sieg jeder Runde gibt es fünf Münzen."
+ },
+ {
+  "id": "spielleiter/triff_fuenf_scheiben_in_30_sekunden",
+  "who": "spielleiter",
+  "text": "Triff fünf Scheiben in 30 Sekunden und bleib am Stand.",
+  "spoken": "Triff fünf Scheiben in 30 Sekunden und bleib am Stand."
+ }
+]

@@ -22,6 +22,7 @@ func open_shop() -> void:
 	GameState.show_message("")
 	_talk()
 	_shop.open(title, greeting, _offer_list())
+	_speak_greeting()
 
 
 ## Begrüßt mit offenen Händen und steht danach wieder ruhig.

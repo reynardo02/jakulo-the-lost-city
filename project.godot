@@ -29,6 +29,7 @@ Dynamite="*res://scripts/dynamite.gd"
 GameSettings="*res://scripts/settings.gd"
 Menu="*res://scripts/menu.gd"
 PadButtons="*res://scripts/pad_buttons.gd"
+VoiceOver="*res://scripts/voice_over.gd"
 
 [display]
 

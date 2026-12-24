@@ -144,7 +144,9 @@ func _wait(seconds: float) -> void:
 
 func _say(text: String, seconds: float) -> void:
 	_text.text = text
-	await _wait(seconds)
+	await _wait(maxf(seconds, 0.0 if skipping else VoiceOver.play(text) + 0.4))
+	if skipping:
+		VoiceOver.stop()
 	_text.text = ""
 
 

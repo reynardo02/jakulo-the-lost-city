@@ -22,6 +22,7 @@ const SHOP := preload("res://scripts/shop_dialog.gd")
 const BUY_SOUND := preload("res://assets/music/sounds/coin.wav")
 
 var _near := false
+var _greeted := false   # Begrüßung nur einmal je Besuch sprechen, nicht nach jedem Kauf
 var _shop: CanvasLayer
 var _sound: AudioStreamPlayer
 
@@ -72,6 +73,13 @@ func open_shop() -> void:
 		GameState.flash_message("Neuer Tagebucheintrag: Der Schamane", 1.6)
 	GameState.show_message("")
 	_shop.open(title, greeting, _offer_list())
+	_speak_greeting()
+
+
+func _speak_greeting() -> void:
+	if not _greeted:
+		_greeted = true
+		VoiceOver.play(greeting, true)
 
 
 func is_shop_open() -> bool:
@@ -128,6 +136,7 @@ func _offer(id: String, label: String, price: int, info: String, blocked: String
 
 func _on_picked(id: String) -> void:
 	if id == "":
+		_greeted = false
 		_show_hint()
 		return
 	if buy(id):

@@ -2115,14 +2115,14 @@ func flash_message(text: String, duration: float = 2.0) -> void:
 		return
 	_info_label.text = text
 	_info_label.show()
-	_info_timer.start(duration)
+	_info_timer.start(maxf(duration, VoiceOver.play_message(text) + 0.3))
 
 
 ## Zeitkritische Signale und Dialoge müssen auch nach einem Fehlversuch lesbar bleiben.
 func flash_event(text: String, duration: float = 2.0) -> void:
 	show_message(text)
 	var id := _flash_id
-	await get_tree().create_timer(duration).timeout
+	await get_tree().create_timer(maxf(duration, VoiceOver.play_message(text) + 0.3)).timeout
 	# nur ausblenden, wenn inzwischen kein anderer Hinweis kam
 	if id == _flash_id:
 		show_message("")
