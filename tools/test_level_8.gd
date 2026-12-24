@@ -186,7 +186,7 @@ func _basics() -> void:
 func _priest() -> void:
 	print("--- priester")
 	await _load(["villager_freed"])
-	state.add_coin(60)
+	state.add_coin(80)
 	_teleport(level.plaza.PRIEST_POS + Vector3(-1.8, 0, 0))
 	await _frames(10)
 	var priest: Node3D = level.plaza.priest
@@ -197,7 +197,7 @@ func _priest() -> void:
 	paused = false
 	check(priest.buy("city_map") and state.has_item("city_map"), "Stadtkarte gekauft")
 	check(priest.buy("life_potion") and state.max_lives == 4, "Lebenstrank gekauft")
-	check(state.coins == 60 - 8 - 20, "Preise stimmen (%d)" % state.coins)
+	check(state.coins == 80 - 16 - 40, "Preise stimmen (%d)" % state.coins)
 	check(not priest.buy("city_map"), "Karte nur einmal")
 
 
