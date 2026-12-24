@@ -38,6 +38,8 @@ func _run() -> void:
 	out = args[0]
 	if args.size() > 1:
 		only = args[1].split(",")
+	# Zwischen den Bildern nichts zeichnen: Ohne Grafikkarte dauert jedes Bild Sekunden
+	RenderingServer.render_loop_enabled = false
 	root.size = Vector2i(1920, 1080)
 	Descent = load("res://scripts/act3/pyramid_descent.gd")
 	Hall = load("res://scripts/act3/guardian_hall.gd")
@@ -64,17 +66,13 @@ func _ending(choice: String) -> void:
 	root.add_child(level)
 	current_scene = level
 	var last := ""
-	# Zwischen den Bildern nichts zeichnen, dann läuft die Zeit auch ohne Grafikkarte normal
 	for i in 60000:
-		RenderingServer.render_loop_enabled = false
 		await process_frame
 		if level.part == last or level.part == "":
 			continue
 		last = level.part
-		var until := Time.get_ticks_msec() + (9000 if last == "abspann" else 3600)
-		while Time.get_ticks_msec() < until:
+		for k in (540 if last == "abspann" else 210):
 			await process_frame
-		RenderingServer.render_loop_enabled = true
 		only = []
 		await _shot("ende_%s_%s" % [choice, last])
 		if last == "abspann":
@@ -112,9 +110,12 @@ func _frames(n: int) -> void:
 func _shot(id: String) -> void:
 	if not only.is_empty() and not Array(only).any(func(o: String) -> bool: return id.begins_with(o)):
 		return
-	await process_frame
+	RenderingServer.render_loop_enabled = true
+	for i in 2:
+		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out.path_join(id + ".png"))
+	RenderingServer.render_loop_enabled = false
 	print("%s  draws %d" % [id, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
 
 
@@ -254,15 +255,13 @@ func _run_up(title: String) -> void:
 	await _view(title + "_6_front", Vector3(-1.4, -8.3, -114.5), Vector3(0.3, -8.6, -100), 40)
 
 
-## Szene mitfilmen: Bilder nach `times` Sekunden, dazwischen wird nicht gezeichnet (--fixed-fps 60).
+## Szene mitfilmen: Bilder nach `times` Sekunden (mit --fixed-fps 60).
 func _film(id: String, times: Array) -> void:
 	var clock := 0.0
 	for t: float in times:
-		RenderingServer.render_loop_enabled = false
 		while clock < t:
 			await process_frame
 			clock += 1.0 / 60.0
-		RenderingServer.render_loop_enabled = true
 		await _shot("%s_%04.1f" % [id, t])
 
 
