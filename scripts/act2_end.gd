@@ -2,6 +2,7 @@ extends Node
 ## Vorläufiges Ende: So weit ist die Geschichte gebaut (nach Level 8, scenes/level_8_end.tscn). Eine Taste oder der Knopf bringt ins Hauptmenü.
 ## Der Spielstand bleibt, bis dort „Spiel starten“ reset() ruft.
 
+const BookPage := preload("res://scripts/book_page.gd")
 const MENU := "res://scenes/main_menu.tscn"
 
 @export var title_text := "Akt 2 geschafft"
@@ -30,26 +31,20 @@ func _build() -> void:
 	dim.color = Color(0.05, 0.07, 0.1, 0.72)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	var page := BookPage.new()
+	page.setup(Vector2(58, 36), 46.0)
+	center.add_child(page)
 	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.offset_left = -360
-	box.offset_top = -120
-	box.offset_right = 360
-	box.offset_bottom = 120
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.custom_minimum_size.x = 600
 	box.add_theme_constant_override("separation", 16)
-	layer.add_child(box)
-	var title := Label.new()
-	title.text = title_text
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 42)
-	box.add_child(title)
-	var body := Label.new()
-	body.text = body_text
-	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(body)
-	var button := Button.new()
-	button.text = "Zum Hauptmenü  (E)"
+	page.add_child(box)
+	for line: Label in [BookPage.label(title_text, 42, BookPage.INK, BookPage.FONT_TITLE), BookPage.label(body_text, 24)]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(line)
+	var button := BookPage.answer("Zum Hauptmenü  (E)")
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(_leave)
 	box.add_child(button)

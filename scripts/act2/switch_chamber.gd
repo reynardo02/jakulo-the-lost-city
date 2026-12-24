@@ -24,6 +24,7 @@ extends "res://scripts/act1/temple_kit.gd"
 
 const JamesNpc := preload("res://scripts/act2/james_npc.gd")
 const CodeLock := preload("res://scripts/act2/code_lock_dialog.gd")
+const PageNote := preload("res://scripts/page_note.gd")
 const CratePush := preload("res://scripts/act2/crate_push.gd")
 const ChoiceDialog := preload("res://scripts/choice_dialog.gd")
 const DartTrap := preload("res://scripts/dart_trap.gd")
@@ -171,8 +172,7 @@ var hopped := {}
 var in_scene := false
 var skipping := false
 var scene_ui: CanvasLayer
-var speaker_label: Label
-var text_label: Label
+var caption: PageNote
 var black: ColorRect
 
 
@@ -784,7 +784,7 @@ func _cage_scene(followed: bool) -> void:
 	await _move(james, "global_position", at_chest, 2.4 if not skipping else 0.0)
 	james.face(CHEST_POS)
 	james.play("Idle")
-	GameState.take_gear(0.5 if followed else 0.0)
+	GameState.take_gear(true)
 	sound(CHEST_POS, STONE, -4.0)
 	if followed:
 		await _say("James", "„Deine Ausrüstung kommt in die Truhe. Und die Münzen nehme ich als Lohn für die Führung.“", 3.6)
@@ -831,7 +831,7 @@ func _cage_scene(followed: bool) -> void:
 	GameState.unlock_note("james_confession")
 	await _scene_end()
 	stage = "cage"
-	GameState.flash_event("Gefangen! Sieh dich im Käfig genau um. (%s)" % _interact_label(), 4)
+	GameState.flash_event("Gefangen, und James hat all deine Münzen! Sieh dich im Käfig genau um. (%s)" % _interact_label(), 4)
 
 
 func _open_bars(instant := false) -> void:
@@ -1130,16 +1130,10 @@ func _scene_begin() -> void:
 	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scene_ui.add_child(black)
-	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	box.offset_bottom = -108.0
-	box.alignment = BoxContainer.ALIGNMENT_END
+	var box := PageNote.bottom_stack(56)
 	scene_ui.add_child(box)
-	speaker_label = _caption(26, Color(1.0, 0.85, 0.45))
-	text_label = _caption(30, Color.WHITE)
-	box.add_child(speaker_label)
-	box.add_child(text_label)
+	caption = PageNote.new(27)
+	box.add_child(caption)
 	var skip := preload("res://scripts/cutscene_skip.gd").new()
 	skip.requested.connect(func() -> void: skipping = true)
 	scene_ui.add_child(skip)
@@ -1156,27 +1150,14 @@ func _scene_end() -> void:
 	skipping = false
 
 
-func _caption(font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 10)
-	return label
-
-
 func _say(who: String, text: String, seconds: float) -> void:
-	if speaker_label:
-		speaker_label.text = who
-		text_label.text = text
+	if caption:
+		caption.show_line(who, text)
 	await _wait(maxf(seconds, 0.0 if skipping else VoiceOver.play(text) + 0.25))
 	if skipping:
 		VoiceOver.stop()
-	if speaker_label:
-		speaker_label.text = ""
-		text_label.text = ""
+	if caption:
+		caption.show_line("", "")
 
 
 func _wait(seconds: float) -> void:

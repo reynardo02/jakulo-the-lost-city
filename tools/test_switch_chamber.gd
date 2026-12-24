@@ -202,7 +202,7 @@ func _follow_path() -> void:
 	check(await _wait_stage("cage", 1200), "Knüppel, dann Käfig")
 	check(state.has_flag("sk_captured"), "Flag sk_captured")
 	check(not state.has_item("dynamite") and not state.has_torch and not state.has_bottle, "Ausrüstung weg")
-	check(state.get_item_count("james_coin_bag") == 20 and state.coins == 21, "Folgen: James nimmt die Hälfte der Münzen")
+	check(state.get_item_count("james_coin_bag") == 41 and state.coins == 0 and state._hud_label.text.contains("Münzen: 0"), "Folgen: James nimmt alle Münzen, der Stand ist 0")
 	check(state.has_note("james_confession"), "Geständnis im Buch")
 	check(_inside_cage(), "Spieler steht im Käfig")
 	await _escape()
@@ -433,7 +433,7 @@ func _refuse_path() -> void:
 	check(level.player.is_knocked_down(), "Leo geht zu Boden")
 	check(state.has_flag("james_wounded"), "Treffer an James gemerkt")
 	check(await _wait_stage("cage", 1200), "Letzter Schlag, dann Käfig")
-	check(state.get_item_count("james_coin_bag") == 0 and state.coins == 41, "Allein: Münzen bleiben")
+	check(state.get_item_count("james_coin_bag") == 41 and state.coins == 0, "Allein: James nimmt auch hier alle Münzen")
 	check(not state.has_item("shield"), "Schild in der Truhe")
 	check(_inside_cage(), "Spieler im Käfig")
 	# Ohne Treffer endet der Kampf nach der Zeit (eigener Durchlauf).

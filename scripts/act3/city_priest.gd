@@ -5,7 +5,7 @@ extends "res://scripts/shaman.gd"
 
 const MAP_ITEM := "city_map"
 
-@export var map_price := 8
+@export var map_price := 16
 
 
 func _init() -> void:

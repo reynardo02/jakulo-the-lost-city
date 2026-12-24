@@ -32,9 +32,10 @@ const L2_KEY_USED := "l2_key_used"
 const RIVAL_RESCUED := "rival_rescued"
 const RIVAL_ABANDONED := "rival_abandoned"
 ## Schaltkammer (Akt 2): Folgt der Spieler James oder geht er allein? Beide Wege enden im
-## Käfig. Folgen: James führt an den Fallen vorbei und nimmt auch die Hälfte der Münzen
-## ("james_coin_bag", gedacht für die Höhlenfabrik). Nicht folgen: scharfe Fallen, Kampf,
-## den man nicht gewinnen kann; jeder Treffer an James setzt "james_wounded" (Akt 3: Verband).
+## Käfig, und beide Male nimmt James alle Münzen ("james_coin_bag"; 5 davon liegen in der
+## Höhlenfabrik, den Rest gibt es in Level 9 zurück). Folgen: James führt an den Fallen vorbei.
+## Nicht folgen: scharfe Fallen, Kampf, den man nicht gewinnen kann; jeder Treffer an James
+## setzt "james_wounded" (Akt 3: Verband).
 const JAMES_FOLLOWED := "james_followed"
 const JAMES_REFUSED := "james_refused"
 const JAMES_WOUNDED := "james_wounded"
@@ -55,7 +56,7 @@ const VILLAGER_NAME := "Amaru"
 
 const KEY_ITEM := "village_key"
 const CHEST_COINS := 20
-const FRIEND_DISCOUNT := 4
+const FRIEND_DISCOUNT := 8
 
 ## Flags, die als „geholfen“ zählen.
 const HELPED := [VILLAGER_FREED, BARO_HELPED, JAMES_SECRET]

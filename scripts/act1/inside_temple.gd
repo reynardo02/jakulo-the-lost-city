@@ -49,7 +49,7 @@ class Hall:
 var active_hall: Hall
 var overhead := Camera3D.new()
 var ring := MeshInstance3D.new()
-var action_hint := Label.new()
+var action_hint := preload("res://scripts/page_note.gd").new(21)
 @onready var chase: Camera3D = $Player/CameraPivot/SpringArm3D/Camera3D
 @onready var player: CharacterBody3D = $Player
 var halls: Array[Hall] = []
@@ -145,17 +145,7 @@ func _setup_view() -> void:
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	hud.add_child(action_hint)
-	action_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	action_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	action_hint.add_theme_font_size_override("font_size", 22)
-	action_hint.add_theme_constant_override("outline_size", 7)
-	action_hint.add_theme_color_override("font_outline_color", Color.BLACK)
-	action_hint.add_theme_color_override("font_color", Color("fff0ac"))
-	action_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	action_hint.offset_left = 24
-	action_hint.offset_right = 410
-	action_hint.offset_top = 64
-	action_hint.offset_bottom = 104
+	action_hint.position = Vector2(36, 100)   # links oben, unter der Anzeige
 
 
 

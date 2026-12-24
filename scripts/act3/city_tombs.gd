@@ -9,6 +9,7 @@ extends "res://scripts/act3/city_part.gd"
 const Plaza := preload("res://scripts/act3/city_plaza.gd")
 const BatSwarm := preload("res://scripts/act3/bat_swarm.gd")
 const SulfurGas := preload("res://scripts/sulfur_gas.gd")
+const SteamVent := preload("res://scripts/steam_vent.gd")
 const HintZone := preload("res://scripts/hint_zone.gd")
 const GlyphFloor := preload("res://scripts/act3/glyph_floor.gd")
 
@@ -20,6 +21,7 @@ const SUN := Vector3(43, Y, -42)
 const MIRRORS_1 := [[Vector3(43, Y, -42), 1], [Vector3(56, Y, -42), 4], [Vector3(48, Y, -34), 0]]
 const FIRE := Vector3(69, Y, -23)
 const MIRRORS_2 := [[Vector3(85, Y, -23), 2], [Vector3(77, Y, -31), 1], [Vector3(85, Y, -39), 2]]
+const GAS_GREEN := Color(0.5, 1.0, 0.35)
 const LOOSE_MIRROR := Vector3(47, Y, -6.6)
 const SEAL := Vector3(84.0, DEEP, -63.0)
 const SHRINE_POS := Vector3(89.6, DEEP, -58.0)
@@ -159,8 +161,16 @@ func _gas_crypt() -> void:
 	cloud.material = fog
 	cloud.position = Vector3(50, Y + 1.6, -11.5)
 	add_child(cloud)
-	light(Vector3(46, Y + 2.4, -8), Color(0.5, 1.0, 0.35), 8.0, 0.7)
-	light(Vector3(55, Y + 2.4, -14), Color(0.5, 1.0, 0.35), 8.0, 0.5)
+	# Sichtbarer grüner Rauch (Paul, 24.12.): Der Nebel oben fehlt bei Grafik "Niedrig" ganz. Eine
+	# wabernde Schicht am Boden, Schwaden aus den Gräbern, und durch den Schutt zieht es schon in
+	# Halle 1, damit man die Maske vor der Tür aufsetzt.
+	_smoke("RauchBoden", Vector3(50, Y + 0.7, -11.5), Vector3(7.4, 0.5, 6.8), 120, 0.12, 0.24, 3.4)
+	for at: Vector3 in [Vector3(45.2, Y + 1.0, -13.5), Vector3(54.6, Y + 1.0, -10.0), Vector3(54.6, Y + 1.0, -16.8), Vector3(52.6, Y + 0.2, -6.2)]:
+		_smoke("Rauchsaeule", at, Vector3(0.7, 0.1, 0.9), 30, 0.6, 0.24, 2.2)
+	_smoke("RauchTuer", Vector3(50, Y + 0.5, -22.2), Vector3(1.8, 0.4, 0.7), 46, 0.45, 0.38, 2.0)
+	light(Vector3(46, Y + 2.4, -8), GAS_GREEN, 9.0, 1.3)
+	light(Vector3(55, Y + 2.4, -14), GAS_GREEN, 9.0, 1.1)
+	light(Vector3(50, Y + 1.0, -22.6), GAS_GREEN, 4.5, 0.8)
 	# Der fehlende Spiegel liegt auf einem Podest, das Juwel hinter dem Sarkophag
 	_block(LOOSE_MIRROR + Vector3(-0.7, 0, -0.5), LOOSE_MIRROR + Vector3(0.7, 0.7, 0.5), _wall_mat)
 	loose = Node3D.new()
@@ -186,6 +196,40 @@ func _gas_crypt() -> void:
 	loose.visible = not GameState.has_flag("l8_mirror_taken")
 	light(LOOSE_MIRROR + Vector3(0, 2.0, 0.4), GOLD, 4.0, 1.0)
 	_jewel(Vector3(56.6, Y, -5.4), "jewel_l8_2", true)
+
+
+## Aufsteigender grüner Giftrauch in einem Quader (`half` = halbe Maße) um `at`.
+func _smoke(id: String, at: Vector3, half: Vector3, amount: int, rise: float, alpha: float, puff: float) -> void:
+	var smoke := GPUParticles3D.new()
+	smoke.name = id
+	smoke.amount = amount
+	smoke.lifetime = 6.0
+	smoke.preprocess = 6.0
+	var how := ParticleProcessMaterial.new()
+	how.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	how.emission_box_extents = half
+	how.direction = Vector3.UP
+	how.spread = 40.0
+	how.initial_velocity_min = rise * 0.6
+	how.initial_velocity_max = rise * 1.2
+	how.gravity = Vector3.ZERO
+	how.scale_min = 0.6
+	how.scale_max = 1.2
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+	fade.colors = PackedColorArray([Color(0.3, 0.55, 0.12, 0.0), Color(0.36, 0.62, 0.16, alpha), Color(0.46, 0.7, 0.24, 0.0)])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	how.color_ramp = ramp
+	smoke.process_material = how
+	var quad := QuadMesh.new()
+	quad.size = Vector2(puff, puff * 0.8)
+	quad.material = SteamVent.puff_material()
+	smoke.draw_pass_1 = quad
+	smoke.visibility_aabb = AABB(-half - Vector3(3, 2, 3), half * 2.0 + Vector3(6, 8, 6))
+	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	smoke.position = at
+	add_child(smoke)
 
 
 # ---------- Halle 2 ----------

@@ -1,5 +1,5 @@
 extends SceneTree
-## Level 6, Schamane und Pickel-Wirbel: Laden (Wirbel 15, Flaschentrank 5, Lebenstrank 10,
+## Level 6, Schamane und Pickel-Wirbel: Laden (am Pass Wirbel 24, Flaschentrank 6, Lebenstrank 10,
 ## Geschichte kostenlos), Käufe bleiben nach Game Over, Wirbel per Halten und Loslassen,
 ## trifft Ziele im Umkreis, nicht an der Wand.
 ## Aufruf: godot --headless --path . -s res://tools/test_shaman_shop.gd
@@ -27,7 +27,7 @@ func _run() -> void:
 	var state := root.get_node("GameState")
 	state.reset()
 	state.clear_checkpoint()
-	state.coins = 30
+	state.coins = 40
 	state.grant_bottle()
 	state.add_item("ice_axe")
 	var scene: Node3D = load("res://scenes/level_6.tscn").instantiate()
@@ -42,6 +42,19 @@ func _run() -> void:
 	await _frames(10)
 	_check(shaman.get("_near"), "vor dem Feuer ist man nah genug zum Reden")
 
+	# Preise (Paul, 24.12.): James hat alle Münzen genommen. Wer danach alle findet, kann alles
+	# kaufen; wer die Geheimkammer der Fabrik (12) samt James' Beutel verpasst, noch den Wirbel.
+	var factory: Node3D = load("res://scenes/cave_factory.tscn").instantiate()
+	factory.process_mode = Node.PROCESS_MODE_DISABLED
+	factory.position.y = 500.0   # nicht durch den Spieler hindurch
+	root.add_child(factory)
+	await _frames(2)
+	var found: int = _coins_in(factory, -INF) + factory.BAG_COINS + _coins_in(scene, shaman.global_position.z - 5.0) \
+			+ int(scene.get_node("Eiswicht0").coin_reward)
+	factory.free()
+	_check(found >= shaman.spin_price + shaman.bottle_price + shaman.life_price, "alle Münzen (%d) reichen für alles im Laden" % found)
+	_check(found - 12 - 5 >= shaman.spin_price, "ohne Geheimkammer und Beutel reicht es für den Wirbel (%d)" % (found - 17))
+
 	# Laden
 	shaman.open_shop()
 	_check(shaman.is_shop_open() and paused, "Laden offen, Spiel pausiert")
@@ -49,12 +62,12 @@ func _run() -> void:
 	shaman.choose("spin_attack")
 	await process_frame
 	await process_frame
-	_check(state.coins == 15 and state.has_item("spin_attack"), "Wirbel gekauft (15 Münzen, Rest %d)" % state.coins)
+	_check(state.coins == 16 and state.has_item("spin_attack"), "Wirbel gekauft (24 Münzen, Rest %d)" % state.coins)
 	_check(shaman.is_shop_open(), "Laden bleibt offen")
 	shaman.choose("spin_attack")
 	await process_frame
 	await process_frame
-	_check(state.coins == 15, "zweimal kaufen geht nicht")
+	_check(state.coins == 16, "zweimal kaufen geht nicht")
 	shaman.choose("bottle_potion")
 	await process_frame
 	await process_frame
@@ -138,6 +151,12 @@ func _run() -> void:
 	await create_timer(1.6).timeout
 	_check(not spin.start_spin(), "ohne Kauf kein Wirbel")
 	quit(1 if _failed else 0)
+
+
+## Münzen eines Levels, die vor `from_z` liegen (der Weg führt nach -z).
+func _coins_in(level: Node, from_z: float) -> int:
+	return level.find_children("*", "Area3D", true, false).filter(func(node: Node3D) -> bool:
+		return node.scene_file_path == "res://scenes/coin.tscn" and node.global_position.z > from_z).size()
 
 
 class _HitTarget extends Node3D:

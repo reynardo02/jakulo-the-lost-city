@@ -929,12 +929,12 @@ func _james_beaten() -> void:
 	GameState.flash_event("Die Halle bebt. Das Auge liegt vor dir, und du musst dich entscheiden.", 4.0)
 
 
-## Wer James gefolgt ist, bekommt die Münzen zurück, die er damals „verwahrt“ hat.
+## Leo bekommt die Münzen zurück, die James ihm in der Schaltkammer abgenommen hat.
 func _coins_back() -> void:
-	if not Decisions.james_followed() or GameState.has_flag("l9_coins_back"):
+	var bag := GameState.get_item_count("james_coin_bag")
+	if GameState.has_flag("l9_coins_back") or (bag <= 0 and not Decisions.james_followed()):
 		return
 	GameState.set_flag("l9_coins_back")
-	var bag := GameState.get_item_count("james_coin_bag")
 	if bag > 0:
 		GameState.use_item("james_coin_bag", bag)
 	else:

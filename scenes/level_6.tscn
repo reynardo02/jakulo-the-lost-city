@@ -1831,6 +1831,9 @@ checkpoint_id = "l6_schamane"
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25.8, 9.7, -64.2)
 script = ExtResource("20_2k6eu")
 talk_radius = 3.8
+spin_price = 24
+bottle_price = 6
+life_price = 10
 
 [node name="Model" parent="Schamane" unique_id=1751256962 instance=ExtResource("21_0rowm")]
 transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0)

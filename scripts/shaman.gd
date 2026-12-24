@@ -9,9 +9,10 @@ extends Node3D
 signal bought(id: String)
 
 @export var offers: PackedStringArray = ["spin_attack", "bottle_potion", "life_potion", "story"]
-@export var spin_price := 30
-@export var bottle_price := 10
-@export var life_price := 20
+## Am Pass (level_6.tscn) gelten eigene Preise: Dort hat James einem gerade alle Münzen genommen.
+@export var spin_price := 60
+@export var bottle_price := 20
+@export var life_price := 40
 @export var title := "Der Schamane"
 @export var greeting := "Du kommst über den Pass? Dann brauchst du mehr als Pickel. Ich gebe dir, was ich habe, für Münzen der alten Stadt."
 @export var talk_radius := 2.8

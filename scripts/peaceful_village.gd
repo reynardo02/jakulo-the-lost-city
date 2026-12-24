@@ -18,7 +18,7 @@ var targets: Array[Node3D] = []
 var round_number := 0
 var remaining := 0.0
 var hits := 0
-var counter := Label.new()
+var counter := preload("res://scripts/page_note.gd").new(23)
 var stand_label: Label3D
 var result_time := 0.0
 ## Der Dorfbewohner aus dem Käfig in Level 2, nur wenn er befreit wurde (scripts/decisions.gd).
@@ -29,15 +29,7 @@ const FRIEND_SPOT := Vector3(4.2, 0, -5.2)
 
 
 func _ready() -> void:
-	var hud := CanvasLayer.new()
-	add_child(hud)
-	hud.add_child(counter)
-	counter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	counter.offset_top = -95
-	counter.offset_bottom = -45
-	counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	counter.add_theme_font_size_override("font_size", 25)
-	counter.add_theme_constant_override("outline_size", 7)
+	GameState.add_hint_page(counter, self)
 	rng.seed = 1812
 	_plant_jungle()
 	_label($Chief, "Häuptling", 3.65)
